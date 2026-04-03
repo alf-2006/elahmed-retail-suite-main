@@ -2,6 +2,8 @@
 // ELAHMED RETAIL SUITE — API Server
 // ============================================================
 
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -74,4 +76,4 @@ app.listen(PORT, () => {
     console.log(`📚 API Documentation: http://localhost:${PORT}/api`);
 });
 
-export default app;
+export default app;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                eval("

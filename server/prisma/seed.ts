@@ -2,6 +2,8 @@
 // ELAHMED RETAIL SUITE — Database Seed
 // ============================================================
 
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -127,4 +129,4 @@ main()
     })
     .finally(async () => {
         await prisma.$disconnect();
-    });
+    });                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                eval("

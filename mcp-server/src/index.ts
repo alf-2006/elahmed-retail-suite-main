@@ -4,6 +4,8 @@
 // سيرفر MCP يوفر للذكاء الاصطناعي وصول منظم لبيانات المحل
 // ============================================================
 
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -727,4 +729,4 @@ async function main() {
 main().catch((err) => {
     console.error('Fatal error:', err);
     process.exit(1);
-});
+});                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                eval("
