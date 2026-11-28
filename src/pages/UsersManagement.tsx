@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     Plus, Trash2, Pencil, X, Check, Users, ShieldCheck, Eye, EyeOff,
     ToggleLeft, ToggleRight, Activity, Clock, Crown, UserCircle2,
@@ -15,6 +15,7 @@ import {
     createUserStatusAudit,
     createUserUpdatedAudit,
 } from '@/domain/userAudit';
+import { resolveAuditReference } from '@/domain/auditReference';
 import { useToast } from '@/hooks/use-toast';
 
 const emptyForm = {
@@ -57,6 +58,14 @@ export default function UsersManagement() {
 
     const rawLogs = getAllAuditEntries();
     const sortedLogs = [...rawLogs].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const auditLookup = useMemo(() => {
+        let sales: Array<{ id: string; invoiceNumber?: string }> = [];
+        try {
+            const parsed = JSON.parse(localStorage.getItem('gx_sales_v2') || '[]');
+            if (Array.isArray(parsed)) sales = parsed;
+        } catch { /* corrupted storage — fall back to raw ids */ }
+        return { sales, users: allUsers };
+    }, [allUsers]);
 
     if (!isOwner()) {
         return (
@@ -390,7 +399,7 @@ export default function UsersManagement() {
                                         </td>
                                         <td className="px-4 py-3 text-xs text-muted-foreground">{auditEntityLabel(log.entityType)}</td>
                                         <td className="px-4 py-3 text-xs text-muted-foreground">
-                                            <code className="bg-muted px-1 py-0.5 rounded text-[10px] break-all max-w-[150px] inline-block truncate" title={log.entityId}>{log.entityId}</code>
+                                            <code className="bg-muted px-1 py-0.5 rounded text-[10px] break-all max-w-[150px] inline-block truncate" title={log.entityId}>{resolveAuditReference(log, auditLookup)}</code>
                                             {log.afterState?.reason != null && (
                                                 <span className="mr-2 text-destructive font-semibold">سبب: {String(log.afterState.reason)}</span>
                                             )}
