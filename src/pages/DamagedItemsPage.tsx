@@ -13,7 +13,8 @@ import { saveMovements } from '@/repositories/stockRepository';
 import { createStockMovement, validateStock } from '@/domain/stock';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import { cn } from '@/lib/utils';
 
 // ── Constants ────────────────────────────────────────────────

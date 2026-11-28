@@ -28,10 +28,12 @@ import { getTotalUnpaid as getTotalUnpaidPurchases } from '@/data/purchaseInvoic
 
 import {
   GlobalSearch, HeroKPI, MetricPill,
-  BarRow, SectionLabel, fmt, fmtFull, pct,
+  BarRow, SectionLabel,
 } from '@/components/dashboard/DashboardWidgets';
+import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
+import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 /* ══════════════════ HELPERS ══════════════════ */
 /* ══════════════════════════════════════════════
@@ -82,6 +84,8 @@ function BestSellerRow({
 /* ══════════════════════════════════════════════
    MAIN DASHBOARD 
    ══════════════════════════════════════════════ */
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
 export default function Dashboard() {
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -99,19 +103,19 @@ export default function Dashboard() {
   }, []);
 
   // ── Raw Data ───────────────────────────────────────────────
-  const mobiles = useMemo(() => getMobiles(), [refreshKey]);
-  const mobileAcc = useMemo(() => getMobileAccessories(), [refreshKey]);
-  const devices = useMemo(() => getDevices(), [refreshKey]);
-  const deviceAcc = useMemo(() => getDeviceAccessories(), [refreshKey]);
-  const computers = useMemo(() => getComputers(), [refreshKey]);
-  const computerAcc = useMemo(() => getComputerAccessories(), [refreshKey]);
-  const maintenance = useMemo(() => getMaintenanceOrders(), [refreshKey]);
-  const contracts = useMemo(() => getContracts(), [refreshKey]);
-  const expenses = useMemo(() => getExpenses(), [refreshKey]);
-  const allSales = useMemo(() => getAllSales(), [refreshKey]);
-  const cars = useMemo(() => getCars(), [refreshKey]);
-  const damagedItems = useMemo(() => getDamagedItems(), [refreshKey]);
-  const otherRevenues = useMemo(() => getOtherRevenues(), [refreshKey]);
+  const mobiles = useRefreshableMemo(() => getMobiles(), refreshKey);
+  const mobileAcc = useRefreshableMemo(() => getMobileAccessories(), refreshKey);
+  const devices = useRefreshableMemo(() => getDevices(), refreshKey);
+  const deviceAcc = useRefreshableMemo(() => getDeviceAccessories(), refreshKey);
+  const computers = useRefreshableMemo(() => getComputers(), refreshKey);
+  const computerAcc = useRefreshableMemo(() => getComputerAccessories(), refreshKey);
+  const maintenance = useRefreshableMemo(() => getMaintenanceOrders(), refreshKey);
+  const contracts = useRefreshableMemo(() => getContracts(), refreshKey);
+  const expenses = useRefreshableMemo(() => getExpenses(), refreshKey);
+  const allSales = useRefreshableMemo(() => getAllSales(), refreshKey);
+  const cars = useRefreshableMemo(() => getCars(), refreshKey);
+  const damagedItems = useRefreshableMemo(() => getDamagedItems(), refreshKey);
+  const otherRevenues = useRefreshableMemo(() => getOtherRevenues(), refreshKey);
 
   // ── Monthly Reset ─────────────────────────────────────────
   const [resetSettings, setResetSettings] = useState(() => getMonthlyResetSettings());
@@ -237,7 +241,6 @@ export default function Dashboard() {
     ? (currentMaint.filter(m => m.status === 'done' || m.status === 'delivered').length / currentMaint.length) * 100 : 0;
 
   // ── Monthly Revenue Trend (last 6 months) ─────────────────
-  const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const monthlyTrend = useMemo(() => {
     return Array.from({ length: 6 }, (_, i) => {
       const d = new Date(); d.setMonth(d.getMonth() - (5 - i));
@@ -315,9 +318,9 @@ export default function Dashboard() {
     getTotalBalance().then(setWalletTotalBalance).catch(console.error);
   }, [refreshKey]);
 
-  const suppliersOwed = useMemo(() => getTotalOwedToSuppliers(), [refreshKey]);
-  const overdueReminders = useMemo(() => getPendingRemindersCount(), [refreshKey]);
-  const unpaidPurchases = useMemo(() => getTotalUnpaidPurchases(), [refreshKey]);
+  const suppliersOwed = useRefreshableMemo(() => getTotalOwedToSuppliers(), refreshKey);
+  const overdueReminders = useRefreshableMemo(() => getPendingRemindersCount(), refreshKey);
+  const unpaidPurchases = useRefreshableMemo(() => getTotalUnpaidPurchases(), refreshKey);
 
   // ── Date display ──────────────────────────────────────────
   const dateLabel = new Date().toLocaleDateString('ar-EG', {

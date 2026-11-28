@@ -2,7 +2,7 @@
 // ErrorBoundary — catches React render errors + shows analysis
 // ============================================================
 
-import { Component, ErrorInfo, ReactNode, useState, useCallback } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertOctagon, RefreshCw, ChevronDown, ChevronUp, Copy, Home } from 'lucide-react';
 
 interface Props { children: ReactNode; fallback?: ReactNode; }
@@ -131,9 +131,5 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 }
 
-export function useErrorHandler() {
-    const [, setError] = useState<Error | null>(null);
-    return useCallback((error: Error) => { setError(() => { throw error; }); }, []);
-}
 
 export default ErrorBoundary;

@@ -13,7 +13,7 @@ import {
     getSalaryRecords, paySalary, addAdvance, getPendingAdvancesTotal,
     hasBeenPaidThisMonth, type Employee,
 } from '@/data/employeesData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');

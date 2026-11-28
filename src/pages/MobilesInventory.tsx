@@ -8,7 +8,8 @@ import { generateBarcode as genBarcode } from '@/lib/idGenerator';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
     Plus, Trash2, Pencil, X, Check, Smartphone, Headphones, Search,
     AlignLeft, LayoutGrid, List, Tag, FileSpreadsheet, ImageOff,
@@ -28,7 +29,7 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal, type ProductDetailsData } from '@/components/ProductDetailsModal';
 import { calculateMarginPercent, calculateProfitAmount, calculateSalePriceFromProfit, getMarginTone, normalizeCostPrice } from '@/domain/pricing';

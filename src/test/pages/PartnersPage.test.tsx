@@ -6,7 +6,7 @@ import PartnersPage from '@/pages/PartnersPage';
 
 const mockConfirm = vi.fn();
 
-vi.mock('@/components/ConfirmDialog', () => ({
+vi.mock('@/components/confirm/confirmContext', () => ({
   useConfirm: () => ({ confirm: mockConfirm }),
 }));
 

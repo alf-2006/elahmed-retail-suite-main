@@ -4,7 +4,7 @@ import { exportToExcel, EXPENSE_COLUMNS, prepareExpensesForExport } from '@/serv
 import { Expense, ExpenseCategory } from '@/domain/types';
 import { getExpenses, addExpense, deleteExpense, getExpenseCategoryLabel } from '@/data/expensesData';
 import { useToast } from '@/hooks/use-toast';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm = {
     date: new Date().toISOString().split('T')[0],

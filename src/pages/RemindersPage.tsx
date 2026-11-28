@@ -5,7 +5,7 @@ import {
     getOverdueReminders, CATEGORY_LABELS, PRIORITY_LABELS,
     type Reminder, type ReminderCategory, type ReminderPriority, type ReminderStatus,
 } from '@/data/remindersData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const today = new Date().toISOString().slice(0, 10);

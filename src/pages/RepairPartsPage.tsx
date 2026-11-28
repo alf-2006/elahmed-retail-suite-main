@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Search, Package, AlertTriangle, CheckCircle2, Tag, Layers, MapPin, Hash, QrCode } from 'lucide-react';
 import { RepairPart, getRepairParts, addRepairPart, updateRepairPart } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 
 const emptyPart: Partial<RepairPart> = {
     name: '',
@@ -33,7 +34,7 @@ export default function RepairPartsPage() {
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('all');
 
-    const refresh = async () => {
+    const refresh = useCallback(async () => {
         setIsLoading(true);
         try {
             const data = await getRepairParts();
@@ -43,9 +44,9 @@ export default function RepairPartsPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [toast]);
 
-    useEffect(() => { refresh(); }, []);
+    useEffect(() => { void refresh(); }, [refresh]);
 
     const categories = useMemo(() => {
         const cats = new Set(parts.map(p => p.category).filter(Boolean));
