@@ -64,6 +64,51 @@ async function getMocks() {
 
 // ─── Fixtures ────────────────────────────────────────────────
 
+// Loose fixture shapes: only the fields the diagnostics checks read.
+interface SaleFixture {
+    id: string;
+    invoiceNumber: string;
+    grossProfit: number;
+    total: number;
+    voidedAt: string | null;
+}
+
+interface ScheduleItemFixture {
+    paid: boolean;
+    dueDate: string;
+}
+
+interface ContractFixture {
+    contractNumber: string;
+    customerName: string;
+    status: string;
+    schedule: ScheduleItemFixture[];
+}
+
+interface ProductFixture {
+    id: string;
+    name: string;
+    quantity: number;
+}
+
+interface DamagedItemFixture {
+    id: string;
+    productName: string;
+    totalLoss: number;
+}
+
+interface MaintenanceOrderFixture {
+    id: string;
+    orderNumber: string;
+    customerName: string;
+    netProfit: number;
+}
+
+interface ExpenseFixture {
+    id: string;
+    amount: number;
+}
+
 const makeSale = (overrides: Record<string, unknown> = {}) => ({
     id: 'sale-1',
     invoiceNumber: 'INV-2024-0001',
@@ -106,7 +151,7 @@ describe('Diagnostics Data Checks', () => {
                 makeSale({ grossProfit: 500 }),
             ]);
             
-            const sales = mocks.getAllSales();
+            const sales = mocks.getAllSales() as SaleFixture[];
             const negative = sales.filter(s => !s.voidedAt && (s.grossProfit ?? 0) < -10);
             
             expect(negative).toHaveLength(2);
@@ -118,7 +163,7 @@ describe('Diagnostics Data Checks', () => {
                 makeSale({ grossProfit: -100, voidedAt: '2024-01-01' }),
             ]);
             
-            const sales = mocks.getAllSales();
+            const sales = mocks.getAllSales() as SaleFixture[];
             const negative = sales.filter(s => !s.voidedAt && (s.grossProfit ?? 0) < -10);
             
             expect(negative).toHaveLength(0);
@@ -132,7 +177,7 @@ describe('Diagnostics Data Checks', () => {
                 makeSale({ grossProfit: -11 }),
             ]);
             
-            const sales = mocks.getAllSales();
+            const sales = mocks.getAllSales() as SaleFixture[];
             const negative = sales.filter(s => !s.voidedAt && (s.grossProfit ?? 0) < -10);
             
             expect(negative).toHaveLength(1);
@@ -156,7 +201,7 @@ describe('Diagnostics Data Checks', () => {
                 }),
             ]);
             
-            const contracts = mocks.getContracts();
+            const contracts = mocks.getContracts() as ContractFixture[];
             const overdue = contracts.filter(c => {
                 if (c.status === 'completed') return false;
                 return c.schedule.some(s => !s.paid && s.dueDate < today);
@@ -176,7 +221,7 @@ describe('Diagnostics Data Checks', () => {
                 }),
             ]);
             
-            const contracts = mocks.getContracts();
+            const contracts = mocks.getContracts() as ContractFixture[];
             const overdue = contracts.filter(c => {
                 if (c.status === 'completed') return false;
                 return c.schedule.some(s => !s.paid && s.dueDate < today);
@@ -198,7 +243,7 @@ describe('Diagnostics Data Checks', () => {
             mocks.getComputers.mockReturnValue([]);
             mocks.getDevices.mockReturnValue([]);
             
-            const mobiles = mocks.getMobiles();
+            const mobiles = mocks.getMobiles() as ProductFixture[];
             const negativeStock = mobiles.filter(m => (m.quantity || 0) < 0);
             
             expect(negativeStock).toHaveLength(1);
@@ -215,7 +260,7 @@ describe('Diagnostics Data Checks', () => {
             mocks.getComputers.mockReturnValue([]);
             mocks.getDevices.mockReturnValue([]);
             
-            const mobiles = mocks.getMobiles();
+            const mobiles = mocks.getMobiles() as ProductFixture[];
             const zeroStock = mobiles.filter(m => (m.quantity || 0) === 0);
             
             expect(zeroStock).toHaveLength(2);
@@ -287,6 +332,7 @@ describe('Diagnostics Data Checks', () => {
             const total = issues.length;
             const score = total > 0 ? Math.round(((oks + warnings * 0.5) / total) * 100) : 100;
             
+            expect(errors).toBe(0);
             expect(score).toBe(100);
         });
 
@@ -303,6 +349,7 @@ describe('Diagnostics Data Checks', () => {
             const total = issues.length;
             const score = total > 0 ? Math.round(((oks + warnings * 0.5) / total) * 100) : 100;
             
+            expect(errors).toBe(0);
             expect(score).toBe(83); // (2 + 0.5) / 3 * 100 = 83.33
         });
 
@@ -320,6 +367,7 @@ describe('Diagnostics Data Checks', () => {
             const total = issues.length;
             const score = total > 0 ? Math.round(((oks + warnings * 0.5) / total) * 100) : 100;
             
+            expect(errors).toBe(2);
             expect(score).toBe(38); // (1 + 0.5) / 4 * 100 = 37.5
         });
 
@@ -332,6 +380,7 @@ describe('Diagnostics Data Checks', () => {
             const total = issues.length;
             const score = total > 0 ? Math.round(((oks + warnings * 0.5) / total) * 100) : 100;
             
+            expect(errors).toBe(0);
             expect(score).toBe(100);
         });
     });
@@ -347,7 +396,7 @@ describe('Diagnostics Data Checks', () => {
                 { id: 'd2', productName: 'Galaxy S24', totalLoss: -50 }, // negative!
             ]);
             
-            const damaged = mocks.getDamagedItems();
+            const damaged = mocks.getDamagedItems() as DamagedItemFixture[];
             const negDamaged = damaged.filter(d => d.totalLoss < 0);
             
             expect(negDamaged).toHaveLength(1);
@@ -366,7 +415,7 @@ describe('Diagnostics Data Checks', () => {
                 { id: 'm2', orderNumber: 'M002', customerName: 'Khaled', netProfit: -10 },
             ]);
             
-            const orders = mocks.getMaintenanceOrders();
+            const orders = mocks.getMaintenanceOrders() as MaintenanceOrderFixture[];
             const negProfit = orders.filter(m => m.netProfit < -5);
             
             expect(negProfit).toHaveLength(1);
@@ -386,7 +435,7 @@ describe('Diagnostics Data Checks', () => {
                 { id: 'e3', amount: -50 },
             ]);
             
-            const expenses = mocks.getExpenses();
+            const expenses = mocks.getExpenses() as ExpenseFixture[];
             const zeroExpenses = expenses.filter(e => e.amount <= 0);
             
             expect(zeroExpenses).toHaveLength(2);

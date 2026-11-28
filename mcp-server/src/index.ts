@@ -33,14 +33,11 @@ import {
     getDamagedItems,
     getEmployees,
     getReturns,
-    getWallets,
-    getWalletTransactions,
     getPurchaseInvoices,
     getInventoryValue,
     getTotalProductCount,
     getTotalStockUnits,
     getBackupKeys,
-    getRawData,
     getBatches,
 } from './dataLoader.js';
 

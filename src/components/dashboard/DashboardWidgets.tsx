@@ -35,7 +35,7 @@ interface GlobalSearchProps {
 }
 
 export function GlobalSearch({
-    mobiles, mobileAcc, devices, deviceAcc, computers, computerAcc,
+    mobiles, devices, computers,
     maintenance, contracts, sales,
 }: GlobalSearchProps) {
     const [q, setQ] = useState('');
@@ -254,5 +254,5 @@ export function SectionLabel({ title, sub, action }: { title: string; sub?: stri
 
 // keep old exports for any remaining usages
 export { SectionLabel as SectionHeader };
-export function StatCard(props: any) { return null; } // deprecated — use HeroKPI or MetricPill
-export function CategoryCard(props: any) { return null; } // deprecated — use InventoryRow
+export function StatCard(_props: unknown) { return null; } // deprecated — use HeroKPI or MetricPill
+export function CategoryCard(_props: unknown) { return null; } // deprecated — use InventoryRow

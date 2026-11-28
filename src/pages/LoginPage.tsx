@@ -203,10 +203,7 @@ const LoginPage = () => {
         setError('تم قفل الحساب مؤقتاً');
         return;
       }
-      setError(err instanceof Error ? err.message : 'بيانات غير صحيحة');
-      return;
-      if (n >= MAX_ATTEMPTS) { setLockoutEnd(Date.now() + LOCKOUT_SEC * 1000); setError(`تم قفل الحساب مؤقتاً`); }
-      else setError(err instanceof Error ? err.message : 'بيانات غير صحيحة');
+      setError(err instanceof Error ? err.message : String(err));
     } finally { setLoading(false); }
   }, [LOCKOUT_SEC, attempts, clearLockout, isLocked, login, password, username]);
 

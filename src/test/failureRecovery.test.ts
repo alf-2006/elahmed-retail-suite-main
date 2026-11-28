@@ -50,7 +50,7 @@ const createMockStorage = (failureMode: FailureMode = 'none') => {
 };
 
 // Test the storage module's survival strategies
-import { estimateStorageUsage, estimateStorageCapacity, StorageFullError, safeGetItem, safeSetItem } from '@/lib/storage';
+import { estimateStorageUsage, StorageFullError, safeGetItem, safeSetItem } from '@/lib/storage';
 
 describe('Failure Recovery Tests', () => {
   beforeEach(() => {

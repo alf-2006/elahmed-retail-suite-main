@@ -153,7 +153,7 @@ export function syncRemoveItem(key: string): void {
 /**
  * Check if another tab recently modified data.
  */
-export function isStale(key: string, maxAgeMs = 5000): boolean {
+export function isStale(_key: string, maxAgeMs = 5000): boolean {
   try {
     const modifier = localStorage.getItem(LAST_MODIFIER_KEY);
     if (!modifier) return false;

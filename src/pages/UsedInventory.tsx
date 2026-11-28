@@ -1,6 +1,6 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Trash2, Pencil, X, Check, Archive, Search, ImagePlus, ImageOff, Smartphone, Laptop, Monitor, Layers, CheckCircle2, AlignLeft } from 'lucide-react';
+import { Plus, Trash2, Pencil, X, Archive, Search, ImagePlus, ImageOff, Smartphone, Laptop, Monitor, Layers, CheckCircle2, AlignLeft } from 'lucide-react';
 
 import { STORAGE_KEYS } from '@/config';
 import { UsedDevice, UsedDeviceType } from '@/domain/types';

@@ -25,7 +25,7 @@ export function sumSaleProfit(sales: Sale[]): number {
   return sales.reduce((acc, sale) => acc + (sale.grossProfit || 0), 0);
 }
 
-export function summarizeSales(sales: Sale[], injuredAmount: number = 0, damagedAmount: number = 0): SalesSummary {
+export function summarizeSales(sales: Sale[], _injuredAmount: number = 0, damagedAmount: number = 0): SalesSummary {
   const activeSales = filterActiveSales(sales);
   const totalRevenue = sumSaleRevenue(activeSales);
   const totalProfit = sumSaleProfit(activeSales);

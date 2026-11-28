@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import {
     Users, Plus, Pencil, Trash2, X, Save, DollarSign,
-    TrendingDown, Award, ChevronDown, ChevronUp, Download,
+    TrendingDown, ChevronDown, ChevronUp, Download,
 } from 'lucide-react';
 import { exportToExcel, EMPLOYEE_COLUMNS, prepareEmployeesForExport } from '@/services/excelService';
 import {
@@ -112,13 +112,12 @@ function SalaryModal({ emp, onClose, onDone }: { emp: Employee; onClose: () => v
     const [bonus, setBonus] = useState('0');
     const [deduction, setDeduction] = useState('0');
     const [advDeducted, setAdvDeducted] = useState(pendingAdv.toString());
-    const [notes, setNotes] = useState('');
 
     const net = Math.max(0, emp.baseSalary + (parseFloat(bonus) || 0) - (parseFloat(deduction) || 0) - (parseFloat(advDeducted) || 0));
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        paySalary({ employee: emp, month, bonus: parseFloat(bonus) || 0, deduction: parseFloat(deduction) || 0, advanceDeducted: parseFloat(advDeducted) || 0, notes });
+        paySalary({ employee: emp, month, bonus: parseFloat(bonus) || 0, deduction: parseFloat(deduction) || 0, advanceDeducted: parseFloat(advDeducted) || 0, notes: '' });
         onDone();
         onClose();
     };

@@ -55,7 +55,7 @@ const IMPORTANT_KEYS: (keyof typeof STORAGE_KEYS)[] = [
   'MOBILES', 'COMPUTERS', 'DEVICES', 'CARS',
   'WALLETS', 'CUSTOMERS', 'SUPPLIERS',
   'EXPENSES', 'INSTALLMENTS',
-  'MAINTAINANCE', 'REPAIRS',
+  'MAINTENANCE', 'REPAIRS',
 ];
 
 // Settings/lookup data
@@ -65,37 +65,6 @@ const SETTINGS_KEYS: (keyof typeof STORAGE_KEYS)[] = [
 ];
 
 // ─── Compression (Simple RLE-like) ─────────────────────────────────
-
-function compressString(str: string): string {
-  // Simple compression - replace repeated sequences
-  // For production, consider using pako or similar library
-  let result = '';
-  let i = 0;
-  
-  while (i < str.length) {
-    let count = 1;
-    while (i + count < str.length && str[i + count] === str[i]) {
-      count++;
-    }
-    
-    if (count > 3) {
-      result += `${count}x${str[i]}`;
-      i += count;
-    } else {
-      result += str[i].repeat(count);
-      i += count;
-    }
-  }
-  
-  return result;
-}
-
-function decompressString(str: string): string {
-  // Decompress - expand count sequences
-  return str.replace(/(\d+)x(.)/g, (_, count, char) => {
-    return char.repeat(parseInt(count, 10));
-  });
-}
 
 // ─── Checksum Generation ─────────────────────────────────────────
 

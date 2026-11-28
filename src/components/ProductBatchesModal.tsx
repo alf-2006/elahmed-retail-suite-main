@@ -1,7 +1,5 @@
-import React from 'react';
 import { X, Package, Calendar, DollarSign, Tag, TrendingUp, Info } from 'lucide-react';
 import { getAllBatchesForProduct } from '@/data/batchesData';
-import { ProductBatch } from '@/domain/types';
 
 interface ProductBatchesModalProps {
     productId: string;

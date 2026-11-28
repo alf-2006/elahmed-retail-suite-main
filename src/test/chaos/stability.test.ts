@@ -3,8 +3,8 @@
 // Tests that PROVE the system cannot be broken
 // ============================================================
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { toCents, fromCents, addMoney, subtractMoney, multiplyMoney, calcMarginPct } from '@/domain/calculations/money';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { addMoney, subtractMoney, multiplyMoney, calcMarginPct } from '@/domain/calculations/money';
 import { validateLineDiscount, validateInvoiceDiscount } from '@/domain/discount';
 import { calculateMarginPercent } from '@/domain/pricing';
 
@@ -108,15 +108,21 @@ describe('CHAOS: 100 Random Order Financial Calculations', () => {
             const expectedTotal = (price1Cents * qty1 + price2Cents * qty2 - discountCents) / 100;
             
             // PROOF: Results must match exactly (within 1 cent tolerance)
-            const diff = Math.abs(total - expectedTotal);
-            if (diff > 0.01) {
-                failures.push({
-                    caseNum: i,
-                    expected: expectedTotal,
-                    actual: total,
-                    diff: diff
-                });
-            }
+            const check = (expected: number, actual: number) => {
+                const diff = Math.abs(actual - expected);
+                if (diff > 0.01) {
+                    failures.push({
+                        caseNum: i,
+                        expected: expected,
+                        actual: actual,
+                        diff: diff
+                    });
+                }
+            };
+            check(expectedLine1, line1);
+            check(expectedLine2, line2);
+            check(expectedSubtotal, subtotal);
+            check(expectedTotal, total);
         }
         
         if (failures.length > 0) {

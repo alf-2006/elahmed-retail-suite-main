@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 // ============================================================
 // Test Setup and Utilities
 // ============================================================
@@ -43,7 +44,6 @@ export function generateTestToken(payload: {
     role: string;
     permissions?: string[];
 }): string {
-    const jwt = require('jsonwebtoken');
     return jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn: '1h' });
 }
 
