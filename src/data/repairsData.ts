@@ -223,8 +223,12 @@ function syncRepairRevenue(ticket: RepairTicket | null): void {
 
     const amount = getRepairRevenueAmount(ticket);
     const revenueId = getRepairRevenueId(ticket.id);
+    const bucket = getRepairStatusBucket(ticket.status);
+    const finished = bucket === 'done' || bucket === 'delivered';
 
-    if (amount <= 0) {
+    // الإيراد يُرحّل لصفحة "أرباح أخرى" بعد اكتمال الإصلاح/التسليم فقط،
+    // حتى لا تُحتسب تذكرة مفتوحة كربح قبل تنفيذها.
+    if (amount <= 0 || !finished) {
         deleteOtherRevenue(revenueId);
         return;
     }

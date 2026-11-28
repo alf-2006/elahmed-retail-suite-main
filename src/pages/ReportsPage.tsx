@@ -23,7 +23,7 @@ import { getContracts } from '@/data/installmentsData';
 import { getExpenses } from '@/data/expensesData';
 import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
-import { getOtherRevenues } from '@/data/otherRevenueData';
+import { getOtherRevenues, isRepairRevenueEntry } from '@/data/otherRevenueData';
 import { getWeightedAvgCost } from '@/data/batchesData';
 // #18 FIX: New module data for extra report tabs
 import { getSuppliers, getSupplierTransactions, getTotalOwedToSuppliers } from '@/data/suppliersData';
@@ -241,7 +241,8 @@ export default function ReportsPage() {
     const totalExpenses = useMemo(() => filteredExpenses.reduce((s, e) => s + e.amount, 0), [filteredExpenses]);
     const maintRevenue = useMemo(() => filteredMaint.reduce((s, m) => s + m.totalSale, 0), [filteredMaint]);
     const maintProfit = useMemo(() => filteredMaint.reduce((s, m) => s + m.netProfit, 0), [filteredMaint]);
-    const totalOtherRev = useMemo(() => otherRevenues.filter(o => inRange(o.date, from, to)).reduce((s, o) => s + o.amount, 0), [otherRevenues, from, to]);
+    // إيرادات الصيانة تُحتسب من التذاكر مباشرة، فلا تُضاف مرة أخرى من هنا
+    const totalOtherRev = useMemo(() => otherRevenues.filter(o => !isRepairRevenueEntry(o) && inRange(o.date, from, to)).reduce((s, o) => s + o.amount, 0), [otherRevenues, from, to]);
     const totalDamaged = useMemo(() => damagedItems.filter(d => inRange(d.date, from, to)).reduce((s, d) => s + d.totalLoss, 0), [damagedItems, from, to]);
     const netProfit = salesSummary.totalProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
     const profitMargin = salesSummary.profitMarginPercent;

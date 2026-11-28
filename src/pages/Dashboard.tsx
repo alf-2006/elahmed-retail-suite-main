@@ -20,7 +20,7 @@ import { downloadManualBackup } from '@/data/backupData';
 import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
 import { getWeightedAvgCost } from '@/data/batchesData';
-import { getOtherRevenues } from '@/data/otherRevenueData';
+import { getOtherRevenues, isRepairRevenueEntry } from '@/data/otherRevenueData';
 // #17 FIX: New module imports for Dashboard stats
 import { getTotalBalance } from '@/data/walletsData';
 import { getTotalOwedToSuppliers } from '@/data/suppliersData';
@@ -135,7 +135,8 @@ export default function Dashboard() {
   const currentMaint = useMemo(() => lrd ? maintenance.filter(m => (m.createdAt || m.date || '') >= lrd) : maintenance, [maintenance, lrd]);
   const currentContracts = useMemo(() => lrd ? contracts.filter(c => (c.createdAt || '') >= lrd) : contracts, [contracts, lrd]);
   const currentDamaged = useMemo(() => lrd ? damagedItems.filter(d => (d.date || '') >= lrd) : damagedItems, [damagedItems, lrd]);
-  const currentOtherRev = useMemo(() => lrd ? otherRevenues.filter(o => (o.date || '') >= lrd) : otherRevenues, [otherRevenues, lrd]);
+  // إيرادات الصيانة تُحتسب في بطاقة "أرباح الصيانة" من التذاكر، فلا تُضاف مرة أخرى هنا
+  const currentOtherRev = useMemo(() => otherRevenues.filter(o => !isRepairRevenueEntry(o) && (!lrd || (o.date || '') >= lrd)), [otherRevenues, lrd]);
 
   // ── Financial KPIs ────────────────────────────────────────
   const validSales = useMemo(() => filterActiveSales(sales), [sales]);
