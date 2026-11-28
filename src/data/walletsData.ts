@@ -461,14 +461,32 @@ export async function withdraw(
   await addTransaction({ walletId, type: 'withdrawal', subType, amount, reason, reference });
 }
 
-export async function transfer(fromId: string, toId: string, amount: number, reason: string): Promise<void> {
+export interface TransferOptions {
+  /** Transfer fee charged on top of the moved amount (e.g. Vodafone Cash fee). */
+  commission?: number;
+  /** Name of the transfer provider, stored on the movement for reporting. */
+  providerName?: string;
+}
+
+export async function transfer(fromId: string, toId: string, amount: number, reason: string, options: TransferOptions = {}): Promise<void> {
   const wallets = await getWallets();
   const fromWallet = wallets.find((wallet) => wallet.id === fromId);
   const toWallet = wallets.find((wallet) => wallet.id === toId);
 
   if (!fromWallet || !toWallet) return;
-  if (amount > fromWallet.balance) {
-    throw new Error('رصيد المحفظة المحول منها غير كافٍ');
+  if (fromId === toId) {
+    throw new Error('لا يمكن التحويل إلى نفس المحفظة');
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error('المبلغ يجب أن يكون أكبر من صفر');
+  }
+  const commission = Number.isFinite(options.commission) && (options.commission ?? 0) > 0
+    ? Math.round((options.commission as number) * 100) / 100
+    : 0;
+  if (amount + commission > fromWallet.balance) {
+    throw new Error(commission > 0
+      ? `رصيد المحفظة المحول منها غير كافٍ (المطلوب ${amount + commission} شامل عمولة ${commission})`
+      : 'رصيد المحفظة المحول منها غير كافٍ');
   }
 
   await addTransaction({
@@ -477,6 +495,8 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
     subType: 'transfer',
     amount,
     reason: `${reason} (تحويل إلى ${toWallet.name})`,
+    relatedWalletId: toId,
+    relatedWalletName: toWallet.name,
   });
 
   await addTransaction({
@@ -485,7 +505,21 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
     subType: 'transfer',
     amount,
     reason: `${reason} (تحويل من ${fromWallet.name})`,
+    relatedWalletId: fromId,
+    relatedWalletName: fromWallet.name,
   });
+
+  if (commission > 0) {
+    await addTransaction({
+      walletId: fromId,
+      type: 'withdrawal',
+      subType: 'transfer_commission',
+      amount: commission,
+      reason: `عمولة تحويل${options.providerName ? ` ${options.providerName}` : ''} (${reason})`,
+      relatedWalletId: toId,
+      relatedWalletName: toWallet.name,
+    });
+  }
 }
 
 /**

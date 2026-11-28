@@ -11,6 +11,8 @@ import {
 } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { getErrorMessage } from '@/lib/errors';
+import { loadTransferSettings } from '@/data/transferSettingsData';
+import { computeTransferCommission } from '@/domain/transferCommission';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -42,7 +44,13 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
     const [amount, setAmount] = useState('');
     const [reason, setReason] = useState('');
     const [toWalletId, setToWalletId] = useState(wallets.find(w => w.id !== wallet.id)?.id ?? '');
+    const [providers] = useState(() => loadTransferSettings());
+    const [providerId, setProviderId] = useState('');
     const [error, setError] = useState('');
+    const provider = providers.providers.find(p => p.id === providerId && p.enabled);
+    const commission = type === 'transfer' && provider
+        ? computeTransferCommission(parseFloat(amount) || 0, providers.method, provider.commission)
+        : 0;
     const [loading, setLoading] = useState(false);
 
     const labels: Record<OpType, string> = { deposit: 'إيداع في', withdrawal: 'سحب من', transfer: 'تحويل من' };
@@ -52,12 +60,20 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
         const amt = parseFloat(amount);
         if (!amt || amt <= 0) { setError('أدخل مبلغاً صحيحاً'); return; }
         if (!reason.trim()) { setError('أدخل سبب العملية'); return; }
-        if ((type === 'withdrawal' || type === 'transfer') && amt > wallet.balance) { setError('الرصيد غير كافٍ'); return; }
-        if (type === 'transfer') { if (!toWalletId) { setError('اختر محفظة الوجهة'); return; } }
+        if ((type === 'withdrawal' || type === 'transfer') && amt + commission > wallet.balance) {
+            setError(commission > 0
+                ? `الرصيد غير كافٍ (المطلوب ${amt + commission} شامل عمولة ${commission})`
+                : 'الرصيد غير كافٍ');
+            return;
+        }
+        if (type === 'transfer') {
+            if (!toWalletId) { setError('اختر محفظة الوجهة'); return; }
+            if (toWalletId === wallet.id) { setError('لا يمكن التحويل إلى نفس المحفظة'); return; }
+        }
 
         setLoading(true);
         try {
-            if (type === 'transfer') await transfer(wallet.id, toWalletId, amt, reason);
+            if (type === 'transfer') await transfer(wallet.id, toWalletId, amt, reason, { commission, providerName: provider?.name });
             else if (type === 'deposit') await deposit(wallet.id, amt, reason);
             else await withdraw(wallet.id, amt, reason);
             onDone();
@@ -90,6 +106,23 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
                                 className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                                 {wallets.filter(w => w.id !== wallet.id).map(w => <option key={w.id} value={w.id}>{w.icon} {w.name}</option>)}
                             </select>
+                        </div>
+                    )}
+                    {type === 'transfer' && (
+                        <div>
+                            <label className="block text-xs font-bold text-muted-foreground mb-1.5">نوع التحويل (العمولة)</label>
+                            <select value={providerId} onChange={e => setProviderId(e.target.value)}
+                                className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                                <option value="">بدون عمولة</option>
+                                {providers.providers.filter(p => p.enabled).map(p => (
+                                    <option key={p.id} value={p.id}>{p.name} — عمولة {p.commission}{providers.method === 'percentage' ? '%' : providers.method === 'per1000' ? ' لكل 1000' : ' ج.م'}</option>
+                                ))}
+                            </select>
+                            {commission > 0 && (
+                                <p className="mt-2 text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                                    العمولة: {commission.toLocaleString('ar-EG')} ج.م — إجمالي الخصم من {wallet.name}: {(parseFloat(amount) || 0) + commission} ج.م
+                                </p>
+                            )}
                         </div>
                     )}
                     <div>
