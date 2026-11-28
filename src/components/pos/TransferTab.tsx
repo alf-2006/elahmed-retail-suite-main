@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { CreditCard, CheckCircle, Wallet, ChevronRight, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
-import { getWallets, deposit, type Wallet as WalletType } from '@/data/walletsData';
+import { getWallets, deposit, withdraw, type Wallet as WalletType } from '@/data/walletsData';
 import { cn } from '@/lib/utils';
 import { STORAGE_KEYS } from '@/config';
 import { getErrorMessage } from '@/lib/errors';
@@ -79,8 +79,25 @@ export default function TransferTab() {
         if (!walletId) { toast({ title: '⚠️ اختر المحفظة', variant: 'destructive' }); return; }
 
         try {
+            const customerLabel = customer || 'عميل';
+            // حركة مبلغ التحويل نفسه: من/إلى الخزنة النقدية مقابل محفظة الشبكة
+            if (actionMode !== 'deferred') {
+                const cashWallet = wallets.find(w => w.isDefault) ?? wallets.find(w => w.name.includes('الصندوق'));
+                if (!cashWallet) {
+                    throw new Error('لا توجد خزنة نقدية معرفة لتسجيل حركة التحويل');
+                }
+                if (actionMode === 'deposit') {
+                    // إيداع: العميل يدفع كاش ونرسل المبلغ من محفظتنا
+                    await withdraw(walletId, amt, `تحويل ${type} صادر — ${customerLabel}`, undefined, 'transfer_out');
+                    await deposit(cashWallet.id, amt, `كاش مستلم من تحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
+                } else {
+                    // سحب: العميل يحول إلى محفظتنا ونسلمه الكاش من الخزنة
+                    await deposit(walletId, amt, `تحويل ${type} وارد — ${customerLabel}`, undefined, 'transfer_in');
+                    await withdraw(cashWallet.id, amt, `كاش مدفوع لتحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
+                }
+            }
             if (com > 0) {
-                await deposit(walletId, com, `عمولة تحويل ${type} — ${customer || 'عميل'}`, undefined, 'transfer_commission');
+                await deposit(walletId, com, `عمولة تحويل ${type} — ${customerLabel}`, undefined, 'transfer_commission');
             }
 
         const newTransfer: PosTransfer = {
