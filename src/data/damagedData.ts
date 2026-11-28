@@ -16,16 +16,20 @@ interface DamagedRow {
   productId?: string | null;
   quantity?: number | null;
   costPrice?: number | null;
+  totalLoss?: number | null;
   estimatedLoss?: number | null;
   reason?: string | null;
+  category?: string | null;
   inventoryType?: string | null;
+  addedBy?: string | null;
   reportedBy?: string | null;
   createdAt?: string | null;
 }
 
 function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
   const quantity = Math.max(1, Number(row.quantity ?? 1));
-  const totalLoss = Number(row.estimatedLoss ?? 0);
+  // Prefer current field names; fall back to legacy DB column names.
+  const totalLoss = Number(row.totalLoss ?? row.estimatedLoss ?? 0);
   const costPrice = Number(row.costPrice ?? (quantity > 0 ? totalLoss / quantity : 0));
 
   return {
@@ -37,8 +41,8 @@ function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
     costPrice,
     totalLoss,
     reason: String(row.reason ?? ''),
-    category: (row.inventoryType ?? 'other') as DamagedItem['category'],
-    addedBy: row.reportedBy ? String(row.reportedBy) : '',
+    category: (row.category ?? row.inventoryType ?? 'other') as DamagedItem['category'],
+    addedBy: row.addedBy ? String(row.addedBy) : (row.reportedBy ? String(row.reportedBy) : ''),
     createdAt: String(row.createdAt ?? new Date().toISOString()),
   };
 }
@@ -51,9 +55,12 @@ function toDamagedRow(item: DamagedItem): DamagedRow {
     productId: item.productId ?? null,
     quantity: item.quantity,
     costPrice: item.costPrice,
+    totalLoss: item.totalLoss,
     estimatedLoss: item.totalLoss,
     reason: item.reason,
+    category: item.category,
     inventoryType: item.category,
+    addedBy: item.addedBy || null,
     reportedBy: item.addedBy || null,
     createdAt: item.createdAt,
   };
@@ -131,9 +138,12 @@ export function updateDamagedItem(id: string, updates: Partial<DamagedItem>): vo
       productId: updates.productId ?? null,
       quantity: updates.quantity,
       costPrice: updates.costPrice,
+      totalLoss: updates.totalLoss,
       estimatedLoss: updates.totalLoss,
       reason: updates.reason,
+      category: updates.category,
       inventoryType: updates.category,
+      addedBy: updates.addedBy ?? null,
       reportedBy: updates.addedBy ?? null,
     });
     emitDataChange(KEY);

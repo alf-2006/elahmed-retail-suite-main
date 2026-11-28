@@ -53,7 +53,12 @@ interface SafeTransactionRow {
   subType?: string | null;
   amount?: number | null;
   description?: string | null;
+  reason?: string | null;
   relatedId?: string | null;
+  reference?: string | null;
+  date?: string | null;
+  relatedWalletId?: string | null;
+  relatedWalletName?: string | null;
   createdAt?: string | null;
 }
 
@@ -101,9 +106,12 @@ function normalizeTransaction(row: Partial<SafeTransactionRow>): WalletTransacti
     type: (row.type ?? 'deposit') as TransactionType,
     subType: row.subType ? String(row.subType) : undefined,
     amount: toNumber(row.amount),
-    reason: String(row.description ?? ''),
-    date: String(row.createdAt ?? new Date().toISOString()),
-    reference: row.relatedId ? String(row.relatedId) : undefined,
+    // Local rows already use the domain field names; DB rows use column names.
+    reason: String(row.reason ?? row.description ?? ''),
+    date: String(row.date ?? row.createdAt ?? new Date().toISOString()),
+    reference: row.reference ? String(row.reference) : (row.relatedId ? String(row.relatedId) : undefined),
+    relatedWalletId: row.relatedWalletId ? String(row.relatedWalletId) : undefined,
+    relatedWalletName: row.relatedWalletName ? String(row.relatedWalletName) : undefined,
   };
 }
 

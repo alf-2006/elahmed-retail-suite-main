@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { addDamagedItem, getDamagedItems } from '@/data/damagedData';
+import { addEmployee, getEmployees } from '@/data/employeesData';
+import { addOtherRevenue, getOtherRevenues } from '@/data/otherRevenueData';
+import { addExpense, getExpenses } from '@/data/expensesData';
+import { addReminder, getReminders } from '@/data/remindersData';
+import { addWallet, deposit, getTransactions, recordSalePayment, reverseSalePayment } from '@/data/walletsData';
+
+// Regression coverage: local (localStorage) rows must survive a save -> load round trip
+// with the same domain field names (totalLoss, category, reminderDate, baseSalary,
+// reason, reference ...). Previously the normalizers only read legacy DB column
+// names, which silently dropped these fields.
+
+describe('local persistence round trip keeps domain fields', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('keeps damaged item loss, category and reporter', () => {
+    addDamagedItem({
+      date: '2026-11-28',
+      productName: 'iPhone 15 Pro Max',
+      quantity: 1,
+      costPrice: 35000,
+      totalLoss: 35000,
+      reason: 'كسر شاشة',
+      category: 'mobile',
+      addedBy: 'admin',
+    });
+
+    const [item] = getDamagedItems();
+    expect(item.totalLoss).toBe(35000);
+    expect(item.category).toBe('mobile');
+    expect(item.addedBy).toBe('admin');
+  });
+
+  it('keeps the reminder date the user picked', () => {
+    addReminder({
+      title: 'اتصال بالمورد',
+      reminderDate: '2026-12-15',
+      category: 'supplier',
+      priority: 'high',
+      status: 'pending',
+    });
+
+    const [reminder] = getReminders();
+    expect(reminder.reminderDate).toBe('2026-12-15');
+  });
+
+  it('keeps employee position, salary and active flag', () => {
+    addEmployee({
+      name: 'محمد كاشير',
+      phone: '01000000000',
+      position: 'كاشير',
+      baseSalary: 6000,
+      hireDate: '2026-11-28',
+      isActive: true,
+    });
+
+    const [employee] = getEmployees();
+    expect(employee.position).toBe('كاشير');
+    expect(employee.baseSalary).toBe(6000);
+    expect(employee.isActive).toBe(true);
+  });
+
+  it('keeps other revenue category', () => {
+    addOtherRevenue({
+      date: '2026-11-28',
+      description: 'بيع كرتونة كفرات',
+      amount: 500,
+      category: 'بيع قطع غيار',
+      addedBy: 'admin',
+    });
+
+    const [entry] = getOtherRevenues();
+    expect(entry.category).toBe('بيع قطع غيار');
+  });
+
+  it('keeps expense addedBy', () => {
+    addExpense({
+      date: '2026-11-28',
+      description: 'فاتورة كهرباء',
+      amount: 300,
+      category: 'utilities',
+      addedBy: 'admin',
+    });
+
+    const [expense] = getExpenses();
+    expect(expense.addedBy).toBe('admin');
+  });
+
+  it('keeps wallet transaction reason and reference', async () => {
+    const wallet = await addWallet({ name: 'خزنة اختبار', balance: 0, icon: '💵', color: 'green', isDefault: true });
+    await deposit(wallet.id, 1000, 'إيداع تجريبي', 'ref-1', 'manual');
+
+    const [txn] = await getTransactions();
+    expect(txn.reason).toBe('إيداع تجريبي');
+    expect(txn.reference).toBe('ref-1');
+    expect(txn.subType).toBe('manual');
+  });
+
+  it('reverses a sale payment on void after a reload', async () => {
+    await addWallet({ name: 'خزنة البيع', balance: 0, icon: '💵', color: 'green', isDefault: true });
+    const sale = { id: 'sale-1', invoiceNumber: 'INV-1', paymentMethod: 'cash' as const, total: 5000, voidedAt: null };
+
+    await recordSalePayment(sale);
+    // Simulate a page reload: transactions are read back through the normalizer.
+    expect((await getTransactions()).length).toBe(1);
+
+    await reverseSalePayment({ id: sale.id, invoiceNumber: sale.invoiceNumber, total: sale.total });
+
+    const transactions = await getTransactions();
+    expect(transactions).toHaveLength(2);
+    expect(transactions[1]).toMatchObject({
+      walletId: transactions[0].walletId,
+      type: 'withdrawal',
+      subType: 'sale_void',
+      amount: 5000,
+      reference: 'sale-1',
+    });
+  });
+});

@@ -30,6 +30,7 @@ interface ReminderRow {
   id: string;
   title: string;
   description?: string | null;
+  reminderDate?: string | null;
   dueDate?: string | null;
   reminderTime?: string | null;
   priority?: string | null;
@@ -77,7 +78,8 @@ function normalizeReminder(row: Partial<ReminderRow>): Reminder {
     id: String(row.id ?? crypto.randomUUID()),
     title: String(row.title ?? ''),
     description: row.description ? String(row.description) : undefined,
-    reminderDate: String(row.dueDate ?? new Date().toISOString().slice(0, 10)),
+    // Prefer current field name; fall back to legacy DB column name.
+    reminderDate: String(row.reminderDate ?? row.dueDate ?? new Date().toISOString().slice(0, 10)),
     reminderTime: row.reminderTime ? String(row.reminderTime) : undefined,
     category: normalizeCategory(row.category),
     priority: normalizePriority(row.priority),
@@ -94,6 +96,7 @@ function toReminderRow(reminder: Reminder): ReminderRow {
     id: reminder.id,
     title: reminder.title,
     description: reminder.description ?? null,
+    reminderDate: reminder.reminderDate,
     dueDate: reminder.reminderDate,
     reminderTime: reminder.reminderTime ?? null,
     priority: reminder.priority,
