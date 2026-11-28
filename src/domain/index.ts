@@ -21,7 +21,7 @@ export { validateLineDiscount, validateInvoiceDiscount, getDiscountLimits, detec
 export { validateStock, calculateNewQuantity, createStockMovement, applyStockMovement, isLowStock, predictDepletionDays, StockError } from './stock';
 
 // Batch FIFO domain
-export { calculateFIFOSale, commitFIFOSaleFromBatches, bulkCommitFIFOSales, getActiveSalePrice, getOldestCostPrice, getAvailableBatchesCount, BatchError } from './batchLogic';
+export { BatchError, planFifoSale, applyFifoCommit, activeSalePrice, oldestCostPrice, availableBatchesCount } from './calculations/fifo';
 
 // Returns domain
 export { processReturn, ReturnError, calculateAlreadyReturnedQty } from './returns';
@@ -32,3 +32,6 @@ export { createAuditEntry } from './audit';
 
 // Product domain — calcProductMarginPct avoids clash with money.ts calcMarginPct
 export { validatePricing, calcMarginPct as calcProductMarginPct, filterProducts, findByBarcode, generateBarcode, ProductError } from './product';
+
+// Pure financial calculations and sales analytics
+export * from './calculations';

@@ -676,3 +676,26 @@ export interface OtherRevenue {
 }
 
 
+
+// ─── Sub-inventory item (accessories / spare parts / oils) ───
+export interface SubItem {
+    id: string;
+    name: string;
+    brand?: string;
+    category?: string;
+    model?: string;
+    quantity: number;
+    costPrice: number;
+    salePrice: number;
+    profitMargin?: number;
+    minStock?: number;
+    barcode?: string;
+    supplier?: string;
+    source?: string;
+    condition?: 'new' | 'like_new' | 'used' | 'broken';
+    notes?: string;
+    image?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    [key: string]: any;
+}

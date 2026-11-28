@@ -26,6 +26,7 @@ beforeEach(() => {
   // Clear mock session storage
   Object.keys(mockSessionStorage).forEach(k => delete mockSessionStorage[k]);
   vi.stubGlobal('sessionStorage', sessionMock);
+  localStorage.clear();
 });
 
 // Test the cross-tab sync utility logic directly
@@ -52,10 +53,10 @@ describe('Multi-Tab Concurrency Tests', () => {
     const idA = TAB_ID;
     
     // Simulate tab B modifying data
-    mockSessionStorage['gx_last_modifier'] = JSON.stringify({
+    localStorage.setItem('gx_last_modifier', JSON.stringify({
       tabId: 'bbbb2222',
       timestamp: Date.now(),
-    });
+    }));
     
     // Check if another tab is active
     const active = isAnotherTabActive();
@@ -66,10 +67,10 @@ describe('Multi-Tab Concurrency Tests', () => {
   // TEST 3: Recent modification detection
   // ─────────────────────────────────────────
   it('should detect recently modified data', () => {
-    mockSessionStorage['gx_last_modifier'] = JSON.stringify({
+    localStorage.setItem('gx_last_modifier', JSON.stringify({
       tabId: 'other_tab',
       timestamp: Date.now() - 500, // 500ms ago
-    });
+    }));
     
     const active = isAnotherTabActive();
     expect(active).toBe(true);
@@ -79,10 +80,10 @@ describe('Multi-Tab Concurrency Tests', () => {
   // TEST 4: Stale modification detection
   // ─────────────────────────────────────────
   it('should detect stale (old) modifications', () => {
-    mockSessionStorage['gx_last_modifier'] = JSON.stringify({
+    localStorage.setItem('gx_last_modifier', JSON.stringify({
       tabId: 'other_tab',
       timestamp: Date.now() - 10000, // 10 seconds ago
-    });
+    }));
     
     const active = isAnotherTabActive();
     expect(active).toBe(false);
@@ -93,7 +94,7 @@ describe('Multi-Tab Concurrency Tests', () => {
   // ─────────────────────────────────────────
   it('should return last modifier info', () => {
     const modifierInfo = { tabId: 'tab12345', timestamp: Date.now() };
-    mockSessionStorage['gx_last_modifier'] = JSON.stringify(modifierInfo);
+    localStorage.setItem('gx_last_modifier', JSON.stringify(modifierInfo));
     
     const result = getLastModifier();
     expect(result).toEqual(modifierInfo);
@@ -112,10 +113,10 @@ describe('Multi-Tab Concurrency Tests', () => {
   // ─────────────────────────────────────────
   it('should not report self as another tab', () => {
     mockSessionStorage['gx_tab_id'] = TAB_ID;
-    mockSessionStorage['gx_last_modifier'] = JSON.stringify({
+    localStorage.setItem('gx_last_modifier', JSON.stringify({
       tabId: TAB_ID,
       timestamp: Date.now(),
-    });
+    }));
     
     const active = isAnotherTabActive();
     expect(active).toBe(false);

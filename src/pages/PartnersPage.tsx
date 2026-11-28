@@ -21,7 +21,18 @@ interface Partner {
 
 function getPartners(): Partner[] {
   try {
-    return JSON.parse(localStorage.getItem(PARTNERS_KEY) || '[]');
+    const stored = JSON.parse(localStorage.getItem(PARTNERS_KEY) || '[]');
+    if (!Array.isArray(stored)) return [];
+    // Legacy records may miss balance/type/phone — normalise so rendering never crashes.
+    return stored.map((p: Partial<Partner>) => ({
+      id: p.id ?? crypto.randomUUID(),
+      name: p.name ?? '',
+      phone: p.phone ?? '',
+      type: p.type ?? 'supplier',
+      balance: Number.isFinite(p.balance) ? (p.balance as number) : 0,
+      notes: p.notes ?? '',
+      createdAt: p.createdAt ?? new Date().toISOString(),
+    }));
   } catch { return []; }
 }
 
@@ -142,6 +153,7 @@ export default function PartnersPage() {
                 </div>
                 <button
                   onClick={() => deletePartner(partner.id, partner.name)}
+                  aria-label={`حذف الشريك ${partner.name}`}
                   className="opacity-0 group-hover:opacity-100 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
                 >
                   <Trash2 className="h-4 w-4" />

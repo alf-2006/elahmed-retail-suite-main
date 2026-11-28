@@ -4,28 +4,7 @@
 // ============================================================
 
 import { AuditAction, AuditEntry } from './types';
-import { STORAGE_KEYS } from '@/config';
-
-let machineId: string | null = null;
-
-function getMachineId(): string {
-  if (!machineId) {
-    try {
-      machineId = localStorage.getItem(STORAGE_KEYS.MACHINE_ID);
-    } catch {
-      machineId = null;
-    }
-    if (!machineId) {
-      machineId = crypto.randomUUID();
-      try {
-        localStorage.setItem(STORAGE_KEYS.MACHINE_ID, machineId);
-      } catch {
-        // استمرار بدون حفظ - لن نستخدم ID ثابتاً في كل مرة
-      }
-    }
-  }
-  return machineId;
-}
+import { currentMachineId } from './machineIdentity';
 
 /** Create an immutable audit log entry */
 export function createAuditEntry(
@@ -44,7 +23,7 @@ export function createAuditEntry(
     entityId,
     beforeState,
     afterState,
-    machineId: getMachineId(),
+    machineId: currentMachineId(),
     timestamp: new Date().toISOString(),
   };
 }
