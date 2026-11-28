@@ -33,6 +33,8 @@ import {
 } from '@/components/dashboard/DashboardWidgets';
 import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
+import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
@@ -146,16 +148,23 @@ export default function Dashboard() {
   // ── Financial KPIs ────────────────────────────────────────
   const validSales = useMemo(() => filterActiveSales(sales), [sales]);
   const salesSummary = useMemo(() => summarizeSales(validSales), [validSales]);
-  const totalRevenue = salesSummary.totalRevenue;
+  // المرتجعات بعد بداية الفترة تخصم من إيراد وربح المبيعات
+  const returnRecords = useRefreshableMemo(() => getReturnRecords(), refreshKey);
+  const returnsImpact = useMemo(() => {
+    const records = Array.isArray(returnRecords) ? returnRecords : [];
+    const periodReturns = lrd ? records.filter(r => (r.date || '') >= lrd) : records;
+    return summarizeReturns(periodReturns, allSales);
+  }, [allSales, lrd, returnRecords]);
+  const totalRevenue = salesSummary.totalRevenue - returnsImpact.refund;
   const totalExpenses = useMemo(() => currentExpenses.reduce((s, e) => s + e.amount, 0), [currentExpenses]);
   const totalDamaged = useMemo(() => currentDamaged.reduce((s, d) => s + d.totalLoss, 0), [currentDamaged]);
   const maintRevenue = useMemo(() => currentMaint.reduce((s, m) => s + m.totalSale, 0), [currentMaint]);
   const maintProfit = useMemo(() => currentMaint.reduce((s, m) => s + (isFinite(m.netProfit) ? m.netProfit : 0), 0), [currentMaint]);
   const totalOtherRev = useMemo(() => currentOtherRev.reduce((s, o) => s + o.amount, 0), [currentOtherRev]);
-  const netProfit = salesSummary.totalProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
+  const netProfit = salesSummary.totalProfit - returnsImpact.refundedProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
 
   // ── Averages & Ratios ─────────────────────────────────────
-  const totalProfit = salesSummary.totalProfit;
+  const totalProfit = salesSummary.totalProfit - returnsImpact.refundedProfit;
   const avgInvoice = salesSummary.avgInvoice;
   const profitMarginPct = salesSummary.profitMarginPercent;
   const returnRate = salesSummary.totalRevenue > 0 ? (totalDamaged / salesSummary.totalRevenue) * 100 : 0;
@@ -849,6 +858,9 @@ export default function Dashboard() {
             <div className="rounded-2xl border border-border/50 bg-card p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-1">
               {[
                 { label: 'أرباح المبيعات', value: totalProfit, positive: true },
+                ...(returnsImpact.refund > 0
+                  ? [{ label: 'مرتجعات مبيعات', value: -returnsImpact.refund, positive: false }]
+                  : []),
                 { label: 'أرباح الصيانة', value: maintProfit, positive: true },
                 { label: 'إيرادات أخرى', value: totalOtherRev, positive: true },
                 { label: 'المصروفات', value: -totalExpenses, positive: false },

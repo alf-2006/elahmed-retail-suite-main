@@ -171,11 +171,12 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
 
   const salesTotal = salesCash + salesCard + salesTransfer;
 
-  // Cash paid out during the shift (expenses, salaries, advances…) leaves the
-  // drawer, so the expected balance must subtract it; refunds of expenses add
-  // it back.
-  const cashExpenses = shiftCashExpenses(lastClosedAt);
-  const expectedCash = salesCash - cashExpenses;
+  // Cash that left the drawer (expenses, salaries, advances, supplier payments,
+  // sale refunds/voids) must be subtracted from the expected balance, and cash
+  // collected outside the POS (installments, repair deposits/payments, other
+  // revenue) must be added back.
+  const cash = shiftCashMovements(lastClosedAt);
+  const expectedCash = salesCash - cash.cashOut + cash.cashIn;
 
   return {
     shiftDate: today,
@@ -193,18 +194,46 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   };
 }
 
-/** صافي المصروفات النقدية التي خرجت من الدرج بعد آخر إقفال. */
-export function shiftCashExpenses(since: string): number {
+export interface ShiftCashMovements {
+  /** مصروفات ورواتب وسلف خرجت من الدرج. */
+  expenses: number;
+  /** مرتجعات وإلغاء فواتير نقدية. */
+  refunds: number;
+  /** سداد موردين نقدًا. */
+  supplierPayments: number;
+  /** إجمالي النقد الخارج من الدرج. */
+  cashOut: number;
+  /** تحصيلات نقدية خارج نقطة البيع (أقساط، عربون/متبقي صيانة، إيرادات أخرى، عكس مصروف). */
+  cashIn: number;
+}
+
+const CASH_OUT_SUBTYPES = new Set(['expense', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void']);
+const CASH_IN_SUBTYPES = new Set(['expense_reversal', 'installment_payment', 'repair_deposit', 'repair_payment', 'other_revenue']);
+
+/** حركات النقد الفعلية بعد آخر إقفال، مفصلة حسب النوع. */
+export function shiftCashMovements(since: string): ShiftCashMovements {
+  const result: ShiftCashMovements = { expenses: 0, refunds: 0, supplierPayments: 0, cashOut: 0, cashIn: 0 };
   const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
-  if (!Array.isArray(rows)) return 0;
-  const cashOutSubTypes = new Set(['expense', 'salary_payment', 'employee_advance']);
-  const cashBackSubTypes = new Set(['expense_reversal']);
-  return rows.reduce((total, row) => {
-    if (!row || typeof row !== 'object') return total;
-    if (String(row.date ?? '') < since) return total;
+  if (!Array.isArray(rows)) return result;
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue;
+    if (String(row.date ?? '') < since) continue;
     const amount = toNumber(row.amount);
-    if (cashOutSubTypes.has(String(row.subType ?? '')) && row.type === 'withdrawal') return total + amount;
-    if (cashBackSubTypes.has(String(row.subType ?? '')) && row.type === 'deposit') return total - amount;
-    return total;
-  }, 0);
+    const subType = String(row.subType ?? '');
+    if (row.type === 'withdrawal' && CASH_OUT_SUBTYPES.has(subType)) {
+      result.cashOut += amount;
+      if (subType === 'sale_refund' || subType === 'sale_void') result.refunds += amount;
+      else if (subType === 'purchase_payment') result.supplierPayments += amount;
+      else result.expenses += amount;
+    } else if (row.type === 'deposit' && CASH_IN_SUBTYPES.has(subType)) {
+      result.cashIn += amount;
+      if (subType === 'expense_reversal') result.expenses -= amount;
+    }
+  }
+  return result;
+}
+
+/** صافي المصروفات النقدية (مصروفات + رواتب + سلف - عكس مصروف) بعد آخر إقفال. */
+export function shiftCashExpenses(since: string): number {
+  return shiftCashMovements(since).expenses;
 }

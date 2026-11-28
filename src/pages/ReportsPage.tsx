@@ -15,6 +15,8 @@ import {
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
+import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { getReturnRecords } from '@/data/returnsData';
 import { getDevices } from '@/data/devicesData';
 import { getComputers } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
@@ -179,6 +181,7 @@ export default function ReportsPage() {
     const expenses = useRefreshableMemo(() => getExpenses(), refreshKey);
     const damagedItems = useRefreshableMemo(() => getDamagedItems(), refreshKey);
     const otherRevenues = useRefreshableMemo(() => getOtherRevenues(), refreshKey);
+    const returnRecords = useRefreshableMemo(() => getReturnRecords(), refreshKey);
     // #18 FIX: New module data
     const suppliers = useRefreshableMemo(() => getSuppliers(), refreshKey);
     const supplierTxns = useRefreshableMemo(() => getSupplierTransactions(), refreshKey);
@@ -238,17 +241,24 @@ export default function ReportsPage() {
     // ── Core KPIs ─────────────────────────────────────────────
     const activeSales = useMemo(() => filterActiveSales(sales), [sales]);
     const salesSummary = useMemo(() => summarizeSales(activeSales), [activeSales]);
+    // المرتجعات تخصم من الإيراد والربح (وإلا تبدو المبيعات أعلى من الحقيقة)
+    const filteredReturns = useMemo(
+        () => (Array.isArray(returnRecords) ? returnRecords : []).filter(r => inRange(r.date, from, to)),
+        [returnRecords, from, to],
+    );
+    const returnsImpact = useMemo(() => summarizeReturns(filteredReturns, allSales), [filteredReturns, allSales]);
     const totalExpenses = useMemo(() => filteredExpenses.reduce((s, e) => s + e.amount, 0), [filteredExpenses]);
     const maintRevenue = useMemo(() => filteredMaint.reduce((s, m) => s + m.totalSale, 0), [filteredMaint]);
     const maintProfit = useMemo(() => filteredMaint.reduce((s, m) => s + m.netProfit, 0), [filteredMaint]);
     // إيرادات الصيانة تُحتسب من التذاكر مباشرة، فلا تُضاف مرة أخرى من هنا
     const totalOtherRev = useMemo(() => otherRevenues.filter(o => !isRepairRevenueEntry(o) && inRange(o.date, from, to)).reduce((s, o) => s + o.amount, 0), [otherRevenues, from, to]);
     const totalDamaged = useMemo(() => damagedItems.filter(d => inRange(d.date, from, to)).reduce((s, d) => s + d.totalLoss, 0), [damagedItems, from, to]);
-    const netProfit = salesSummary.totalProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
-    const profitMargin = salesSummary.profitMarginPercent;
-    const avgInvoice = salesSummary.avgInvoice;
-    const totalRevenue = salesSummary.totalRevenue;
-    const totalProfit = salesSummary.totalProfit;
+    const grossProfit = salesSummary.totalProfit - returnsImpact.refundedProfit;
+    const netProfit = grossProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
+    const totalRevenue = salesSummary.totalRevenue - returnsImpact.refund;
+    const totalProfit = grossProfit;
+    const profitMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 1000) / 10 : 0;
+    const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
     const mobileInvValue = useMemo(() => mobiles.reduce((s, m) => s + (getWeightedAvgCost(m.id) || m.newCostPrice) * (m.quantity || 1), 0), [mobiles]);
@@ -335,6 +345,25 @@ export default function ReportsPage() {
     const totalSalary = useMemo(() => employees.reduce((sum, employee) => sum + (employee.baseSalary || 0), 0), [employees]);
 
     // ── Daily Sales for chart ─────────────────────────────────
+    // المرتجعات مجمّعة باليوم/الشهر لخصمها من المخططات
+    const returnsByDay = useMemo(() => {
+        const map = new Map<string, number>();
+        filteredReturns.forEach((r) => {
+            const key = String(r.date ?? '').slice(0, 10);
+            if (!key) return;
+            map.set(key, (map.get(key) ?? 0) + (Number(r.totalRefund) || 0));
+        });
+        return map;
+    }, [filteredReturns]);
+    const returnsByMonth = useMemo(() => {
+        const map = new Map<string, number>();
+        (Array.isArray(returnRecords) ? returnRecords : []).forEach((r) => {
+            const key = String(r.date ?? '').slice(0, 7);
+            if (!key) return;
+            map.set(key, (map.get(key) ?? 0) + (Number(r.totalRefund) || 0));
+        });
+        return map;
+    }, [returnRecords]);
     const dailyData = useMemo(() => {
         const days = dateRange === 'today' ? 1 : dateRange === 'week' ? 7 : dateRange === 'month' ? 30 : 90;
         return Array.from({ length: Math.min(days, 30) }, (_, i) => {
@@ -344,12 +373,12 @@ export default function ReportsPage() {
             const dayMaint = maintenanceByDay.get(ds) ?? [];
             return {
                 date: `${d.getDate()}/${d.getMonth() + 1}`,
-                مبيعات: daySales.reduce((s, x) => s + x.total, 0),
-                ربح: daySales.reduce((s, x) => s + (x.grossProfit ?? 0), 0),
+                مبيعات: Math.max(0, daySales.reduce((s, x) => s + x.total, 0) - (returnsByDay.get(ds) ?? 0)),
+                ربح: Math.max(0, daySales.reduce((s, x) => s + (x.grossProfit ?? 0), 0)),
                 صيانة: dayMaint.reduce((s, m) => s + m.totalSale, 0),
             };
         });
-    }, [dateRange, maintenanceByDay, salesByDay]);
+    }, [dateRange, maintenanceByDay, salesByDay, returnsByDay]);
 
     // ── Monthly for 12-month chart ────────────────────────────
     const monthlyData = useMemo(() => Array.from({ length: 12 }, (_, i) => {
@@ -361,12 +390,12 @@ export default function ReportsPage() {
         const mExp = expensesByMonth.get(prefix) ?? [];
         return {
             شهر: MONTHS_AR[d.getMonth()],
-            مبيعات: mSales.reduce((s, x) => s + x.total, 0),
+            مبيعات: Math.max(0, mSales.reduce((s, x) => s + x.total, 0) - (returnsByMonth.get(prefix) ?? 0)),
             ربح: mSales.reduce((s, x) => s + (x.grossProfit ?? 0), 0),
             صيانة: mMaint.reduce((s, m) => s + m.totalSale, 0),
             مصروفات: mExp.reduce((s, e) => s + e.amount, 0),
         };
-    }), [expensesByMonth, maintenanceByMonth, salesByMonth]);
+    }), [expensesByMonth, maintenanceByMonth, salesByMonth, returnsByMonth]);
 
     // ── Revenue distribution pie ──────────────────────────────
     const revenuePie = useMemo(() => {
@@ -749,6 +778,9 @@ export default function ReportsPage() {
                         <div className="space-y-3">
                             {[
                                 { label: '+ أرباح المبيعات', value: totalProfit, positive: true },
+                                ...(returnsImpact.refund > 0
+                                    ? [{ label: '─ مرتجعات مبيعات', value: -returnsImpact.refund, positive: false }]
+                                    : []),
                                 { label: '+ أرباح الصيانة', value: maintProfit, positive: true },
                                 { label: '+ إيرادات أخرى', value: totalOtherRev, positive: true },
                                 { label: '─ المصروفات', value: totalExpenses, positive: false },
