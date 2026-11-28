@@ -36,7 +36,7 @@ import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
 import { normalizeRepairStatus } from '@/data/repairsData';
 import { getErrorMessage } from '@/lib/errors';
-import { recordDefaultWalletMovement } from '@/data/walletsData';
+import { recordDefaultWalletMovement, reverseRepairTicketPayments, syncRepairTicketPayment } from '@/data/walletsData';
 
 const statusLabels: Record<string, string> = {
     received: 'استلام',
@@ -300,18 +300,19 @@ export default function Maintenance() {
                 const saved = await updateRepairTicket(editId, submitData);
                 const wasFinished = normalizeRepairStatus(previous?.status) === 'delivered';
                 const isFinished = normalizeRepairStatus(saved?.status) === 'delivered';
-                if (!wasFinished && isFinished) {
+                if (isFinished) {
+                    // عند التسليم أو تعديل سعر تذكرة مسلَّمة: نزامن الخزنة مع السعر النهائي
+                    // حتى لا يزيد/يقل سعر الصيانة بدون أثر نقدي.
                     const price = Math.max(0, Number(saved.final_cost ?? 0) || Number(saved.package_price ?? saved.expected_cost ?? 0));
-                    const remaining = Math.max(0, price - Math.max(deposit, Number(previous?.deposit_amount ?? 0)));
-                    if (remaining > 0) {
-                        await recordDefaultWalletMovement(
-                            'deposit',
-                            remaining,
-                            `تحصيل صيانة ${saved.ticket_no} — ${saved.customer_name}`,
-                            saved.id,
-                            'repair_payment',
-                        ).catch((err) => console.error('Failed to post repair payment to wallet', err));
-                    }
+                    await syncRepairTicketPayment(
+                        { id: saved.id, ticketNumber: saved.ticket_no, customerName: saved.customer_name },
+                        price,
+                    ).catch((err) => console.error('Failed to sync repair payment to wallet', err));
+                } else if (wasFinished) {
+                    toast({
+                        title: 'تنبيه',
+                        description: 'تم إرجاع التذكرة لحالة غير مسلَّمة — راجع فلوس الصيانة المسجلة على الخزنة يدويًا.',
+                    });
                 }
                 toast({ title: 'تم التحديث', description: 'تم حفظ تعديلات أمر الصيانة' });
             } else {
@@ -413,7 +414,16 @@ export default function Maintenance() {
         if (!deleteTarget) return;
         try {
             await deleteRepairTicket(deleteTarget.id);
-            toast({ title: 'تم الحذف', description: deleteTarget.customer_name });
+            const reversed = await reverseRepairTicketPayments(deleteTarget.id, deleteTarget.ticket_no).catch((err) => {
+                console.error('Failed to reverse repair ticket payments', err);
+                return 0;
+            });
+            toast({
+                title: 'تم الحذف',
+                description: reversed > 0
+                    ? `${deleteTarget.customer_name} — تم عكس ${reversed.toLocaleString()} ج.م من الخزنة`
+                    : deleteTarget.customer_name,
+            });
             setDeleteTarget(null);
             await refresh();
         } catch (error) {

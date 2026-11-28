@@ -414,6 +414,76 @@ export async function recordSaleRefund(
   );
 }
 
+const REPAIR_PAYMENT_SUBTYPES = new Set(['repair_deposit', 'repair_payment']);
+const REPAIR_ADJUSTMENT_SUBTYPE = 'repair_adjustment';
+const REPAIR_DELETED_SUBTYPE = 'repair_ticket_deleted';
+
+function repairNetPosted(
+  transactions: WalletTransaction[],
+  ticketId: string,
+): number {
+  let net = 0;
+  for (const transaction of transactions) {
+    if (transaction.reference !== ticketId) continue;
+    if (transaction.type === 'deposit' && REPAIR_PAYMENT_SUBTYPES.has(transaction.subType ?? '')) net += transaction.amount;
+    if (transaction.type === 'withdrawal' && (transaction.subType === REPAIR_ADJUSTMENT_SUBTYPE || transaction.subType === REPAIR_DELETED_SUBTYPE)) net -= transaction.amount;
+  }
+  return Math.round(net * 100) / 100;
+}
+
+/**
+ * يزامن فلوس تذكرة الصيانة على الخزنة مع السعر النهائي.
+ * يستخدم عند تسليم التذكرة (يدفع المتبقي) وعند تعديل سعر تذكرة مسلَّمة
+ * (يحصّل الفرق أو يرد الزيادة)، حتى لا يختلف سعر الفاتورة عن النقدية الفعلية.
+ */
+export async function syncRepairTicketPayment(
+  ticket: { id: string; ticketNumber: string; customerName: string },
+  targetAmount: number,
+): Promise<number> {
+  const wallet = await getDefaultWallet();
+  if (!wallet) return 0;
+  const existing = await getTransactions(wallet.id);
+  const target = Math.max(0, Math.round(Number(targetAmount) * 100) / 100);
+  const delta = Math.round((target - repairNetPosted(existing, ticket.id)) * 100) / 100;
+  if (delta > 0) {
+    await addTransaction({
+      walletId: wallet.id,
+      type: 'deposit',
+      subType: 'repair_payment',
+      amount: delta,
+      reason: `تحصيل صيانة ${ticket.ticketNumber} — ${ticket.customerName}`,
+      reference: ticket.id,
+    });
+  } else if (delta < 0) {
+    await addTransaction({
+      walletId: wallet.id,
+      type: 'withdrawal',
+      subType: REPAIR_ADJUSTMENT_SUBTYPE,
+      amount: Math.abs(delta),
+      reason: `تعديل سعر صيانة ${ticket.ticketNumber} — ${ticket.customerName}`,
+      reference: ticket.id,
+    });
+  }
+  return delta;
+}
+
+/** يعكس كل فلوس تذكرة صيانة محذوفة من الخزنة. */
+export async function reverseRepairTicketPayments(ticketId: string, ticketNumber: string): Promise<number> {
+  const wallet = await getDefaultWallet();
+  if (!wallet) return 0;
+  const existing = await getTransactions(wallet.id);
+  const net = repairNetPosted(existing, ticketId);
+  if (net <= 0) return 0;
+  await addTransaction({
+    walletId: wallet.id,
+    type: 'withdrawal',
+    subType: REPAIR_DELETED_SUBTYPE,
+    amount: net,
+    reason: `حذف تذكرة صيانة ${ticketNumber}`,
+    reference: ticketId,
+  });
+  return net;
+}
 /**
  * Posts a movement on the default wallet. Silently ignores non-positive amounts
  * or a missing wallet so it never blocks the primary business action.
