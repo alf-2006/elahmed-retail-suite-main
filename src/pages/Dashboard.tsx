@@ -465,7 +465,7 @@ export default function Dashboard() {
 
       {/* ═══════ ZONE B2 — 4 Hero KPIs ═══════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <HeroKPI label="إجمالي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة`} accent="primary" trend="up" linkTo="/sales" />
+        <HeroKPI label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
         <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         <HeroKPI label="مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
         <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${totalMobiles + totalComputers + totalDevices + cars.length} وحدة`} accent="amber" linkTo="/mobiles" />
