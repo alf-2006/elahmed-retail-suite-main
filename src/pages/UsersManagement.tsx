@@ -6,7 +6,15 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { addUser, deleteUser, updateUser, AppUser, ALL_PERMISSIONS, PERMISSION_LABELS, Permission, MASTER_RECOVERY_CODE } from '@/data/usersData';
-import { getAllAuditEntries } from '@/repositories/auditRepository';
+import { getAllAuditEntries, saveAuditEntries } from '@/repositories/auditRepository';
+import {
+    auditActionLabel,
+    auditEntityLabel,
+    createUserCreatedAudit,
+    createUserDeletedAudit,
+    createUserStatusAudit,
+    createUserUpdatedAudit,
+} from '@/domain/userAudit';
 import { useToast } from '@/hooks/use-toast';
 
 const emptyForm = {
@@ -38,7 +46,7 @@ function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg'
 }
 
 export default function UsersManagement() {
-    const { allUsers, refreshUsers, isOwner } = useAuth();
+    const { user: currentUser, allUsers, refreshUsers, isOwner } = useAuth();
     const { toast } = useToast();
     const [showForm, setShowForm] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
@@ -64,13 +72,7 @@ export default function UsersManagement() {
         return u ? u.fullName : 'نظام / محذوف';
     };
 
-    const formatAction = (action: string) => {
-        const map: Record<string, string> = {
-            'product_created': 'إضافة منتج', 'product_updated': 'تعديل منتج', 'product_deleted': 'حذف منتج',
-            'price_changed': 'تغيير السعر', 'sale_voided': 'إلغاء بيع', 'sale_completed': 'عملية بيع', 'sale_refunded': 'مرتجع',
-        };
-        return map[action] || action;
-    };
+    const formatAction = (action: string) => auditActionLabel(action);
 
     const openAdd = () => { setForm(emptyForm); setEditId(null); setShowPass(false); setShowForm(true); };
     const openEdit = (u: AppUser) => {
@@ -102,15 +104,33 @@ export default function UsersManagement() {
             toast({ title: 'خطأ', description: 'كلمة المرور 4 أحرف على الأقل', variant: 'destructive' }); return;
         }
         const existing = allUsers.find(u => u.username.toLowerCase() === form.username.toLowerCase());
-        if (!editId && existing) {
+        if (existing && existing.id !== editId) {
             toast({ title: 'خطأ', description: 'اسم المستخدم موجود بالفعل', variant: 'destructive' }); return;
         }
+        const actorId = currentUser?.id ?? 'system';
+        const before = editId ? allUsers.find(u => u.id === editId) ?? null : null;
         try {
             if (editId) { 
                 await updateUser(editId, form); 
+                if (before) {
+                    saveAuditEntries([
+                        createUserUpdatedAudit(actorId, editId, before, {
+                            ...before,
+                            ...form,
+                            permissions: [...form.permissions],
+                        }),
+                    ]);
+                }
                 toast({ title: '✅ تم التعديل', description: form.fullName }); 
             } else { 
-                await addUser(form); 
+                const created = await addUser(form); 
+                const createdId = created?.id ?? allUsers.length.toString();
+                saveAuditEntries([
+                    createUserCreatedAudit(actorId, createdId, {
+                        ...form,
+                        permissions: [...form.permissions],
+                    }),
+                ]);
                 toast({ title: '✅ تمت الإضافة', description: form.fullName }); 
             }
             refreshUsers(); setShowForm(false); setEditId(null);
@@ -122,12 +142,18 @@ export default function UsersManagement() {
 
     const handleDelete = (u: AppUser) => {
         if (u.role === 'owner') { toast({ title: 'لا يمكن حذف صاحب النظام', variant: 'destructive' }); return; }
-        deleteUser(u.id); refreshUsers(); setDeleteTarget(null);
+        deleteUser(u.id);
+        saveAuditEntries([createUserDeletedAudit(currentUser?.id ?? 'system', u.id, u)]);
+        refreshUsers(); setDeleteTarget(null);
         toast({ title: '🗑️ تم الحذف', description: u.fullName });
     };
 
     const handleToggleActive = (u: AppUser) => {
-        updateUser(u.id, { active: !u.active }); refreshUsers();
+        updateUser(u.id, { active: !u.active });
+        saveAuditEntries([
+            createUserStatusAudit(currentUser?.id ?? 'system', u.id, { ...u, active: !u.active }),
+        ]);
+        refreshUsers();
         toast({ title: u.active ? 'تم تعطيل الحساب' : 'تم تفعيل الحساب', description: u.fullName });
     };
 
@@ -362,7 +388,7 @@ export default function UsersManagement() {
                                                 {formatAction(log.action)}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-xs text-muted-foreground uppercase">{log.entityType}</td>
+                                        <td className="px-4 py-3 text-xs text-muted-foreground">{auditEntityLabel(log.entityType)}</td>
                                         <td className="px-4 py-3 text-xs text-muted-foreground">
                                             <code className="bg-muted px-1 py-0.5 rounded text-[10px] break-all max-w-[150px] inline-block truncate" title={log.entityId}>{log.entityId}</code>
                                             {log.afterState?.reason != null && (

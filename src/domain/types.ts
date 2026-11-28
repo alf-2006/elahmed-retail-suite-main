@@ -126,7 +126,11 @@ export type AuditAction =
   | 'discount_applied'
   | 'settings_changed'
   | 'user_login'
-  | 'user_logout';
+  | 'user_logout'
+  | 'user_created'
+  | 'user_updated'
+  | 'user_deleted'
+  | 'user_status_changed';
 
 export interface AuditEntry {
   id: string;
