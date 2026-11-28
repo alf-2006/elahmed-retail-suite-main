@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ClipboardCheck, Check, X, AlertTriangle, TrendingUp } from 'lucide-react';
-import { getShiftClosings, buildShiftSummary, addShiftClosing, type ShiftClosing } from '@/data/shiftData';
+import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashExpenses, type ShiftClosing } from '@/data/shiftData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -34,6 +34,9 @@ export default function ShiftClosingPage() {
 
     // Build live preview from sales
     const livePreview = buildShiftSummary(user?.fullName ?? 'system', actualCash);
+    const cashExpenses = shiftCashExpenses(
+        getShiftClosings()[0]?.closedAt ?? new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00').toISOString(),
+    );
     const diff = actualCash - livePreview.expectedCash;
     const diffColor = diff > 0 ? 'text-emerald-600' : diff < 0 ? 'text-red-600' : 'text-muted-foreground';
 
@@ -57,11 +60,12 @@ export default function ShiftClosingPage() {
                     <span className="text-xs text-rose-600">{new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {[
                         { label: 'عدد الفواتير', value: String(livePreview.salesCount), color: 'text-foreground' },
                         { label: 'إجمالي المبيعات', value: `${fmt(livePreview.salesTotal)} ج.م`, color: 'text-emerald-600' },
                         { label: 'نقدي فقط', value: `${fmt(livePreview.salesCash)} ج.م`, color: 'text-blue-600' },
+                        { label: 'مصروفات نقدية', value: `${fmt(cashExpenses)} ج.م`, color: 'text-red-600' },
                         { label: 'الرصيد المتوقع', value: `${fmt(livePreview.expectedCash)} ج.م`, color: 'text-amber-600' },
                     ].map(stat => (
                         <div key={stat.label} className="rounded-xl border border-white/60 bg-white/70 dark:bg-white/5 p-3 text-center">

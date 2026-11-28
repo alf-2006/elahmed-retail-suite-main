@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getAllSales } from '@/repositories/saleRepository';
+import type { WalletTransaction } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.SHIFT_CLOSINGS;
 
@@ -169,7 +170,12 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   });
 
   const salesTotal = salesCash + salesCard + salesTransfer;
-  const expectedCash = salesCash;
+
+  // Cash paid out during the shift (expenses, salaries, advances…) leaves the
+  // drawer, so the expected balance must subtract it; refunds of expenses add
+  // it back.
+  const cashExpenses = shiftCashExpenses(lastClosedAt);
+  const expectedCash = salesCash - cashExpenses;
 
   return {
     shiftDate: today,
@@ -185,4 +191,20 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
     cashDifference: actualCash - expectedCash,
     notes,
   };
+}
+
+/** صافي المصروفات النقدية التي خرجت من الدرج بعد آخر إقفال. */
+export function shiftCashExpenses(since: string): number {
+  const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
+  if (!Array.isArray(rows)) return 0;
+  const cashOutSubTypes = new Set(['expense', 'salary_payment', 'employee_advance']);
+  const cashBackSubTypes = new Set(['expense_reversal']);
+  return rows.reduce((total, row) => {
+    if (!row || typeof row !== 'object') return total;
+    if (String(row.date ?? '') < since) return total;
+    const amount = toNumber(row.amount);
+    if (cashOutSubTypes.has(String(row.subType ?? '')) && row.type === 'withdrawal') return total + amount;
+    if (cashBackSubTypes.has(String(row.subType ?? '')) && row.type === 'deposit') return total - amount;
+    return total;
+  }, 0);
 }
