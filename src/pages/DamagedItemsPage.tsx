@@ -11,6 +11,7 @@ import { getDamagedItems, addDamagedItem, updateDamagedItem, deleteDamagedItem }
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { createStockMovement, validateStock } from '@/domain/stock';
+import { damagedCategoryForProduct, totalLossInMonth } from '@/domain/damaged/damagedCategory';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePagination } from '@/hooks/usePagination';
@@ -116,11 +117,8 @@ export default function DamagedItemsPage() {
     // ── Stats ────────────────────────────────────────────────
     const stats = useMemo(() => {
         const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
         const totalLoss = items.reduce((s, i) => s + i.totalLoss, 0);
-        const monthLoss = items
-            .filter(i => new Date(i.date) >= startOfMonth)
-            .reduce((s, i) => s + i.totalLoss, 0);
+        const monthLoss = totalLossInMonth(items, now);
         const byCategory = Object.fromEntries(
             Object.keys(categoryLabels).map(k => [
                 k,
@@ -149,6 +147,14 @@ export default function DamagedItemsPage() {
     const handleSubmit = () => {
         if (!form.productName.trim()) {
             toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
+            return;
+        }
+        if (!Number.isFinite(form.quantity) || form.quantity < 1) {
+            toast({ title: 'الكمية غير صحيحة', description: 'الكمية لازم تكون 1 على الأقل', variant: 'destructive' });
+            return;
+        }
+        if (!Number.isFinite(form.costPrice) || form.costPrice < 0) {
+            toast({ title: 'سعر التكلفة غير صحيح', description: 'أدخل سعر تكلفة صحيح', variant: 'destructive' });
             return;
         }
 
@@ -369,7 +375,7 @@ export default function DamagedItemsPage() {
                                 <select value={form.productId || ''} onChange={e => {
                                     if (!e.target.value) { setForm(f => ({ ...f, productId: undefined, productName: '', costPrice: 0 })); return; }
                                     const p = inventory.find(x => x.id === e.target.value);
-                                    if (p) setForm(f => ({ ...f, productId: p.id, productName: p.name, costPrice: p.costPrice }));
+                                    if (p) setForm(f => ({ ...f, productId: p.id, productName: p.name, costPrice: p.costPrice, category: damagedCategoryForProduct(p.categoryId, p.name) }));
                                 }} className={IC}>
                                     <option value="">-- إدخال يدوي (بدون خصم من المخزون) --</option>
                                     {inventory.map(p => (
