@@ -1,7 +1,11 @@
 // ============================================================
-// POS customer constants
+// POS customer constants and types (domain layer — no UI imports)
 // ============================================================
-import type { SelectedCustomer } from '@/components/pos/CustomerSelector';
+export interface SelectedCustomer {
+    id: string;
+    name: string;
+    phone?: string;
+}
 
 export const CASH_CUSTOMER: SelectedCustomer = {
     id: '__cash__',

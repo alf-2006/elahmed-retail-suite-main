@@ -10,11 +10,8 @@ import { UserCheck, Search, Plus, X, ChevronDown, User, Phone, Mail, MapPin, Fil
 import { cn } from '@/lib/utils';
 import { getCustomers, addCustomer, Customer } from '@/data/customersData';
 
-export interface SelectedCustomer {
-    id: string;
-    name: string;
-    phone?: string;
-}
+import type { SelectedCustomer } from '@/domain/posCustomers';
+export type { SelectedCustomer };
 
 
 interface CustomerSelectorProps {
