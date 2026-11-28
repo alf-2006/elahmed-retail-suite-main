@@ -42,6 +42,7 @@ import { StatCard } from '@/components/StatCard';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal } from '@/components/ProductDetailsModal';
 import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductConditionBadgeClass, getProductConditionLabel } from '@/domain/productConditions';
+import { parseProductCondition } from '@/domain/productConditions';
 import { calculateMarginPercent, calculateProfitAmount, normalizeCostPrice } from '@/domain/pricing';
 
 // Types
@@ -1048,7 +1049,7 @@ export default function DevicesInventory() {
                             model: typeof row.model === 'string' ? row.model : '',
                             barcode: typeof row.barcode === 'string' && row.barcode ? row.barcode : crypto.randomUUID().slice(0, 8).toUpperCase(),
                             category: typeof row.category === 'string' ? row.category : '',
-                            condition: PRODUCT_CONDITION_OPTIONS.some((option) => option.value === row.condition) ? row.condition as ProductConditionValue : 'new',
+                            condition: parseProductCondition(row.condition),
                             color: typeof row.color === 'string' ? row.color : '',
                             brand: typeof row.brand === 'string' ? row.brand : '',
                             supplier: typeof row.supplier === 'string' ? row.supplier : '',
@@ -1076,4 +1077,3 @@ export default function DevicesInventory() {
         </div>
     );
 }
-

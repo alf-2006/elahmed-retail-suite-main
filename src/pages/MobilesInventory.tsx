@@ -34,6 +34,7 @@ import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal, type ProductDetailsData } from '@/components/ProductDetailsModal';
 import { calculateMarginPercent, calculateProfitAmount, calculateSalePriceFromProfit, getMarginTone, normalizeCostPrice } from '@/domain/pricing';
 import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductConditionBadgeClass, getProductConditionLabel } from '@/domain/productConditions';
+import { parseProductCondition } from '@/domain/productConditions';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
@@ -1493,7 +1494,7 @@ export default function MobilesInventory() {
                         const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
                         const mobile: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'> = {
                             name: r.name || '', barcode: r.barcode || '', deviceType: r.deviceType || 'mobile',
-                            category: r.category || '', condition: r.condition || 'new',
+                            category: r.category || '', condition: parseProductCondition(r.condition),
                             quantity: Number(r.quantity) || 0, storage: r.storage || '', ram: r.ram || '',
                             color: r.color || '', model: r.model || '', supplier: r.supplier || '',
                             oldCostPrice: Number(r.oldCostPrice) || 0, newCostPrice: Number(r.newCostPrice) || 0,

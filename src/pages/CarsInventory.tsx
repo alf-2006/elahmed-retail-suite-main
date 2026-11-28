@@ -9,6 +9,7 @@ import { loadCats, saveCats } from '@/data/categoriesData';
 import { useToast } from '@/hooks/use-toast';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { partitionImportedCars } from '@/domain/cars/carImport';
 
 const emptyForm: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', year: new Date().getFullYear(), color: '',
@@ -545,23 +546,16 @@ export default function CarsInventory() {
                     refresh();
                 }}
                 onDataSave={(data) => {
-                    data.forEach(row => {
-                        const r = row as unknown as Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'>;
-                        const car: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
-                            name: r.name || '',
-                            model: r.model || '',
-                            year: Number(r.year) || new Date().getFullYear(),
-                            color: r.color || '',
-                            plateNumber: r.plateNumber || '',
-                            licenseExpiry: r.licenseExpiry || '',
-                            condition: r.condition || 'new',
-                            category: '',
-                            purchasePrice: Number(r.purchasePrice) || 0,
-                            salePrice: Number(r.salePrice) || 0,
-                            notes: r.notes || '',
-                        };
-                        addCar(car);
-                    });
+                    const { toImport, skippedDuplicates, skippedInvalid } = partitionImportedCars(data, getCars());
+                    toImport.forEach(car => addCar({ ...car, image: undefined }));
+                    const skipped = skippedDuplicates.length + skippedInvalid.length;
+                    if (skipped > 0) {
+                        toast({
+                            title: 'تم الاستيراد مع تجاهل بعض الصفوف',
+                            description: `تم استيراد ${toImport.length} سيارة، وتم تجاهل ${skipped} صف (${skippedDuplicates.length} مكرر، ${skippedInvalid.length} غير صالح${skippedInvalid[0] ? `: ${skippedInvalid[0].reason}` : ''})`,
+                            variant: skippedInvalid.length > 0 ? 'destructive' : undefined,
+                        });
+                    }
                 }}
             />
         </div>
