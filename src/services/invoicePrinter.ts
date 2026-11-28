@@ -89,6 +89,10 @@ export function buildInvoiceHtml(sale: Sale): string {
     sale.paymentMethod === 'card' ? 'بطاقة' : 'تقسيم';
 
   const template = getInvoiceTemplateSettings();
+  // Paper width follows the «عرض الورقة» setting (80mm / 58mm).
+  const paperMm = String(settings.printerName || '').includes('58') ? 58 : 80;
+  const paddingMm = paperMm === 58 ? 3 : 5;
+  const fontPt = paperMm === 58 ? 8.5 : 10;
   const splitDetail =
     sale.paymentMethod === 'split' && (sale.cashAmount || sale.cardAmount)
       ? ` (نقدي ${fmtMoney(sale.cashAmount || 0).toFixed(2)} / بطاقة ${fmtMoney(sale.cardAmount || 0).toFixed(2)})`
@@ -101,13 +105,13 @@ export function buildInvoiceHtml(sale: Sale): string {
       <meta charset="UTF-8">
       <title>فاتورة - ${escapeHtml(sale.invoiceNumber)}</title>
       <style>
-        @page { size: 80mm auto; margin: 0; }
+        @page { size: ${paperMm}mm auto; margin: 0; }
         body {
           font-family: 'Arial', 'Noto Sans Arabic', sans-serif;
-          width: 80mm;
+          width: ${paperMm}mm;
           margin: 0 auto;
-          padding: 5mm;
-          font-size: 10pt;
+          padding: ${paddingMm}mm;
+          font-size: ${fontPt}pt;
           direction: rtl;
         }
         .header {

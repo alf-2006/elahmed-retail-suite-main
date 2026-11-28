@@ -9,6 +9,10 @@ interface Settings {
     shopPhone: string;
     printerName: string;
     logoUrl?: string;
+    /** Default low-stock threshold (units) used when a product has no minStock */
+    lowStockThreshold?: number;
+    /** When false, the POS does not pre-block a sale on insufficient stock */
+    blockSaleWithoutStock?: boolean;
 }
 
 interface SettingsContextType {
@@ -26,6 +30,8 @@ const defaultSettings: Settings = {
     shopPhone: '',
     printerName: APP_CONFIG.DEFAULT_PRINTER_NAME,
     logoUrl: APP_CONFIG.DEFAULT_LOGO_URL,
+    lowStockThreshold: 5,
+    blockSaleWithoutStock: true,
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);

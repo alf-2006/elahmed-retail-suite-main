@@ -7,6 +7,16 @@ import { restoreBatchQty } from '@/data/batchesData';
 import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
+/** «منع البيع بدون مخزون» setting — enabled by default. */
+function isStockBlockEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed?.blockSaleWithoutStock !== false;
+  } catch {
+    return true;
+  }
+}
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
 import { getBatchesForProduct } from '@/data/batchesData';
@@ -76,9 +86,11 @@ export function processSale(
     throw new Error('خصم الفاتورة لا يمكن أن يكون سالباً');
   }
 
-  // 1. Validate stock for all items
-  for (const item of cart) {
-    validateStock(item.product, item.qty);
+  // 1. Validate stock for all items (unless «منع البيع بدون مخزون» is disabled in settings)
+  if (isStockBlockEnabled()) {
+    for (const item of cart) {
+      validateStock(item.product, item.qty);
+    }
   }
 
   // Calculate FIFO for all items — with fallback when no batches exist
