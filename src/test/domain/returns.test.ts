@@ -299,3 +299,71 @@ describe('calculateAlreadyReturnedQty', () => {
         expect(result.size).toBe(0);
     });
 });
+
+// ─── خصم الفاتورة في الاسترداد (جولة 11) ─────────────────────
+describe('refund after invoice discount', () => {
+    it('refunds the net amount, not the list price, for a full return', () => {
+        const sale = makeSale({
+            items: [{ productId: 'prod-1', name: 'iPhone 15', qty: 1, price: 42000, cost: 35000, lineDiscount: 0 }],
+            subtotal: 42000,
+            discount: 4200,
+            total: 37800,
+            totalCost: 35000,
+            grossProfit: 2800,
+        });
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1 }],
+            'discounted return',
+            'user-1',
+            { 'prod-1': 5 },
+            []
+        );
+        expect(returnRecord.totalRefund).toBe(37800);
+    });
+
+    it('allocates the invoice discount proportionally across lines', () => {
+        // 1500*3 + 100*2 = 4700, invoice discount 470 => refunds 4230 in total
+        const sale = makeSale({ discount: 470, total: 4230 });
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 3 }, { productId: 'prod-2', qty: 2 }],
+            'full return',
+            'user-1',
+            currentQtys,
+            []
+        );
+        expect(returnRecord.totalRefund).toBeCloseTo(4230, 2);
+    });
+
+    it('subtracts the line discount too', () => {
+        const sale = makeSale({
+            items: [{ productId: 'prod-1', name: 'iPhone 15', qty: 2, price: 1000, cost: 700, lineDiscount: 200 }],
+            subtotal: 1800,
+            discount: 0,
+            total: 1800,
+        });
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1 }],
+            'one unit back',
+            'user-1',
+            currentQtys,
+            []
+        );
+        expect(returnRecord.totalRefund).toBe(900);
+    });
+
+    it('keeps list-price refund when there is no discount', () => {
+        const sale = makeSale();
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-2', qty: 2 }],
+            'no discount',
+            'user-1',
+            currentQtys,
+            []
+        );
+        expect(returnRecord.totalRefund).toBe(200);
+    });
+});
