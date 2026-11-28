@@ -6,6 +6,7 @@ import { OtherRevenue } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { postOtherRevenueMovement, reverseOtherRevenueMovement } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.OTHER_REVENUE;
 
@@ -98,6 +99,7 @@ export function addOtherRevenue(item: Omit<OtherRevenue, 'id' | 'createdAt'>): O
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   });
+  void postOtherRevenueMovement(newItem).catch((error) => console.error('Failed to post other revenue to wallet', error));
 
   if (hasElectronIpc()) {
     const saved = callElectronSync<OtherRevenueRow>('db-sync:other_revenue:add', toOtherRevenueRow(newItem));
@@ -156,6 +158,10 @@ export function updateOtherRevenue(id: string, updates: Partial<OtherRevenue>): 
 }
 
 export function deleteOtherRevenue(id: string): void {
+  const removed = getOtherRevenues().find((revenue) => revenue.id === id);
+  if (removed) {
+    void reverseOtherRevenueMovement(removed).catch((error) => console.error('Failed to reverse other revenue from wallet', error));
+  }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:other_revenue:delete', id);
     emitDataChange(KEY);

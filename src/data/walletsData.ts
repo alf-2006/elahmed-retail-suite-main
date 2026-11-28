@@ -465,3 +465,71 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
     reason: `${reason} (تحويل من ${fromWallet.name})`,
   });
 }
+
+/**
+ * Ensures a matching movement exists for a business document (expense, other
+ * revenue, ...). Returns false when the movement was already posted so callers
+ * never double-post.
+ */
+async function hasWalletMovement(reference: string, subType: string): Promise<boolean> {
+  const transactions = await getTransactions();
+  return transactions.some((transaction) => transaction.reference === reference && transaction.subType === subType);
+}
+
+/** Posts an expense as a cash withdrawal (once per expense id). */
+export async function postExpenseMovement(
+  expense: { id: string; description: string; amount: number },
+): Promise<void> {
+  if (await hasWalletMovement(expense.id, 'expense')) return;
+  await recordDefaultWalletMovement(
+    'withdrawal',
+    expense.amount,
+    `مصروف: ${expense.description}`,
+    expense.id,
+    'expense',
+  );
+}
+
+/** Reverses the wallet effect of an expense when it is deleted. */
+export async function reverseExpenseMovement(
+  expense: { id: string; description: string; amount: number },
+): Promise<void> {
+  if (!(await hasWalletMovement(expense.id, 'expense'))) return;
+  if (await hasWalletMovement(expense.id, 'expense_reversal')) return;
+  await recordDefaultWalletMovement(
+    'deposit',
+    expense.amount,
+    `إلغاء مصروف: ${expense.description}`,
+    expense.id,
+    'expense_reversal',
+  );
+}
+
+/** Posts "other revenue" as a cash deposit (once per revenue id). */
+export async function postOtherRevenueMovement(
+  revenue: { id: string; description: string; amount: number },
+): Promise<void> {
+  if (await hasWalletMovement(revenue.id, 'other_revenue')) return;
+  await recordDefaultWalletMovement(
+    'deposit',
+    revenue.amount,
+    `إيراد آخر: ${revenue.description}`,
+    revenue.id,
+    'other_revenue',
+  );
+}
+
+/** Reverses the wallet effect of an "other revenue" when it is deleted. */
+export async function reverseOtherRevenueMovement(
+  revenue: { id: string; description: string; amount: number },
+): Promise<void> {
+  if (!(await hasWalletMovement(revenue.id, 'other_revenue'))) return;
+  if (await hasWalletMovement(revenue.id, 'other_revenue_reversal')) return;
+  await recordDefaultWalletMovement(
+    'withdrawal',
+    revenue.amount,
+    `إلغاء إيراد آخر: ${revenue.description}`,
+    revenue.id,
+    'other_revenue_reversal',
+  );
+}

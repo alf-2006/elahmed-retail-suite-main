@@ -232,3 +232,36 @@ describe('repair spare parts from local inventory', () => {
     expect(mobileSparePartsDB.get().find((row) => row.id === part.id)?.quantity).toBe(5);
   });
 });
+
+describe('expenses / other revenue post to the cash wallet', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('withdraws an expense from the default wallet and restores it on delete', async () => {
+    const { deleteExpense } = await import('@/data/expensesData');
+    const expense = addExpense({
+      date: '2026-11-28', description: 'كهرباء', amount: 250, category: 'utilities', addedBy: 'admin',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    let transactions = await getTransactions();
+    expect(transactions.filter((t) => t.reference === expense.id && t.subType === 'expense')).toHaveLength(1);
+    expect(transactions.find((t) => t.subType === 'expense')?.type).toBe('withdrawal');
+
+    deleteExpense(expense.id);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transactions = await getTransactions();
+    expect(transactions.filter((t) => t.reference === expense.id && t.subType === 'expense_reversal')).toHaveLength(1);
+  });
+
+  it('deposits other revenue into the default wallet', async () => {
+    const revenue = addOtherRevenue({
+      date: '2026-11-28', description: 'بيع كرتون', amount: 400, category: 'other', addedBy: 'admin',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const transactions = await getTransactions();
+    const posted = transactions.filter((t) => t.reference === revenue.id && t.subType === 'other_revenue');
+    expect(posted).toHaveLength(1);
+    expect(posted[0].type).toBe('deposit');
+  });
+});
