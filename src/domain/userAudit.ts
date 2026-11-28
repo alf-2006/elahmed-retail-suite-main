@@ -105,6 +105,9 @@ const ACTION_LABELS: Partial<Record<AuditAction, string>> = {
   user_updated: 'تعديل مستخدم',
   user_deleted: 'حذف مستخدم',
   user_status_changed: 'تفعيل / تعطيل مستخدم',
+  installment_contract_created: 'إنشاء عقد تقسيط',
+  installment_contract_updated: 'تعديل عقد تقسيط',
+  installment_contract_deleted: 'حذف عقد تقسيط',
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -116,6 +119,7 @@ const ENTITY_LABELS: Record<string, string> = {
   expense: 'مصروف',
   settings: 'إعدادات',
   wallet: 'خزنة',
+  installment_contract: 'عقد تقسيط',
 };
 
 /** Arabic label for the audited entity type; unknown types fall back to the raw key. */

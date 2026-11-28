@@ -5,7 +5,9 @@ import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
-import { recordDefaultWalletMovement } from '@/data/walletsData';
+import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from '@/data/walletsData';
+import { saveAuditEntry } from '@/repositories/auditRepository';
+import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
 import { generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -402,6 +404,15 @@ export default function Installments() {
         if (!savedContract) {
             toast({ title: 'خطأ', description: 'تعذر حفظ العقد', variant: 'destructive' });
             return;
+        }
+        try {
+            if (editingContract) {
+                saveAuditEntry(createInstallmentUpdatedAudit(user?.id || 'system', editingContract, savedContract));
+            } else {
+                saveAuditEntry(createInstallmentCreatedAudit(user?.id || 'system', savedContract));
+            }
+        } catch (err) {
+            console.error('Failed to write installment contract audit', err);
         }
 
         if (selectedProduct && shouldDeductSelectedProduct) {
@@ -1332,6 +1343,11 @@ export default function Installments() {
                             <p className="text-sm font-bold text-foreground mb-1 break-words">«{deleteTarget.customerName}»</p>
                             <p className="text-xs text-foreground font-semibold break-words bg-primary/10 text-primary py-1 px-2 rounded-md inline-block mt-1 mb-2">{deleteTarget.productName}</p>
                             <p className="text-[11px] text-muted-foreground flex items-center gap-1"><Layers className="h-3 w-3"/> رقم العقد: <span className="font-mono">{deleteTarget.contractNumber}</span></p>
+                            {deleteTarget.paidTotal > 0 && (
+                                <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mt-2">
+                                    سيتم عكس {money(deleteTarget.paidTotal)} ج.م المسجلة على العقد من الخزنة.
+                                </p>
+                            )}
                         </div>
 
                         <div className="flex gap-3">
@@ -1347,6 +1363,21 @@ export default function Installments() {
                                 deleteContract(deleteTarget.id);
                                 setDeleteTarget(null);
                                 refresh();
+                                reverseInstallmentContractPayments(deleteTarget.id, deleteTarget.contractNumber)
+                                    .then((reversed) => {
+                                        try {
+                                            saveAuditEntry(createInstallmentDeletedAudit(user?.id || 'system', deleteTarget, reversed));
+                                        } catch (err) {
+                                            console.error('Failed to write installment deletion audit', err);
+                                        }
+                                        if (reversed > 0) {
+                                            toast({
+                                                title: '🗑️ تم حذف العقد',
+                                                description: `${deleteTarget.customerName} — تم عكس ${reversed.toLocaleString()} ج.م من الخزنة`,
+                                            });
+                                        }
+                                    })
+                                    .catch((err) => console.error('Failed to reverse installment wallet payments', err));
                                 toast({ title: '🗑️ تم حذف العقد', description: deleteTarget.customerName });
                             }}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 py-3 text-sm font-bold text-white shadow-md shadow-red-600/20 transition-all">
