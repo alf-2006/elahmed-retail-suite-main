@@ -110,6 +110,21 @@ export function getPaymentsTotal(payments: InstallmentPayment[]): number {
   return toCurrency(payments.reduce((sum, payment) => sum + payment.amount, 0));
 }
 
+/**
+ * تعديل عقد فيه دفعات مسجلة بمبلغ أقل من المدفوع يضيّع فلوس العميل بصمت
+ * (الجدول الجديد لا يستوعب الدفعات القديمة)، لذلك نمنع الحفظ ونوضح السبب.
+ */
+export function getContractEditPaymentConflict(
+  financedAmount: number,
+  recordedPaymentsTotal: number,
+): string | null {
+  if (recordedPaymentsTotal <= financedAmount + 0.01) return null;
+
+  const paid = Math.round(recordedPaymentsTotal).toLocaleString('en-US');
+  const financed = Math.round(financedAmount).toLocaleString('en-US');
+  return `الدفعات المسجلة على العقد (${paid} ج.م) أكبر من المبلغ المتبقي الجديد بعد المقدم (${financed} ج.م). ارفع إجمالي الأجل أو قلّل المقدم، أو احذف الدفعات الزائدة أولًا.`;
+}
+
 export function resetSchedulePayments(schedule: InstallmentScheduleItem[]): InstallmentScheduleItem[] {
   return schedule.map((item) => ({
     ...item,

@@ -6,7 +6,7 @@ import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
-import { generateInstallmentSchedule, getDefaultFirstInstallmentDate, getFinancedAmount, normalizeSchedule } from '@/domain/installments';
+import { generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { validateStock } from '@/domain/stock';
@@ -342,6 +342,17 @@ export default function Installments() {
         if (Math.abs(scheduleTotal - financedAmount) > 0.01) {
             toast({ title: 'خطأ', description: 'إجمالي جدول الأقساط يجب أن يساوي المبلغ المتبقي بعد المقدم', variant: 'destructive' });
             return;
+        }
+
+        if (editingContract) {
+            const conflict = getContractEditPaymentConflict(
+                financedAmount,
+                getPaymentsTotal(editingContract.payments || []),
+            );
+            if (conflict) {
+                toast({ title: 'خطأ', description: conflict, variant: 'destructive' });
+                return;
+            }
         }
 
         const selectedProduct = form.contractType === 'product' && form.productId ? inventory.find(p => p.id === form.productId) : null;
@@ -922,7 +933,7 @@ export default function Installments() {
                                 </div>
                                 {scheduleEdited && (
                                     <p className="text-xs text-amber-700">
-                                        تم تعديل الجدول يدويًا. لن يتم إعادة حسابه تلقائيًا إلا إذا استخدمت زر إعادة التوزيع.
+                                        الجدول الحالي ثابت ولن يتغير تلقائيًا عند تعديل الأجل أو المقدم. استخدم زر إعادة التوزيع لإعادة حسابه.
                                     </p>
                                 )}
                                 {previewSchedule.length === 0 ? (
