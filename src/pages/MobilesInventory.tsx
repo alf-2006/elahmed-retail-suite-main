@@ -36,6 +36,7 @@ import { calculateMarginPercent, calculateProfitAmount, calculateSalePriceFromPr
 import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductConditionBadgeClass, getProductConditionLabel } from '@/domain/productConditions';
 import { parseProductCondition } from '@/domain/productConditions';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
+import { firstDuplicateBarcode, resolveUnitBarcodes } from '@/domain/mobileBarcode';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -750,14 +751,11 @@ export default function MobilesInventory() {
                 seenImeis.add(unit.imei1);
             }
 
-            const seenBarcodes = new Set<string>();
-            for (const unit of validUnits) {
-                if (!unit.barcode) continue;
-                if (seenBarcodes.has(unit.barcode)) {
-                    toast({ title: '⚠️ يوجد باركود مكرر داخل نفس العملية', variant: 'destructive' });
-                    return;
-                }
-                seenBarcodes.add(unit.barcode);
+            // باركود المنتج المكتوب يُستخدم للوحدة الوحيدة، وإلا يُولَّد تلقائيًا.
+            const resolvedBarcodes = resolveUnitBarcodes(validUnits, baseBarcode, () => genBarcode('MOB'));
+            if (firstDuplicateBarcode(resolvedBarcodes)) {
+                toast({ title: '⚠️ يوجد باركود مكرر داخل نفس العملية', variant: 'destructive' });
+                return;
             }
 
             if (validUnits.some((unit) => mobiles.some((item) => normalizeIdentifier(item.serialNumber) === unit.imei1))) {
@@ -765,15 +763,15 @@ export default function MobilesInventory() {
                 return;
             }
 
-            if (validUnits.some((unit) => unit.barcode && isBarcodeDuplicate(unit.barcode))) {
+            if (resolvedBarcodes.some((barcode) => barcode && isBarcodeDuplicate(barcode))) {
                 toast({ title: '⚠️ أحد الباركودات مستخدم بالفعل', variant: 'destructive' });
                 return;
             }
 
-            validUnits.forEach((unit) => {
+            validUnits.forEach((unit, index) => {
                 addMobile({
                     name,
-                    barcode: unit.barcode || genBarcode('MOB'),
+                    barcode: resolvedBarcodes[index],
                     deviceType: 'mobile',
                     category,
                     condition: f.condition,
