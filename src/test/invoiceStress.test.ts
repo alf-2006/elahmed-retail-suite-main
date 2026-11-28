@@ -71,9 +71,9 @@ describe('Invoice System Stress Tests', () => {
     // Generate in tight loop (same millisecond)
     for (let i = 0; i < 1000; i++) {
       const invoice = generateInvoiceNumber();
-      // Extract timestamp part: INV-2024-01-15-143052-123
+      // Extract timestamp part: INV-2024-01-15-143052-123-xxxxxxxx
       const parts = invoice.split('-');
-      const timestamp = parts.slice(1, 5).join('-'); // YYYY-MM-DD-HHMMSS
+      const timestamp = parts.slice(1, 6).join('-'); // YYYY-MM-DD-HHMMSS-SSS
       timestamps.push(timestamp);
     }
 

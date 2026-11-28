@@ -8,7 +8,7 @@ import { STORAGE_KEYS } from '@/config';
 
 // ─── Types ────────────────────────────────────────────────────────────
 
-export interface Write transaction {
+export interface WriteTransaction {
   id: string;
   key: string;
   data: unknown;
@@ -20,7 +20,7 @@ export interface Write transaction {
 export interface CrashRecoveryState {
   lastCleanShutdown: string;
   pendingTransactions: WriteTransaction[];
-  lastKnown-good key: string;
+  lastKnownKey: string;
   recoveryAttempted: boolean;
 }
 
@@ -230,7 +230,7 @@ export function durableWrite<T>(
     immediate?: boolean;
   }
 ): boolean {
-  const transaction = options?.skipSkipLog ? null : logTransaction(key, data);
+  const transaction = options?.skipLog ? null : logTransaction(key, data);
   
   try {
     if (options?.immediate) {

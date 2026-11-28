@@ -141,7 +141,7 @@ describe('Storage Corruption Tests', () => {
   // ─────────────────────────────────────────
   it('should handle very large strings efficiently', () => {
     const largeData = 'x'.repeat(100000);
-    mockLocalStorage['gx_large'] = largeData;
+    mockLocalStorage['gx_large'] = JSON.stringify(largeData);
     
     const start = performance.now();
     const result = safeGetItem('gx_large', '');

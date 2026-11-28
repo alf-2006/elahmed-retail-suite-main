@@ -2,14 +2,14 @@
 // Unit Tests — Batch Logic (FIFO)
 // ============================================================
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
     calculateFIFOSale,
     getActiveSalePrice,
     getOldestCostPrice,
     getAvailableBatchesCount,
     BatchError,
-} from '@/domain/batchLogic';
+} from '@/services/batchService';
 import type { ProductBatch } from '@/domain/types';
 
 // ─── Mock batchesData ─────────────────────────────────────────
@@ -41,7 +41,7 @@ async function setMockBatches(batches: ProductBatch[]) {
 const makeBatch = (overrides: Partial<ProductBatch> = {}): ProductBatch => ({
     id: `batch-${Math.random().toString(36).slice(2)}`,
     productId: 'prod-1',
-    inventoryType: 'mobiles',
+    inventoryType: 'mobile',
     productName: 'iPhone 15',
     costPrice: 1000,
     salePrice: 1500,

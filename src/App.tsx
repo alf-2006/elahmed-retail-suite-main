@@ -6,8 +6,10 @@ import { useEffect, lazy, Suspense } from 'react';
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { executeAutoBackupIfDue } from '@/data/backupData';
 import { preloadDashboardData } from '@/hooks/useFastData';
-import { migrateLegacyDataToBatches } from '@/domain/batchMigration';
-import { migrateUsedMerge } from "@/domain/migrationUsedMerge";
+import { migrateLegacyDataToBatches } from '@/data/migrations/batchMigration';
+import { migrateUsedMerge } from "@/data/migrations/migrationUsedMerge";
+// Registers the machine-id provider consumed by domain audit entries.
+import '@/data/machineId';
 import { syncRepairsToLegacy } from "@/data/repairsData";
 import { runAiNotificationsAnalysis } from '@/services/aiNotificationsService';
 // NEW: import storage migration
