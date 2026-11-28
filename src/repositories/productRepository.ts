@@ -240,7 +240,7 @@ export function getAllInventoryProducts(): Product[] {
   const carSpareParts = carSparePartsDB.get().map((item) => mapToProduct(item, 'قطع غيار سيارات', 'car_spare', item.condition));
   const carOils = carOilsDB.get().map((item) => mapToProduct(item, 'زيوت سيارات', 'car_oils', item.condition));
 
-  return [
+  return dedupeProductsById([
     ...mainProducts,
     ...mobiles,
     ...mobileAccessories,
@@ -256,7 +256,25 @@ export function getAllInventoryProducts(): Product[] {
     ...cars,
     ...carSpareParts,
     ...carOils,
-  ];
+  ]);
+}
+
+/**
+ * إكسسوارات الأجهزة والكمبيوتر ليها قارئين على نفس مفتاح التخزين
+ * (DEVICE_ACCESSORIES === DEVICE_ACCESSORIES_SA)، فكان كل إكسسوار بيظهر مرتين
+ * في نقطة البيع والتقسيط والجرد. بنشيل أي تكرار بالـ id مع الحفاظ على الترتيب.
+ */
+export function dedupeProductsById(products: Product[]): Product[] {
+  const seen = new Set<string>();
+  const unique: Product[] = [];
+
+  for (const product of products) {
+    if (!product?.id || seen.has(product.id)) continue;
+    seen.add(product.id);
+    unique.push(product);
+  }
+
+  return unique;
 }
 
 export function getAllProducts(): Product[] {
