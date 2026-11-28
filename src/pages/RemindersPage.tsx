@@ -6,6 +6,7 @@ import {
     type Reminder, type ReminderCategory, type ReminderPriority, type ReminderStatus,
 } from '@/data/remindersData';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { useToast } from '@/hooks/use-toast';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const today = new Date().toISOString().slice(0, 10);
@@ -26,6 +27,8 @@ const emptyForm = {
 export default function RemindersPage() {
     const [reminders, setReminders] = useState<Reminder[]>(() => getReminders());
     const { confirm } = useConfirm();
+    const { toast } = useToast();
+    const [formError, setFormError] = useState('');
     const [statusFilter, setStatusFilter] = useState<ReminderStatus | 'all'>('all');
     const [catFilter, setCatFilter] = useState<ReminderCategory | 'all'>('all');
     const [showForm, setShowForm] = useState(false);
@@ -44,8 +47,18 @@ export default function RemindersPage() {
         [reminders, statusFilter, catFilter]);
 
     const handleSubmit = () => {
-        if (!form.title.trim()) return;
-        addReminder(form);
+        if (!form.title.trim()) {
+            setFormError('عنوان التذكير مطلوب');
+            toast({ title: 'عنوان التذكير مطلوب', description: 'اكتب عنوان للتذكير قبل الحفظ', variant: 'destructive' });
+            return;
+        }
+        if (!form.reminderDate) {
+            setFormError('التاريخ مطلوب');
+            toast({ title: 'التاريخ مطلوب', description: 'اختر تاريخ التذكير', variant: 'destructive' });
+            return;
+        }
+        setFormError('');
+        addReminder({ ...form, title: form.title.trim(), description: form.description.trim() });
         setForm(emptyForm); setShowForm(false); refresh();
     };
 
@@ -67,7 +80,7 @@ export default function RemindersPage() {
                         </p>
                     </div>
                 </div>
-                <button onClick={() => { setForm(emptyForm); setShowForm(true); }}
+                <button onClick={() => { setForm(emptyForm); setFormError(''); setShowForm(true); }}
                     className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-sm">
                     <Plus className="h-4 w-4" /> إضافة تذكير
                 </button>
@@ -153,7 +166,8 @@ export default function RemindersPage() {
                             <button onClick={() => setShowForm(false)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
                         </div>
                         <div className="space-y-3">
-                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان *</label><input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className={IC} /></div>
+                            {formError && <p className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400">{formError}</p>}
+                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان *</label><input value={form.title} onChange={e => { setForm(f => ({ ...f, title: e.target.value })); if (formError) setFormError(''); }} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الوصف</label><input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={IC} /></div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">التاريخ</label><input type="date" value={form.reminderDate} onChange={e => setForm(f => ({ ...f, reminderDate: e.target.value }))} className={IC} /></div>
