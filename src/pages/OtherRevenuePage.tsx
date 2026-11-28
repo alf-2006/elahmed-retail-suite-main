@@ -5,6 +5,7 @@ import { getOtherRevenues, addOtherRevenue, updateOtherRevenue, deleteOtherReven
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { fmtDate } from '@/lib/format';
 
 const emptyForm: Omit<OtherRevenue, 'id' | 'createdAt'> = {
     date: new Date().toISOString().split('T')[0],
@@ -37,6 +38,14 @@ export default function OtherRevenuePage() {
     const handleSubmit = () => {
         if (!form.description.trim()) {
             toast({ title: 'خطأ', description: 'الوصف مطلوب', variant: 'destructive' });
+            return;
+        }
+        if (!form.date) {
+            toast({ title: 'التاريخ مطلوب', description: 'اختر تاريخ الإيراد', variant: 'destructive' });
+            return;
+        }
+        if (!Number.isFinite(form.amount) || form.amount <= 0) {
+            toast({ title: 'المبلغ غير صحيح', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
             return;
         }
         if (editId) {
@@ -190,7 +199,7 @@ export default function OtherRevenuePage() {
                             <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">لا توجد إيرادات</td></tr>
                         ) : filtered.map((item, i) => (
                             <tr key={item.id} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${i % 2 === 0 ? '' : 'bg-muted/10'}`}>
-                                <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(item.date).toLocaleDateString('ar-EG')}</td>
+                                <td className="px-4 py-3 text-xs text-muted-foreground">{fmtDate(item.date, item.createdAt)}</td>
                                 <td className="px-4 py-3 font-semibold text-foreground">{item.description}</td>
                                 <td className="px-4 py-3"><span className="rounded-full bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400 px-2 py-0.5 text-xs font-semibold">{item.category || 'أخرى'}</span></td>
                                 <td className="px-4 py-3 text-sm font-bold text-green-600">{item.amount.toLocaleString()} ج.م</td>
