@@ -237,3 +237,19 @@ export function shiftCashMovements(since: string): ShiftCashMovements {
 export function shiftCashExpenses(since: string): number {
   return shiftCashMovements(since).expenses;
 }
+
+/**
+ * إقفال وردية برصيد سالب (مستحيل فيزيائيًا) كان بيتقبل، وكمان عجز/زيادة
+ * الصندوق كان بيتسجل بدون أي ملاحظة توضح السبب. بيرجع رسالة الخطأ أو null.
+ */
+export function validateShiftClose(actualCash: number, cashDifference: number, notes?: string): string | null {
+  if (!Number.isFinite(actualCash) || actualCash < 0) {
+    return 'الرصيد الفعلي في الصندوق لا يمكن أن يكون سالبًا';
+  }
+
+  if (Math.abs(cashDifference) > 0.01 && !String(notes ?? '').trim()) {
+    return 'اكتب ملاحظة توضح سبب فرق الصندوق قبل الإقفال';
+  }
+
+  return null;
+}
