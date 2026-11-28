@@ -413,6 +413,22 @@ export default function Maintenance() {
     const handleDelete = async () => {
         if (!deleteTarget) return;
         try {
+            // إرجاع قطع الغيار المستهلكة للمخزون قبل حذف التذكرة
+            // (كان الحذف يعكس المدفوعات فقط، فتضيع كميات القطع من المخزون)
+            let restoredParts = 0;
+            try {
+                const consumedParts = await getTicketParts(deleteTarget.id);
+                const inventoryType = getRepairInventoryType(deleteTarget.device_category) ?? undefined;
+                for (const part of consumedParts) {
+                    if (part.status === 'used' && part.part_id && !part.part_id.startsWith('custom-')) {
+                        adjustSubInventoryStock(inventoryType, part.part_id, Number(part.qty ?? 1));
+                        restoredParts += Number(part.qty ?? 1);
+                    }
+                    await removeTicketPart(part.id).catch(() => false);
+                }
+            } catch (partsError) {
+                console.error('Failed to restore repair ticket parts', partsError);
+            }
             await deleteRepairTicket(deleteTarget.id);
             const reversed = await reverseRepairTicketPayments(deleteTarget.id, deleteTarget.ticket_no).catch((err) => {
                 console.error('Failed to reverse repair ticket payments', err);
@@ -420,9 +436,10 @@ export default function Maintenance() {
             });
             toast({
                 title: 'تم الحذف',
-                description: reversed > 0
-                    ? `${deleteTarget.customer_name} — تم عكس ${reversed.toLocaleString()} ج.م من الخزنة`
-                    : deleteTarget.customer_name,
+                description: [
+                    reversed > 0 ? `${deleteTarget.customer_name} — تم عكس ${reversed.toLocaleString()} ج.م من الخزنة` : deleteTarget.customer_name,
+                    restoredParts > 0 ? `تم إرجاع ${restoredParts} قطعة للمخزون` : null,
+                ].filter(Boolean).join(' • '),
             });
             setDeleteTarget(null);
             await refresh();
