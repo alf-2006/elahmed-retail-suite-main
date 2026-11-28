@@ -4,6 +4,17 @@
 
 import { useState, useMemo, useCallback } from 'react';
 
+/** Default threshold from settings (الإعدادات ← تخصيصات النظام), fallback 5 */
+function getDefaultLowStockThreshold(): number {
+  try {
+    const raw = localStorage.getItem('app_settings');
+    const value = raw ? Number(JSON.parse(raw)?.lowStockThreshold) : NaN;
+    return Number.isFinite(value) && value > 0 ? value : 5;
+  } catch {
+    return 5;
+  }
+}
+
 export interface StockAlert {
   id: string;
   productId: string;
@@ -31,8 +42,9 @@ function generateAlerts(products: ProductForAlert[], categoryLabel: string): Sto
   const alerts: StockAlert[] = [];
   const now = new Date().toISOString();
 
+  const defaultThreshold = getDefaultLowStockThreshold();
   for (const p of products) {
-    const minStock = p.minStock ?? 5; // default threshold
+    const minStock = p.minStock ?? defaultThreshold;
 
     if (p.quantity === 0) {
       alerts.push({

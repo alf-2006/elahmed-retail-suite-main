@@ -15,10 +15,9 @@ import {
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { STORAGE_KEYS } from '@/config';
+import { STORAGE_KEYS, APP_CONFIG } from '@/config';
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
-import { getMonthlyResetSettings } from '@/data/monthlyResetData';
 
 // ─ Tab sub-components ─
 import BackupTab from '@/components/settings/tabs/BackupTab';
@@ -62,10 +61,32 @@ const SettingsPage = () => {
     shopPhone: settings.shopPhone,
     printerName: settings.printerName,
     logoUrl: settings.logoUrl,
+    lowStockThreshold: settings.lowStockThreshold ?? 5,
+    blockSaleWithoutStock: settings.blockSaleWithoutStock !== false,
   });
 
   const handleSave = () => {
-    updateSettings(formData);
+    const companyName = formData.companyName.trim();
+    const branchName = formData.branchName.trim();
+    if (!companyName) {
+      toast({ title: 'تحقق من البيانات', description: 'اسم الشركة مطلوب', variant: 'destructive' });
+      return;
+    }
+    if (!branchName) {
+      toast({ title: 'تحقق من البيانات', description: 'اسم الفرع مطلوب', variant: 'destructive' });
+      return;
+    }
+    const threshold = Math.min(1000, Math.max(1, Math.round(Number(formData.lowStockThreshold) || 5)));
+    const next = {
+      ...formData,
+      companyName,
+      branchName,
+      branchAddress: formData.branchAddress.trim(),
+      shopPhone: formData.shopPhone.trim(),
+      lowStockThreshold: threshold,
+    };
+    setFormData(f => ({ ...f, ...next }));
+    updateSettings(next);
     toast({ title: '✅ تم الحفظ', description: 'تم تطبيق إعدادات المحل.' });
   };
 
@@ -111,9 +132,6 @@ const SettingsPage = () => {
     document.documentElement.style.fontSize = `${clamped}%`;
     localStorage.setItem(STORAGE_KEYS.FONT_SIZE, String(clamped));
   };
-
-  // ─ System tab also needs resetSettings for inventory ─
-  const [resetSettings, setResetSettings] = useState(() => getMonthlyResetSettings());
 
   return (
     <div className="animate-fade-in" dir="rtl">
@@ -221,13 +239,10 @@ const SettingsPage = () => {
 
               <SectionCard icon={<Shield className="h-5 w-5" />} title="إعدادات المخزون" desc="تنبيهات وحدود المخزون" color="bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
                 <div className="space-y-3">
-                  <ToggleRow value={resetSettings.resetDay > 0} onChange={v => setResetSettings(s => ({ ...s, resetDay: v ? 1 : 0 }))} label="تنبيه المخزون المنخفض" desc="ينبهك عند انخفاض المخزون عن الحد" />
-                  {resetSettings.resetDay > 0 && (
-                    <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">حد تنبيه المخزون</label>
-                      <div className="flex items-center gap-3"><input type="number" min={1} max={100} value={10} className="w-20 text-center rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 tabular-nums" readOnly /><span className="text-xs text-muted-foreground">وحدة</span></div>
-                    </div>
-                  )}
-                  <ToggleRow value={true} onChange={() => { }} label="منع البيع بدون مخزون" desc="لا يقبل بيع منتج بكمية صفر أو ناقصة" />
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">حد تنبيه المخزون</label>
+                    <div className="flex items-center gap-3"><input type="number" min={1} max={1000} value={formData.lowStockThreshold} onChange={e => setFormData(f => ({ ...f, lowStockThreshold: Math.min(1000, Math.max(1, +e.target.value || 5)) }))} className="w-24 text-center rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 tabular-nums" /><span className="text-xs text-muted-foreground">وحدة (يُستخدم للمنتجات التي ليس لها حد خاص بها)</span></div>
+                  </div>
+                  <ToggleRow value={formData.blockSaleWithoutStock} onChange={v => setFormData(f => ({ ...f, blockSaleWithoutStock: v }))} label="منع البيع بدون مخزون" desc="لا يقبل بيع منتج بكمية أكبر من المتاح" />
                 </div>
               </SectionCard>
             </div>
@@ -309,9 +324,9 @@ const SettingsPage = () => {
                 <h2 className="text-xl font-black text-foreground">الأحمد سيستم</h2>
                 <p className="text-sm font-bold text-primary">Mobile Suite</p>
                 <p className="text-xs text-muted-foreground">حلول إدارة الموبايلات والإكسسوارات</p>
-                <p className="text-2xl font-black text-foreground">V 2.0</p>
+                <p className="text-2xl font-black text-foreground">V {APP_CONFIG.VERSION}</p>
                 <div className="grid grid-cols-2 gap-3 w-full pt-2">
-                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2"><p className="text-[10px] text-muted-foreground">تاريخ الإصدار</p><p className="text-xs font-bold text-foreground">مارس 2026</p></div>
+                  <div className="rounded-xl border border-border bg-muted/30 px-3 py-2"><p className="text-[10px] text-muted-foreground">تاريخ الإصدار</p><p className="text-xs font-bold text-foreground">2026</p></div>
                   <div className="rounded-xl border border-border bg-muted/30 px-3 py-2"><p className="text-[10px] text-muted-foreground">نوع الترخيص</p><p className="text-xs font-bold text-primary">تجاري</p></div>
                 </div>
               </div>
