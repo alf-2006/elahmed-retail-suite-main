@@ -13,6 +13,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/domain/types';
+import { resolvePosEnter } from '@/domain/posBarcode';
 import { searchProducts } from '@/services/productService';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { loadCats } from '@/data/categoriesData';
@@ -553,20 +554,25 @@ export default function POS() {
                   onKeyDown={e => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
-                      const barcodeMatch = allProducts.find(p =>
-                        p.barcode?.toLowerCase() === searchTerm.toLowerCase()
-                      );
-                      if (barcodeMatch && barcodeMatch.quantity > 0) {
-                        addToCart(barcodeMatch);
-                        toast({ title: '✅ تمت الإضافة بالباركود', description: barcodeMatch.name });
+                      const result = resolvePosEnter(searchTerm, allProducts, filteredProducts);
+                      if (result.action === 'add') {
+                        addToCart(result.product);
+                        toast({
+                          title: result.via === 'barcode' ? '✅ تمت الإضافة بالباركود' : '✅ تمت الإضافة',
+                          description: result.product.name,
+                        });
                         setSearchTerm('');
                         return;
                       }
-                      const firstAvail = filteredProducts.find(p => p.quantity > 0);
-                      if (firstAvail) {
-                        addToCart(firstAvail);
-                        toast({ title: `✅ تمت الإضافة`, description: firstAvail.name });
+                      if (result.action === 'out_of_stock') {
+                        toast({ title: '⚠️ المنتج غير متوفر', description: `${result.product.name} نفذ من المخزون`, variant: 'destructive' });
+                        return;
                       }
+                      if (result.action === 'ambiguous') {
+                        toast({ title: 'أكثر من منتج مطابق', description: `${result.count} منتجات — اختر المنتج من القائمة` });
+                        return;
+                      }
+                      toast({ title: 'لا يوجد منتج مطابق', description: `لم يتم العثور على باركود أو منتج باسم "${searchTerm.trim()}"`, variant: 'destructive' });
                     }
                   }}
                   className="w-full h-10 bg-muted/30 border border-border/60 rounded-xl pr-9 pl-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-white dark:focus:bg-card transition-all"
