@@ -12,6 +12,51 @@ function fmtMoney(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 
+/** إعدادات قالب الفاتورة كما يحفظها تبويب «إعدادات الفواتير». */
+interface InvoiceTemplateSettings {
+  showDate: boolean;
+  showInvoiceNo: boolean;
+  showClientDetails: boolean;
+  showPaymentMethod: boolean;
+  footerMessage: string;
+}
+
+export const DEFAULT_INVOICE_TEMPLATE: InvoiceTemplateSettings = {
+  showDate: true,
+  showInvoiceNo: true,
+  showClientDetails: true,
+  showPaymentMethod: true,
+  footerMessage: 'شكراً لزيارتكم',
+};
+
+export function getInvoiceTemplateSettings(): InvoiceTemplateSettings {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.INVOICE_SETTINGS);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const bool = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback);
+    return {
+      showDate: bool(parsed?.showDate, DEFAULT_INVOICE_TEMPLATE.showDate),
+      showInvoiceNo: bool(parsed?.showInvoiceNo, DEFAULT_INVOICE_TEMPLATE.showInvoiceNo),
+      showClientDetails: bool(parsed?.showClientDetails, DEFAULT_INVOICE_TEMPLATE.showClientDetails),
+      showPaymentMethod: bool(parsed?.showPaymentMethod, DEFAULT_INVOICE_TEMPLATE.showPaymentMethod),
+      footerMessage:
+        typeof parsed?.footerMessage === 'string' && parsed.footerMessage.trim()
+          ? parsed.footerMessage.trim()
+          : DEFAULT_INVOICE_TEMPLATE.footerMessage,
+    };
+  } catch {
+    return { ...DEFAULT_INVOICE_TEMPLATE };
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 interface ShopInfo {
   nameAr: string;
   nameEn: string;
@@ -26,7 +71,7 @@ const DEFAULT_SHOP_INFO: ShopInfo = {
   phone: '',
 };
 
-export function printInvoice(sale: Sale) {
+export function buildInvoiceHtml(sale: Sale): string {
   const settingsRaw = localStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
   const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
 
@@ -43,12 +88,18 @@ export function printInvoice(sale: Sale) {
   const paymentLabel = sale.paymentMethod === 'cash' ? 'نقدي' :
     sale.paymentMethod === 'card' ? 'بطاقة' : 'تقسيم';
 
+  const template = getInvoiceTemplateSettings();
+  const splitDetail =
+    sale.paymentMethod === 'split' && (sale.cashAmount || sale.cardAmount)
+      ? ` (نقدي ${fmtMoney(sale.cashAmount || 0).toFixed(2)} / بطاقة ${fmtMoney(sale.cardAmount || 0).toFixed(2)})`
+      : '';
+
   const html = `
     <!DOCTYPE html>
     <html dir="rtl">
     <head>
       <meta charset="UTF-8">
-      <title>فاتورة - ${sale.invoiceNumber}</title>
+      <title>فاتورة - ${escapeHtml(sale.invoiceNumber)}</title>
       <style>
         @page { size: 80mm auto; margin: 0; }
         body {
@@ -117,22 +168,22 @@ export function printInvoice(sale: Sale) {
     </head>
     <body>
       <div class="header">
-        <div class="logo">${shopInfo.nameAr}</div>
-        <div class="shop-name-en">${shopInfo.nameEn}</div>
+        <div class="logo">${escapeHtml(shopInfo.nameAr)}</div>
+        <div class="shop-name-en">${escapeHtml(shopInfo.nameEn)}</div>
         <div class="shop-info">
-          ${shopInfo.address}<br>
-          ${shopInfo.phone ? `هاتف: ${shopInfo.phone}` : ''}
+          ${escapeHtml(shopInfo.address)}<br>
+          ${shopInfo.phone ? `هاتف: ${escapeHtml(shopInfo.phone)}` : ''}
         </div>
       </div>
 
       <div class="invoice-info">
         <div>
-          <strong>فاتورة رقم:</strong> ${sale.invoiceNumber}<br>
-          <strong>التاريخ:</strong> ${dateStr}<br>
-          <strong>الوقت:</strong> ${timeStr}
+          ${template.showInvoiceNo ? `<strong>فاتورة رقم:</strong> ${escapeHtml(sale.invoiceNumber)}<br>` : ''}
+          ${template.showDate ? `<strong>التاريخ:</strong> ${dateStr}<br>
+          <strong>الوقت:</strong> ${timeStr}` : ''}
         </div>
         <div>
-          <strong>العميل:</strong> ${sale.customerName || 'عميل نقدي'}
+          ${template.showClientDetails ? `<strong>العميل:</strong> ${escapeHtml(sale.customerName || 'عميل نقدي')}` : ''}
         </div>
       </div>
 
@@ -148,7 +199,7 @@ export function printInvoice(sale: Sale) {
         <tbody>
           ${sale.items.map(item => `
             <tr>
-              <td>${item.name}</td>
+              <td>${escapeHtml(item.name)}</td>
               <td>${item.qty}</td>
               <td>${fmtMoney(item.price).toFixed(2)}</td>
               <td>${fmtMoney(item.price * item.qty - item.lineDiscount).toFixed(2)}</td>
@@ -172,22 +223,25 @@ export function printInvoice(sale: Sale) {
           <span>الإجمالي:</span>
           <span>${fmtMoney(sale.total).toFixed(2)}</span>
         </div>
-        <div class="total-row">
+        ${template.showPaymentMethod ? `<div class="total-row">
           <span>طريقة الدفع:</span>
-          <span>${paymentLabel}</span>
-        </div>
+          <span>${paymentLabel}${splitDetail}</span>
+        </div>` : ''}
       </div>
 
       <div class="footer">
-        شكراً لزيارتكم<br>
-        نتمنى لكم يوماً سعيداً<br>
+        ${escapeHtml(template.footerMessage)}<br>
         <small>لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام</small>
       </div>
     </body>
     </html>
   `;
 
-  const ok = printHtml(html, { title: 'فاتورة', width: 800, height: 600 });
+  return html;
+}
+
+export function printInvoice(sale: Sale) {
+  const ok = printHtml(buildInvoiceHtml(sale), { title: 'فاتورة', width: 800, height: 600 });
   if (!ok) {
     throw new Error('تعذر فتح نافذة الطباعة');
   }

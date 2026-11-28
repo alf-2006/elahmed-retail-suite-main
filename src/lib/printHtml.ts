@@ -16,6 +16,22 @@ export interface PrintHtmlOptions {
 }
 
 const IFRAME_ID = 'gx-print-frame';
+/**
+ * setTimeout that survives the page/test environment being torn down.
+ * Printing schedules delayed work (frame cleanup, print trigger); in tests or
+ * after a reload those timers can fire when `window`/`document` no longer exist.
+ */
+function safeTimeout(fn: () => void, ms: number) {
+  if (typeof window === 'undefined' || typeof window.setTimeout !== 'function') return;
+  window.setTimeout(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      fn();
+    } catch {
+      /* ignore — the document is gone, nothing left to clean up */
+    }
+  }, ms);
+}
 
 function removeFrame(frame: HTMLIFrameElement) {
   try {
@@ -70,17 +86,17 @@ export function printHtml(html: string, options: PrintHtmlOptions = {}): boolean
         win.print();
       } finally {
         // Give the print dialog time to grab the document before removing it.
-        window.setTimeout(() => removeFrame(frame), 1500);
+        safeTimeout(() => removeFrame(frame), 1500);
       }
     };
 
     // Wait for images/fonts a bit, then print.
     if (doc.readyState === 'complete') {
-      window.setTimeout(doPrint, 60);
+      safeTimeout(doPrint, 60);
     } else {
-      win.addEventListener('load', () => window.setTimeout(doPrint, 60), { once: true });
+      win.addEventListener('load', () => safeTimeout(doPrint, 60), { once: true });
       // Safety net in case the load event never fires.
-      window.setTimeout(() => {
+      safeTimeout(() => {
         if (document.getElementById(IFRAME_ID)) doPrint();
       }, 800);
     }
@@ -100,7 +116,7 @@ function printViaPopup(html: string, title: string | undefined, width: number, h
     popup.onload = () => {
       popup.focus();
       popup.print();
-      window.setTimeout(() => popup.close(), 500);
+      safeTimeout(() => popup.close(), 500);
     };
     return true;
   } catch {
