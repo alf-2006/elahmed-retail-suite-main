@@ -139,10 +139,16 @@ describe('processSale', () => {
         expect(result.auditEntries).toHaveLength(1);
     });
 
-    it('should generate invoice number in the V2 collision-safe format', () => {
+    it('should generate invoice numbers from the configured numbering settings', () => {
         const cart = [makeCartItem()];
         const result = processSale(cart, 0, 'cash', 'user-1', 'Ahmed');
-        expect(result.sale.invoiceNumber).toMatch(/^INV-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}-[a-f0-9]{8}$/);
+        // الافتراضي من تبويب إعدادات الفواتير: ACC- مع 6 أرقام
+        expect(result.sale.invoiceNumber).toMatch(/^ACC-\d{6}$/);
+    });
+    it('should honour a custom prefix and padding saved in settings', () => {
+        localStorage.setItem('gx_invoice_settings', JSON.stringify({ sales: { prefix: 'FTR-', padding: 3 } }));
+        const number = generateInvoiceNumber();
+        expect(number).toMatch(/^FTR-\d{3,}$/);
     });
 
     it('should keep generating unique numbers even when legacy invoices exist', () => {
@@ -155,7 +161,7 @@ describe('processSale', () => {
 
         expect(first).not.toBe('INV-2026-0013'); // legacy counter is no longer the source
         expect(first).not.toBe(second);
-        expect(first).toMatch(/^INV-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}-[a-f0-9]{8}$/);
+        expect(first).toMatch(/^ACC-\d{6}$/);
     });
 
     it('should apply invoice discount', () => {

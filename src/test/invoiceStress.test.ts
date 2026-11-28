@@ -55,53 +55,35 @@ describe('Invoice System Stress Tests', () => {
   it('should generate valid invoice format', () => {
     const invoice = generateInvoiceNumber();
     
-    // Format: INV-YYYY-MM-DD-HHMMSS-SSS-XXXXXXXX
-    const regex = /^INV-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}-[a-f0-9]{8}$/;
+    // Format: <prefix><sequence> — الافتراضي ACC-000001
+    const regex = /^ACC-\d{6}$/;
     expect(regex.test(invoice)).toBe(true);
     
     console.log(`[Invoice] Sample: ${invoice}`);
   });
 
   // ─────────────────────────────────────────
-  // TEST 3: Timestamp uniqueness
+  // TEST 3: Sequential numbering stays ordered
   // ─────────────────────────────────────────
-  it('should have unique timestamps within high-frequency generation', () => {
-    const timestamps: string[] = [];
-    
-    // Generate in tight loop (same millisecond)
-    for (let i = 0; i < 1000; i++) {
-      const invoice = generateInvoiceNumber();
-      // Extract timestamp part: INV-2024-01-15-143052-123-xxxxxxxx
-      const parts = invoice.split('-');
-      const timestamp = parts.slice(1, 6).join('-'); // YYYY-MM-DD-HHMMSS-SSS
-      timestamps.push(timestamp);
+  it('should keep sequential numbers increasing', () => {
+    const numbers: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      numbers.push(generateInvoiceNumber());
     }
-
-    // In 1000 iterations, we should see multiple different timestamps
-    // (since we're faster than milliseconds)
-    const uniqueTimestamps = new Set(timestamps);
-    expect(uniqueTimestamps.size).toBeGreaterThan(1);
-    
-    console.log(`[Invoice] Unique timestamps in 1000 calls: ${uniqueTimestamps.size}`);
+    const sequences = numbers.map((value) => Number.parseInt(value.replace(/\D/g, ''), 10));
+    for (let i = 1; i < sequences.length; i++) {
+      expect(sequences[i]).toBe(sequences[i - 1] + 1);
+    }
   });
-
   // ─────────────────────────────────────────
-  // TEST 4: Random suffix entropy
+  // TEST 4: Padding is respected
   // ─────────────────────────────────────────
-  it('should have high-entropy random suffixes', () => {
-    const suffixes = new Set<string>();
-    
-    for (let i = 0; i < 10000; i++) {
-      const invoice = generateInvoiceNumber();
-      const suffix = invoice.split('-').pop(); // Last part = random
-      suffixes.add(suffix!);
-    }
-
-    // 8 hex chars = 4,294,967,296 possible values
-    // With 10,000 samples, collision probability is negligible
-    expect(suffixes.size).toBe(10000);
-    
-    console.log(`[Invoice] All 10,000 random suffixes unique: ✅`);
+  it('should pad numbers to the configured width', () => {
+    localStorage.setItem('gx_invoice_settings', JSON.stringify({ sales: { prefix: 'T-', padding: 8 } }));
+    const invoice = generateInvoiceNumber();
+    expect(invoice.startsWith('T-')).toBe(true);
+    expect(invoice.replace('T-', '')).toHaveLength(8);
+    localStorage.removeItem('gx_invoice_settings');
   });
 
   // ─────────────────────────────────────────

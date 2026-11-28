@@ -2,6 +2,7 @@
 // Purchase Invoices Data Layer
 // ============================================================
 
+import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
@@ -155,13 +156,7 @@ function saveInvoices(invoices: PurchaseInvoice[]): void {
 }
 
 function getNextInvoiceNumber(invoices: PurchaseInvoice[]): string {
-  const maxSequence = invoices.reduce((max, invoice) => {
-    const match = /^PI-(\d+)$/.exec(invoice.invoiceNumber);
-    const sequence = match ? Number.parseInt(match[1], 10) : 0;
-    return Number.isFinite(sequence) ? Math.max(max, sequence) : max;
-  }, 0);
-
-  return `PI-${String(maxSequence + 1).padStart(4, '0')}`;
+  return nextInvoiceNumber('purchase', invoices.map((invoice) => invoice.invoiceNumber));
 }
 
 export function addPurchaseInvoice(

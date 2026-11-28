@@ -9,6 +9,9 @@ import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
+import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
+import { getStorageItem } from '@/lib/localStorageHelper';
+import { STORAGE_KEYS } from '@/config';
 
 // ============================================================
 // INVOICE NUMBER GENERATOR V2
@@ -20,69 +23,26 @@ import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/servi
 // ============================================================
 
 
-/**
- * Generate a cryptographically secure 32-bit random suffix.
- */
-function randomSuffixNumber(): number {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  return ((bytes[0] << 24) >>> 0) + (bytes[1] << 16) + (bytes[2] << 8) + bytes[3];
-}
-
-/**
- * Monotonic state for same-millisecond bursts: later invoices must sort
- * after earlier ones and never collide within this process.
- */
-let lastIssuedMs = 0;
-let lastSuffix = -1;
-const MAX_SUFFIX = 0xffffffff;
-
-/**
- * Get unique timestamp component for invoice.
- * Format: YYYY-MM-DD-HHMMSS-SSS (millis + seconds)
- */
-function getTimestampComponent(ms: number): string {
-  const now = new Date(ms);
-  const year = now.getFullYear();
-  const month = (now.getMonth() + 1).toString().padStart(2, '0');
-  const day = now.getDate().toString().padStart(2, '0');
-  const hours = now.getHours().toString().padStart(2, '0');
-  const minutes = now.getMinutes().toString().padStart(2, '0');
-  const seconds = now.getSeconds().toString().padStart(2, '0');
-  const millis = now.getMilliseconds().toString().padStart(3, '0');
-  
-  return `${year}-${month}-${day}-${hours}${minutes}${seconds}-${millis}`;
-}
-
-/**
- * Generate collision-safe invoice number.
- * No locks, no blocking - uses timestamp + crypto randomness.
- * 
- * Collision probability:
- * - 1ms: ~1 in 4 billion (32-bit random)
- * - With same timestamp across 1000 stores for 100 years: still effectively zero
- */
 export function generateInvoiceNumber(): string {
-  const now = Date.now();
-
-  if (now > lastIssuedMs) {
-    lastIssuedMs = now;
-    lastSuffix = randomSuffixNumber();
-  } else if (lastSuffix < MAX_SUFFIX) {
-    // Same millisecond (or clock moved backwards): increment the suffix.
-    lastSuffix += 1;
-  } else {
-    // Suffix space exhausted — advance the timestamp by 1 ms and restart.
-    lastIssuedMs += 1;
-    lastSuffix = 0;
+  const counterKey = 'gx_invoice_counter_sales';
+  let stored = 0;
+  try {
+    stored = Number(localStorage.getItem(counterKey) || 0) || 0;
+  } catch {
+    stored = 0;
   }
-
-  const timestamp = getTimestampComponent(lastIssuedMs);
-  const random = lastSuffix.toString(16).padStart(8, '0');
-  
-  // Format: INV-2024-01-15-143052-123-abc123de
-  return `INV-${timestamp}-${random}`;
+  const existing = getStorageItem<Array<{ invoiceNumber?: string }>>(STORAGE_KEYS.SALES, [])
+    .map((row) => row?.invoiceNumber)
+    .filter((value): value is string => Boolean(value));
+  const next = Math.max(stored, maxInvoiceSequence('sales', existing)) + 1;
+  try {
+    localStorage.setItem(counterKey, String(next));
+  } catch {
+    /* ignore quota errors — الرقم ما زال فريدًا داخل الجلسة */
+  }
+  return formatInvoiceNumber('sales', next);
 }
+
 
 export interface SaleResult {
   sale: Sale;

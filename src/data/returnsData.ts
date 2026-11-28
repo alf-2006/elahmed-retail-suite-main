@@ -1,3 +1,4 @@
+import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
 import { ReturnRecord } from '@/domain/types';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -63,13 +64,7 @@ function persistReturns(records: StoredReturnRecord[]): void {
 }
 
 function getNextReturnNumber(records: StoredReturnRecord[]): string {
-  const maxSequence = records.reduce((max, record) => {
-    const match = /^RET-(\d+)$/.exec(record.returnNumber);
-    const sequence = match ? Number.parseInt(match[1], 10) : 0;
-    return Number.isFinite(sequence) ? Math.max(max, sequence) : max;
-  }, 0);
-
-  return `RET-${String(maxSequence + 1).padStart(4, '0')}`;
+  return nextInvoiceNumber('return_', records.map((record) => record.returnNumber));
 }
 
 export function getReturnRecords(): StoredReturnRecord[] {
