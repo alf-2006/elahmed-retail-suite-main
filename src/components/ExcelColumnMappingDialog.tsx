@@ -346,7 +346,11 @@ export function ExcelColumnMappingDialog({
     const handleImport = useCallback(() => {
         setImporting(true);
 
-        const { mappedData } = validateMappedData();
+        // Import only rows that satisfy the required fields
+        const requiredKeys = fieldDefinitions.filter(f => f.required).map(f => f.key);
+        const mappedData = validateMappedData().mappedData.filter(row =>
+            requiredKeys.every(key => row[key] !== undefined && row[key] !== null && row[key] !== '')
+        );
 
         // Save data
         try {
@@ -376,10 +380,11 @@ export function ExcelColumnMappingDialog({
         }
 
         setImporting(false);
-    }, [validateMappedData, onDataSave, onSuccess, toast]);
+    }, [validateMappedData, fieldDefinitions, onDataSave, onSuccess, toast]);
 
     const mappedData = step === 'preview' ? getMappedData() : [];
-    const { validCount, errors } = step === 'mapping' ? validateMappedData() : { validCount: 0, errors: [] as string[] };
+    // Validate on every step so the preview keeps showing the real valid count
+    const { validCount, errors } = validateMappedData();
 
     return (
         <Dialog open={open} onOpenChange={(v) => { if (!v) resetState(); onOpenChange(v); }}>
