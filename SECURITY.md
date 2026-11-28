@@ -34,7 +34,27 @@ waited. The first commit that contains the payload is
   `mcp-server/src/index.ts` were verified to still type-check and behave normally.
 - The web build now completes in ~22 s instead of hanging.
 
-### What you must still do (history is not cleaned by this commit)
+### History purge (completed 2026-11-28)
+The history was rewritten with `git filter-repo --replace-text` on 2026-11-28:
+
+```
+regex:global\.o='.{800,}$==>
+regex: {300,}$==>
+```
+
+The payload was stripped from every commit (all 78 commits and all branches were
+rewritten and force-pushed). A full pre-purge backup bundle was taken before the
+rewrite, and the tree of `main` after the purge is byte-identical to the tree before
+it. A fresh clone shows no trace of `ethereum-rpc.publicnode.com` in any commit.
+
+Caveats that still apply:
+- GitHub may keep unreachable objects addressable by their old SHA until it garbage
+  collects them; if that matters, open a GitHub support request to purge them.
+- Every collaborator must re-clone (old clones still carry the infected objects).
+- The secrets exposed to machines that ran the infected commits must be rotated —
+  the purge does not undo the exposure.
+
+### What you must still do (secret rotation)
 
 The payload still exists in **every commit from `31afc0e` onwards**, including in the
 GitHub repository. Anyone who clones and builds an old commit is infected. Treat this
