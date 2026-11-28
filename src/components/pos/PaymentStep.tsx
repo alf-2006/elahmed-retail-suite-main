@@ -25,7 +25,7 @@ const METHODS: { id: PaymentMethodChoice; label: string; icon: React.ElementType
 
 export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessing }: PaymentStepProps) {
     const [method, setMethod] = useState<PaymentMethodChoice>('cash');
-    const [amountStr, setAmountStr] = useState<string>('');
+    const [amountStr, setAmountStr] = useState<string>(() => (grandTotal > 0 ? String(grandTotal) : ''));
     const [splitCashStr, setSplitCashStr] = useState<string>('');
     const amountRef = useRef<HTMLInputElement>(null);
     const splitRef = useRef<HTMLInputElement>(null);
