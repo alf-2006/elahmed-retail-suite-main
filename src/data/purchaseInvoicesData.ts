@@ -7,8 +7,40 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { reversePurchaseInvoicePayments } from '@/data/walletsData';
+import { addSupplierTransaction } from '@/data/suppliersData';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
+
+/**
+ * مزامنة رصيد المورد مع فاتورة الشراء:
+ * - الإضافة تسجل "purchase" بإجمالي الفاتورة ثم "payment" بالمدفوع مقدمًا.
+ * - كل دفعة جديدة تسجل "payment" وتقلل الرصيد.
+ * - حذف الفاتورة يسجل "return" بالمتبقي لإلغاء الدين غير المسدد.
+ * أي خطأ في المورد لا يعطل حفظ الفاتورة نفسها.
+ */
+function syncSupplierBalance(
+  supplierId: string | undefined,
+  supplierName: string,
+  type: 'purchase' | 'payment' | 'return',
+  amount: number,
+  createdBy: string,
+  notes: string,
+): void {
+  if (!supplierId || !Number.isFinite(amount) || amount <= 0) return;
+  try {
+    addSupplierTransaction({
+      supplierId,
+      supplierName,
+      type,
+      amount,
+      notes,
+      createdBy,
+      createdAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('Failed to sync supplier balance for purchase invoice', error);
+  }
+}
 
 export interface PurchaseInvoiceItem {
   id: string;
@@ -176,6 +208,8 @@ export function addPurchaseInvoice(
     });
     const invoices = refreshElectronInvoices();
     emitDataChange(KEY);
+    syncSupplierBalance(data.supplierId, data.supplierName, 'purchase', data.totalAmount, data.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
+    syncSupplierBalance(data.supplierId, data.supplierName, 'payment', data.paidAmount, data.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
     return invoices.find((item) => item.id === invoice.id) ?? invoice;
   }
 
@@ -193,6 +227,8 @@ export function addPurchaseInvoice(
     updatedAt: new Date().toISOString(),
   });
   saveInvoices([...all, invoice]);
+  syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'purchase', invoice.totalAmount, invoice.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
+  syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'payment', invoice.paidAmount, invoice.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
   return invoice;
 }
 
@@ -214,17 +250,26 @@ export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>
 }
 
 export function applyPayment(id: string, amount: number): PurchaseInvoice | undefined {
+  const before = getPurchaseInvoices().find((item) => item.id === id);
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount);
     refreshElectronInvoices();
     emitDataChange(KEY);
-    return getPurchaseInvoices().find((item) => item.id === id);
+    const after = getPurchaseInvoices().find((item) => item.id === id);
+    if (before && after) {
+      syncSupplierBalance(after.supplierId, after.supplierName, 'payment', after.paidAmount - before.paidAmount, after.createdBy, `دفعة فاتورة شراء ${after.invoiceNumber}`);
+    }
+    return after;
   }
 
   const invoice = getPurchaseInvoices().find((item) => item.id === id);
   if (!invoice) return undefined;
   updatePurchaseInvoice(id, { paidAmount: Math.min(invoice.paidAmount + amount, invoice.totalAmount) });
-  return getPurchaseInvoices().find((item) => item.id === id);
+  const updated = getPurchaseInvoices().find((item) => item.id === id);
+  if (updated) {
+    syncSupplierBalance(updated.supplierId, updated.supplierName, 'payment', updated.paidAmount - invoice.paidAmount, updated.createdBy, `دفعة فاتورة شراء ${updated.invoiceNumber}`);
+  }
+  return updated;
 }
 
 export function deletePurchaseInvoice(id: string): void {
@@ -233,6 +278,9 @@ export function deletePurchaseInvoice(id: string): void {
     void reversePurchaseInvoicePayments(removed).catch((error) =>
       console.error('Failed to reverse purchase invoice payments', error),
     );
+  }
+  if (removed) {
+    syncSupplierBalance(removed.supplierId, removed.supplierName, 'return', removed.remaining, removed.createdBy, `حذف فاتورة شراء ${removed.invoiceNumber}`);
   }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:delete', id);
