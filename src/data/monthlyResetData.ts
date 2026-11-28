@@ -98,22 +98,88 @@ export function shouldAutoReset(): boolean {
 import { hasElectronIpc, callElectronSync } from '@/lib/electronDataBridge';
 
 export const ALL_DATA_KEYS = [
+    // Inventory
     STORAGE_KEYS.MOBILES,
     STORAGE_KEYS.MOBILE_ACCESSORIES,
+    STORAGE_KEYS.MOBILE_SPARE_PARTS,
     STORAGE_KEYS.DEVICES,
     STORAGE_KEYS.DEVICE_ACCESSORIES,
+    STORAGE_KEYS.DEVICE_SPARE_PARTS,
     STORAGE_KEYS.COMPUTERS,
     STORAGE_KEYS.COMPUTER_ACCESSORIES,
+    STORAGE_KEYS.COMPUTER_SPARE_PARTS,
+    STORAGE_KEYS.CARS,
+    STORAGE_KEYS.CAR_OILS,
+    STORAGE_KEYS.CAR_SPARE_PARTS,
     STORAGE_KEYS.USED_DEVICES,
-    STORAGE_KEYS.MAINTENANCE,
-    STORAGE_KEYS.EXPENSES,
-    STORAGE_KEYS.INSTALLMENTS,
-    STORAGE_KEYS.SALES_LEGACY,
     STORAGE_KEYS.PRODUCTS,
+    STORAGE_KEYS.CATEGORIES,
     STORAGE_KEYS.LEGACY_CATEGORIES,
+    STORAGE_KEYS.BATCHES,
+    STORAGE_KEYS.WAREHOUSE,
+    STORAGE_KEYS.STOCK_MOVEMENTS,
+    STORAGE_KEYS.STOCKTAKE,
+    // Sales & operations
+    STORAGE_KEYS.SALES,
+    STORAGE_KEYS.SALES_LEGACY,
     STORAGE_KEYS.RETURNS,
+    STORAGE_KEYS.TRANSFERS,
+    STORAGE_KEYS.HELD_INVOICES,
+    STORAGE_KEYS.CURRENT_CART,
+    STORAGE_KEYS.INVOICE_COUNTER,
+    STORAGE_KEYS.SHIFT_CLOSINGS,
+    // Finance
+    STORAGE_KEYS.EXPENSES,
+    STORAGE_KEYS.OTHER_REVENUE,
+    STORAGE_KEYS.DAMAGED,
+    STORAGE_KEYS.WALLETS,
+    STORAGE_KEYS.WALLET_TRANSACTIONS,
+    STORAGE_KEYS.SUPPLIERS,
+    STORAGE_KEYS.SUPPLIER_TRANSACTIONS,
+    STORAGE_KEYS.PURCHASE_INVOICES,
+    STORAGE_KEYS.EMPLOYEES,
+    STORAGE_KEYS.SALARY_RECORDS,
+    STORAGE_KEYS.ADVANCES,
+    STORAGE_KEYS.PARTNERS,
+    // Maintenance & installments
+    STORAGE_KEYS.MAINTENANCE,
+    STORAGE_KEYS.REPAIRS,
+    STORAGE_KEYS.REPAIR_TICKETS,
+    STORAGE_KEYS.REPAIR_PARTS,
+    STORAGE_KEYS.INSTALLMENTS,
+    // People
+    STORAGE_KEYS.CUSTOMERS,
+    STORAGE_KEYS.BLACKLIST,
+    STORAGE_KEYS.REMINDERS,
+    // Logs & archive
+    STORAGE_KEYS.AUDIT_LOGS,
+    STORAGE_KEYS.AI_NOTIFICATIONS,
+    STORAGE_KEYS.AI_NOTIFICATIONS_META,
     MONTHLY_ARCHIVE_KEY,
     RESET_SETTINGS_KEY,
+];
+
+/** Keys that must survive «مسح كل البيانات» (accounts, app configuration, device identity). */
+export const KEPT_ON_CLEAR: string[] = [
+    STORAGE_KEYS.USERS,
+    STORAGE_KEYS.AUTH_USER,
+    STORAGE_KEYS.AUTH_TOKEN,
+    STORAGE_KEYS.RECOVERY_CODE,
+    STORAGE_KEYS.DEFAULT_OWNER_PASSWORD,
+    STORAGE_KEYS.PASSWORDS_MIGRATED,
+    STORAGE_KEYS.APP_SETTINGS,
+    STORAGE_KEYS.THEME,
+    STORAGE_KEYS.LANGUAGE,
+    STORAGE_KEYS.FONT_SIZE,
+    STORAGE_KEYS.INVOICE_SETTINGS,
+    STORAGE_KEYS.NOTIFICATIONS_SETTINGS,
+    STORAGE_KEYS.TRANSFER_SETTINGS,
+    STORAGE_KEYS.BACKUP_SETTINGS,
+    STORAGE_KEYS.MACHINE_ID,
+    STORAGE_KEYS.MIGRATION_V1,
+    STORAGE_KEYS.MIGRATION_V2,
+    STORAGE_KEYS.MIGRATION_BATCHES_DONE,
+    STORAGE_KEYS.MIGRATION_USED_MERGE_DONE,
 ];
 
 export function clearAllData(): void {
@@ -125,5 +191,16 @@ export function clearAllData(): void {
         }
     }
     ALL_DATA_KEYS.forEach(key => localStorage.removeItem(key));
-    // Keep app_settings (company name etc.) intact
+    // Safety sweep: any remaining business key (gx_*) that is not explicitly kept.
+    // Guards against keys added later without updating ALL_DATA_KEYS.
+    const remaining: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key) remaining.push(key);
+    }
+    remaining
+        .filter(key => key.startsWith('gx_') && !KEPT_ON_CLEAR.includes(key))
+        .forEach(key => localStorage.removeItem(key));
+    localStorage.removeItem('__stock_alerts_read');
+    // Keep app_settings (company name etc.) and user accounts intact
 }
