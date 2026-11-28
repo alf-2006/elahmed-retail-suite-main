@@ -32,7 +32,7 @@ describe('printHtml', () => {
 
   it('wraps fragments in a full RTL document', () => {
     printHtml('<p>إيصال</p>');
-    const doc = document.getElementById('gx-print-frame')!.contentDocument!;
+    const doc = (document.getElementById('gx-print-frame') as HTMLIFrameElement).contentDocument!;
     expect(doc.documentElement.getAttribute('dir')).toBe('rtl');
     expect(doc.body.textContent).toContain('إيصال');
   });
