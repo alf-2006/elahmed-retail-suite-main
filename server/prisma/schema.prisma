@@ -21,6 +21,8 @@ model User {
   password    String    // Hashed password
   fullName    String
   role        UserRole  @default(employee)
+  // Per-user screen permissions (UI modules), separate from RBAC role permissions
+  permissions String[]  @default([])
   active      Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

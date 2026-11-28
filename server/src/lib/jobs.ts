@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Queue, Worker, Job } from 'bullmq';
+import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import logger from './logger.js';
 import { backupDatabase, cleanupOldBackups } from '../services/backup.js';
@@ -45,8 +46,8 @@ async function trackJob(
         await prisma.backgroundJob.create({
             data: {
                 name,
-                data: data as unknown as Record<string, unknown>,
-                opts: opts as unknown as Record<string, unknown>,
+                data: data as Prisma.InputJsonValue,
+                opts: opts as Prisma.InputJsonValue,
                 status: 'pending',
                 maxAttempts: opts?.attempts ? Number(opts.attempts) : 3,
             },
@@ -70,7 +71,7 @@ async function updateJobStatus(
             where: { id: jobId },
             data: {
                 status,
-                result: result as unknown as Record<string, unknown>,
+                result: result as Prisma.InputJsonValue,
                 error,
                 completedAt: status === 'completed' || status === 'failed' ? new Date() : undefined,
             },

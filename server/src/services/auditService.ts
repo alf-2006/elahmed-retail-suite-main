@@ -2,6 +2,7 @@
 // ELAHMED RETAIL SUITE — Immutable Audit Log Service
 // ============================================================
 
+import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import logger from '../lib/logger.js';
 
@@ -93,8 +94,8 @@ export async function createAuditLog(params: {
                 description: params.description,
                 ipAddress: params.ipAddress,
                 userAgent: params.userAgent,
-                before: params.before as unknown as Record<string, unknown>,
-                after: params.after as unknown as Record<string, unknown>,
+                before: params.before as Prisma.InputJsonValue,
+                after: params.after as Prisma.InputJsonValue,
             },
         });
 

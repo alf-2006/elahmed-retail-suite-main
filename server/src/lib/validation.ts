@@ -227,7 +227,7 @@ export function validateQuery<T>(schema: z.ZodSchema<T>) {
     return (req: Request, res: Response, next: NextFunction): void => {
         try {
             const validated = schema.parse(req.query);
-            req.query = validated;
+            req.query = validated as unknown as Request['query'];
             next();
         } catch (error) {
             if (error instanceof z.ZodError) {
@@ -249,7 +249,7 @@ export function validateParams<T>(schema: z.ZodSchema<T>) {
     return (req: Request, res: Response, next: NextFunction): void => {
         try {
             const validated = schema.parse(req.params);
-            req.params = validated;
+            req.params = validated as unknown as Request['params'];
             next();
         } catch (error) {
             if (error instanceof z.ZodError) {
