@@ -9,7 +9,7 @@ import {
     getOldestCostPrice,
     getAvailableBatchesCount,
     BatchError,
-} from '@/domain/batchLogic';
+} from '@/services/batchService';
 import type { ProductBatch } from '@/domain/types';
 
 // ─── Mock batchesData ─────────────────────────────────────────

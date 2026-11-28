@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
-import { filterActiveSales, summarizeSales } from '@/lib/statistics';
+import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { getDevices, getDeviceAccessories } from '@/data/devicesData';
 import { getComputers, getComputerAccessories } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';

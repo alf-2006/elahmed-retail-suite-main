@@ -8,7 +8,7 @@ import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
-import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/domain/batchLogic';
+import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
 import { STORAGE_KEYS } from '@/config';
 
 // ============================================================

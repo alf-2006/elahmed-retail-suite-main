@@ -3,7 +3,7 @@
 // ============================================================
 
 import { STORAGE_KEYS } from '@/config';
-import { SubItem } from '@/components/SubSectionPage';
+import type { SubItem } from '@/domain/types';
 import {
   addAccessoryRow,
   getAccessoryRows,
