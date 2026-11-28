@@ -188,6 +188,14 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
   );
 }
 
+/** 10,500.00 — فواصل آلاف أوضح في جدول الفواتير. */
+function fmtAmount(value: number): string {
+  return (Number.isFinite(value) ? value : 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 const Sales = () => {
   const { t } = useLanguage();
   const { user, isOwner } = useAuth();
@@ -328,8 +336,8 @@ const Sales = () => {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-end">
-                    <p className="font-semibold text-card-foreground">{sale.total.toFixed(2)} ج.م</p>
-                    <p className="text-xs text-chart-3">+{sale.grossProfit.toFixed(2)} ج.م</p>
+                    <p className="font-semibold text-card-foreground">{fmtAmount(sale.total)} ج.م</p>
+                    <p className="text-xs text-chart-3">ربح: +{fmtAmount(sale.grossProfit)} ج.م</p>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium',
