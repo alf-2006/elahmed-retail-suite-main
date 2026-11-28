@@ -622,7 +622,25 @@ export async function postExpenseMovement(
   );
 }
 
-/** Reverses the wallet effect of an expense when it is deleted. */
+/**
+ * Posts a cash payment of a purchase invoice as a withdrawal from the cash
+ * drawer (default wallet). Non-cash methods never touch the drawer. Deletion
+ * reversals are handled by reversePurchaseInvoicePayments.
+ */
+export async function postPurchaseInvoicePayment(
+  invoice: { id: string; invoiceNumber: string; supplierName: string; paymentMethod?: string },
+  amount: number,
+): Promise<void> {
+  if (invoice.paymentMethod !== 'cash') return;
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  await recordDefaultWalletMovement(
+    'withdrawal',
+    amount,
+    `دفعة فاتورة شراء ${invoice.invoiceNumber} — ${invoice.supplierName}`,
+    invoice.id,
+    'purchase_payment',
+  );
+}
 /** يعكس كل دفعات فاتورة شراء (المدفوعة الآن + الدفعات اللاحقة) عند حذف الفاتورة. */
 export async function reversePurchaseInvoicePayments(
   invoice: { id: string; invoiceNumber: string; supplierName: string },

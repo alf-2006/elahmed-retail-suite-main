@@ -5,6 +5,7 @@ const added: Array<Record<string, unknown>> = [];
 
 vi.mock('@/data/walletsData', () => ({
   reversePurchaseInvoicePayments: vi.fn(async () => undefined),
+  postPurchaseInvoicePayment: vi.fn(async () => undefined),
 }));
 
 import { reversePurchaseInvoicePayments } from '@/data/walletsData';
