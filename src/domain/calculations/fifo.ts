@@ -91,6 +91,10 @@ export function applyFifoCommit(
     for (const entry of res.batches) {
       const batch = batchMap.get(entry.batchId);
       if (!batch) {
+        // Synthetic batches (`auto-<productId>`) are created for products that
+        // have no purchase batches (imported stock, quick add). There is
+        // nothing to deduct in storage, so they must not block the sale.
+        if (entry.batchId.startsWith('auto-')) continue;
         throw new BatchError(
           `الدفعة ${entry.batchId} غير موجودة — لا يمكن إتمام البيع`
         );

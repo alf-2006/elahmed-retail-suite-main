@@ -558,7 +558,7 @@ export default function POS() {
                       );
                       if (barcodeMatch && barcodeMatch.quantity > 0) {
                         addToCart(barcodeMatch);
-                        toast({ title: '✅ تمت الإضافة via باركود', description: barcodeMatch.name });
+                        toast({ title: '✅ تمت الإضافة بالباركود', description: barcodeMatch.name });
                         setSearchTerm('');
                         return;
                       }

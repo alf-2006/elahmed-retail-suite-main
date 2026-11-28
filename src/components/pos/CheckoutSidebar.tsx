@@ -143,10 +143,11 @@ export default function CheckoutSidebar({
 
             try {
                 printInvoice(result.sale);
-            } catch {
+            } catch (printError) {
+                const detail = printError instanceof Error && printError.message ? ` (${printError.message})` : '';
                 postSaleWarning = postSaleWarning
-                    ? `${postSaleWarning} وفشلت الطباعة أيضًا.`
-                    : 'تم البيع لكن تعذرت طباعة الفاتورة.';
+                    ? `${postSaleWarning} وفشلت الطباعة أيضًا${detail}.`
+                    : `تم البيع لكن تعذرت طباعة الفاتورة${detail}.`;
             }
 
             const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
