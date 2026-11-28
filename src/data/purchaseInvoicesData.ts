@@ -217,17 +217,18 @@ export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>
   }));
 }
 
-export function applyPayment(id: string, amount: number): void {
+export function applyPayment(id: string, amount: number): PurchaseInvoice | undefined {
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount);
     refreshElectronInvoices();
     emitDataChange(KEY);
-    return;
+    return getPurchaseInvoices().find((item) => item.id === id);
   }
 
   const invoice = getPurchaseInvoices().find((item) => item.id === id);
-  if (!invoice) return;
+  if (!invoice) return undefined;
   updatePurchaseInvoice(id, { paidAmount: Math.min(invoice.paidAmount + amount, invoice.totalAmount) });
+  return getPurchaseInvoices().find((item) => item.id === id);
 }
 
 export function deletePurchaseInvoice(id: string): void {
