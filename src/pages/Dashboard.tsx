@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
+import { stockQty, totalStockQty, inventoryValue } from '@/domain/inventoryQty';
 import { getDevices, getDeviceAccessories } from '@/data/devicesData';
 import { getComputers, getComputerAccessories } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
@@ -205,21 +206,21 @@ export default function Dashboard() {
   const activeMaintCount = currentMaint.filter(m => isRepairOpen(m.status)).length;
 
   // ── Inventory ─────────────────────────────────────────────
-  const totalMobiles = useMemo(() => mobiles.reduce((s, m) => s + (m.quantity || 1), 0), [mobiles]);
-  const totalComputers = useMemo(() => computers.reduce((s, c) => s + (c.quantity || 1), 0), [computers]);
-  const totalDevices = useMemo(() => devices.reduce((s, d) => s + (d.quantity || 1), 0), [devices]);
+  const totalMobiles = useMemo(() => totalStockQty(mobiles), [mobiles]);
+  const totalComputers = useMemo(() => totalStockQty(computers), [computers]);
+  const totalDevices = useMemo(() => totalStockQty(devices), [devices]);
 
-  const mobileInvValue = useMemo(() => mobiles.reduce((s, m) => s + (getWeightedAvgCost(m.id) || m.newCostPrice) * (m.quantity || 1), 0), [mobiles]);
-  const computerInvValue = useMemo(() => computers.reduce((s, c) => s + (getWeightedAvgCost(c.id) || c.newCostPrice) * (c.quantity || 1), 0), [computers]);
-  const deviceInvValue = useMemo(() => devices.reduce((s, d) => s + (getWeightedAvgCost(d.id) || d.newCostPrice) * (d.quantity || 1), 0), [devices]);
+  const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id) || (m as { newCostPrice?: number }).newCostPrice || 0), [mobiles]);
+  const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || (c as { newCostPrice?: number }).newCostPrice || 0), [computers]);
+  const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || (d as { newCostPrice?: number }).newCostPrice || 0), [devices]);
   const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
   const totalInvValue = mobileInvValue + computerInvValue + deviceInvValue + carsInvValue;
 
   // ── Low Stock Alert (qty <= 2) ────────────────────────────
   const lowStockItems = useMemo(() => [
-    ...mobiles.filter(m => (m.quantity || 1) <= 2).map(m => ({ name: m.name, qty: m.quantity || 1, cat: 'موبايل' })),
-    ...computers.filter(c => (c.quantity || 1) <= 2).map(c => ({ name: c.name, qty: c.quantity || 1, cat: 'كمبيوتر' })),
-    ...devices.filter(d => (d.quantity || 1) <= 2).map(d => ({ name: d.name, qty: d.quantity || 1, cat: 'جهاز' })),
+    ...mobiles.filter(m => stockQty(m) <= 2).map(m => ({ name: m.name, qty: stockQty(m), cat: 'موبايل' })),
+    ...computers.filter(c => stockQty(c) <= 2).map(c => ({ name: c.name, qty: stockQty(c), cat: 'كمبيوتر' })),
+    ...devices.filter(d => stockQty(d) <= 2).map(d => ({ name: d.name, qty: stockQty(d), cat: 'جهاز' })),
   ].slice(0, 5), [mobiles, computers, devices]);
 
   // ── Best Selling Products ─────────────────────────────────
