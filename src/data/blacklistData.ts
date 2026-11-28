@@ -145,7 +145,7 @@ export function addToBlacklist(data: Omit<BlacklistedDevice, 'id' | 'createdAt' 
   const entry = normalizeEntry({
     ...data,
     id: crypto.randomUUID(),
-    imei: data.imei.replace(/\s/g, ''),
+    imei: normalizeImei(data.imei),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   });
@@ -164,7 +164,7 @@ export function updateBlacklistEntry(id: string, data: Partial<BlacklistedDevice
   if (hasElectronIpc()) {
     callElectronSync('db-sync:blacklist:update', id, {
       ...data,
-      imei: data.imei ? data.imei.replace(/\s/g, '') : undefined,
+      imei: data.imei ? normalizeImei(data.imei) : undefined,
       updatedAt: new Date().toISOString(),
     });
     emitDataChange(KEY);
@@ -188,7 +188,28 @@ export function removeFromBlacklist(id: string): void {
 }
 
 export function checkIMEI(imei: string): BlacklistedDevice | null {
-  const clean = imei.replace(/\s/g, '');
+  const clean = normalizeImei(imei);
   if (!clean) return null;
   return getBlacklist().find((entry) => entry.imei === clean && entry.status === 'active') ?? null;
+}
+
+/** يطبع رقم IMEI: يزيل المسافات والشرطات ويحول الأرقام العربية. */
+export function normalizeImei(raw: string): string {
+  return String(raw ?? '')
+    .replace(/[\s\-_]/g, '')
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/** IMEI مقبول = 14 أو 15 رقم (15 هو الطول القياسي). */
+export function isValidImei(raw: string): boolean {
+  const clean = normalizeImei(raw);
+  return /^\d{14,15}$/.test(clean);
+}
+
+/** هل الرقم مسجل بالفعل (سجل نشط أو تم حله)؟ */
+export function findBlacklistByImei(imei: string): BlacklistedDevice | null {
+  const clean = normalizeImei(imei);
+  if (!clean) return null;
+  return getBlacklist().find((entry) => normalizeImei(entry.imei) === clean) ?? null;
 }
