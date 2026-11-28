@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '@/config';
 import {
     DEFAULT_INVOICE_NUMBERING,
     lastUsedInvoiceSequence,
+    normalizeInvoiceNumbering,
     previewInvoiceNumber,
     type InvoiceNumberingType,
 } from '@/lib/invoiceNumbering';
@@ -55,7 +56,17 @@ export default function InvoicesTab() {
     };
 
     const saveInvoiceSettings = () => {
-        localStorage.setItem(STORAGE_KEYS.INVOICE_SETTINGS, JSON.stringify(invoiceSettings));
+        const normalized: InvoiceSettings = {
+            ...invoiceSettings,
+            sales: normalizeInvoiceNumbering('sales', invoiceSettings.sales),
+            expense: normalizeInvoiceNumbering('expense', invoiceSettings.expense),
+            repair: normalizeInvoiceNumbering('repair', invoiceSettings.repair),
+            return_: normalizeInvoiceNumbering('return_', invoiceSettings.return_),
+            purchase: normalizeInvoiceNumbering('purchase', invoiceSettings.purchase),
+            footerMessage: invoiceSettings.footerMessage.trim() || defaultInvoiceSettings.footerMessage,
+        };
+        setInvoiceSettings(normalized);
+        localStorage.setItem(STORAGE_KEYS.INVOICE_SETTINGS, JSON.stringify(normalized));
         toast({ title: '✅ تم حفظ إعدادات الفواتير' });
     };
 

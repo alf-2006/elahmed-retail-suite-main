@@ -47,6 +47,18 @@ export function getInvoiceNumbering(type: InvoiceNumberingType): InvoiceNumberin
   }
 }
 
+/** يطبّع قيم البادئة/العدد قبل الحفظ حتى لا تُحفظ قيم مثل padding = 0 (SAL-5). */
+export function normalizeInvoiceNumbering(
+  type: InvoiceNumberingType,
+  numbering?: Partial<InvoiceNumbering>,
+): InvoiceNumbering {
+  const fallback = DEFAULT_INVOICE_NUMBERING[type];
+  return {
+    prefix: sanitizePrefix(numbering?.prefix, fallback.prefix),
+    padding: sanitizePadding(numbering?.padding, fallback.padding),
+  };
+}
+
 export function formatInvoiceNumber(
   type: InvoiceNumberingType,
   sequence: number,
