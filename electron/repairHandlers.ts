@@ -1,6 +1,10 @@
 import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 
+// Payloads arrive over IPC from the renderer; they are untrusted JSON,
+// so they are typed as plain records and validated/defaulted below.
+type IpcPayload = Record<string, unknown>;
+
 type DB = ReturnType<typeof Database>;
 
 export function setupRepairHandlers(db: DB) {
@@ -23,9 +27,9 @@ export function setupRepairHandlers(db: DB) {
 
   // ── Repair Tickets ──────────────────────────────────────────────────────────
 
-  ipcMain.handle('db:repairs:getTickets', (_, filters: any = {}) => {
+  ipcMain.handle('db:repairs:getTickets', (_, filters: IpcPayload = {}) => {
     let query = 'SELECT * FROM repair_tickets WHERE 1=1';
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (filters.status) {
       query += ' AND status = ?';
@@ -49,7 +53,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_tickets WHERE id = ?').get(id);
   });
 
-  ipcMain.handle('db:repairs:addTicket', (_, ticket: any) => {
+  ipcMain.handle('db:repairs:addTicket', (_, ticket: IpcPayload) => {
     const id = ticket.id || crypto.randomUUID();
     const now = new Date().toISOString();
     const ticketNo = ticket.ticket_no || `TKT-${Date.now()}`;
@@ -92,7 +96,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_tickets WHERE id = ?').get(id);
   });
 
-  ipcMain.handle('db:repairs:updateTicket', (_, id: string, data: any) => {
+  ipcMain.handle('db:repairs:updateTicket', (_, id: string, data: IpcPayload) => {
     // ALLOWLIST: only columns that actually exist in repair_tickets table
     const VALID_COLUMNS = new Set([
       'client_id', 'customer_name', 'customer_phone',
@@ -103,7 +107,7 @@ export function setupRepairHandlers(db: DB) {
       'updatedBy'
     ]);
     const sets: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
 
     for (const [key, val] of Object.entries(data)) {
       if (VALID_COLUMNS.has(key)) {
@@ -136,7 +140,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_status_history WHERE ticket_id = ? ORDER BY createdAt DESC').all(ticketId);
   });
 
-  ipcMain.handle('db:repairs:addHistory', (_, entry: any) => {
+  ipcMain.handle('db:repairs:addHistory', (_, entry: IpcPayload) => {
     const id = entry.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`
@@ -152,7 +156,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_events WHERE ticket_id = ? ORDER BY createdAt DESC').all(ticketId);
   });
 
-  ipcMain.handle('db:repairs:addEvent', (_, event: any) => {
+  ipcMain.handle('db:repairs:addEvent', (_, event: IpcPayload) => {
     const id = event.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`
@@ -175,7 +179,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_payments WHERE ticket_id = ? ORDER BY createdAt DESC').all(ticketId);
   });
 
-  ipcMain.handle('db:repairs:addPayment', (_, payment: any) => {
+  ipcMain.handle('db:repairs:addPayment', (_, payment: IpcPayload) => {
     const id = payment.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`
@@ -199,7 +203,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_parts WHERE id = ?').get(id);
   });
 
-  ipcMain.handle('db:repairs:addPart', (_, part: any) => {
+  ipcMain.handle('db:repairs:addPart', (_, part: IpcPayload) => {
     const id = part.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`
@@ -229,10 +233,10 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_parts WHERE id = ?').get(id);
   });
 
-  ipcMain.handle('db:repairs:updatePart', (_, id: string, data: any) => {
+  ipcMain.handle('db:repairs:updatePart', (_, id: string, data: IpcPayload) => {
     const EXCLUDED = ['id', 'createdAt'];
     const sets: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     for (const [key, val] of Object.entries(data)) {
       if (!EXCLUDED.includes(key)) {
         sets.push(`${key} = ?`);
@@ -264,7 +268,7 @@ export function setupRepairHandlers(db: DB) {
     `).all(ticketId);
   });
 
-  ipcMain.handle('db:repairs:addTicketPart', (_, tpart: any) => {
+  ipcMain.handle('db:repairs:addTicketPart', (_, tpart: IpcPayload) => {
     const id = tpart.id || crypto.randomUUID();
     const now = new Date().toISOString();
     const qty = Math.max(1, Number(tpart.qty || tpart.quantity || 1));
@@ -334,7 +338,7 @@ export function setupRepairHandlers(db: DB) {
   });
 
   ipcMain.handle('db:repairs:removeTicketPart', (_, id: string) => {
-    const tpart = db.prepare('SELECT * FROM repair_ticket_parts WHERE id = ?').get(id) as any;
+    const tpart = db.prepare('SELECT * FROM repair_ticket_parts WHERE id = ?').get(id) as { part_id: string; qty: number } | undefined;
     if (tpart) {
       const accessoryPart = db.prepare('SELECT id FROM accessories WHERE id = ?').get(tpart.part_id);
       if (accessoryPart) {
@@ -353,7 +357,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_invoices ORDER BY createdAt DESC').all();
   });
 
-  ipcMain.handle('db:repairs:addInvoice', (_, invoice: any) => {
+  ipcMain.handle('db:repairs:addInvoice', (_, invoice: IpcPayload) => {
     const id = invoice.id || crypto.randomUUID();
     const now = new Date().toISOString();
     const invoiceNo = invoice.invoice_no || `INV-${Date.now()}`;
@@ -401,7 +405,7 @@ export function setupRepairHandlers(db: DB) {
     return db.prepare('SELECT * FROM repair_parts_movements WHERE part_id = ? ORDER BY createdAt DESC').all(partId);
   });
 
-  ipcMain.handle('db:repairs:addPartMovement', (_, movement: any) => {
+  ipcMain.handle('db:repairs:addPartMovement', (_, movement: IpcPayload) => {
     const id = movement.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`
@@ -414,7 +418,9 @@ export function setupRepairHandlers(db: DB) {
     );
 
     // Update stock based on movement type
-    const delta = ['purchase', 'return', 'adjustment_add'].includes(movement.type) ? movement.qty : -movement.qty;
+    const movementType = String(movement.type);
+    const qty = Number(movement.qty) || 0;
+    const delta = ['purchase', 'return', 'adjustment_add'].includes(movementType) ? qty : -qty;
     db.prepare('UPDATE repair_parts SET qty = MAX(0, qty + ?) WHERE id = ?').run(delta, movement.part_id);
 
     return db.prepare('SELECT * FROM repair_parts_movements WHERE id = ?').get(id);

@@ -35,6 +35,7 @@ import {
 } from '@/data/walletsData';
 import { getEmployees } from '@/data/employeesData';
 import { cn } from '@/lib/utils';
+import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 // ── Helpers ──────────────────────────────────────────────────
 const fmt = (n: number) => n.toLocaleString('ar-EG', { maximumFractionDigits: 0 });
@@ -42,6 +43,11 @@ const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}ك` : fmt(n);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 const CHART_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
+
+const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+    rent: 'إيجار', utilities: 'مرافق', salaries: 'رواتب',
+    supplies: 'مستلزمات', maintenance: 'صيانة', transport: 'مواصلات', other: 'أخرى',
+};
 
 // ── Types ─────────────────────────────────────────────────────
 type DateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
@@ -117,14 +123,20 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
 }
 
 // ── Custom Tooltip ────────────────────────────────────────────
-function ChartTooltip({ active, payload, label }: any) {
+interface ChartTooltipProps {
+    active?: boolean;
+    label?: string;
+    payload?: { dataKey?: string; color?: string; name?: string; value?: number }[];
+}
+
+function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
     if (!active || !payload?.length) return null;
     return (
         <div className="rounded-xl border border-border bg-card shadow-xl px-3 py-2 text-xs">
             <p className="font-bold text-foreground mb-1">{label}</p>
-            {payload.map((p: any) => (
+            {payload.map((p) => (
                 <p key={p.dataKey} style={{ color: p.color }} className="font-semibold">
-                    {p.name}: {fmt(p.value)} ج.م
+                    {p.name}: {fmt(p.value ?? 0)} ج.م
                 </p>
             ))}
         </div>
@@ -156,19 +168,19 @@ export default function ReportsPage() {
     }, []);
 
     // ── Raw Data ───────────────────────────────────────────────
-    const allSales = useMemo(() => getAllSales(), [refreshKey]);
-    const mobiles = useMemo(() => getMobiles(), [refreshKey]);
-    const computers = useMemo(() => getComputers(), [refreshKey]);
-    const devices = useMemo(() => getDevices(), [refreshKey]);
-    const cars = useMemo(() => getCars(), [refreshKey]);
-    const maintenance = useMemo(() => getMaintenanceOrders(), [refreshKey]);
-    const contracts = useMemo(() => getContracts(), [refreshKey]);
-    const expenses = useMemo(() => getExpenses(), [refreshKey]);
-    const damagedItems = useMemo(() => getDamagedItems(), [refreshKey]);
-    const otherRevenues = useMemo(() => getOtherRevenues(), [refreshKey]);
+    const allSales = useRefreshableMemo(() => getAllSales(), refreshKey);
+    const mobiles = useRefreshableMemo(() => getMobiles(), refreshKey);
+    const computers = useRefreshableMemo(() => getComputers(), refreshKey);
+    const devices = useRefreshableMemo(() => getDevices(), refreshKey);
+    const cars = useRefreshableMemo(() => getCars(), refreshKey);
+    const maintenance = useRefreshableMemo(() => getMaintenanceOrders(), refreshKey);
+    const contracts = useRefreshableMemo(() => getContracts(), refreshKey);
+    const expenses = useRefreshableMemo(() => getExpenses(), refreshKey);
+    const damagedItems = useRefreshableMemo(() => getDamagedItems(), refreshKey);
+    const otherRevenues = useRefreshableMemo(() => getOtherRevenues(), refreshKey);
     // #18 FIX: New module data
-    const suppliers = useMemo(() => getSuppliers(), [refreshKey]);
-    const supplierTxns = useMemo(() => getSupplierTransactions(), [refreshKey]);
+    const suppliers = useRefreshableMemo(() => getSuppliers(), refreshKey);
+    const supplierTxns = useRefreshableMemo(() => getSupplierTransactions(), refreshKey);
     
     // #18 FIX Async wallets data
     const [wallets, setWallets] = useState<WalletType[]>([]);
@@ -201,7 +213,7 @@ export default function ReportsPage() {
             cancelled = true;
         };
     }, [refreshKey]);
-    const employees = useMemo(() => getEmployees(), [refreshKey]);
+    const employees = useRefreshableMemo(() => getEmployees(), refreshKey);
 
     // ── Date filtering ─────────────────────────────────────────
     const { from, to } = useMemo(() => getDateRange(dateRange), [dateRange]);
@@ -218,7 +230,7 @@ export default function ReportsPage() {
         [expenses, from, to]
     );
     const filteredContracts = useMemo(
-        () => contracts.filter(c => inRange(c.createdAt || (c as any).date, from, to)),
+        () => contracts.filter(c => inRange(c.createdAt || (c as { date?: string }).date, from, to)),
         [contracts, from, to]
     );
 
@@ -308,7 +320,7 @@ export default function ReportsPage() {
         const today = new Date().toISOString().slice(0, 10);
         return allSales.filter((sale) => !sale.voidedAt && sale.date?.startsWith(today)).length;
     }, [allSales]);
-    const owedToSuppliers = useMemo(() => getTotalOwedToSuppliers(), [suppliers]);
+    const owedToSuppliers = useRefreshableMemo(() => getTotalOwedToSuppliers(), suppliers);
     const sortedWallets = useMemo(() => [...wallets].sort((a, b) => b.balance - a.balance), [wallets]);
     const recentWalletTxns = useMemo(
         () => [...walletTxns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8),
@@ -364,9 +376,10 @@ export default function ReportsPage() {
             { name: 'صيانة', value: maintRevenue },
         ];
         sales.forEach(sale => {
-            (sale.items ?? []).forEach((item: any) => {
-                const src = item.source ?? '';
-                const rev = (item.qty ?? item.quantity ?? 1) * (item.price ?? 0);
+            (sale.items ?? []).forEach((item) => {
+                const legacy = item as typeof item & { source?: string; quantity?: number };
+                const src = legacy.source ?? '';
+                const rev = (item.qty ?? legacy.quantity ?? 1) * (item.price ?? 0);
                 if (src.includes('mobile')) data[0].value += rev;
                 else if (src.includes('computer')) data[1].value += rev;
                 else if (src.includes('device')) data[2].value += rev;
@@ -388,26 +401,24 @@ export default function ReportsPage() {
     const bestSellers = useMemo(() => {
         const map: Record<string, { name: string; count: number; revenue: number; profit: number }> = {};
         sales.forEach(sale => {
-            (sale.items ?? []).forEach((item: any) => {
+            (sale.items ?? []).forEach((item) => {
+                const legacy = item as typeof item & { quantity?: number };
+                const qty = item.qty ?? legacy.quantity ?? 1;
                 const k = item.productId ?? item.name;
                 if (!map[k]) map[k] = { name: item.name ?? k, count: 0, revenue: 0, profit: 0 };
-                map[k].count += item.quantity ?? item.qty ?? 1;
-                map[k].revenue += (item.price ?? 0) * (item.quantity ?? item.qty ?? 1);
-                map[k].profit += ((item.price ?? 0) - (item.cost ?? 0)) * (item.quantity ?? item.qty ?? 1);
+                map[k].count += qty;
+                map[k].revenue += (item.price ?? 0) * qty;
+                map[k].profit += ((item.price ?? 0) - (item.cost ?? 0)) * qty;
             });
         });
         return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
     }, [sales]);
 
     // ── Expense breakdown ─────────────────────────────────────
-    const expenseMap: Record<string, string> = {
-        rent: 'إيجار', utilities: 'مرافق', salaries: 'رواتب',
-        supplies: 'مستلزمات', maintenance: 'صيانة', transport: 'مواصلات', other: 'أخرى',
-    };
     const expensePie = useMemo(() => {
         const map: Record<string, number> = {};
         filteredExpenses.forEach(e => { map[e.category] = (map[e.category] ?? 0) + e.amount; });
-        return Object.entries(map).map(([k, v]) => ({ name: expenseMap[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+        return Object.entries(map).map(([k, v]) => ({ name: EXPENSE_CATEGORY_LABELS[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
     }, [filteredExpenses]);
 
     // ── Maintenance status ────────────────────────────────────

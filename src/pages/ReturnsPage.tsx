@@ -12,7 +12,7 @@ import { getActiveSales, saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { BatchSaleResult } from '@/domain/types';
 import { deleteInvoice } from '@/services/saleService';
 

@@ -4,6 +4,12 @@
 // ============================================================
 
 import * as XLSX from 'xlsx';
+import type {
+    Sale, ReturnRecord, Expense, InstallmentContract, DamagedItem,
+} from '@/domain/types';
+import type { Employee } from '@/data/employeesData';
+import type { Supplier } from '@/data/suppliersData';
+import type { Customer } from '@/data/customersData';
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -15,7 +21,7 @@ export interface ExcelColumn {
 }
 
 export interface ExportConfig {
-    data: Record<string, any>[];
+    data: readonly object[];
     columns: ExcelColumn[];
     fileName: string;        // without extension
     sheetName?: string;
@@ -23,7 +29,7 @@ export interface ExportConfig {
 
 export interface TemplateConfig {
     columns: ExcelColumn[];
-    sampleRows?: Record<string, any>[];
+    sampleRows?: readonly object[];
     fileName: string;
     sheetName?: string;
 }
@@ -33,14 +39,15 @@ export interface TemplateConfig {
 export function exportToExcel({ data, columns, fileName, sheetName = 'البيانات' }: ExportConfig): void {
     // Map data to only include specified columns with Arabic headers
     const exportData = data.map(row => {
-        const mapped: Record<string, any> = {};
+        const mapped: Record<string, unknown> = {};
+        const record = row as Record<string, unknown>;
         columns.forEach(col => {
-            let value = row[col.key];
+            let value = record[col.key];
             if (col.format === 'currency' && typeof value === 'number') {
                 // keep as number for Excel formatting — nothing to do
             } else if (col.format === 'date' && value) {
                 // Format ISO date to readable date
-                try { value = new Date(value).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
+                try { value = new Date(value as string | number).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
             }
             mapped[col.header] = value ?? '';
         });
@@ -70,11 +77,12 @@ export function exportToExcel({ data, columns, fileName, sheetName = 'البيا
 export function downloadTemplate({ columns, sampleRows, fileName, sheetName = 'قالب' }: TemplateConfig): void {
     const templateData = sampleRows && sampleRows.length > 0
         ? sampleRows.map(row => {
-            const mapped: Record<string, any> = {};
-            columns.forEach(col => { mapped[col.header] = row[col.key] ?? ''; });
+            const mapped: Record<string, unknown> = {};
+            const record = row as Record<string, unknown>;
+            columns.forEach(col => { mapped[col.header] = record[col.key] ?? ''; });
             return mapped;
         })
-        : [columns.reduce((acc, col) => { acc[col.header] = ''; return acc; }, {} as Record<string, any>)];
+        : [columns.reduce((acc, col) => { acc[col.header] = ''; return acc; }, {} as Record<string, unknown>)];
 
     const ws = XLSX.utils.json_to_sheet(templateData);
     ws['!cols'] = columns.map(col => ({ wch: col.width || Math.max(col.header.length * 2, 15) }));
@@ -89,18 +97,19 @@ export function downloadTemplate({ columns, sampleRows, fileName, sheetName = '�
 // ─── Multi-Sheet Export ─────────────────────────────────────
 
 export function exportMultiSheetExcel(
-    sheets: { sheetName: string; data: Record<string, any>[]; columns: ExcelColumn[] }[],
+    sheets: { sheetName: string; data: readonly object[]; columns: ExcelColumn[] }[],
     fileName: string
 ): void {
     const wb = XLSX.utils.book_new();
 
     sheets.forEach(({ sheetName, data, columns }) => {
         const exportData = data.map(row => {
-            const mapped: Record<string, any> = {};
+            const mapped: Record<string, unknown> = {};
+            const record = row as Record<string, unknown>;
             columns.forEach(col => {
-                let value = row[col.key];
+                let value = record[col.key];
                 if (col.format === 'date' && value) {
-                    try { value = new Date(value).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
+                    try { value = new Date(value as string | number).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
                 }
                 mapped[col.header] = value ?? '';
             });
@@ -466,53 +475,53 @@ const CONDITION_MAP: Record<string, string> = {
 };
 
 /** Prepare Sale[] for export (flatten items into summary) */
-export function prepareSalesForExport(sales: any[]): Record<string, any>[] {
+export function prepareSalesForExport(sales: Sale[]): Record<string, unknown>[] {
     return sales.map(sale => ({
         ...sale,
-        itemsSummary: sale.items?.map((i: any) => `${i.name} ×${i.qty}`).join(' | ') || '',
-        paymentMethod: PAYMENT_METHOD_MAP[sale.paymentMethod] || sale.paymentMethod,
-    }));
+        itemsSummary: sale.items?.map(i => `${i.name} ×${i.qty}`).join(' | ') || '',
+        paymentMethod: (sale.paymentMethod && PAYMENT_METHOD_MAP[sale.paymentMethod]) || sale.paymentMethod,
+    }) as Record<string, unknown>);
 }
 
 /** Prepare ReturnRecord[] for export */
-export function prepareReturnsForExport(returns: any[]): Record<string, any>[] {
+export function prepareReturnsForExport(returns: ReturnRecord[]): Record<string, unknown>[] {
     return returns.map(r => ({
         ...r,
-        itemsSummary: r.items?.map((i: any) => `${i.name} ×${i.qty} (${i.reason})`).join(' | ') || '',
-    }));
+        itemsSummary: r.items?.map(i => `${i.name} ×${i.qty} (${i.reason})`).join(' | ') || '',
+    }) as Record<string, unknown>);
 }
 
 /** Prepare Expense[] for export */
-export function prepareExpensesForExport(expenses: any[]): Record<string, any>[] {
+export function prepareExpensesForExport(expenses: Expense[]): Record<string, unknown>[] {
     return expenses.map(e => ({
         ...e,
-        categoryLabel: EXPENSE_CATEGORY_MAP[e.category] || e.category,
-    }));
+        categoryLabel: (e.category && EXPENSE_CATEGORY_MAP[e.category]) || e.category,
+    }) as Record<string, unknown>);
 }
 
 /** Prepare InstallmentContract[] for export */
-export function prepareInstallmentsForExport(contracts: any[]): Record<string, any>[] {
+export function prepareInstallmentsForExport(contracts: InstallmentContract[]): Record<string, unknown>[] {
     return contracts.map(c => ({
         ...c,
-        contractType: CONTRACT_TYPE_MAP[c.contractType] || c.contractType || '',
-        status: INSTALLMENT_STATUS_MAP[c.status] || c.status,
-    }));
+        contractType: (c.contractType && CONTRACT_TYPE_MAP[c.contractType]) || c.contractType || '',
+        status: (c.status && INSTALLMENT_STATUS_MAP[c.status]) || c.status || '',
+    }) as Record<string, unknown>);
 }
 
 /** Prepare Employee[] for export */
-export function prepareEmployeesForExport(employees: any[]): Record<string, any>[] {
+export function prepareEmployeesForExport(employees: Employee[]): Record<string, unknown>[] {
     return employees.map(e => ({
         ...e,
         isActive: e.isActive ? 'نشط' : 'غير نشط',
-    }));
+    }) as Record<string, unknown>);
 }
 
 /** Prepare items with condition field for export */
-export function prepareConditionForExport(items: any[]): Record<string, any>[] {
+export function prepareConditionForExport<T extends { condition?: string }>(items: T[]): Record<string, unknown>[] {
     return items.map(item => ({
         ...item,
-        condition: CONDITION_MAP[item.condition] || item.condition || '',
-    }));
+        condition: (item.condition && CONDITION_MAP[item.condition]) || item.condition || '',
+    }) as Record<string, unknown>);
 }
 
 const DAMAGED_CATEGORY_MAP: Record<string, string> = {
@@ -525,23 +534,19 @@ const DAMAGED_CATEGORY_MAP: Record<string, string> = {
 };
 
 /** Prepare DamagedItem[] for export */
-export function prepareDamagedForExport(items: any[]): Record<string, any>[] {
+export function prepareDamagedForExport(items: DamagedItem[]): Record<string, unknown>[] {
     return items.map(item => ({
         ...item,
-        category: DAMAGED_CATEGORY_MAP[item.category] || item.category || '',
-    }));
+        category: (item.category && DAMAGED_CATEGORY_MAP[item.category]) || item.category || '',
+    }) as Record<string, unknown>);
 }
 
 /** Prepare Supplier[] for export */
-export function prepareSuppliersForExport(suppliers: any[]): Record<string, any>[] {
-    return suppliers.map(s => ({
-        ...s,
-    }));
+export function prepareSuppliersForExport(suppliers: Supplier[]): Record<string, unknown>[] {
+    return suppliers.map(s => ({ ...s }) as Record<string, unknown>);
 }
 
 /** Prepare Customer[] for export */
-export function prepareCustomersForExport(customers: any[]): Record<string, any>[] {
-    return customers.map(c => ({
-        ...c,
-    }));
+export function prepareCustomersForExport(customers: Customer[]): Record<string, unknown>[] {
+    return customers.map(c => ({ ...c }) as Record<string, unknown>);
 }

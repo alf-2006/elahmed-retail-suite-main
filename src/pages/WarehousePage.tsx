@@ -5,7 +5,7 @@ import { getWarehouseItems, addWarehouseItem, updateWarehouseItem, deleteWarehou
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',
@@ -254,7 +254,9 @@ export default function WarehousePage() {
                 onDataSave={(data) => {
                     const now = new Date().toISOString();
                     const existing = getWarehouseItems();
-                    const newItems: WarehouseItem[] = data.map((row) => ({
+                    const newItems: WarehouseItem[] = data.map((rawRow) => {
+                        const row = rawRow as unknown as WarehouseItem;
+                        return {
                         id: crypto.randomUUID(),
                         name: row.name || '',
                         category: row.category || '',
@@ -264,7 +266,8 @@ export default function WarehousePage() {
                         addedBy: user?.fullName || 'استرداد Excel',
                         createdAt: now,
                         updatedAt: now,
-                    }));
+                        };
+                    });
                     saveWarehouseItems([...existing, ...newItems]);
                 }}
             />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Users, Plus, Phone, Trash2, X, Save } from 'lucide-react';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 
 // ======================================================
@@ -198,7 +198,7 @@ export default function PartnersPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground mb-1.5">نوع الشراكة</label>
-                  <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as any }))} className={IC}>
+                  <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as Partner['type'] }))} className={IC}>
                     <option value="supplier">مورد</option>
                     <option value="distributor">موزع</option>
                     <option value="agent">وكيل</option>

@@ -94,8 +94,8 @@ export function loadBackupFile(filePath?: string): { success: boolean; path: str
         backupData = parsed;
         dataLoaded = true;
         return { success: true, path: resolvedPath };
-    } catch (err: any) {
-        return { success: false, path: resolvedPath, error: err.message };
+    } catch (err) {
+        return { success: false, path: resolvedPath, error: err instanceof Error ? err.message : String(err) };
     }
 }
 
@@ -115,45 +115,81 @@ function getData<T>(key: string, fallback: T): T {
 
 export function isLoaded(): boolean { return dataLoaded; }
 
-export function getUsers(): any[] { return getData(STORAGE_KEYS.USERS, []); }
-export function getMobiles(): any[] { return getData(STORAGE_KEYS.MOBILES, []); }
-export function getMobileAccessories(): any[] { return getData(STORAGE_KEYS.MOBILE_ACCESSORIES, []); }
-export function getDevices(): any[] { return getData(STORAGE_KEYS.DEVICES, []); }
-export function getDeviceAccessories(): any[] { return getData(STORAGE_KEYS.DEVICE_ACCESSORIES, []); }
-export function getComputers(): any[] { return getData(STORAGE_KEYS.COMPUTERS, []); }
-export function getComputerAccessories(): any[] { return getData(STORAGE_KEYS.COMPUTER_ACCESSORIES, []); }
-export function getUsedDevices(): any[] { return getData(STORAGE_KEYS.USED_DEVICES, []); }
-export function getCars(): any[] { return getData(STORAGE_KEYS.CARS, []); }
-export function getWarehouse(): any[] { return getData(STORAGE_KEYS.WAREHOUSE, []); }
-export function getBatches(): any[] { return getData(STORAGE_KEYS.BATCHES, []); }
-export function getCategories(): any[] { return getData(STORAGE_KEYS.CATEGORIES, []); }
-export function getLegacyProducts(): any[] { return getData(STORAGE_KEYS.PRODUCTS, []); }
-export function getSales(): any[] { return getData(STORAGE_KEYS.SALES_LEGACY, []); }
-export function getReturns(): any[] { return getData(STORAGE_KEYS.RETURNS, []); }
-export function getExpenses(): any[] { return getData(STORAGE_KEYS.EXPENSES, []); }
-export function getOtherRevenue(): any[] { return getData(STORAGE_KEYS.OTHER_REVENUE, []); }
-export function getInstallments(): any[] { return getData(STORAGE_KEYS.INSTALLMENTS, []); }
-export function getWallets(): any[] { return getData(STORAGE_KEYS.WALLETS, []); }
-export function getWalletTransactions(): any[] { return getData(STORAGE_KEYS.WALLET_TRANSACTIONS, []); }
-export function getCustomers(): any[] { return getData(STORAGE_KEYS.CUSTOMERS, []); }
-export function getEmployees(): any[] { return getData(STORAGE_KEYS.EMPLOYEES, []); }
-export function getSalaryRecords(): any[] { return getData(STORAGE_KEYS.SALARY_RECORDS, []); }
-export function getAdvances(): any[] { return getData(STORAGE_KEYS.ADVANCES, []); }
-export function getDamagedItems(): any[] { return getData(STORAGE_KEYS.DAMAGED_ITEMS, []); }
-export function getMaintenance(): any[] { return getData(STORAGE_KEYS.MAINTENANCE, []); }
-export function getBlacklist(): any[] { return getData(STORAGE_KEYS.BLACKLIST, []); }
-export function getReminders(): any[] { return getData(STORAGE_KEYS.REMINDERS, []); }
-export function getShiftClosings(): any[] { return getData(STORAGE_KEYS.SHIFT_CLOSINGS, []); }
-export function getSuppliers(): any[] { return getData(STORAGE_KEYS.SUPPLIERS, []); }
-export function getSupplierTransactions(): any[] { return getData(STORAGE_KEYS.SUPPLIER_TRANSACTIONS, []); }
-export function getPurchaseInvoices(): any[] { return getData(STORAGE_KEYS.PURCHASE_INVOICES, []); }
-export function getAuditLogs(): any[] { return getData(STORAGE_KEYS.AUDIT_LOGS, []); }
-export function getAppSettings(): any { return getData(STORAGE_KEYS.APP_SETTINGS, {}); }
+/** Generic shape of a record stored in the backup JSON (indexable, with common fields typed). */
+export type StoredItem = Partial<{
+    id: string;
+    productId: string;
+    date: string;
+    createdAt: string;
+    voidedAt: string;
+    invoiceNumber: string;
+    name: string;
+    barcode: string;
+    brand: string;
+    model: string;
+    category: string;
+    quantity: number;
+    remainingQty: number;
+    newCostPrice: number;
+    costPrice: number;
+    purchasePrice: number;
+    salePrice: number;
+    sellingPrice: number;
+    price: number;
+    total: number;
+    cost: number;
+    amount: number;
+    items: Array<{ productId?: string } & Record<string, unknown>>;
+    totalCost: number;
+    totalSale: number;
+    totalRefund: number;
+    refund: number;
+    netProfit: number;
+    totalLoss: number;
+    remaining: number;
+    serialNumber: string;
+    image: string;
+}> & Record<string, unknown>;
+
+export function getUsers(): StoredItem[] { return getData(STORAGE_KEYS.USERS, []); }
+export function getMobiles(): StoredItem[] { return getData(STORAGE_KEYS.MOBILES, []); }
+export function getMobileAccessories(): StoredItem[] { return getData(STORAGE_KEYS.MOBILE_ACCESSORIES, []); }
+export function getDevices(): StoredItem[] { return getData(STORAGE_KEYS.DEVICES, []); }
+export function getDeviceAccessories(): StoredItem[] { return getData(STORAGE_KEYS.DEVICE_ACCESSORIES, []); }
+export function getComputers(): StoredItem[] { return getData(STORAGE_KEYS.COMPUTERS, []); }
+export function getComputerAccessories(): StoredItem[] { return getData(STORAGE_KEYS.COMPUTER_ACCESSORIES, []); }
+export function getUsedDevices(): StoredItem[] { return getData(STORAGE_KEYS.USED_DEVICES, []); }
+export function getCars(): StoredItem[] { return getData(STORAGE_KEYS.CARS, []); }
+export function getWarehouse(): StoredItem[] { return getData(STORAGE_KEYS.WAREHOUSE, []); }
+export function getBatches(): StoredItem[] { return getData(STORAGE_KEYS.BATCHES, []); }
+export function getCategories(): StoredItem[] { return getData(STORAGE_KEYS.CATEGORIES, []); }
+export function getLegacyProducts(): StoredItem[] { return getData(STORAGE_KEYS.PRODUCTS, []); }
+export function getSales(): StoredItem[] { return getData(STORAGE_KEYS.SALES_LEGACY, []); }
+export function getReturns(): StoredItem[] { return getData(STORAGE_KEYS.RETURNS, []); }
+export function getExpenses(): StoredItem[] { return getData(STORAGE_KEYS.EXPENSES, []); }
+export function getOtherRevenue(): StoredItem[] { return getData(STORAGE_KEYS.OTHER_REVENUE, []); }
+export function getInstallments(): StoredItem[] { return getData(STORAGE_KEYS.INSTALLMENTS, []); }
+export function getWallets(): StoredItem[] { return getData(STORAGE_KEYS.WALLETS, []); }
+export function getWalletTransactions(): StoredItem[] { return getData(STORAGE_KEYS.WALLET_TRANSACTIONS, []); }
+export function getCustomers(): StoredItem[] { return getData(STORAGE_KEYS.CUSTOMERS, []); }
+export function getEmployees(): StoredItem[] { return getData(STORAGE_KEYS.EMPLOYEES, []); }
+export function getSalaryRecords(): StoredItem[] { return getData(STORAGE_KEYS.SALARY_RECORDS, []); }
+export function getAdvances(): StoredItem[] { return getData(STORAGE_KEYS.ADVANCES, []); }
+export function getDamagedItems(): StoredItem[] { return getData(STORAGE_KEYS.DAMAGED_ITEMS, []); }
+export function getMaintenance(): StoredItem[] { return getData(STORAGE_KEYS.MAINTENANCE, []); }
+export function getBlacklist(): StoredItem[] { return getData(STORAGE_KEYS.BLACKLIST, []); }
+export function getReminders(): StoredItem[] { return getData(STORAGE_KEYS.REMINDERS, []); }
+export function getShiftClosings(): StoredItem[] { return getData(STORAGE_KEYS.SHIFT_CLOSINGS, []); }
+export function getSuppliers(): StoredItem[] { return getData(STORAGE_KEYS.SUPPLIERS, []); }
+export function getSupplierTransactions(): StoredItem[] { return getData(STORAGE_KEYS.SUPPLIER_TRANSACTIONS, []); }
+export function getPurchaseInvoices(): StoredItem[] { return getData(STORAGE_KEYS.PURCHASE_INVOICES, []); }
+export function getAuditLogs(): StoredItem[] { return getData(STORAGE_KEYS.AUDIT_LOGS, []); }
+export function getAppSettings(): Record<string, unknown> { return getData(STORAGE_KEYS.APP_SETTINGS, {}); }
 
 // ─── Composite Helpers ──────────────────────────────────────
 
 /** Get ALL products merged from all inventory sections */
-export function getAllProducts(): any[] {
+export function getAllProducts(): Array<StoredItem & { _source: string }> {
     return [
         ...getMobiles().map(p => ({ ...p, _source: 'mobile' })),
         ...getMobileAccessories().map(p => ({ ...p, _source: 'mobile_accessory' })),
@@ -193,7 +229,7 @@ export function getBackupKeys(): string[] {
 }
 
 /** Get raw value for any key */
-export function getRawData(key: string): any {
+export function getRawData(key: string): unknown {
     const raw = backupData[key];
     if (!raw) return null;
     try { return JSON.parse(raw); } catch { return raw; }

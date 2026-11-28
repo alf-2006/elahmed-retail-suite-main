@@ -4,6 +4,7 @@
 
 import { STORAGE_KEYS } from '@/config';
 import type { SubItem } from '@/domain/types';
+import type { InventoryProductRow } from '@/data/inventoryTableBridge';
 import {
   addAccessoryRow,
   getAccessoryRows,
@@ -126,7 +127,7 @@ export function createSubInventory(storageKey: string) {
   };
 
   const update = (id: string, updates: Partial<SubItem>): void => {
-    const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+    const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
     if ('costPrice' in updates) {
       payload.oldCostPrice = updates.costPrice;
       payload.newCostPrice = updates.costPrice;

@@ -9,7 +9,8 @@ import {
     deposit, withdraw, transfer,
     type Wallet as WalletType, type WalletTransaction,
 } from '@/data/walletsData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
+import { getErrorMessage } from '@/lib/errors';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -61,8 +62,8 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
             else await withdraw(wallet.id, amt, reason);
             onDone();
             onClose();
-        } catch (err: any) {
-            setError(err.message || 'حدث خطأ أثناء العملية');
+        } catch (err) {
+            setError(getErrorMessage(err) || 'حدث خطأ أثناء العملية');
         } finally {
             setLoading(false);
         }

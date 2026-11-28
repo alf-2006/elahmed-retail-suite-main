@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Router, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 
@@ -13,10 +14,10 @@ router.get('/', async (req: AuthRequest, res: Response) => {
     try {
         const { category, search, page = 1, limit = 50 } = req.query;
 
-        const where: any = { deletedAt: null };
+        const where: Prisma.ProductWhereInput = { deletedAt: null };
 
         if (category) {
-            where.category = category;
+            where.category = String(category);
         }
 
         if (search) {

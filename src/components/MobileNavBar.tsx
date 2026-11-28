@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, type Permission } from '@/contexts/AuthContext';
+import type { LucideIcon } from 'lucide-react';
 
 export default function MobileNavBar() {
     const { hasPermission, isOwner } = useAuth();
@@ -17,14 +18,14 @@ export default function MobileNavBar() {
     const [menuOpen, setMenuOpen] = useState(false);
 
     // Core 4 items for the bottom bar
-    const bottomItems = [
+    const bottomItems = ([
         { to: '/', icon: LayoutDashboard, label: 'الرئيسية', perm: 'dashboard' },
         { to: '/pos', icon: ShoppingCart, label: 'نقطة البيع', perm: 'pos' },
         { to: '/mobiles', icon: Smartphone, label: 'مخزون', perm: 'mobiles' },
         { to: '/sales', icon: Receipt, label: 'مبيعات', perm: 'sales' },
-    ].filter(i => hasPermission(i.perm as any));
+    ] satisfies { to: string; icon: LucideIcon; label: string; perm: Permission }[]).filter(i => hasPermission(i.perm));
 
-    const DrawerLink = ({ to, icon: Icon, label, onClick }: any) => {
+    const DrawerLink = ({ to, icon: Icon, label, onClick }: { to: string; icon: LucideIcon; label: string; onClick?: () => void }) => {
         const active = location.pathname === to;
         return (
             <NavLink to={to} onClick={onClick} className={cn(

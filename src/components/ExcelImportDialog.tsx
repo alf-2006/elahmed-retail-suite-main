@@ -158,7 +158,7 @@ export function ExcelImportDialog({ open, onOpenChange, onSuccess }: ExcelImport
                 const workbook = XLSX.read(data, { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const sheet = workbook.Sheets[sheetName];
-                const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, { header: 1 });
+                const jsonData = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 });
 
                 if (jsonData.length < 2) {
                     toast({ title: 'خطأ', description: 'الملف فارغ أو لا يحتوي على بيانات', variant: 'destructive' });
@@ -166,7 +166,7 @@ export function ExcelImportDialog({ open, onOpenChange, onSuccess }: ExcelImport
                 }
 
                 // First row = headers
-                const headers = (jsonData[0] as any[]).map(h => String(h || ''));
+                const headers = (jsonData[0] as unknown[]).map(h => String(h || ''));
                 const colMap = mapColumns(headers);
 
                 if (Object.keys(colMap).length === 0) {
@@ -176,7 +176,7 @@ export function ExcelImportDialog({ open, onOpenChange, onSuccess }: ExcelImport
 
                 const rows: ParsedRow[] = [];
                 for (let i = 1; i < jsonData.length; i++) {
-                    const rowData = jsonData[i] as any[];
+                    const rowData = jsonData[i] as unknown[];
                     if (!rowData || rowData.every(cell => cell === undefined || cell === null || cell === '')) continue;
 
                     const row: Partial<ParsedRow> = {
@@ -194,9 +194,9 @@ export function ExcelImportDialog({ open, onOpenChange, onSuccess }: ExcelImport
                         const val = rowData[Number(colIdx)];
                         if (val === undefined || val === null) return;
                         if (['costPrice', 'sellingPrice', 'quantity'].includes(field)) {
-                            (row as any)[field] = Number(val) || 0;
+                            (row as Record<string, unknown>)[field] = Number(val) || 0;
                         } else {
-                            (row as any)[field] = String(val).trim();
+                            (row as Record<string, unknown>)[field] = String(val).trim();
                         }
                     });
 

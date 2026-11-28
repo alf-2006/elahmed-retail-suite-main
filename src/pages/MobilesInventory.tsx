@@ -8,7 +8,8 @@ import { generateBarcode as genBarcode } from '@/lib/idGenerator';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
     Plus, Trash2, Pencil, X, Check, Smartphone, Headphones, Search,
     AlignLeft, LayoutGrid, List, Tag, FileSpreadsheet, ImageOff,
@@ -28,7 +29,7 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal, type ProductDetailsData } from '@/components/ProductDetailsModal';
 import { calculateMarginPercent, calculateProfitAmount, calculateSalePriceFromProfit, getMarginTone, normalizeCostPrice } from '@/domain/pricing';
@@ -1489,15 +1490,16 @@ export default function MobilesInventory() {
                 onSuccess={() => undefined}
                 onDataSave={(data) => {
                     data.forEach(row => {
+                        const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
                         const mobile: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'> = {
-                            name: row.name || '', barcode: row.barcode || '', deviceType: row.deviceType || 'mobile',
-                            category: row.category || '', condition: row.condition || 'new',
-                            quantity: Number(row.quantity) || 0, storage: row.storage || '', ram: row.ram || '',
-                            color: row.color || '', model: row.model || '', supplier: row.supplier || '',
-                            oldCostPrice: Number(row.oldCostPrice) || 0, newCostPrice: Number(row.newCostPrice) || 0,
-                            salePrice: Number(row.salePrice) || 0, profitMargin: Number(row.profitMargin) || 0, serialNumber: row.serialNumber || '',
-                            boxNumber: row.boxNumber || '', source: row.source || '', taxExcluded: row.taxExcluded === 'true' || row.taxExcluded === true,
-                            notes: row.notes || '', description: row.description || '',
+                            name: r.name || '', barcode: r.barcode || '', deviceType: r.deviceType || 'mobile',
+                            category: r.category || '', condition: r.condition || 'new',
+                            quantity: Number(r.quantity) || 0, storage: r.storage || '', ram: r.ram || '',
+                            color: r.color || '', model: r.model || '', supplier: r.supplier || '',
+                            oldCostPrice: Number(r.oldCostPrice) || 0, newCostPrice: Number(r.newCostPrice) || 0,
+                            salePrice: Number(r.salePrice) || 0, profitMargin: Number(r.profitMargin) || 0, serialNumber: r.serialNumber || '',
+                            boxNumber: r.boxNumber || '', source: r.source || '', taxExcluded: Boolean(r.taxExcluded),
+                            notes: r.notes || '', description: r.description || '',
                         };
                         addMobile(mobile);
                     });

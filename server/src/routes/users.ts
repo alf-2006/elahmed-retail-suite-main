@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Router, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
@@ -102,8 +103,8 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         });
 
         res.status(201).json(user);
-    } catch (error: any) {
-        if (error.code === 'P2002') {
+    } catch (error) {
+        if ((error as { code?: string }).code === 'P2002') {
             res.status(400).json({ error: 'Username already exists' });
             return;
         }
@@ -130,7 +131,7 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
             return;
         }
 
-        const updateData: any = {};
+        const updateData: Prisma.UserUpdateInput = {};
         if (fullName) updateData.fullName = fullName;
         if (role) {
             if (role === 'owner' && req.user?.role !== 'owner') {

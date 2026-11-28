@@ -10,7 +10,7 @@ import {
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 // ─── Customer Form Modal ──────────────────────────────────────
 

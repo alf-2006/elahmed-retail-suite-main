@@ -2,6 +2,10 @@ import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 
+// Payloads arrive over IPC from the renderer; they are untrusted JSON,
+// so they are typed as plain records and validated/defaulted below.
+type IpcPayload = Record<string, unknown>;
+
 type DB = ReturnType<typeof Database>;
 
 // ─── Generic helpers ─────────────────────────────────────────────────────────
@@ -400,7 +404,7 @@ export function setupIpcHandlers(db: DB) {
       db.prepare('SELECT * FROM categories ORDER BY inventoryType ASC, name ASC').all()
     ));
   });
-  ipcMain.on('db-sync:categories:replaceAll', (event, categories: any[] = []) => {
+  ipcMain.on('db-sync:categories:replaceAll', (event, categories: IpcPayload[] = []) => {
     replySync(event, 'db-sync:categories:replaceAll', [], () => {
       const replaceAll = db.transaction(() => {
         db.prepare('DELETE FROM categories').run();
@@ -427,7 +431,7 @@ export function setupIpcHandlers(db: DB) {
       db.prepare('SELECT * FROM users ORDER BY createdAt ASC, username ASC').all()
     ));
   });
-  ipcMain.on('db-sync:users:replaceAll', (event, users: any[] = []) => {
+  ipcMain.on('db-sync:users:replaceAll', (event, users: IpcPayload[] = []) => {
     replySync(event, 'db-sync:users:replaceAll', [], () => {
       const replaceAll = db.transaction(() => {
         db.prepare('DELETE FROM users').run();
@@ -465,7 +469,7 @@ export function setupIpcHandlers(db: DB) {
       db.prepare('SELECT * FROM product_batches ORDER BY purchaseDate ASC, createdAt ASC, id ASC').all()
     ));
   });
-  ipcMain.on('db-sync:product_batches:add', (event, batch: any) => {
+  ipcMain.on('db-sync:product_batches:add', (event, batch: IpcPayload) => {
     replySync(event, 'db-sync:product_batches:add', null, () => {
       const id = batch.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -492,7 +496,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:product_batches:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:product_batches:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:product_batches:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
@@ -511,7 +515,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:products:get', (event, source: string | null = null) => {
     replySync(event, 'db-sync:products:get', [], () => readProducts(db, source));
   });
-  ipcMain.on('db-sync:products:add', (event, product: any) => {
+  ipcMain.on('db-sync:products:add', (event, product: IpcPayload) => {
     replySync(event, 'db-sync:products:add', null, () => {
       const id = product.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -559,7 +563,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM products WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:products:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:products:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:products:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM products WHERE id = ?').get(id);
@@ -578,7 +582,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:accessories:get', (event, inventoryType: string | null = null) => {
     replySync(event, 'db-sync:accessories:get', [], () => readAccessories(db, inventoryType));
   });
-  ipcMain.on('db-sync:accessories:add', (event, accessory: any) => {
+  ipcMain.on('db-sync:accessories:add', (event, accessory: IpcPayload) => {
     replySync(event, 'db-sync:accessories:add', null, () => {
       const id = accessory.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -623,7 +627,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM accessories WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:accessories:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:accessories:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:accessories:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM accessories WHERE id = ?').get(id);
@@ -644,7 +648,7 @@ export function setupIpcHandlers(db: DB) {
       db.prepare('SELECT * FROM warehouse_items ORDER BY createdAt DESC, id DESC').all()
     ));
   });
-  ipcMain.on('db-sync:warehouse_items:add', (event, item: any) => {
+  ipcMain.on('db-sync:warehouse_items:add', (event, item: IpcPayload) => {
     replySync(event, 'db-sync:warehouse_items:add', null, () => {
       const id = item.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -667,7 +671,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM warehouse_items WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:warehouse_items:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:warehouse_items:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:warehouse_items:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM warehouse_items WHERE id = ?').get(id);
@@ -688,7 +692,7 @@ export function setupIpcHandlers(db: DB) {
       db.prepare('SELECT * FROM cars_inventory ORDER BY createdAt DESC, id DESC').all()
     ));
   });
-  ipcMain.on('db-sync:cars:add', (event, car: any) => {
+  ipcMain.on('db-sync:cars:add', (event, car: IpcPayload) => {
     replySync(event, 'db-sync:cars:add', null, () => {
       const id = car.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -720,7 +724,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM cars_inventory WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:cars:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:cars:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:cars:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM cars_inventory WHERE id = ?').get(id);
@@ -739,7 +743,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:customers:get', (event) => {
     replySync(event, 'db-sync:customers:get', [], () => db.prepare("SELECT * FROM customers WHERE COALESCE(isArchived, 0) = 0 AND deletedAt IS NULL ORDER BY name ASC").all());
   });
-  ipcMain.on('db-sync:customers:add', (event, customer: any) => {
+  ipcMain.on('db-sync:customers:add', (event, customer: IpcPayload) => {
     replySync(event, 'db-sync:customers:add', null, () => {
       const id = customer.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -762,7 +766,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM customers WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:customers:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:customers:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:customers:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM customers WHERE id = ?').get(id);
@@ -779,7 +783,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:expenses:get', (event) => {
     replySync(event, 'db-sync:expenses:get', [], () => db.prepare('SELECT * FROM expenses ORDER BY date DESC, createdAt DESC').all());
   });
-  ipcMain.on('db-sync:expenses:add', (event, expense: any) => {
+  ipcMain.on('db-sync:expenses:add', (event, expense: IpcPayload) => {
     replySync(event, 'db-sync:expenses:add', null, () => {
       const id = expense.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -801,7 +805,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM expenses WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:expenses:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:expenses:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:expenses:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM expenses WHERE id = ?').get(id);
@@ -818,7 +822,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:blacklist:get', (event) => {
     replySync(event, 'db-sync:blacklist:get', [], () => db.prepare('SELECT * FROM blacklist ORDER BY createdAt DESC, updatedAt DESC').all());
   });
-  ipcMain.on('db-sync:blacklist:add', (event, entry: any) => {
+  ipcMain.on('db-sync:blacklist:add', (event, entry: IpcPayload) => {
     replySync(event, 'db-sync:blacklist:add', null, () => {
       const id = entry.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -848,7 +852,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM blacklist WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:blacklist:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:blacklist:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:blacklist:update', null, () => {
       const updates = { ...data };
       if (Object.prototype.hasOwnProperty.call(updates, 'ownerPhone') && !Object.prototype.hasOwnProperty.call(updates, 'phone')) {
@@ -878,7 +882,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:damaged_items:get', (event) => {
     replySync(event, 'db-sync:damaged_items:get', [], () => db.prepare('SELECT * FROM damaged_items ORDER BY date DESC, createdAt DESC').all());
   });
-  ipcMain.on('db-sync:damaged_items:add', (event, item: any) => {
+  ipcMain.on('db-sync:damaged_items:add', (event, item: IpcPayload) => {
     replySync(event, 'db-sync:damaged_items:add', null, () => {
       const id = item.id || crypto.randomUUID();
       db.prepare(`
@@ -902,7 +906,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM damaged_items WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:damaged_items:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:damaged_items:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:damaged_items:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM damaged_items WHERE id = ?').get(id);
@@ -918,7 +922,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:other_revenue:get', (event) => {
     replySync(event, 'db-sync:other_revenue:get', [], () => db.prepare('SELECT * FROM other_revenue ORDER BY date DESC, createdAt DESC').all());
   });
-  ipcMain.on('db-sync:other_revenue:add', (event, revenue: any) => {
+  ipcMain.on('db-sync:other_revenue:add', (event, revenue: IpcPayload) => {
     replySync(event, 'db-sync:other_revenue:add', null, () => {
       const id = revenue.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -940,7 +944,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM other_revenue WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:other_revenue:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:other_revenue:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:other_revenue:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM other_revenue WHERE id = ?').get(id);
@@ -957,7 +961,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:reminders:get', (event) => {
     replySync(event, 'db-sync:reminders:get', [], () => db.prepare('SELECT * FROM reminders ORDER BY dueDate ASC, reminderTime ASC').all());
   });
-  ipcMain.on('db-sync:reminders:add', (event, reminder: any) => {
+  ipcMain.on('db-sync:reminders:add', (event, reminder: IpcPayload) => {
     replySync(event, 'db-sync:reminders:add', null, () => {
       const id = reminder.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -984,7 +988,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM reminders WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:reminders:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:reminders:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:reminders:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM reminders WHERE id = ?').get(id);
@@ -1001,7 +1005,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:suppliers:get', (event) => {
     replySync(event, 'db-sync:suppliers:get', [], () => db.prepare("SELECT * FROM suppliers WHERE COALESCE(isArchived, 0) = 0 AND deletedAt IS NULL ORDER BY name ASC").all());
   });
-  ipcMain.on('db-sync:suppliers:add', (event, supplier: any) => {
+  ipcMain.on('db-sync:suppliers:add', (event, supplier: IpcPayload) => {
     replySync(event, 'db-sync:suppliers:add', null, () => {
       const id = supplier.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -1024,7 +1028,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM suppliers WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:suppliers:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:suppliers:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:suppliers:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM suppliers WHERE id = ?').get(id);
@@ -1046,7 +1050,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM supplier_transactions ORDER BY createdAt DESC').all();
     });
   });
-  ipcMain.on('db-sync:supplier_transactions:add', (event, transaction: any) => {
+  ipcMain.on('db-sync:supplier_transactions:add', (event, transaction: IpcPayload) => {
     replySync(event, 'db-sync:supplier_transactions:add', null, () => {
       const persistTransaction = db.transaction(() => {
         const supplier = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(transaction.supplierId) as Record<string, unknown> | undefined;
@@ -1087,7 +1091,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:employees:get', (event) => {
     replySync(event, 'db-sync:employees:get', [], () => db.prepare("SELECT * FROM employees WHERE COALESCE(isArchived, 0) = 0 AND deletedAt IS NULL ORDER BY name ASC").all());
   });
-  ipcMain.on('db-sync:employees:add', (event, employee: any) => {
+  ipcMain.on('db-sync:employees:add', (event, employee: IpcPayload) => {
     replySync(event, 'db-sync:employees:add', null, () => {
       const id = employee.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -1110,7 +1114,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM employees WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:employees:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:employees:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:employees:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM employees WHERE id = ?').get(id);
@@ -1132,7 +1136,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM employee_salaries ORDER BY month DESC, paidAt DESC, createdAt DESC').all();
     });
   });
-  ipcMain.on('db-sync:employee_salaries:add', (event, salary: any) => {
+  ipcMain.on('db-sync:employee_salaries:add', (event, salary: IpcPayload) => {
     replySync(event, 'db-sync:employee_salaries:add', null, () => {
       const id = salary.id || crypto.randomUUID();
       const createdAt = salary.createdAt || salary.paidAt || new Date().toISOString();
@@ -1161,7 +1165,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM employee_salaries WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:employee_salaries:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:employee_salaries:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:employee_salaries:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM employee_salaries WHERE id = ?').get(id);
@@ -1182,7 +1186,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM employee_advances ORDER BY date DESC, createdAt DESC').all();
     });
   });
-  ipcMain.on('db-sync:employee_advances:add', (event, advance: any) => {
+  ipcMain.on('db-sync:employee_advances:add', (event, advance: IpcPayload) => {
     replySync(event, 'db-sync:employee_advances:add', null, () => {
       const id = advance.id || crypto.randomUUID();
       const createdAt = advance.createdAt || advance.date || new Date().toISOString();
@@ -1202,7 +1206,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM employee_advances WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:employee_advances:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:employee_advances:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:employee_advances:update', null, () => {
       const { sets, values } = buildUpdateSql(data);
       if (!sets.length) return db.prepare('SELECT * FROM employee_advances WHERE id = ?').get(id);
@@ -1218,7 +1222,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:used_devices:get', (event) => {
     replySync(event, 'db-sync:used_devices:get', [], () => db.prepare("SELECT * FROM used_devices WHERE COALESCE(isArchived, 0) = 0 AND deletedAt IS NULL ORDER BY createdAt DESC, updatedAt DESC").all());
   });
-  ipcMain.on('db-sync:used_devices:add', (event, device: any) => {
+  ipcMain.on('db-sync:used_devices:add', (event, device: IpcPayload) => {
     replySync(event, 'db-sync:used_devices:add', null, () => {
       const id = device.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -1256,7 +1260,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM used_devices WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:used_devices:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:used_devices:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:used_devices:update', null, () => {
       const updates = { ...data };
       if (Object.prototype.hasOwnProperty.call(updates, 'deviceType') && !Object.prototype.hasOwnProperty.call(updates, 'category')) {
@@ -1290,7 +1294,7 @@ export function setupIpcHandlers(db: DB) {
       }, 0);
     });
   });
-  ipcMain.on('db-sync:sales:upsert', (event, sale: any) => {
+  ipcMain.on('db-sync:sales:upsert', (event, sale: IpcPayload) => {
     replySync(event, 'db-sync:sales:upsert', null, () => {
       const persistSale = db.transaction(() => {
         db.prepare(`
@@ -1359,7 +1363,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:returns:get', (event) => {
     replySync(event, 'db-sync:returns:get', [], () => readReturnRecords(db));
   });
-  ipcMain.on('db-sync:returns:add', (event, record: any) => {
+  ipcMain.on('db-sync:returns:add', (event, record: IpcPayload) => {
     replySync(event, 'db-sync:returns:add', null, () => {
       const persistReturn = db.transaction(() => {
         const existing = readReturnRecords(db);
@@ -1413,7 +1417,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:purchase_invoices:get', (event) => {
     replySync(event, 'db-sync:purchase_invoices:get', [], () => readPurchaseInvoices(db));
   });
-  ipcMain.on('db-sync:purchase_invoices:add', (event, invoice: any) => {
+  ipcMain.on('db-sync:purchase_invoices:add', (event, invoice: IpcPayload) => {
     replySync(event, 'db-sync:purchase_invoices:add', null, () => {
       const persistInvoice = db.transaction(() => {
         const invoices = readPurchaseInvoices(db);
@@ -1476,7 +1480,7 @@ export function setupIpcHandlers(db: DB) {
       return persistInvoice();
     });
   });
-  ipcMain.on('db-sync:purchase_invoices:update', (event, id: string, data: any) => {
+  ipcMain.on('db-sync:purchase_invoices:update', (event, id: string, data: IpcPayload) => {
     replySync(event, 'db-sync:purchase_invoices:update', null, () => {
       const persistInvoice = db.transaction(() => {
         const existing = readPurchaseInvoices(db).find((invoice) => invoice.id === id);
@@ -1573,7 +1577,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:shift_closings:buildSummary', (event, closedBy: string, actualCash: number, notes?: string) => {
     replySync(event, 'db-sync:shift_closings:buildSummary', null, () => buildShiftSummary(db, closedBy, Number(actualCash ?? 0), notes));
   });
-  ipcMain.on('db-sync:shift_closings:add', (event, closing: any) => {
+  ipcMain.on('db-sync:shift_closings:add', (event, closing: IpcPayload) => {
     replySync(event, 'db-sync:shift_closings:add', null, () => {
       const id = closing.id || crypto.randomUUID();
       const createdAt = closing.createdAt || closing.closedAt || new Date().toISOString();
@@ -1610,7 +1614,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM stock_movements ORDER BY timestamp DESC, id DESC').all();
     });
   });
-  ipcMain.on('db-sync:stock_movements:add', (event, movement: any) => {
+  ipcMain.on('db-sync:stock_movements:add', (event, movement: IpcPayload) => {
     replySync(event, 'db-sync:stock_movements:add', null, () => {
       const id = movement.id || crypto.randomUUID();
       db.prepare(`
@@ -1634,7 +1638,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM stock_movements WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:stock_movements:addBulk', (event, movements: any[]) => {
+  ipcMain.on('db-sync:stock_movements:addBulk', (event, movements: IpcPayload[]) => {
     replySync(event, 'db-sync:stock_movements:addBulk', [], () => {
       const persistMovements = db.transaction(() => {
         const stmt = db.prepare(`
@@ -1645,7 +1649,7 @@ export function setupIpcHandlers(db: DB) {
         `);
         const insertedIds: string[] = [];
         for (const movement of Array.isArray(movements) ? movements : []) {
-          const id = movement.id || crypto.randomUUID();
+          const id = String(movement.id ?? crypto.randomUUID());
           insertedIds.push(id);
           stmt.run(
             id,
@@ -1674,7 +1678,7 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:audit_logs:get', (event) => {
     replySync(event, 'db-sync:audit_logs:get', [], () => db.prepare('SELECT * FROM audit_logs ORDER BY timestamp DESC, id DESC').all());
   });
-  ipcMain.on('db-sync:audit_logs:add', (event, entry: any) => {
+  ipcMain.on('db-sync:audit_logs:add', (event, entry: IpcPayload) => {
     replySync(event, 'db-sync:audit_logs:add', null, () => {
       const id = entry.id || crypto.randomUUID();
       db.prepare(`
@@ -1695,7 +1699,7 @@ export function setupIpcHandlers(db: DB) {
       return db.prepare('SELECT * FROM audit_logs WHERE id = ?').get(id);
     });
   });
-  ipcMain.on('db-sync:audit_logs:addBulk', (event, entries: any[]) => {
+  ipcMain.on('db-sync:audit_logs:addBulk', (event, entries: IpcPayload[]) => {
     replySync(event, 'db-sync:audit_logs:addBulk', [], () => {
       const persistEntries = db.transaction(() => {
         const stmt = db.prepare(`
@@ -1705,7 +1709,7 @@ export function setupIpcHandlers(db: DB) {
         `);
         const insertedIds: string[] = [];
         for (const entry of Array.isArray(entries) ? entries : []) {
-          const id = entry.id || crypto.randomUUID();
+          const id = String(entry.id ?? crypto.randomUUID());
           insertedIds.push(id);
           stmt.run(
             id,
@@ -1731,7 +1735,7 @@ export function setupIpcHandlers(db: DB) {
 
   ipcMain.handle('db:partners:get', () => db.prepare('SELECT * FROM partners ORDER BY createdAt DESC').all());
 
-  ipcMain.handle('db:partners:add', (_, partner: any) => {
+  ipcMain.handle('db:partners:add', (_, partner: IpcPayload) => {
     const id = partner.id || crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(`INSERT INTO partners (id, name, phone, address, partnershipType, sharePercent, profitShareDevices, profitShareAccessories, capitalAmount, active, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -1739,7 +1743,7 @@ export function setupIpcHandlers(db: DB) {
     return db.prepare('SELECT * FROM partners WHERE id = ?').get(id);
   });
 
-  ipcMain.handle('db:partners:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:partners:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1754,7 +1758,7 @@ export function setupIpcHandlers(db: DB) {
     if (partnerId) return db.prepare('SELECT * FROM partner_transactions WHERE partnerId = ? ORDER BY createdAt DESC').all(partnerId);
     return db.prepare('SELECT * FROM partner_transactions ORDER BY createdAt DESC').all();
   });
-  ipcMain.handle('db:partner_transactions:add', (_, trx: any) => {
+  ipcMain.handle('db:partner_transactions:add', (_, trx: IpcPayload) => {
     const id = trx.id || crypto.randomUUID();
     db.prepare(`INSERT INTO partner_transactions (id, partnerId, type, amount, description, createdAt) VALUES (?, ?, ?, ?, ?, ?)`).run(id, trx.partnerId, trx.type, trx.amount, trx.description, trx.createdAt || new Date().toISOString());
     return db.prepare('SELECT * FROM partner_transactions WHERE id = ?').get(id);
@@ -1762,12 +1766,12 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Warehouses ──────────────────────────────────────────────────────────
   ipcMain.handle('db:warehouses:get', () => db.prepare('SELECT * FROM warehouses ORDER BY name ASC').all());
-  ipcMain.handle('db:warehouses:add', (_, w: any) => {
+  ipcMain.handle('db:warehouses:add', (_, w: IpcPayload) => {
     const id = w.id || crypto.randomUUID();
     db.prepare(`INSERT INTO warehouses (id, name, location, isDefault, notes) VALUES (?, ?, ?, ?, ?)`).run(id, w.name, w.location, w.isDefault ? 1 : 0, w.notes);
     return db.prepare('SELECT * FROM warehouses WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:warehouses:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:warehouses:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     values.push(id);
@@ -1781,7 +1785,7 @@ export function setupIpcHandlers(db: DB) {
     if (walletId) return db.prepare('SELECT * FROM safe_transactions WHERE walletId = ? ORDER BY createdAt DESC').all(walletId);
     return db.prepare('SELECT * FROM safe_transactions ORDER BY createdAt DESC').all();
   });
-  ipcMain.handle('db:safe_transactions:add', (_, trx: any) => {
+  ipcMain.handle('db:safe_transactions:add', (_, trx: IpcPayload) => {
     const id = trx.id || crypto.randomUUID();
     ensureWalletRecord(db, String(trx.walletId ?? ''));
     db.prepare(`INSERT INTO safe_transactions (id, walletId, type, subType, amount, category, description, paymentMethod, affectsCapital, affectsProfit, createdBy, relatedId, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -1791,13 +1795,13 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Customers ─────────────────────────────────────────────────────────────
   ipcMain.handle('db:customers:get', () => db.prepare('SELECT * FROM customers ORDER BY name ASC').all());
-  ipcMain.handle('db:customers:add', (_, c: any) => {
+  ipcMain.handle('db:customers:add', (_, c: IpcPayload) => {
     const id = c.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO customers (id, name, phone, email, address, nationalId, notes, totalPurchases, balance, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, c.name, c.phone, c.email, c.address, c.nationalId, c.notes, c.totalPurchases || 0, c.balance || 0, c.createdAt || now, now);
     return db.prepare('SELECT * FROM customers WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:customers:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:customers:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1808,13 +1812,13 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Suppliers ─────────────────────────────────────────────────────────────
   ipcMain.handle('db:suppliers:get', () => db.prepare('SELECT * FROM suppliers ORDER BY name ASC').all());
-  ipcMain.handle('db:suppliers:add', (_, s: any) => {
+  ipcMain.handle('db:suppliers:add', (_, s: IpcPayload) => {
     const id = s.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO suppliers (id, name, phone, email, address, category, balance, notes, active, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, s.name, s.phone, s.email, s.address, s.category, s.balance || 0, s.notes, s.active ?? 1, s.createdAt || now, now);
     return db.prepare('SELECT * FROM suppliers WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:suppliers:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:suppliers:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1825,13 +1829,13 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Employees ────────────────────────────────────────────────────────────
   ipcMain.handle('db:employees:get', () => db.prepare('SELECT * FROM employees ORDER BY name ASC').all());
-  ipcMain.handle('db:employees:add', (_, e: any) => {
+  ipcMain.handle('db:employees:add', (_, e: IpcPayload) => {
     const id = e.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO employees (id, name, phone, role, salary, commissionRate, hireDate, active, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, e.name, e.phone, e.role, e.salary || 0, e.commissionRate || 0, e.hireDate, e.active ?? 1, e.notes, e.createdAt || now, now);
     return db.prepare('SELECT * FROM employees WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:employees:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:employees:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1845,13 +1849,13 @@ export function setupIpcHandlers(db: DB) {
     if (from && to) return db.prepare('SELECT * FROM expenses WHERE date BETWEEN ? AND ? ORDER BY date DESC').all(from, to);
     return db.prepare('SELECT * FROM expenses ORDER BY date DESC').all();
   });
-  ipcMain.handle('db:expenses:add', (_, e: any) => {
+  ipcMain.handle('db:expenses:add', (_, e: IpcPayload) => {
     const id = e.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO expenses (id, category, description, amount, date, paymentMethod, employee, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, e.category, e.description, e.amount, e.date, e.paymentMethod || 'cash', e.employee, e.notes, e.createdAt || now, now);
     return db.prepare('SELECT * FROM expenses WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:expenses:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:expenses:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1862,7 +1866,7 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Blacklist ─────────────────────────────────────────────────────────────
   ipcMain.handle('db:blacklist:get', () => db.prepare('SELECT * FROM blacklist ORDER BY createdAt DESC').all());
-  ipcMain.handle('db:blacklist:add', (_, b: any) => {
+  ipcMain.handle('db:blacklist:add', (_, b: IpcPayload) => {
     const id = b.id || crypto.randomUUID();
     db.prepare(`INSERT INTO blacklist (id, name, phone, nationalId, reason, notes, addedBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, b.name, b.phone, b.nationalId, b.reason, b.notes, b.addedBy, b.createdAt || new Date().toISOString());
@@ -1876,7 +1880,7 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Damaged Items ─────────────────────────────────────────────────────────
   ipcMain.handle('db:damaged_items:get', () => db.prepare('SELECT * FROM damaged_items ORDER BY date DESC').all());
-  ipcMain.handle('db:damaged_items:add', (_, d: any) => {
+  ipcMain.handle('db:damaged_items:add', (_, d: IpcPayload) => {
     const id = d.id || crypto.randomUUID();
     db.prepare(`INSERT INTO damaged_items (id, productName, productId, inventoryType, quantity, reason, estimatedLoss, reportedBy, date, notes, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, d.productName || d.name, d.productId, d.inventoryType, d.quantity || 1, d.reason, d.estimatedLoss || 0, d.reportedBy, d.date, d.notes, d.createdAt || new Date().toISOString());
@@ -1886,7 +1890,7 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Other Revenue ─────────────────────────────────────────────────────────
   ipcMain.handle('db:other_revenue:get', () => db.prepare('SELECT * FROM other_revenue ORDER BY date DESC').all());
-  ipcMain.handle('db:other_revenue:add', (_, r: any) => {
+  ipcMain.handle('db:other_revenue:add', (_, r: IpcPayload) => {
     const id = r.id || crypto.randomUUID();
     db.prepare(`INSERT INTO other_revenue (id, source, description, amount, date, paymentMethod, notes, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, r.source, r.description, r.amount, r.date, r.paymentMethod || 'cash', r.notes, r.createdAt || new Date().toISOString());
@@ -1896,13 +1900,13 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Wallets ───────────────────────────────────────────────────────────────
   ipcMain.handle('db:wallets:get', () => db.prepare('SELECT * FROM wallets ORDER BY name ASC').all());
-  ipcMain.handle('db:wallets:add', (_, w: any) => {
+  ipcMain.handle('db:wallets:add', (_, w: IpcPayload) => {
     const id = w.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO wallets (id, name, type, balance, isDefault, icon, color, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, w.name, w.type || 'cash', w.balance || 0, w.isDefault ? 1 : 0, w.icon || null, w.color, w.notes, w.createdAt || now, now);
     return db.prepare('SELECT * FROM wallets WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:wallets:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:wallets:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1919,7 +1923,7 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Used Devices ──────────────────────────────────────────────────────────
   ipcMain.handle('db:used_devices:get', () => db.prepare('SELECT * FROM used_devices ORDER BY createdAt DESC').all());
-  ipcMain.handle('db:used_devices:add', (_, d: any) => {
+  ipcMain.handle('db:used_devices:add', (_, d: IpcPayload) => {
     const id = d.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`
       INSERT INTO used_devices (
@@ -1952,7 +1956,7 @@ export function setupIpcHandlers(db: DB) {
       );
     return db.prepare('SELECT * FROM used_devices WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:used_devices:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:used_devices:update', (_, id: string, data: IpcPayload) => {
     const updates = { ...data };
     if (Object.prototype.hasOwnProperty.call(updates, 'deviceType') && !Object.prototype.hasOwnProperty.call(updates, 'category')) {
       updates.category = updates.deviceType;
@@ -1970,13 +1974,13 @@ export function setupIpcHandlers(db: DB) {
 
   // ── Reminders ─────────────────────────────────────────────────────────────
   ipcMain.handle('db:reminders:get', () => db.prepare('SELECT * FROM reminders ORDER BY dueDate ASC').all());
-  ipcMain.handle('db:reminders:add', (_, r: any) => {
+  ipcMain.handle('db:reminders:add', (_, r: IpcPayload) => {
     const id = r.id || crypto.randomUUID(); const now = new Date().toISOString();
     db.prepare(`INSERT INTO reminders (id, title, description, dueDate, priority, completed, completedAt, recurring, category, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, r.title, r.description, r.dueDate, r.priority || 'medium', r.completed ? 1 : 0, r.completedAt, r.recurring, r.category, r.createdAt || now, now);
     return db.prepare('SELECT * FROM reminders WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:reminders:update', (_, id: string, data: any) => {
+  ipcMain.handle('db:reminders:update', (_, id: string, data: IpcPayload) => {
     const { sets, values } = buildUpdateSql(data);
     if (!sets.length) return true;
     sets.push('updatedAt = ?'); values.push(new Date().toISOString()); values.push(id);
@@ -1988,13 +1992,13 @@ export function setupIpcHandlers(db: DB) {
   // ── Shift Records ─────────────────────────────────────────────────────────
   ipcMain.handle('db:shifts:get', () => db.prepare('SELECT * FROM shift_records ORDER BY openedAt DESC').all());
   ipcMain.handle('db:shifts:getActive', () => db.prepare('SELECT * FROM shift_records WHERE closedAt IS NULL ORDER BY openedAt DESC LIMIT 1').get());
-  ipcMain.handle('db:shifts:open', (_, s: any) => {
+  ipcMain.handle('db:shifts:open', (_, s: IpcPayload) => {
     const id = s.id || crypto.randomUUID();
     db.prepare(`INSERT INTO shift_records (id, openedAt, openingBalance, openedBy, notes) VALUES (?, ?, ?, ?, ?)`)
       .run(id, s.openedAt || new Date().toISOString(), s.openingBalance || 0, s.openedBy, s.notes);
     return db.prepare('SELECT * FROM shift_records WHERE id = ?').get(id);
   });
-  ipcMain.handle('db:shifts:close', (_, id: string, data: any) => {
+  ipcMain.handle('db:shifts:close', (_, id: string, data: IpcPayload) => {
     db.prepare(`UPDATE shift_records SET closedAt = ?, closingBalance = ?, totalSales = ?, totalExpenses = ?, closedBy = ?, notes = ? WHERE id = ?`)
       .run(data.closedAt || new Date().toISOString(), data.closingBalance || 0, data.totalSales || 0, data.totalExpenses || 0, data.closedBy, data.notes, id);
     return db.prepare('SELECT * FROM shift_records WHERE id = ?').get(id);
@@ -2081,13 +2085,14 @@ export function setupIpcHandlers(db: DB) {
         }
       })();
       return { success: true };
-    } catch (error: any) {
+    } catch (error) {
       console.error('[checkout] Transaction failed:', error);
       // Let the frontend know this idempotency key might be a duplicate or there is a negative stock error
-      if (error?.message?.includes('UNIQUE constraint failed: sales.idempotencyKey')) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes('UNIQUE constraint failed: sales.idempotencyKey')) {
         return { success: false, error: 'DUPLICATE_TRANSACTION', message: 'This transaction was already completed.' };
       }
-      return { success: false, error: 'TRANSACTION_FAILED', message: error.message };
+      return { success: false, error: 'TRANSACTION_FAILED', message };
     }
   });
 

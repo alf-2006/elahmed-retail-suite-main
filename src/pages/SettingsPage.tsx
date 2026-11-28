@@ -103,7 +103,7 @@ const SettingsPage = () => {
   // Apply stored font size to DOM when settings page opens
   useEffect(() => {
     document.documentElement.style.fontSize = `${fontSize}%`;
-  }, []);
+  }, [fontSize]);
 
   const applyFontSize = (size: number) => {
     const clamped = Math.max(60, Math.min(150, size));
