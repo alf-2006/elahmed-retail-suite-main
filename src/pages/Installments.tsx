@@ -6,7 +6,7 @@ import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
-import { generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
+import { buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { validateStock } from '@/domain/stock';
@@ -469,23 +469,8 @@ export default function Installments() {
         refresh();
     };
 
-    const buildScheduleTimeline = (contract: InstallmentContract) => {
-        let runningRemaining = contract.schedule.reduce((sum, item) => sum + item.amount + (item.penalty || 0), 0);
-        const today = new Date().toISOString().slice(0, 10);
-
-        return contract.schedule.map(item => {
-            const totalDue = item.amount + (item.penalty || 0);
-            runningRemaining = Math.max(0, Number((runningRemaining - (item.paidAmount || 0)).toFixed(2)));
-            const outstanding = Math.max(0, totalDue - (item.paidAmount || 0));
-
-            return {
-                ...item,
-                totalDue,
-                actualRemainingAfter: runningRemaining,
-                statusLabel: outstanding <= 0 ? 'مدفوع' : item.dueDate < today ? 'متأخر' : 'مفتوح',
-            };
-        });
-    };
+    const buildScheduleTimeline = (contract: InstallmentContract) =>
+        buildContractScheduleTimeline(contract, new Date().toISOString().slice(0, 10));
 
     // ─── Print ────────────────────────────────────────────────
     const printContract = (c: InstallmentContract) => {
@@ -899,7 +884,7 @@ export default function Installments() {
 
                                 {form.installmentPrice > 0 && (
                                     <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 grid grid-cols-3 gap-2 text-center text-sm shadow-inner transition-all">
-                                        <div><p className="text-muted-foreground text-xs mb-1">المبلغ المتبقي</p><p className="font-bold text-blue-700 text-lg">{money(remaining)}</p></div>
+                                        <div><p className="text-muted-foreground text-xs mb-1">المبلغ الممول (بعد المقدم)</p><p className="font-bold text-blue-700 text-lg">{money(remaining)}</p></div>
                                         <div className="border-x border-blue-200/50"><p className="text-muted-foreground text-xs mb-1">متوسط القسط</p><p className="font-bold text-primary text-lg">{money(monthly)}</p></div>
                                         <div><p className="text-muted-foreground text-xs mb-1">عدد الأشهر</p><p className="font-bold text-foreground text-lg">{form.months}</p></div>
                                     </div>
