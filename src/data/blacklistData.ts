@@ -64,7 +64,7 @@ function normalizeEntry(row: Partial<BlacklistRow>): BlacklistedDevice {
   const now = new Date().toISOString();
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    imei: String(row.imei ?? row.nationalId ?? '').replace(/\s/g, ''),
+    imei: normalizeImei(String(row.imei ?? row.nationalId ?? '')),
     deviceName: String(row.deviceName ?? row.name ?? '').trim(),
     ownerName: row.ownerName ? String(row.ownerName) : undefined,
     ownerPhone: row.ownerPhone ? String(row.ownerPhone) : row.phone ? String(row.phone) : undefined,
