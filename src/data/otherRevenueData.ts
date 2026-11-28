@@ -21,10 +21,20 @@ interface OtherRevenueRow {
   createdAt?: string | null;
 }
 
+/** يرجع تاريخ صالح yyyy-mm-dd؛ لو السجل قديم وبدون تاريخ يستخدم تاريخ الإنشاء أو اليوم. */
+export function normalizeRevenueDate(value: unknown, fallback?: unknown): string {
+  const toIso = (v: unknown): string | null => {
+    if (v === null || v === undefined || v === '') return null;
+    const d = new Date(String(v));
+    return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+  };
+  return toIso(value) ?? toIso(fallback) ?? new Date().toISOString().slice(0, 10);
+}
+
 function normalizeOtherRevenue(row: Partial<OtherRevenueRow>): OtherRevenue {
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    date: String(row.date ?? new Date().toISOString().slice(0, 10)),
+    date: normalizeRevenueDate(row.date, row.createdAt),
     description: String(row.description ?? ''),
     amount: Number(row.amount ?? 0),
     category: String(row.category ?? row.source ?? ''),
@@ -188,7 +198,11 @@ export function isRepairRevenueEntry(item: Pick<OtherRevenue, 'id' | 'category'>
 export function getTotalOtherRevenueThisMonth(): number {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   return getOtherRevenues()
-    .filter((item) => new Date(item.date) >= startOfMonth)
+    .filter((item) => {
+      const d = new Date(item.date);
+      return !Number.isNaN(d.getTime()) && d >= startOfMonth && d < startOfNextMonth;
+    })
     .reduce((sum, item) => sum + item.amount, 0);
 }
