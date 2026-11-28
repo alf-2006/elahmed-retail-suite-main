@@ -141,7 +141,7 @@ export default function ReturnsPage() {
     }
 
     const reason = itemsToReturn
-      .map((item) => item.reason.trim() ? `${item.name}: ${item.reason.trim()}` : item.name)
+      .map((item) => item.reason.trim() ? `${item.name}: ${item.reason.trim()}` : `${item.name}: إرجاع جزئي بدون سبب مسجل`)
       .join(' | ') || 'مرتجع مبيعات';
 
     // Fraud guard: fetch existing returns before calling processReturn
