@@ -46,6 +46,9 @@ jobs:
       - name: Layer architecture check
         run: npm run check:architecture
 
+      - name: Domain contract check (frontend <-> Prisma enums)
+        run: npm run check:contract
+
       - name: Lint
         # Warnings are allowed (legacy `any` debt is ratcheted down gradually),
         # errors fail the build.

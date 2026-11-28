@@ -25,6 +25,7 @@
     "dist:protected": "node scripts/build-protected.cjs && npx electron-builder",
     "preview:e2e": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "check:architecture": "node scripts/check-architecture.mjs",
+    "check:contract": "node scripts/check-domain-contract.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "typecheck:all": "tsc --noEmit -p tsconfig.app.json && npm run typecheck:server",
     "typecheck:server": "cd server && npx tsc --noEmit"
