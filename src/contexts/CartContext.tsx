@@ -7,6 +7,7 @@ import { CartItem, Product } from '@/domain/types';
 import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { maxSellableQty } from '@/domain/posStock';
 
 interface CartTotals {
     subtotal: number;
@@ -60,8 +61,20 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setStorageItem(HELD_INVOICES_KEY, heldInvoices);
     }, [heldInvoices]);
 
-    // Never allow the cart to exceed the live stock quantity.
-    const availableQty = (product: Product) => Math.max(0, Number(product.quantity) || 0);
+    /** Read the live «منع البيع بدون مخزون» setting (enabled by default). */
+    const isStockBlockEnabled = (): boolean => {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed?.blockSaleWithoutStock !== false;
+        } catch {
+            return true;
+        }
+    };
+
+    // Never allow the cart to exceed the live stock quantity — unless the shop
+    // turned the "block sale without stock" guard off.
+    const availableQty = (product: Product) => maxSellableQty(product.quantity, isStockBlockEnabled());
 
     const addToCart = useCallback((product: Product, qty: number = 1) => {
         const available = availableQty(product);
