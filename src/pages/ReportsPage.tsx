@@ -123,14 +123,20 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
 }
 
 // ── Custom Tooltip ────────────────────────────────────────────
-function ChartTooltip({ active, payload, label }: any) {
+interface ChartTooltipProps {
+    active?: boolean;
+    label?: string;
+    payload?: { dataKey?: string; color?: string; name?: string; value?: number }[];
+}
+
+function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
     if (!active || !payload?.length) return null;
     return (
         <div className="rounded-xl border border-border bg-card shadow-xl px-3 py-2 text-xs">
             <p className="font-bold text-foreground mb-1">{label}</p>
-            {payload.map((p: any) => (
+            {payload.map((p) => (
                 <p key={p.dataKey} style={{ color: p.color }} className="font-semibold">
-                    {p.name}: {fmt(p.value)} ج.م
+                    {p.name}: {fmt(p.value ?? 0)} ج.م
                 </p>
             ))}
         </div>
@@ -224,7 +230,7 @@ export default function ReportsPage() {
         [expenses, from, to]
     );
     const filteredContracts = useMemo(
-        () => contracts.filter(c => inRange(c.createdAt || (c as any).date, from, to)),
+        () => contracts.filter(c => inRange(c.createdAt || (c as { date?: string }).date, from, to)),
         [contracts, from, to]
     );
 
@@ -370,9 +376,10 @@ export default function ReportsPage() {
             { name: 'صيانة', value: maintRevenue },
         ];
         sales.forEach(sale => {
-            (sale.items ?? []).forEach((item: any) => {
-                const src = item.source ?? '';
-                const rev = (item.qty ?? item.quantity ?? 1) * (item.price ?? 0);
+            (sale.items ?? []).forEach((item) => {
+                const legacy = item as typeof item & { source?: string; quantity?: number };
+                const src = legacy.source ?? '';
+                const rev = (item.qty ?? legacy.quantity ?? 1) * (item.price ?? 0);
                 if (src.includes('mobile')) data[0].value += rev;
                 else if (src.includes('computer')) data[1].value += rev;
                 else if (src.includes('device')) data[2].value += rev;
@@ -394,12 +401,14 @@ export default function ReportsPage() {
     const bestSellers = useMemo(() => {
         const map: Record<string, { name: string; count: number; revenue: number; profit: number }> = {};
         sales.forEach(sale => {
-            (sale.items ?? []).forEach((item: any) => {
+            (sale.items ?? []).forEach((item) => {
+                const legacy = item as typeof item & { quantity?: number };
+                const qty = item.qty ?? legacy.quantity ?? 1;
                 const k = item.productId ?? item.name;
                 if (!map[k]) map[k] = { name: item.name ?? k, count: 0, revenue: 0, profit: 0 };
-                map[k].count += item.quantity ?? item.qty ?? 1;
-                map[k].revenue += (item.price ?? 0) * (item.quantity ?? item.qty ?? 1);
-                map[k].profit += ((item.price ?? 0) - (item.cost ?? 0)) * (item.quantity ?? item.qty ?? 1);
+                map[k].count += qty;
+                map[k].revenue += (item.price ?? 0) * qty;
+                map[k].profit += ((item.price ?? 0) - (item.cost ?? 0)) * qty;
             });
         });
         return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 10);

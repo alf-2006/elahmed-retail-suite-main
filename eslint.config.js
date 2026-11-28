@@ -25,9 +25,8 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
       // Remove dead imports automatically; unused locals are tracked via `npm run typecheck`.
       "unused-imports/no-unused-imports": "error",
-      // Debt: 260+ legacy `any`s. Kept as warnings so CI can gate on real errors,
-      // while the count is ratcheted down file by file.
-      "@typescript-eslint/no-explicit-any": "warn",
+      // Legacy `any` debt is fully cleared — enforce strictness from here on.
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-namespace": ["error", { "allowDeclarations": true }],
     },
   },

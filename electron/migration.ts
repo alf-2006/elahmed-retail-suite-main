@@ -4,7 +4,7 @@ import { replaceInstallmentContracts } from './installmentsDb.ts';
 type DB = ReturnType<typeof Database>;
 type UnknownRecord = Record<string, unknown>;
 
-function getSettingsJson(db: DB, key: string): any[] | null {
+function getSettingsJson(db: DB, key: string): Record<string, unknown>[] | null {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
   if (!row) return null;
 
@@ -2350,7 +2350,7 @@ function migrateRepairs(db: DB) {
   `);
   db.transaction(() => {
     for (const r of data) {
-      const status = ['received', 'diagnosing', 'repairing', 'waiting_parts', 'testing', 'ready', 'delivered', 'cancelled', 'pending', 'in_progress', 'waiting_for_parts', 'completed'].includes(r.status)
+      const status = ['received', 'diagnosing', 'repairing', 'waiting_parts', 'testing', 'ready', 'delivered', 'cancelled', 'pending', 'in_progress', 'waiting_for_parts', 'completed'].includes(firstText(r.status))
         ? r.status
         : r.status === 'done'
           ? 'delivered'

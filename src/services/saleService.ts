@@ -270,7 +270,7 @@ export function deleteInvoice(
     voidedBy: userId,
   };
 
-  const auditEntry = createAuditEntry(userId, 'sale_deleted' as any, 'sale', sale.id, null, {
+  const auditEntry = createAuditEntry(userId, 'sale_voided', 'sale', sale.id, null, {
     invoiceNumber: sale.invoiceNumber,
     reason: reason.trim() // Audit logs record the deleted invoice number
   });

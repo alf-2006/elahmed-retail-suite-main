@@ -37,15 +37,25 @@ export function generateBackupData(): string {
 }
 
 /** Restores JSON string into localStorage — supports BOTH native-dump format AND structured backup format */
+type FileSystemPermissionMode = 'read' | 'readwrite';
+interface FileSystemPermissionOptions {
+    mode?: FileSystemPermissionMode;
+}
+interface PermissionCapableDirectoryHandle {
+    queryPermission(options?: FileSystemPermissionOptions): Promise<PermissionState>;
+    requestPermission(options?: FileSystemPermissionOptions): Promise<PermissionState>;
+}
+
 export function restoreBackupData(jsonString: string): boolean {
     try {
-        const parsed = JSON.parse(jsonString);
+        const parsed = JSON.parse(jsonString) as unknown;
         if (typeof parsed !== 'object' || parsed === null) return false;
+        const parsedRecord = parsed as Record<string, unknown>;
 
         // ── Detect format ─────────────────────────────────────────
         // Native format: all values are strings (raw localStorage dump)
         // Structured format: values are arrays or objects (user-friendly JSON)
-        const isNativeFormat = Object.values(parsed).every(v => typeof v === 'string');
+        const isNativeFormat = Object.values(parsedRecord).every(v => typeof v === 'string');
 
         if (isNativeFormat) {
             // ── Native localStorage dump ──────────────────────────
@@ -55,16 +65,16 @@ export function restoreBackupData(jsonString: string): boolean {
                     localStorage.removeItem(key);
                 }
             }
-            Object.keys(parsed).forEach(key => {
+            Object.keys(parsedRecord).forEach(key => {
                 if (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings') {
-                    localStorage.setItem(key, parsed[key]);
+                    localStorage.setItem(key, String(parsedRecord[key]));
                 }
             });
             return true;
         }
 
         // ── Structured/Legacy format — map fields to localStorage keys ──
-        return importStructuredBackup(parsed);
+        return importStructuredBackup(parsedRecord);
 
     } catch {
         return false;
@@ -75,6 +85,21 @@ export function restoreBackupData(jsonString: string): boolean {
  * Maps structured backup JSON (with mobiles[], computers[], sales[]...)
  * to the correct localStorage keys used by the app.
  */
+interface LegacySaleItem {
+    cost?: number;
+    costPrice?: number;
+    qty?: number;
+    quantity?: number;
+}
+
+interface LegacySale {
+    grossProfit?: number;
+    total?: number;
+    subtotal?: number;
+    items?: LegacySaleItem[];
+    [key: string]: unknown;
+}
+
 export function importStructuredBackup(data: Record<string, unknown>): boolean {
     try {
         // Clear existing business data first
@@ -114,10 +139,10 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         // Recalculate grossProfit for any sales where it's missing or zero
         let salesData = data.sales;
         if (Array.isArray(salesData)) {
-            salesData = (salesData as any[]).map((sale: any) => {
+            salesData = (salesData as LegacySale[]).map((sale) => {
                 // Fix grossProfit if missing/zero but items exist with cost info
                 if ((!sale.grossProfit || sale.grossProfit === 0) && Array.isArray(sale.items) && sale.items.length > 0) {
-                    const totalCost = sale.items.reduce((sum: number, item: any) => {
+                    const totalCost = (sale.items ?? []).reduce((sum: number, item: LegacySaleItem) => {
                         const cost = item.cost || item.costPrice || 0;
                         const qty = item.qty || item.quantity || 1;
                         return sum + (cost * qty);
@@ -161,7 +186,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         write(STORAGE_KEYS.REPAIR_PARTS,        data.repairParts);
 
         // ── Users ─────────────────────────────────────────────────
-        if (Array.isArray(data.users) && (data.users as any[]).length > 0) {
+        if (Array.isArray(data.users) && (data.users as unknown[]).length > 0) {
             write(STORAGE_KEYS.USERS, data.users);
         }
 
@@ -175,7 +200,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         }
 
         // ── Categories ────────────────────────────────────────────
-        if (Array.isArray(data.categories) && (data.categories as any[]).length > 0) {
+        if (Array.isArray(data.categories) && (data.categories as unknown[]).length > 0) {
             write(STORAGE_KEYS.CATEGORIES, data.categories);
         }
 
@@ -263,10 +288,10 @@ export async function executeAutoBackupIfDue(): Promise<boolean> {
         const dirHandle = await getDirHandle();
         if (!dirHandle) return false;
 
-        // Verify permission to write
-        // Using any since TypeScript DOM lib might not have queryPermission yet fully typed in all configs
-        const permOptions = { mode: 'readwrite' };
-        if ((await (dirHandle as any).queryPermission(permOptions)) !== 'granted') {
+        // Verify permission to write (File System Access API permissions are not in lib.dom yet)
+        const permOptions: FileSystemPermissionOptions = { mode: 'readwrite' };
+        const permHandle = dirHandle as FileSystemDirectoryHandle & PermissionCapableDirectoryHandle;
+        if ((await permHandle.queryPermission(permOptions)) !== 'granted') {
             if (_permissionToastShown) return false;
             
             _permissionToastShown = true;
@@ -276,7 +301,7 @@ export async function executeAutoBackupIfDue(): Promise<boolean> {
                     label: 'منح الصلاحية',
                     onClick: async () => {
                         try {
-                            const requestStatus = await (dirHandle as any).requestPermission(permOptions);
+                            const requestStatus = await permHandle.requestPermission(permOptions);
                             if (requestStatus === 'granted') {
                                 toast.success('تم منح الصلاحية بنجاح! سيتم استئناف النسخ الاحتياطي.');
                                 executeAutoBackupIfDue();

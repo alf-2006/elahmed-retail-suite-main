@@ -3,6 +3,7 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest';
+import type { UserRole } from '@/domain/types';
 import {
     getDiscountLimits,
     validateLineDiscount,
@@ -34,7 +35,7 @@ describe('getDiscountLimits', () => {
     });
 
     it('should fallback to employee limits for unknown role', () => {
-        const limits = getDiscountLimits('unknown_role' as any);
+        const limits = getDiscountLimits('unknown_role' as UserRole);
         expect(limits.maxLinePct).toBe(10);
         expect(limits.maxInvoicePct).toBe(5);
     });
@@ -80,9 +81,9 @@ describe('validateLineDiscount', () => {
         try {
             validateLineDiscount(200, 1000, 'employee'); // 20% — exceeds employee 10%
             expect.fail('should have thrown');
-        } catch (e: any) {
-            expect(e.message).toContain('%');
-            expect(e.message).toContain('10');
+        } catch (e) {
+            expect((e as Error).message).toContain('%');
+            expect((e as Error).message).toContain('10');
         }
     });
 });

@@ -210,11 +210,14 @@ export default function Dashboard() {
   const bestSellers = useMemo(() => {
     const map: Record<string, { name: string; count: number; revenue: number; category: string }> = {};
     sales.forEach(sale => {
-      (sale.items ?? []).forEach((item: any) => {
+      (sale.items ?? []).forEach((item) => {
+        // Legacy sale rows may carry `category`/`quantity`/`total`; current SaleItem uses qty/price.
+        const legacy = item as typeof item & { category?: string; quantity?: number; total?: number };
         const key = item.productId ?? item.name;
-        if (!map[key]) map[key] = { name: item.name ?? item.productId, count: 0, revenue: 0, category: item.category ?? '' };
-        map[key].count += item.quantity ?? 1;
-        map[key].revenue += (item.total ?? 0);
+        const qty = item.qty ?? legacy.quantity ?? 1;
+        if (!map[key]) map[key] = { name: item.name ?? item.productId, count: 0, revenue: 0, category: legacy.category ?? '' };
+        map[key].count += qty;
+        map[key].revenue += legacy.total ?? (item.price ?? 0) * qty;
       });
     });
     return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
@@ -262,9 +265,10 @@ export default function Dashboard() {
       'موبيلات': 0, 'كمبيوترات': 0, 'أجهزة': 0, 'سيارات': 0, 'صيانة': 0,
     };
     allSales.filter(s => !s.voidedAt).forEach(sale => {
-      (sale.items ?? []).forEach((item: any) => {
-        const src: string = item.source ?? item.category ?? '';
-        const rev = (item.qty ?? item.quantity ?? 1) * (item.price ?? 0);
+      (sale.items ?? []).forEach((item) => {
+        const legacy = item as typeof item & { source?: string; category?: string; quantity?: number };
+        const src: string = legacy.source ?? legacy.category ?? '';
+        const rev = (item.qty ?? legacy.quantity ?? 1) * (item.price ?? 0);
         if (src.includes('mobile') || src.includes('mob')) map['موبيلات'] += rev;
         else if (src.includes('computer') || src.includes('comp')) map['كمبيوترات'] += rev;
         else if (src.includes('device') || src.includes('dev')) map['أجهزة'] += rev;

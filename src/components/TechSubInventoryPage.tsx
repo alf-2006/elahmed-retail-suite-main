@@ -62,7 +62,6 @@ export interface TechSubItem {
   image?: string;
   createdAt?: string;
   updatedAt?: string;
-  [key: string]: unknown;
 }
 
 export interface TechNavButton {

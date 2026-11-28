@@ -3,7 +3,7 @@
 // ============================================================
 
 import { Queue, Worker, Job } from 'bullmq';
-import { Prisma } from '@prisma/client';
+import { Prisma, JobStatus } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import logger from './logger.js';
 import { backupDatabase, cleanupOldBackups } from '../services/backup.js';
@@ -388,7 +388,7 @@ export async function getJobs(
     createdAt: Date;
     completedAt?: Date;
 }>> {
-    const where = status ? { status: status as any } : {};
+    const where: Prisma.BackgroundJobWhereInput = status ? { status: status as JobStatus } : {};
 
     const jobs = await prisma.backgroundJob.findMany({
         where,
@@ -397,7 +397,7 @@ export async function getJobs(
         skip: offset,
     });
 
-    return jobs.map((job: any) => ({
+    return jobs.map((job) => ({
         id: job.id,
         name: job.name,
         status: job.status,

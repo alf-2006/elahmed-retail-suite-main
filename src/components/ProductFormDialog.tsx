@@ -142,8 +142,8 @@ export function ProductFormDialog({ open, onOpenChange, product, onSuccess }: Pr
         product ? 'product_updated' : 'product_created',
         'product',
         newProduct.id,
-        product ? (product as any) : null,
-        newProduct as any
+        product ? (product as unknown as Record<string, unknown>) : null,
+        newProduct as unknown as Record<string, unknown>
       );
       saveAuditEntries([audit]);
 

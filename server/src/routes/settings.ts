@@ -209,7 +209,7 @@ router.get('/', async (req: AuthRequest, res: Response) => {
     try {
         const settings = await prisma.setting.findMany();
 
-        const settingsObj: Record<string, any> = {};
+        const settingsObj: Record<string, unknown> = {};
         for (const s of settings) {
             if (s.type === 'number') {
                 settingsObj[s.key] = parseFloat(s.value);

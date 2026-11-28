@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Router, Response } from 'express';
+import { Prisma, PurchaseOrderStatus } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 
@@ -13,7 +14,7 @@ router.get('/', async (req: AuthRequest, res: Response) => {
     try {
         const { search, active, page = 1, limit = 50 } = req.query;
 
-        const where: any = {};
+        const where: Prisma.SupplierWhereInput = {};
 
         if (search) {
             where.OR = [
@@ -157,10 +158,10 @@ router.get('/orders', async (req: AuthRequest, res: Response) => {
     try {
         const { supplierId, status, page = 1, limit = 50 } = req.query;
 
-        const where: any = {};
+        const where: Prisma.PurchaseOrderWhereInput = {};
 
-        if (supplierId) where.supplierId = supplierId;
-        if (status) where.status = status;
+        if (supplierId) where.supplierId = String(supplierId);
+        if (status) where.status = status as PurchaseOrderStatus;
 
         const [orders, total] = await Promise.all([
             prisma.purchaseOrder.findMany({
@@ -223,7 +224,7 @@ router.post('/orders', async (req: AuthRequest, res: Response) => {
                 notes,
                 expectedDate: expectedDate ? new Date(expectedDate) : null,
                 items: {
-                    create: items.map((item: any) => ({
+                    create: items.map((item: { productName: string; quantity: number; unitCost: number }) => ({
                         productName: item.productName,
                         quantity: item.quantity,
                         unitCost: item.unitCost,

@@ -111,8 +111,8 @@ router.post('/register', async (req: Request, res: Response) => {
                 permissions: user.permissions,
             },
         });
-    } catch (error: any) {
-        if (error.code === 'P2002') {
+    } catch (error) {
+        if ((error as { code?: string }).code === 'P2002') {
             res.status(400).json({ error: 'Username already exists' });
             return;
         }

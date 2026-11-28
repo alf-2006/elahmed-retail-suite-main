@@ -219,7 +219,7 @@ export function addDevice(item: Omit<DeviceItem, 'id' | 'createdAt' | 'updatedAt
 }
 
 export function updateDevice(id: string, updates: Partial<DeviceItem>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }
@@ -258,7 +258,7 @@ export function addDeviceAccessory(item: Omit<DeviceAccessory, 'id' | 'createdAt
 }
 
 export function updateDeviceAccessory(id: string, updates: Partial<DeviceAccessory>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }

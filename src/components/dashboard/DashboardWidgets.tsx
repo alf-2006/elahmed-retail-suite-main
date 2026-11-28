@@ -21,10 +21,23 @@ interface SearchResult {
     id: string; label: string; sub: string; route: string;
     badge: string; accent: string;
 }
+interface SearchableItem {
+    id: string;
+    name?: string;
+    color?: string;
+    serialNumber?: string;
+    model?: string;
+    processor?: string;
+    customerName?: string;
+    deviceName?: string;
+    contractNumber?: string;
+    invoiceNumber?: string;
+    total?: number;
+}
 interface GlobalSearchProps {
-    mobiles: any[]; mobileAcc: any[]; devices: any[]; deviceAcc: any[];
-    computers: any[]; computerAcc: any[]; maintenance: any[];
-    contracts: any[]; sales: any[];
+    mobiles: SearchableItem[]; mobileAcc: SearchableItem[]; devices: SearchableItem[]; deviceAcc: SearchableItem[];
+    computers: SearchableItem[]; computerAcc: SearchableItem[]; maintenance: SearchableItem[];
+    contracts: SearchableItem[]; sales: SearchableItem[];
 }
 
 export function GlobalSearch({
@@ -49,17 +62,17 @@ export function GlobalSearch({
         const ql = q.toLowerCase();
         const res: SearchResult[] = [];
         mobiles.filter(m => m.name?.toLowerCase().includes(ql) || m.serialNumber?.toLowerCase().includes(ql))
-            .slice(0, 4).forEach(m => res.push({ id: `mob-${m.id}`, label: m.name, sub: m.color || '', route: '/mobiles', badge: 'موبايل', accent: 'text-cyan-500' }));
+            .slice(0, 4).forEach(m => res.push({ id: `mob-${m.id}`, label: m.name ?? '', sub: m.color || '', route: '/mobiles', badge: 'موبايل', accent: 'text-cyan-500' }));
         devices.filter(d => d.name?.toLowerCase().includes(ql))
-            .slice(0, 3).forEach(d => res.push({ id: `dev-${d.id}`, label: d.name, sub: d.model || '', route: '/devices', badge: 'جهاز', accent: 'text-amber-500' }));
+            .slice(0, 3).forEach(d => res.push({ id: `dev-${d.id}`, label: d.name ?? '', sub: d.model || '', route: '/devices', badge: 'جهاز', accent: 'text-amber-500' }));
         computers.filter(c => c.name?.toLowerCase().includes(ql))
-            .slice(0, 3).forEach(c => res.push({ id: `comp-${c.id}`, label: c.name, sub: c.processor || '', route: '/computers', badge: 'كمبيوتر', accent: 'text-indigo-500' }));
+            .slice(0, 3).forEach(c => res.push({ id: `comp-${c.id}`, label: c.name ?? '', sub: c.processor || '', route: '/computers', badge: 'كمبيوتر', accent: 'text-indigo-500' }));
         maintenance.filter(m => m.customerName?.toLowerCase().includes(ql) || m.deviceName?.toLowerCase().includes(ql))
-            .slice(0, 4).forEach(m => res.push({ id: `mnt-${m.id}`, label: m.customerName, sub: m.deviceName, route: '/maintenance', badge: 'صيانة', accent: 'text-orange-500' }));
+            .slice(0, 4).forEach(m => res.push({ id: `mnt-${m.id}`, label: m.customerName ?? '', sub: m.deviceName ?? '', route: '/maintenance', badge: 'صيانة', accent: 'text-orange-500' }));
         contracts.filter(c => c.customerName?.toLowerCase().includes(ql) || c.contractNumber?.toLowerCase().includes(ql))
-            .slice(0, 3).forEach(c => res.push({ id: `ins-${c.id}`, label: c.customerName, sub: c.contractNumber, route: '/installments', badge: 'تقسيط', accent: 'text-blue-500' }));
+            .slice(0, 3).forEach(c => res.push({ id: `ins-${c.id}`, label: c.customerName ?? '', sub: c.contractNumber ?? '', route: '/installments', badge: 'تقسيط', accent: 'text-blue-500' }));
         sales.filter(s => s.invoiceNumber?.toLowerCase().includes(ql))
-            .slice(0, 3).forEach(s => res.push({ id: `sale-${s.id}`, label: `فاتورة ${s.invoiceNumber}`, sub: `${fmtFull(s.total ?? 0)} ج.م`, route: '/sales', badge: 'مبيعات', accent: 'text-emerald-500' }));
+            .slice(0, 3).forEach(s => res.push({ id: `sale-${s.id}`, label: `فاتورة ${s.invoiceNumber ?? ''}`, sub: `${fmtFull(s.total ?? 0)} ج.م`, route: '/sales', badge: 'مبيعات', accent: 'text-emerald-500' }));
         return res.slice(0, 12);
     }, [q, mobiles, devices, computers, maintenance, contracts, sales]);
 

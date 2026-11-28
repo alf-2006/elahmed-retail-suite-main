@@ -254,7 +254,9 @@ export default function WarehousePage() {
                 onDataSave={(data) => {
                     const now = new Date().toISOString();
                     const existing = getWarehouseItems();
-                    const newItems: WarehouseItem[] = data.map((row) => ({
+                    const newItems: WarehouseItem[] = data.map((rawRow) => {
+                        const row = rawRow as unknown as WarehouseItem;
+                        return {
                         id: crypto.randomUUID(),
                         name: row.name || '',
                         category: row.category || '',
@@ -264,7 +266,8 @@ export default function WarehousePage() {
                         addedBy: user?.fullName || 'استرداد Excel',
                         createdAt: now,
                         updatedAt: now,
-                    }));
+                        };
+                    });
                     saveWarehouseItems([...existing, ...newItems]);
                 }}
             />

@@ -34,7 +34,7 @@ let DEFAULT_SOURCE: DataSource = 'localStorage';
 
 // Check if running in Electron
 const isElectron = typeof window !== 'undefined' && 
-  !!(window as any).electron?.ipcRenderer;
+  !!window.electron?.ipcRenderer;
 
 if (isElectron) {
   DEFAULT_SOURCE = 'electron';
@@ -182,7 +182,7 @@ async function readFromSource<T>(key: string, source: DataSource): Promise<T | n
     }
     
     case 'electron': {
-      const data = (window as any).electron?.ipcRenderer?.sendSync('store-get', key);
+      const data = window.electron?.ipcRenderer?.sendSync('store-get', key);
       return data as T | null;
     }
     
@@ -206,7 +206,7 @@ async function writeToSource<T>(key: string, data: T, source: DataSource): Promi
       break;
     
     case 'electron':
-      (window as any).electron?.ipcRenderer?.sendSync('store-set', key, data);
+      window.electron?.ipcRenderer?.sendSync('store-set', key, data);
       break;
     
     case 'api':
@@ -227,7 +227,7 @@ interface CacheEntry<T> {
   expiry: number;
 }
 
-const cache = new Map<string, CacheEntry<any>>();
+const cache = new Map<string, CacheEntry<unknown>>();
 
 /**
  * Get cached data if available and not expired.
@@ -241,7 +241,7 @@ export function getCached<T>(key: string): T | null {
     return null;
   }
   
-  return entry.data;
+  return entry.data as T;
 }
 
 /**

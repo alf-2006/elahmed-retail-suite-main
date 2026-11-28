@@ -697,5 +697,4 @@ export interface SubItem {
     image?: string;
     createdAt?: string;
     updatedAt?: string;
-    [key: string]: any;
 }

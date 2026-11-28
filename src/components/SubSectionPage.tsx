@@ -565,7 +565,7 @@ export default function SubSectionPage({ config }: { config: SubSectionPageConfi
                                         <label className="mb-1.5 block text-xs font-semibold text-foreground/80">الحالة</label>
                                         <select
                                             value={form.condition ?? 'new'}
-                                            onChange={e => setForm(f => ({ ...f, condition: e.target.value as any }))}
+                                            onChange={e => setForm(f => ({ ...f, condition: e.target.value as SubItem['condition'] }))}
                                             className={IC}
                                         >
                                             <option value="new">جديد</option>

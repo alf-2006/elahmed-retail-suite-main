@@ -314,7 +314,7 @@ export function addMobile(item: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt
 }
 
 export function updateMobile(id: string, updates: Partial<MobileItem>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }
@@ -353,7 +353,7 @@ export function addMobileAccessory(item: Omit<MobileAccessory, 'id' | 'createdAt
 }
 
 export function updateMobileAccessory(id: string, updates: Partial<MobileAccessory>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }
@@ -392,7 +392,7 @@ export function addMobileSparePart(item: Omit<MobileSparePart, 'id' | 'createdAt
 }
 
 export function updateMobileSparePart(id: string, updates: Partial<MobileSparePart>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }

@@ -212,7 +212,7 @@ function syncRepairRevenue(ticket: RepairTicket | null): void {
 function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrder {
     // Use actual cost from inventory join (partCostPrice) for profit calculation
     const totalCost = parts.reduce((s, p) => {
-        const costPerUnit = (p as any).partCostPrice || p.unit_cost || p.cost_price || 0;
+        const costPerUnit = (p as { partCostPrice?: number }).partCostPrice || p.unit_cost || p.cost_price || 0;
         const qty = p.qty || p.quantity || 0;
         return s + (costPerUnit * qty);
     }, 0);
@@ -231,8 +231,8 @@ function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrd
                 ['delivered', 'completed'].includes(t.status) ? 'done' : 'pending',
         spareParts: parts.map(p => ({
             name: p.partName ?? p.name ?? 'قطعة غيار',
-            costPrice: (p as any).partCostPrice || p.unit_cost || p.cost_price || 0,
-            salePrice: (p as any).partSellingPrice || p.unit_cost || p.unit_price || 0
+            costPrice: (p as { partCostPrice?: number }).partCostPrice || p.unit_cost || p.cost_price || 0,
+            salePrice: (p as { partSellingPrice?: number }).partSellingPrice || p.unit_cost || p.unit_price || 0
         })),
         description: t.issue_description ?? t.problem_desc ?? '',
         totalCost: totalCost,
