@@ -47,15 +47,23 @@ export function getInvoiceNumbering(type: InvoiceNumberingType): InvoiceNumberin
   }
 }
 
-export function formatInvoiceNumber(type: InvoiceNumberingType, sequence: number): string {
-  const { prefix, padding } = getInvoiceNumbering(type);
+export function formatInvoiceNumber(
+  type: InvoiceNumberingType,
+  sequence: number,
+  numbering?: InvoiceNumbering,
+): string {
+  const { prefix, padding } = numbering ?? getInvoiceNumbering(type);
   const safeSequence = Math.max(1, Math.floor(Number(sequence) || 1));
   return `${prefix}${String(safeSequence).padStart(padding, '0')}`;
 }
 
 /** أكبر رقم تسلسلي موجود بنفس البادئة الحالية. */
-export function maxInvoiceSequence(type: InvoiceNumberingType, existingNumbers: Array<string | undefined | null>): number {
-  const { prefix } = getInvoiceNumbering(type);
+export function maxInvoiceSequence(
+  type: InvoiceNumberingType,
+  existingNumbers: Array<string | undefined | null>,
+  numbering?: InvoiceNumbering,
+): number {
+  const { prefix } = numbering ?? getInvoiceNumbering(type);
   const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`^${escaped}(\\d+)$`);
   return existingNumbers.reduce((max, value) => {
@@ -85,4 +93,58 @@ export function nextInvoiceNumber(
     guard += 1;
   }
   return candidate;
+}
+
+/** مصادر الأرقام الموجودة لكل نوع — تُستخدم لمعاينة «رقم الفاتورة التالي» في الإعدادات. */
+const INVOICE_NUMBER_SOURCES: Record<InvoiceNumberingType, string[]> = {
+  sales: [STORAGE_KEYS.SALES],
+  expense: [STORAGE_KEYS.EXPENSES],
+  repair: [STORAGE_KEYS.REPAIR_TICKETS, STORAGE_KEYS.MAINTENANCE],
+  return_: [STORAGE_KEYS.RETURNS],
+  purchase: [STORAGE_KEYS.PURCHASE_INVOICES],
+};
+
+/** كل الأرقام المستخدمة فعلاً لهذا النوع (فواتير المبيعات، المصروفات، تذاكر الصيانة...). */
+export function getExistingInvoiceNumbers(type: InvoiceNumberingType): string[] {
+  const numbers: string[] = [];
+  for (const key of INVOICE_NUMBER_SOURCES[type]) {
+    let rows: unknown = [];
+    try {
+      rows = getStorageItem<unknown>(key, []);
+    } catch {
+      rows = [];
+    }
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue;
+      const record = row as Record<string, unknown>;
+      const value = record.invoiceNumber ?? record.ticket_no ?? record.orderNumber;
+      if (typeof value === 'string' && value.trim()) numbers.push(value.trim());
+    }
+  }
+  return numbers;
+}
+
+/** الرقم التالي كما سيُطبَع، مع إمكانية معاينته قبل الحفظ (بادئة/عدد أرقام جديدة). */
+export function previewInvoiceNumber(
+  type: InvoiceNumberingType,
+  numbering?: InvoiceNumbering,
+): string {
+  const effective = numbering ?? getInvoiceNumbering(type);
+  const numbers = getExistingInvoiceNumbers(type);
+  const used = new Set(numbers);
+  let sequence = maxInvoiceSequence(type, numbers, effective) + 1;
+  let candidate = formatInvoiceNumber(type, sequence, effective);
+  let guard = 0;
+  while (used.has(candidate) && guard < 10000) {
+    sequence += 1;
+    candidate = formatInvoiceNumber(type, sequence, effective);
+    guard += 1;
+  }
+  return candidate;
+}
+
+/** آخر رقم تسلسلي مستخدم فعلاً لهذا النوع. */
+export function lastUsedInvoiceSequence(type: InvoiceNumberingType): number {
+  return maxInvoiceSequence(type, getExistingInvoiceNumbers(type));
 }

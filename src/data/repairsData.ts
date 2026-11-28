@@ -159,6 +159,7 @@ import { mobileSparePartsDB, computerSparePartsDB, deviceSparePartsDB } from '@/
 import { STORAGE_KEYS } from '@/config';
 import { MaintenanceOrder } from '@/domain/types';
 import { deleteOtherRevenue, upsertOtherRevenue } from '@/data/otherRevenueData';
+import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 
 function getIpc() {
   return window.electron?.ipcRenderer;
@@ -332,7 +333,10 @@ export async function addRepairTicket(ticket: Partial<RepairTicket>): Promise<Re
     const ipc = getIpc();
     if (!ipc) {
         const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
-        const newTicket = { id: crypto.randomUUID(), ticket_no: `TKT-${Date.now()}`, createdAt: new Date().toISOString(), ...ticket } as RepairTicket;
+        const ticketNo = ticket.ticket_no && String(ticket.ticket_no).trim()
+            ? String(ticket.ticket_no).trim()
+            : nextInvoiceNumber('repair', tickets.map(t => t.ticket_no));
+        const newTicket = { id: crypto.randomUUID(), ticket_no: ticketNo, createdAt: new Date().toISOString(), ...ticket } as RepairTicket;
         tickets.push(newTicket);
         setStorageItem(REPAIRS_KEY, tickets);
         syncRepairRevenue(newTicket);

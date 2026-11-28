@@ -5,6 +5,12 @@ import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
 import { STORAGE_KEYS } from '@/config';
+import {
+    DEFAULT_INVOICE_NUMBERING,
+    lastUsedInvoiceSequence,
+    previewInvoiceNumber,
+    type InvoiceNumberingType,
+} from '@/lib/invoiceNumbering';
 
 interface InvoiceNumbering { prefix: string; padding: number; }
 interface InvoiceSettings {
@@ -15,14 +21,16 @@ interface InvoiceSettings {
 }
 
 const defaultInvoiceSettings: InvoiceSettings = {
-    sales: { prefix: 'ACC-', padding: 6 }, expense: { prefix: 'EXP-', padding: 6 },
-    repair: { prefix: 'REP-', padding: 6 }, return_: { prefix: 'RET-', padding: 6 },
-    purchase: { prefix: 'PUR-', padding: 6 },
+    sales: { ...DEFAULT_INVOICE_NUMBERING.sales },
+    expense: { ...DEFAULT_INVOICE_NUMBERING.expense },
+    repair: { ...DEFAULT_INVOICE_NUMBERING.repair },
+    return_: { ...DEFAULT_INVOICE_NUMBERING.return_ },
+    purchase: { ...DEFAULT_INVOICE_NUMBERING.purchase },
     showDate: true, showInvoiceNo: true, showClientDetails: true, showPaymentMethod: true,
     footerMessage: 'شكراً لتعاملكم معنا',
 };
 
-const INVOICE_ROWS = [
+const INVOICE_ROWS: { key: InvoiceNumberingType; label: string; typeLabel: string }[] = [
     { key: 'sales' as const, label: 'مبيعات الإكسسوارات', typeLabel: 'sales_accessory' },
     { key: 'expense' as const, label: 'مصروفات', typeLabel: 'expense' },
     { key: 'repair' as const, label: 'إصلاحات', typeLabel: 'maintenance' },
@@ -41,6 +49,11 @@ export default function InvoicesTab() {
         } catch { return defaultInvoiceSettings; }
     });
 
+    const resetInvoiceRow = (key: InvoiceNumberingType) => {
+        setInvoiceSettings(s => ({ ...s, [key]: { ...DEFAULT_INVOICE_NUMBERING[key] } }));
+        toast({ title: '↩️ تمت إعادة التعيين', description: 'اضغط «حفظ» لتطبيق القيم الافتراضية.' });
+    };
+
     const saveInvoiceSettings = () => {
         localStorage.setItem(STORAGE_KEYS.INVOICE_SETTINGS, JSON.stringify(invoiceSettings));
         toast({ title: '✅ تم حفظ إعدادات الفواتير' });
@@ -58,7 +71,7 @@ export default function InvoicesTab() {
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-bold text-foreground">{inv.label}</p>
-                                    <p className="text-[10px] text-muted-foreground">النوع: {inv.typeLabel} • آخر رقم: 0</p>
+                                    <p className="text-[10px] text-muted-foreground">النوع: {inv.typeLabel} • آخر رقم مستخدم: {lastUsedInvoiceSequence(inv.key)}</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
@@ -76,13 +89,14 @@ export default function InvoicesTab() {
                                 </div>
                             </div>
                             <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-left">
-                                <p className="text-[10px] text-muted-foreground">رقم فاتورة أخير</p>
+                                <p className="text-[10px] text-muted-foreground">رقم الفاتورة التالي</p>
                                 <p className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono">
-                                    {invoiceSettings[inv.key].prefix}{'0'.repeat(Math.max(0, invoiceSettings[inv.key].padding - 1))}1
+                                    {previewInvoiceNumber(inv.key, invoiceSettings[inv.key])}
                                 </p>
                             </div>
                             <div className="flex gap-2">
-                                <button className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-border py-2 text-xs font-bold text-muted-foreground hover:bg-muted transition-colors">
+                                <button type="button" onClick={() => resetInvoiceRow(inv.key)}
+                                    className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-border py-2 text-xs font-bold text-muted-foreground hover:bg-muted transition-colors">
                                     <RotateCcw className="h-3 w-3" /> إعادة تعيين
                                 </button>
                                 <button onClick={saveInvoiceSettings}
@@ -127,7 +141,7 @@ export default function InvoicesTab() {
                             <div key={key} className="flex items-center justify-between rounded-lg border border-border/60 bg-card px-3 py-2">
                                 <span className="text-xs text-muted-foreground">{label}</span>
                                 <span className="text-xs font-black font-mono text-foreground">
-                                    {invoiceSettings[key].prefix}{'0'.repeat(Math.max(0, invoiceSettings[key].padding - 1))}1
+                                    {previewInvoiceNumber(key, invoiceSettings[key])}
                                 </span>
                             </div>
                         ))}
