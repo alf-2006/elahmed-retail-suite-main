@@ -5,7 +5,7 @@ import { Sale } from '@/domain/types';
 import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
 import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
-import { processReturn } from '@/domain/returns';
+import { calculateAlreadyReturnedQty, isFullReturn, processReturn } from '@/domain/returns';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { getActiveSales, saveSale } from '@/repositories/saleRepository';
@@ -181,6 +181,17 @@ export default function ReturnsPage() {
       processedBy: user?.id || 'system',
     });
 
+    // إرجاع كل الكميات من النموذج الجزئي = إرجاع كامل: تُحذف الفاتورة من القوائم
+    const fullyReturned = isFullReturn(
+      foundSale,
+      calculateAlreadyReturnedQty(foundSale.id, existingReturns),
+      itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
+    );
+    if (fullyReturned) {
+      const { deletedSale, auditEntry: deleteAudit } = deleteInvoice(foundSale, 'إرجاع كامل للفاتورة', user?.id || 'system');
+      saveSale(deletedSale);
+      saveAuditEntries([deleteAudit]);
+    }
 
     try {
       await recordSaleRefund(foundSale, returnRecord.totalRefund);
@@ -188,7 +199,10 @@ export default function ReturnsPage() {
       console.error('Failed to post return refund to wallet', err);
       toast({ title: 'ملاحظة', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة.' });
     }
-    toast({ title: '✅ تم تسجيل المرتجع', description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م` });
+    toast({
+      title: fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
+      description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م`,
+    });
     setFoundSale(null);
     setReturnItems([]);
     setInvoiceSearch('');
