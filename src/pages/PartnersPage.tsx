@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Users, Plus, Phone, Trash2, X, Save } from 'lucide-react';
+import { Users, Plus, Phone, Trash2, X, Save, Pencil } from 'lucide-react';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 
@@ -47,6 +47,7 @@ export default function PartnersPage() {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', type: 'supplier' as Partner['type'], notes: '', balance: 0 });
+  const [editId, setEditId] = useState<string | null>(null);
 
   const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all";
 
@@ -61,20 +62,39 @@ export default function PartnersPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) {
+      toast({ title: 'اسم الشريك مطلوب', description: 'اكتب اسم الشريك قبل الحفظ', variant: 'destructive' });
+      return;
+    }
 
-    const newPartner: Partner = {
-      ...form,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-    };
-    const updated = [...partners, newPartner];
-    setPartners(updated);
-    savePartners(updated);
+    const normalizedForm = { ...form, name: form.name.trim(), phone: form.phone.trim(), balance: Number.isFinite(form.balance) ? form.balance : 0 };
+
+    if (editId) {
+      const updated = partners.map(p => p.id === editId ? { ...p, ...normalizedForm } : p);
+      setPartners(updated);
+      savePartners(updated);
+      toast({ title: '✅ تم تعديل بيانات الشريك', description: normalizedForm.name });
+    } else {
+      const newPartner: Partner = {
+        ...normalizedForm,
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+      };
+      const updated = [...partners, newPartner];
+      setPartners(updated);
+      savePartners(updated);
+      toast({ title: '✅ تم إضافة الشريك', description: normalizedForm.name });
+    }
     setShowForm(false);
+    setEditId(null);
     setForm({ name: '', phone: '', type: 'supplier', notes: '', balance: 0 });
-    toast({ title: '✅ تم إضافة الشريك', description: form.name });
   };
+
+  function startEdit(partner: Partner) {
+    setForm({ name: partner.name, phone: partner.phone, type: partner.type, notes: partner.notes, balance: partner.balance });
+    setEditId(partner.id);
+    setShowForm(true);
+  }
 
   async function deletePartner(id: string, name: string) {
     const ok = await confirm({
@@ -105,7 +125,7 @@ export default function PartnersPage() {
           </div>
         </div>
         <button
-          onClick={() => setShowForm(true)}
+          onClick={() => { setEditId(null); setForm({ name: '', phone: '', type: 'supplier', notes: '', balance: 0 }); setShowForm(true); }}
           className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
         >
           <Plus className="h-4 w-4" /> إضافة شريك
@@ -151,6 +171,15 @@ export default function PartnersPage() {
                     </p>
                   </div>
                 </div>
+                <div className="flex items-center gap-1">
+                <button
+                  onClick={() => startEdit(partner)}
+                  aria-label={`تعديل الشريك ${partner.name}`}
+                  title="تعديل"
+                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button
                   onClick={() => deletePartner(partner.id, partner.name)}
                   aria-label={`حذف الشريك ${partner.name}`}
@@ -158,6 +187,7 @@ export default function PartnersPage() {
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
+                </div>
               </div>
               
               <div className="mt-auto pt-4 border-t border-border/50 flex items-center justify-between">
@@ -181,7 +211,7 @@ export default function PartnersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={() => setShowForm(false)}>
           <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl p-6 space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">إضافة شريك جديد</h2>
+              <h2 className="text-lg font-bold">{editId ? 'تعديل بيانات الشريك' : 'إضافة شريك جديد'}</h2>
               <button onClick={() => setShowForm(false)} className="p-1.5 hover:bg-muted rounded-lg transition-colors"><X className="h-5 w-5 text-muted-foreground"/></button>
             </div>
             
@@ -207,13 +237,13 @@ export default function PartnersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-muted-foreground mb-1.5">الرصيد الافتتاحي (ج.م)</label>
+                <label className="block text-xs font-bold text-muted-foreground mb-1.5">{editId ? 'الرصيد الحالي (ج.م)' : 'الرصيد الافتتاحي (ج.م)'}</label>
                 <input type="number" value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} />
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button type="submit" className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
-                  <Save className="h-4 w-4" /> حفظ الشريك
+                  <Save className="h-4 w-4" /> {editId ? 'حفظ التعديلات' : 'حفظ الشريك'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted transition-colors">إلغاء</button>
               </div>
