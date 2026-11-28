@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ClipboardCheck, Check, X, AlertTriangle, TrendingUp } from 'lucide-react';
-import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovements, type ShiftClosing } from '@/data/shiftData';
+import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovements, validateShiftClose, type ShiftClosing } from '@/data/shiftData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -19,7 +19,16 @@ export default function ShiftClosingPage() {
     const refresh = () => setClosings(getShiftClosings());
 
     const handlePreview = () => {
+        if (!Number.isFinite(actualCash) || actualCash < 0) {
+            toast({ title: 'خطأ', description: validateShiftClose(actualCash, 0) ?? '', variant: 'destructive' });
+            return;
+        }
         const summary = buildShiftSummary(user?.fullName ?? 'system', actualCash, notes);
+        const error = validateShiftClose(actualCash, summary.cashDifference, notes);
+        if (error) {
+            toast({ title: 'خطأ', description: error, variant: 'destructive' });
+            return;
+        }
         setPreviewSummary(summary);
         setShowConfirm(true);
     };

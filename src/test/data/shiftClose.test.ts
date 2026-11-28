@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { validateShiftClose } from '@/data/shiftData';
+
+describe('validateShiftClose', () => {
+  it('rejects a negative cash amount', () => {
+    expect(validateShiftClose(-500, -500, 'ملاحظة')).toContain('سالب');
+  });
+
+  it('rejects NaN', () => {
+    expect(validateShiftClose(Number.NaN, 0, '')).not.toBeNull();
+  });
+
+  it('requires a note when there is a drawer difference', () => {
+    expect(validateShiftClose(1500, -300, '')).toContain('ملاحظة');
+    expect(validateShiftClose(1500, 200, '   ')).toContain('ملاحظة');
+    expect(validateShiftClose(1500, -300, 'نقص 300 جنيه')).toBeNull();
+  });
+
+  it('accepts a matching drawer without notes', () => {
+    expect(validateShiftClose(2000, 0, '')).toBeNull();
+    expect(validateShiftClose(0, 0, '')).toBeNull();
+  });
+});
