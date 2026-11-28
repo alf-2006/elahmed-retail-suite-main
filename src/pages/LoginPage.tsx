@@ -1,6 +1,6 @@
 import React, { useState, useEffect, memo, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { verifyRecoveryCode, changePassword, findUserByUsername } from '@/data/usersData';
+import { verifyRecoveryCode, changePassword, findUserByUsername, isOwnerSetupPending, markOwnerSetupDone, getOwnerUsername } from '@/data/usersData';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import {
@@ -84,7 +84,7 @@ const GlassCard = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-type Screen = 'login' | 'forgot' | 'done' | 'forceChange';
+type Screen = 'login' | 'forgot' | 'done' | 'forceChange' | 'setup';
 
 type LoginLockoutState = {
   attempts: number;
@@ -115,7 +115,10 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [lockoutState, setLockoutState] = useState<LoginLockoutState>(() => readLockoutState());
   const [lockoutSec, setLockoutSec] = useState(0);
-  const [screen, setScreen] = useState<Screen>('login');
+  const [screen, setScreen] = useState<Screen>(() => (isOwnerSetupPending() ? 'setup' : 'login'));
+  const [setupPass, setSetupPass] = useState('');
+  const [setupConfirm, setSetupConfirm] = useState('');
+  const [setupError, setSetupError] = useState('');
   const [fpUsername, setFpUsername] = useState('');
   const [fpCode, setFpCode] = useState('');
   const [fpPass, setFpPass] = useState('');
@@ -225,6 +228,30 @@ const LoginPage = () => {
       setFpError('حدث خطأ أثناء التغيير');
     }
   };
+  const handleOwnerSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSetupError('');
+    if (setupPass.length < 8) { setSetupError('كلمة المرور 8 أحرف على الأقل'); return; }
+    if (setupPass !== setupConfirm) { setSetupError('كلمتا المرور غير متطابقتين'); return; }
+    setLoading(true);
+    try {
+      const owner = getOwnerUsername();
+      const changed = await changePassword(owner, setupPass);
+      if (!changed) { setSetupError('حدث خطأ أثناء الحفظ'); return; }
+      markOwnerSetupDone();
+      const result = await login(owner, setupPass);
+      if (!result.success) {
+        setScreen('login');
+        setUsername(owner);
+        setError('تم تعيين كلمة المرور، سجّل الدخول من جديد.');
+      }
+    } catch {
+      setSetupError('حدث خطأ أثناء الحفظ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleForcedPasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     setForceError('');
@@ -291,6 +318,42 @@ const LoginPage = () => {
   );
 
   /* ── FORGOT ── */
+  if (screen === 'setup') return (
+    <GlassCard>
+      <div className="p-6 space-y-5">
+        <div className="text-center space-y-3 pt-2">
+          <div className="flex justify-center">
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/30">
+              <div className="absolute inset-0 rounded-2xl bg-primary/40 blur-lg opacity-60 animate-pulse" />
+              <ShieldCheck className="relative h-8 w-8 text-white" />
+            </div>
+          </div>
+          <h2 className="text-2xl font-bold text-white">إعداد أول تشغيل</h2>
+          <p className="text-sm text-white/50">هذه أول مرة تفتح فيها النظام على هذا المتصفح. عيّن كلمة مرور صاحب النظام الآن.</p>
+        </div>
+        <div className="rounded-xl bg-primary/10 border border-primary/30 p-3 text-center">
+          <p className="text-xs text-white/60">اسم المستخدم: <span className="font-mono font-bold text-white">{getOwnerUsername()}</span></p>
+        </div>
+        <form onSubmit={handleOwnerSetup} className="space-y-4">
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm text-white/70 font-medium"><Lock className="h-4 w-4 text-primary" /> كلمة المرور</label>
+            <PasswordField value={setupPass} onChange={setSetupPass} minLength={8} autoFocus placeholder="8 أحرف على الأقل" className={fieldClass} dataTestId="setup-password" />
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm text-white/70 font-medium"><Lock className="h-4 w-4 text-primary" /> تأكيد كلمة المرور</label>
+            <PasswordField value={setupConfirm} onChange={setSetupConfirm} placeholder="أعد كتابة كلمة المرور" className={fieldClass} dataTestId="setup-confirm" />
+          </div>
+          {setupError && <Alert variant="destructive" className="bg-destructive/10 border-destructive/30"><AlertTriangle className="h-4 w-4" /><AlertDescription>{setupError}</AlertDescription></Alert>}
+          <button type="submit" disabled={loading} data-testid="setup-submit" className="w-full h-11 rounded-xl bg-gradient-to-l from-primary to-primary/80 font-bold text-white hover:opacity-90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 flex items-center justify-center gap-2">
+            {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> جارٍ الحفظ...</> : 'حفظ والدخول'}
+          </button>
+        </form>
+        <button type="button" onClick={goLogin} className="w-full h-10 rounded-xl text-sm text-white/50 hover:text-white hover:bg-white/5 transition-all">
+          لدي كلمة مرور بالفعل
+        </button>
+      </div>
+    </GlassCard>
+  );
   if (screen === 'forceChange') return (
     <GlassCard>
       <div className="p-6 space-y-5">
