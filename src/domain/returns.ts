@@ -50,6 +50,28 @@ export function calculateAlreadyReturnedQty(
   return returned;
 }
 
+/**
+ * هل يصبح المرتجع بعد تسجيل هذه الكميات إرجاعًا كاملًا للفاتورة؟
+ * الإرجاع الكامل (عبر النموذج الجزئي باختيار كل الكميات) يجب أن يحذف الفاتورة
+ * مثل زر "إرجاع الفاتورة بالكامل"، وإلا تبقى الفاتورة "نشطة" في القوائم
+ * والتقارير رغم استرداد كل مبلغها.
+ */
+export function isFullReturn(
+  sale: Pick<Sale, 'id' | 'items'>,
+  alreadyReturned: Map<string, number>,
+  currentReturn: { productId: string; qty: number }[]
+): boolean {
+  if (!sale.items.length) return false;
+  const current = new Map<string, number>();
+  for (const item of currentReturn) {
+    current.set(item.productId, (current.get(item.productId) ?? 0) + item.qty);
+  }
+  return sale.items.every((line) => {
+    const returned = (alreadyReturned.get(line.productId) ?? 0) + (current.get(line.productId) ?? 0);
+    return returned >= line.qty;
+  });
+}
+
 export function processReturn(
   sale: Sale,
   returnItems: { productId: string; qty: number }[],
