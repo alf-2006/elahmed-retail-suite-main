@@ -16,7 +16,7 @@ export default function BlacklistPage() {
     const [list, setList] = useState<BlacklistedDevice[]>(() => getBlacklist());
     const [search, setSearch] = useState('');
     const [quickCheck, setQuickCheck] = useState('');
-    const [quickResult, setQuickResult] = useState<BlacklistedDevice | null | 'clean'>('clean');
+    const [quickResult, setQuickResult] = useState<BlacklistedDevice | null | 'clean' | 'invalid' | 'idle'>('idle');
     const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState(emptyForm);
 
@@ -28,6 +28,10 @@ export default function BlacklistPage() {
 
     const handleQuickCheck = () => {
         if (!quickCheck.trim()) return;
+        if (!isValidImei(quickCheck)) {
+            setQuickResult('invalid');
+            return;
+        }
         const result = checkIMEI(quickCheck.trim());
         setQuickResult(result ?? 'clean');
     };
@@ -81,18 +85,24 @@ export default function BlacklistPage() {
             <div className="rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-900/10 p-4 space-y-3">
                 <p className="text-sm font-bold text-amber-800 dark:text-amber-400">🔍 فحص IMEI سريع</p>
                 <div className="flex gap-2">
-                    <input value={quickCheck} onChange={e => setQuickCheck(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleQuickCheck()}
+                    <input value={quickCheck} onChange={e => { setQuickCheck(e.target.value); setQuickResult('idle'); }} onKeyDown={e => e.key === 'Enter' && handleQuickCheck()}
                         placeholder="أدخل رقم IMEI للفحص..." className={`${IC} flex-1`} />
                     <button onClick={handleQuickCheck}
                         className="rounded-xl bg-amber-500 text-white px-4 py-2.5 text-sm font-bold hover:bg-amber-600 transition-colors whitespace-nowrap">فحص</button>
                 </div>
-                {quickResult !== 'clean' && quickResult !== null && (
+                {quickResult !== 'clean' && quickResult !== 'invalid' && quickResult !== 'idle' && quickResult !== null && (
                     <div className="rounded-xl border border-red-300 bg-red-50 dark:bg-red-900/20 p-3 flex items-center gap-3">
                         <AlertTriangle className="h-5 w-5 text-red-600 shrink-0" />
                         <div>
                             <p className="font-bold text-red-700">⚠️ هذا الجهاز في القائمة السوداء!</p>
                             <p className="text-xs text-red-600">{quickResult.deviceName} • السبب: {REASON_LABELS[quickResult.reason]}</p>
                         </div>
+                    </div>
+                )}
+                {quickResult === 'invalid' && (
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 p-3">
+                        <p className="text-sm font-bold text-amber-800 dark:text-amber-400">⚠️ رقم IMEI غير صالح</p>
+                        <p className="text-xs text-amber-700 dark:text-amber-500">IMEI لازم يكون 14 أو 15 رقم بالكامل بدون حروف أو رموز.</p>
                     </div>
                 )}
                 {quickResult === 'clean' && quickCheck.trim() && (
