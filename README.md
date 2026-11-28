@@ -1,73 +1,155 @@
-# Welcome to your Lovable project
+# ElAhmed Retail Suite — نظام إدارة متجر التجزئة
 
-## Project info
+تطبيق عربي (RTL) لإدارة متجر تجزئة متكامل: بيع بنقاط البيع، مخزون بأصناف متعددة (موبايلات، أجهزة، كمبيوترات، سيارات وقطع غيار وزيوت)، صيانة وورشة، أقساط وعملاء وموردين، خزائن ومصروفات وإيرادات أخرى، تقارير ومراجعة، وطباعة فواتير وباركود. يعمل كتطبيق سطح مكتب عبر Electron مع قاعدة بيانات SQLite محلية، ويمكن تشغيله كواجهة ويب عبر Vite مع تخزين محلي، وهناك خادم Express/Prisma اختياري للعمل عبر الشبكة.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+> **English summary** — A production-oriented Arabic POS/retail management suite built with React 18 + TypeScript + Vite + Tailwind (shadcn/ui), packaged as an Electron desktop app with better-sqlite3 storage, an offline-first data layer with a browser fallback, and an optional Express + Prisma/PostgreSQL API. Business rules and money math live in a framework-free `src/domain` layer; see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## المحتويات
 
-**Use Lovable**
+- [المزايا الرئيسية](#المزايا-الرئيسية)
+- [المعمارية](#المعمارية)
+- [التقنيات](#التقنيات)
+- [المتطلبات](#المتطلبات)
+- [التشغيل السريع](#التشغيل-السريع)
+- [السكربتات](#السكربتات)
+- [الاختبارات والبوابات الجودة](#الاختبارات-والبوابات-الجودة)
+- [بناء وتوزيع تطبيق سطح المكتب](#بناء-وتوزيع-تطبيق-سطح-المكتب)
+- [طبقة البيانات والتخزين](#طبقة-البيانات-والتخزين)
+- [خادم الـAPI الاختياري](#خادم-الـapi-الاختياري)
+- [الأسئلة الشائعة وحل المشكلات](#الأسئلة-الشائعة-وحل-المشكلات)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## المزايا الرئيسية
 
-Changes made via Lovable will be committed automatically to this repo.
+| الوحدة | الوصف |
+|---|---|
+| نقطة البيع (POS) | بحث بالباركود، سلة، خصومات، طرق دفع متعددة، تعليق/استئناف، طباعة فاتورة حرارية |
+| المخزون | أصناف بأصناف فرعية (جديد/مستعمل/قطع غيار/إكسسوارات)، دفعات FIFO، جرد، تالف، تحويل بين المخازن |
+| المبيعات والمرتجعات | سجل مبيعات، إلغاء/مرتجع، أرقام فواتير متصاعدة ومستقرة، مراجعة فروق النقدية |
+| الصيانة | أوامر صيانة، قطع مستخدمة من المخزون، إيراد الصيانة، متابعة الحالة |
+| الأقساط | خطط تقسيط، جداول سداد، حالات (نشط/مكتمل/متأخر)، متابعة التحصيل |
+| الشركاء | عملاء وموردون، حسابات وأرصدة، سجل حركات |
+| المالية | خزائن وورديات، مصروفات، إيرادات أخرى، تقفيل وردية |
+| التقارير | مبيعات، أرباح، هامش، أداء أصناف، تقارير زمنية، تصدير |
+| النظام | مستخدمون وأدوار وصلاحيات، نسخ احتياطي واستعادة، تشخيص، سجل مراجعة، إعدادات، مساعدة |
 
-**Use your preferred IDE**
+## المعمارية
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+المشروع مقسّم إلى طبقات بحدود واضحة يمكن التحقق منها آليًا:
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```
+src/domain/          قواعد العمل والحسابات النقية (بدون React ولا تخزين)
+src/services/        تنسيق حالات الاستخدام (بيع، طباعة، نسخ احتياطي)
+src/data/            منافذ البيانات ومهيئاتها (localStorage / SQLite / HTTP)
+src/repositories/    واجهات مستودعات البيانات
+src/pages, components, contexts, hooks, layouts   واجهة المستخدم
+electron/            العملية الرئيسية، IPC، SQLite، الترحيلات
+server/              خادم Express + Prisma اختياري
+```
 
-Follow these steps:
+التفاصيل الكاملة وخريطة التبعيات المسموحة في [ARCHITECTURE.md](ARCHITECTURE.md)، ويُفرض التحقق منها بالأمر `npm run check:architecture`.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## التقنيات
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- **الواجهة:** React 18، TypeScript 5.8 (strict)، Vite 5، Tailwind CSS، shadcn/ui (Radix)، TanStack Query، React Router، Recharts.
+- **سطح المكتب:** Electron 33، better-sqlite3، electron-builder.
+- **الاختبارات:** Vitest 3 (اختبارات وحدة وثبات وفساد تخزين)، Playwright (E2E).
+- **الخادم الاختياري:** Express، Prisma، PostgreSQL، JWT.
 
-# Step 3: Install the necessary dependencies.
-npm i
+## المتطلبات
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+- Node.js 20 أو أحدث وnpm 10.
+- نظام يدعم بناء وحدات أصلية لـbetter-sqlite3 (على Windows: أدوات البناء لـNode، أو استخدم النسخ المبنية مسبقًا).
+- للتوزيع: بيئة تبني حِزم Electron لكل نظام.
+
+## التشغيل السريع
+
+```bash
+git clone https://github.com/alf-2006/elahmed-retail-suite-main.git
+cd elahmed-retail-suite-main
+npm install
+npm run dev        # تشغيل Vite + Electron مع إعادة التحميل
+```
+
+لتشغيل الواجهة في المتصفح فقط (تخزين localStorage):
+
+```bash
+npm run dev        # ثم افتح الرابط المعروض
+npm run build:web  # أو بناء نسخة الويب إلى dist/
+```
+
+## السكربتات
+
+| الأمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل بيئة التطوير (Vite + Electron) |
+| `npm run build` | بناء نسخة Electron (`vite build --mode electron`) |
+| `npm run build:web` | بناء نسخة الويب إلى `dist/` |
+| `npm run typecheck` | فحص أنواع الواجهة (`tsc -p tsconfig.app.json`) |
+| `npm run typecheck:server` | فحص أنواع الخادم |
+| `npm run lint` | ESLint على المشروع |
+| `npm test` | اختبارات Vitest |
+| `npm run test:e2e` | اختبارات Playwright |
+| `npm run check:architecture` | التحقق من حدود الطبقات |
+| `npm run dist:win` | بناء مثبّت Windows (NSIS + portable) |
+
+## الاختبارات والبوابات الجودة
+
+خط الأنابيب في `.github/workflows/ci-cd.yml` يشغّل على كل PR إلى `main`/`develop`:
+
+1. `npm run typecheck` — صفر أخطاء أنواع مطلوب.
+2. `npm run check:architecture` — منع استيراد الطبقات المحظورة.
+3. `npm run lint` — الأخطاء تُفشل البناء، والتحذيرات مسموحة مؤقتًا (دَين `any` القديم يُقلَّص تدريجيًا).
+4. `npm test` — اختبارات الوحدة والثبات.
+5. `npm run build:web` — التأكد من نجاح البناء.
+6. مهمة خادم منفصلة تشغّل Prisma والاختبارات على PostgreSQL.
+7. تدقيق أمني `npm audit --audit-level=high --omit=dev`.
+
+محليًا قبل أي دفع:
+
+```bash
+npm run typecheck && npm run check:architecture && npm run lint && npm test
+```
+
+## بناء وتوزيع تطبيق سطح المكتب
+
+```bash
+npm run dist:win      # Windows: مثبّت NSIS + نسخة portable
+npm run build         # بناء فقط إلى dist/ وdist-electron/
+```
+
+إعدادات التغليف في `electron-builder.yml`. تتضمن النسخة عملية Electron الرئيسية وpreload وقاعدة SQLite محلية تُنشأ تلقائيًا عند أول تشغيل، مع ترحيلات للبيانات القديمة.
+
+## طبقة البيانات والتخزين
+
+- في Electron: تُقرأ وتُكتب البيانات عبر IPC إلى SQLite (`electron/`)، مع نسخ احتياطي واستعادة وفحص سلامة.
+- في المتصفح: تعود الطبقة تلقائيًا إلى `localStorage` عبر `src/lib/repoAbstraction.ts` مع كاش وتزامن بين التبويبات.
+- كل كتابة تمر عبر `src/data/*` و`src/repositories/*`، لا من داخل المكوّنات.
+- الدفعات وFIFO: الحساب النقي في `src/domain/calculations/fifo.ts`، والمحول في `src/services/batchService.ts`.
+
+## خادم الـAPI الاختياري
+
+المجلد `server/` يحتوي خادم Express + Prisma اختياري للعمل عبر الشبكة أو عدة أجهزة:
+
+```bash
+cd server
+npm install
+npx prisma generate
+npx prisma db push
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+يحتاج `DATABASE_URL` و`JWT_SECRET` في البيئة. لا يؤثر غيابه على تشغيل تطبيق سطح المكتب.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## الأسئلة الشائعة وحل المشكلات
 
-**Use GitHub Codespaces**
+**البناء يتوقف عند خطوة Terser أو يظهر `xsel`:** بيئة بلا واجهة رسومية قد تفشل في بناء نسخة Electron؛ استخدم `npm run build:web` للتحقق السريع، أو نفّذ بناء Electron على جهاز بسطح مكتب.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+**فشل تثبيت better-sqlite3:** تأكد من توفر أدوات بناء Node المتوافقة مع إصدار Node، ثم `npm rebuild better-sqlite3`.
 
-## What technologies are used for this project?
+**الاختبارات تفشل بسبب تخزين قديم:** امسح بيانات التطبيق المحلية أو استخدم أدوات التشخيص في صفحة `DiagnosticsPage`.
 
-This project is built with:
+---
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+المشروع خاص بـ`alf-2006`. راجع [ARCHITECTURE.md](ARCHITECTURE.md) للتفاصيل المعمارية و[CODE_REVIEW_REPORT.md](CODE_REVIEW_REPORT.md) لملاحظات المراجعة.
