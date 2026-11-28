@@ -15,6 +15,7 @@ interface ExpenseRow {
   description?: string | null;
   amount: number;
   date: string;
+  addedBy?: string | null;
   employee?: string | null;
   createdAt?: string | null;
 }
@@ -26,7 +27,7 @@ function normalizeExpense(row: Partial<ExpenseRow>): Expense {
     description: String(row.description ?? ''),
     amount: Number(row.amount ?? 0),
     category: (row.category ?? 'other') as ExpenseCategory,
-    addedBy: row.employee ? String(row.employee) : '',
+    addedBy: row.addedBy ? String(row.addedBy) : (row.employee ? String(row.employee) : ''),
     createdAt: row.createdAt || new Date().toISOString(),
   };
 }
@@ -38,6 +39,7 @@ function toExpenseRow(expense: Expense) {
     description: expense.description,
     amount: expense.amount,
     date: expense.date,
+    addedBy: expense.addedBy || null,
     employee: expense.addedBy || null,
     createdAt: expense.createdAt,
   };

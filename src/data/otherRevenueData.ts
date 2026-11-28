@@ -14,6 +14,7 @@ interface OtherRevenueRow {
   date: string;
   description?: string | null;
   amount: number;
+  category?: string | null;
   source?: string | null;
   addedBy?: string | null;
   createdAt?: string | null;
@@ -25,7 +26,7 @@ function normalizeOtherRevenue(row: Partial<OtherRevenueRow>): OtherRevenue {
     date: String(row.date ?? new Date().toISOString().slice(0, 10)),
     description: String(row.description ?? ''),
     amount: Number(row.amount ?? 0),
-    category: String(row.source ?? ''),
+    category: String(row.category ?? row.source ?? ''),
     addedBy: row.addedBy ? String(row.addedBy) : '',
     createdAt: String(row.createdAt ?? new Date().toISOString()),
   };
@@ -37,6 +38,7 @@ function toOtherRevenueRow(item: OtherRevenue): OtherRevenueRow {
     date: item.date,
     description: item.description,
     amount: item.amount,
+    category: item.category,
     source: item.category,
     addedBy: item.addedBy || null,
     createdAt: item.createdAt,

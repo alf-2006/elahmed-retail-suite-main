@@ -53,9 +53,12 @@ interface EmployeeRow {
   id: string;
   name: string;
   phone?: string | null;
+  position?: string | null;
   role?: string | null;
+  baseSalary?: number | null;
   salary?: number | null;
   hireDate?: string | null;
+  isActive?: number | boolean | null;
   active?: number | boolean | null;
   isArchived?: number | boolean | null;
   deletedAt?: string | null;
@@ -122,10 +125,11 @@ function normalizeEmployee(row: Partial<EmployeeRow>): Employee {
     id: String(row.id ?? crypto.randomUUID()),
     name: String(row.name ?? '').trim(),
     phone: row.phone ? String(row.phone) : undefined,
-    position: String(row.role ?? ''),
-    baseSalary: toNumber(row.salary),
+    // Prefer current field names; fall back to legacy DB column names.
+    position: String(row.position ?? row.role ?? ''),
+    baseSalary: toNumber(row.baseSalary ?? row.salary),
     hireDate: String(row.hireDate ?? new Date().toISOString().slice(0, 10)),
-    isActive: Boolean(row.active ?? true),
+    isActive: Boolean(row.isActive ?? row.active ?? true),
     isArchived: Boolean(row.isArchived),
     deletedAt: row.deletedAt ? String(row.deletedAt) : null,
     notes: row.notes ? String(row.notes) : undefined,
@@ -167,9 +171,12 @@ function toEmployeeRow(employee: Employee): EmployeeRow {
     id: employee.id,
     name: employee.name,
     phone: employee.phone ?? null,
+    position: employee.position,
     role: employee.position,
+    baseSalary: employee.baseSalary,
     salary: employee.baseSalary,
     hireDate: employee.hireDate,
+    isActive: employee.isActive,
     active: employee.isActive,
     isArchived: employee.isArchived ?? false,
     deletedAt: employee.deletedAt ?? null,
