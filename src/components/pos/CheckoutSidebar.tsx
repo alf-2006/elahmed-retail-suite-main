@@ -22,7 +22,7 @@ import OrderSummaryPanel from './OrderSummaryPanel';
 import PaymentStep, { PaymentMethodChoice } from './PaymentStep';
 import TransactionSuccess from './TransactionSuccess';
 import { HeldInvoice } from '@/contexts/CartContext';
-import type { SelectedCustomer } from './CustomerSelector';
+import type { SelectedCustomer } from '@/domain/posCustomers';
 
 type SidebarMode = 'cart' | 'payment' | 'success';
 
