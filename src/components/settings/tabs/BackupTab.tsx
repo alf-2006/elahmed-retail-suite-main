@@ -11,6 +11,7 @@ import {
 import {
     getMonthlyResetSettings, saveMonthlyResetSettings,
     archiveCurrentPeriod, getMonthlyArchive,
+    buildPeriodSnapshot,
     MonthlyArchiveEntry,
 } from '@/data/monthlyResetData';
 
@@ -75,7 +76,7 @@ export default function BackupTab() {
     };
 
     const handleManualArchive = () => {
-        archiveCurrentPeriod({ note: 'تصفير يدوي من الإعدادات', archivedManually: true });
+        archiveCurrentPeriod({ ...buildPeriodSnapshot(getMonthlyResetSettings().lastResetDate || undefined), note: 'تصفير يدوي من الإعدادات', archivedManually: true });
         setArchive(getMonthlyArchive());
         setResetSettings(getMonthlyResetSettings());
         toast({ title: '✅ تم حفظ الفترة الحالية في الأرشيف', description: 'الإحصائيات الحالية أُرشفت وستبدأ فترة جديدة.' });
@@ -181,6 +182,11 @@ export default function BackupTab() {
                                         <div>
                                             <p className="text-xs font-bold text-foreground">#{i + 1} {entry.label}</p>
                                             <p className="text-[10px] text-muted-foreground">{entry.periodStart} → {entry.periodEnd}</p>
+                                            {typeof entry.snapshot?.salesTotal === 'number' && (
+                                                <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                                    {Number(entry.snapshot.salesCount || 0)} فاتورة • مبيعات {Number(entry.snapshot.salesTotal).toLocaleString('ar-EG')} • ربح {Number(entry.snapshot.salesProfit || 0).toLocaleString('ar-EG')} • مصروفات {Number(entry.snapshot.expensesTotal || 0).toLocaleString('ar-EG')}
+                                                </p>
+                                            )}
                                         </div>
                                         <span className="text-[9px] text-muted-foreground/60">{new Date(entry.archivedAt).toLocaleDateString('ar-EG')}</span>
                                     </div>
