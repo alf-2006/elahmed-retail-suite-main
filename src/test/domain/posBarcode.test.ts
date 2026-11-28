@@ -33,4 +33,15 @@ describe('resolvePosEnter', () => {
         const r = resolvePosEnter('iphone', products, products);
         expect(r).toEqual({ action: 'ambiguous', count: 2 });
     });
+
+    it('prefers the in-stock row when the same barcode exists twice', () => {
+        const dupes = [p('9', 'iPhone 15 Pro Max (used)', 'MOB-DUP', 0), p('10', 'iPhone 15 Pro Max', 'MOB-DUP', 2)];
+        const r = resolvePosEnter('MOB-DUP', dupes, dupes);
+        expect(r.action).toBe('add');
+        if (r.action === 'add') expect(r.product.id).toBe('10');
+    });
+    it('still reports out of stock when every duplicate is empty', () => {
+        const dupes = [p('9', 'A', 'MOB-DUP2', 0), p('10', 'B', 'MOB-DUP2', 0)];
+        expect(resolvePosEnter('MOB-DUP2', dupes, dupes).action).toBe('out_of_stock');
+    });
 });

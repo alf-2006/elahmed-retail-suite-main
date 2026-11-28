@@ -26,11 +26,14 @@ export function resolvePosEnter<T extends PosScanItem>(
     const query = term.trim().toLowerCase();
     if (!query) return { action: 'not_found' };
 
-    const barcodeMatch = allProducts.find((p) => (p.barcode ?? '').trim().toLowerCase() === query);
-    if (barcodeMatch) {
-        return barcodeMatch.quantity > 0
-            ? { action: 'add', product: barcodeMatch, via: 'barcode' }
-            : { action: 'out_of_stock', product: barcodeMatch };
+    // Duplicate barcodes exist in imported/legacy data (the same phone added
+    // twice, or a used unit next to a new one). Prefer an in-stock row so a scan
+    // never reports «out of stock» while an identical item is available.
+    const barcodeMatches = allProducts.filter((p) => (p.barcode ?? '').trim().toLowerCase() === query);
+    if (barcodeMatches.length > 0) {
+        const inStock = barcodeMatches.find((p) => p.quantity > 0);
+        if (inStock) return { action: 'add', product: inStock, via: 'barcode' };
+        return { action: 'out_of_stock', product: barcodeMatches[0] };
     }
 
     const candidates = visibleProducts.filter(
