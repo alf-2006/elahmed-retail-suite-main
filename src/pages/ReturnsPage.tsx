@@ -5,7 +5,7 @@ import { Sale } from '@/domain/types';
 import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
 import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
-import { calculateAlreadyReturnedQty, isFullReturn, processReturn } from '@/domain/returns';
+import { calculateAlreadyReturnedQty, calculateNetUnitPrice, isFullReturn, processReturn } from '@/domain/returns';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { getActiveSales, saveSale } from '@/repositories/saleRepository';
@@ -74,7 +74,8 @@ export default function ReturnsPage() {
           name: item.name,
           soldQty: item.qty,
           availableQty: Math.max(0, item.qty - alreadyReturned),
-          price: item.price,
+          // السعر الصافي بعد خصومات الفاتورة — الاسترداد لا يكون أكبر مما دفع العميل
+          price: calculateNetUnitPrice(sale, item),
           returnQty: 0,
           reason: '',
           batches: item.batches,

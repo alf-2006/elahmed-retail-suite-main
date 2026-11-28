@@ -72,6 +72,40 @@ export function isFullReturn(
   });
 }
 
+/**
+ * متوسط سعر الوحدة الصافي بعد خصم السطر وخصم الفاتورة.
+ * كان الإرجاع يحسب الاسترداد بسعر القائمة فقط، فلو على الفاتورة خصم
+ * (خصم إجمالي أو خصم سطر) كان العميل يسترد أكثر مما دفعه فعلاً.
+ * نوزّع خصم الفاتورة على السطور بنسبة صافي كل سطر.
+ */
+export function calculateNetUnitPrice(
+  sale: Pick<Sale, 'items' | 'discount'>,
+  saleItem: Pick<Sale['items'][number], 'price' | 'qty' | 'lineDiscount'>
+): number {
+  const qty = saleItem.qty > 0 ? saleItem.qty : 1;
+  const lineGrossCents = Math.round(saleItem.price * 100) * qty;
+  const lineDiscountCents = Math.min(
+    lineGrossCents,
+    Math.round((saleItem.lineDiscount ?? 0) * 100)
+  );
+  const lineNetCents = lineGrossCents - lineDiscountCents;
+
+  const netSubtotalCents = sale.items.reduce((sum, item) => {
+    const gross = Math.round(item.price * 100) * item.qty;
+    const disc = Math.min(gross, Math.round((item.lineDiscount ?? 0) * 100));
+    return sum + gross - disc;
+  }, 0);
+
+  const invoiceDiscountCents = Math.max(0, Math.round((sale.discount ?? 0) * 100));
+  const allocatedDiscountCents =
+    netSubtotalCents > 0
+      ? Math.round((invoiceDiscountCents * lineNetCents) / netSubtotalCents)
+      : 0;
+
+  const netLineCents = Math.max(0, lineNetCents - allocatedDiscountCents);
+  return netLineCents / 100 / qty;
+}
+
 export function processReturn(
   sale: Sale,
   returnItems: { productId: string; qty: number }[],
@@ -156,7 +190,13 @@ export function processReturn(
     );
   }
 
-  const totalRefund = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  // الاسترداد بالصافي بعد الخصومات (وإلا يرجع للعميل أكثر مما دفع)
+  const totalRefundCents = items.reduce((sum, i) => {
+    const saleItem = sale.items.find((si) => si.productId === i.productId)!;
+    const netUnitCents = Math.round(calculateNetUnitPrice(sale, saleItem) * 100);
+    return sum + netUnitCents * i.qty;
+  }, 0);
+  const totalRefund = totalRefundCents / 100;
 
   // Build a ReturnRecord compatible with types.ts (uses originalSaleId, originalInvoiceNumber)
   // returnNumber and createdAt are assigned by the data layer (addReturnRecord)

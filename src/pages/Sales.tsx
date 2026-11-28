@@ -18,6 +18,7 @@ import { Sale } from '@/domain/types';
 // NEW: Quick return dialog imports
 import { getReturnedQuantitiesBySaleId } from '@/data/returnsData';
 import { registerQuickReturn } from '@/services/quickReturnService';
+import { calculateNetUnitPrice } from '@/domain/returns';
 import { Check, X } from 'lucide-react';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 import { getErrorMessage } from '@/lib/errors';
@@ -48,7 +49,8 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
         name: item.name,
         soldQty: item.qty,
         availableQty,
-        price: item.price,
+        // السعر الصافي بعد الخصومات — الاسترداد لا يكون أكبر مما دفعه العميل
+        price: calculateNetUnitPrice(sale, item),
         // الافتراضي: إرجاع كل الكمية المتاحة فورًا
         returnQty: availableQty,
         reason: '',
