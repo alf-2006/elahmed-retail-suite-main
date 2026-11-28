@@ -20,27 +20,7 @@ import { cn } from '@/lib/utils';
 
 // ─── Types ───────────────────────────────────────────────────
 
-export interface SubItem {
-    id: string;
-    name: string;
-    brand?: string;
-    category?: string;
-    model?: string;
-    quantity: number;
-    costPrice: number;
-    salePrice: number;
-    profitMargin?: number;
-    minStock?: number;
-    barcode?: string;
-    supplier?: string;
-    source?: string;
-    condition?: 'new' | 'like_new' | 'used' | 'broken';
-    notes?: string;
-    image?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    [key: string]: any;
-}
+export type { SubItem } from '@/domain/types';
 
 export interface NavButton {
     label: string;

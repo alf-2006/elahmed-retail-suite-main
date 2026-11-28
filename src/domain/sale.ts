@@ -13,7 +13,7 @@
 
 import { CartItem, Sale, SaleItem, PaymentMethod } from './types';
 import { BatchSaleResult } from './types';
-import { toCents, fromCents, multiplyMoney, subtractMoney, calcMarginPct } from '@/lib/money';
+import { toCents, fromCents, multiplyMoney, subtractMoney, calcMarginPct } from '@/domain/calculations/money';
 
 export class SaleError extends Error {
   constructor(message: string) {

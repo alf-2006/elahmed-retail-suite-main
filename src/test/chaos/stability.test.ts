@@ -4,7 +4,7 @@
 // ============================================================
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { toCents, fromCents, addMoney, subtractMoney, multiplyMoney, calcMarginPct } from '@/lib/money';
+import { toCents, fromCents, addMoney, subtractMoney, multiplyMoney, calcMarginPct } from '@/domain/calculations/money';
 import { validateLineDiscount, validateInvoiceDiscount } from '@/domain/discount';
 import { calculateMarginPercent } from '@/domain/pricing';
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterActiveSales, summarizeSales, inDateRange, filterSalesByDateRange } from '@/lib/statistics';
+import { filterActiveSales, summarizeSales, inDateRange, filterSalesByDateRange } from '@/domain/calculations/salesAnalytics';
 import type { Sale } from '@/domain/types';
 
 describe('statistics helpers', () => {

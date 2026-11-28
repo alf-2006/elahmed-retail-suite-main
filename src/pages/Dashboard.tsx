@@ -30,7 +30,7 @@ import {
   GlobalSearch, HeroKPI, MetricPill, InventoryRow,
   BarRow, SectionLabel, fmt, fmtFull, pct,
 } from '@/components/dashboard/DashboardWidgets';
-import { filterActiveSales, summarizeSales } from '@/lib/statistics';
+import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { AlertsPanel } from '@/components/dashboard/AlertsPanel';
 import { BestSellers } from '@/components/dashboard/BestSellers';
 import { WeeklyBarChart, MonthlyTrendChart } from '@/components/dashboard/SalesCharts';
