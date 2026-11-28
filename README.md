@@ -125,6 +125,7 @@ npm run build         # بناء فقط إلى dist/ وdist-electron/
 
 - في Electron: تُقرأ وتُكتب البيانات عبر IPC إلى SQLite (`electron/`)، مع نسخ احتياطي واستعادة وفحص سلامة.
 - في المتصفح: تعود الطبقة تلقائيًا إلى `localStorage` عبر `src/lib/repoAbstraction.ts` مع كاش وتزامن بين التبويبات.
+  النسخة المنشورة على Vercel تعمل بهذا الوضع فقط (لا يوجد backend مربوط): كل البيانات محفوظة في متصفح المستخدم، والنقل بين الأجهزة يتم بالتصدير/الاستيراد من الإعدادات ← النسخ الاحتياطي. التفاصيل في [docs/web-local-storage.md](docs/web-local-storage.md).
 - كل كتابة تمر عبر `src/data/*` و`src/repositories/*`، لا من داخل المكوّنات.
 - الدفعات وFIFO: الحساب النقي في `src/domain/calculations/fifo.ts`، والمحول في `src/services/batchService.ts`.
 

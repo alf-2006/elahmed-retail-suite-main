@@ -3,6 +3,7 @@ import AppSidebar from '@/components/AppSidebar';
 import TopHeader from '@/components/TopHeader';
 import MobileNavBar from '@/components/MobileNavBar';
 import { cn } from '@/lib/utils';
+import LocalDataNotice from '@/components/LocalDataNotice';
 
 const MainLayout = () => {
   const location = useLocation();
@@ -20,6 +21,7 @@ const MainLayout = () => {
             location.pathname === '/pos' ? "p-0" : "p-4 md:p-8 pb-20 md:pb-8"
           )}
         >
+          {location.pathname !== '/pos' && <LocalDataNotice />}
           <div key={location.pathname} className={cn(
             "animate-fade-in h-full mx-auto",
             location.pathname === '/pos' ? "w-full max-w-none" : "max-w-screen-2xl"
