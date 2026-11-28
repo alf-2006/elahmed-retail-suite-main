@@ -1,5 +1,6 @@
 import { getRepairTickets, type RepairTicket } from '@/data/repairsData';
 import { syncAiNotifications, type AiNotificationDraft } from '@/data/aiNotificationsData';
+import { filterDraftsBySettings } from '@/lib/notificationSettings';
 import { computerSparePartsDB, deviceSparePartsDB, mobileSparePartsDB } from '@/data/subInventoryData';
 import { getActiveSales } from '@/repositories/saleRepository';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
@@ -143,12 +144,12 @@ export async function runAiNotificationsAnalysis(): Promise<void> {
     const [tickets] = await Promise.all([getRepairTickets()]);
     const parts = collectSpareParts();
 
-    const drafts = [
+    const drafts = filterDraftsBySettings([
         ...buildLowStockNotifications(parts),
         ...buildRepairNotifications(tickets),
         ...buildDemandNotifications(parts),
         ...buildOptimizationNotifications(parts),
-    ];
+    ]);
 
     syncAiNotifications(drafts);
 }

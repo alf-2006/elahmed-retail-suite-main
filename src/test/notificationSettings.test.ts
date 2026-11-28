@@ -1,0 +1,41 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_NOTIFICATION_SETTINGS, filterDraftsBySettings, loadNotificationSettings } from '@/lib/notificationSettings';
+import { STORAGE_KEYS } from '@/config';
+
+const drafts = [
+  { source: 'inventory', title: 'low stock' },
+  { source: 'optimization', title: 'slow moving' },
+  { source: 'sales', title: 'demand' },
+  { source: 'maintenance', title: 'repair' },
+];
+
+describe('notification settings', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('defaults to everything enabled when nothing is stored', () => {
+    expect(loadNotificationSettings()).toEqual(DEFAULT_NOTIFICATION_SETTINGS);
+  });
+
+  it('returns no drafts when notifications are disabled', () => {
+    expect(filterDraftsBySettings(drafts, { ...DEFAULT_NOTIFICATION_SETTINGS, enabled: false })).toHaveLength(0);
+  });
+
+  it('drops inventory drafts when inventory alerts are off', () => {
+    const result = filterDraftsBySettings(drafts, { ...DEFAULT_NOTIFICATION_SETTINGS, inventoryAlerts: false });
+    expect(result.map((d) => d.source)).toEqual(['sales', 'maintenance']);
+  });
+
+  it('drops sales and reminder drafts when those toggles are off', () => {
+    const result = filterDraftsBySettings(drafts, {
+      ...DEFAULT_NOTIFICATION_SETTINGS, salesAlerts: false, reminders: false,
+    });
+    expect(result.map((d) => d.source)).toEqual(['inventory', 'optimization']);
+  });
+
+  it('reads the toggles saved from the settings page', () => {
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS_SETTINGS, JSON.stringify({ salesAlerts: false }));
+    const settings = loadNotificationSettings();
+    expect(settings.salesAlerts).toBe(false);
+    expect(settings.inventoryAlerts).toBe(true);
+  });
+});
