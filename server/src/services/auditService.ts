@@ -3,6 +3,8 @@
 // ============================================================
 
 import { Prisma } from '@prisma/client';
+import type { NextFunction, Response } from 'express';
+import type { AuthRequest } from '../middleware/auth.js';
 import prisma from '../lib/prisma.js';
 import logger from '../lib/logger.js';
 
@@ -380,15 +382,15 @@ export async function searchAuditLogs(
 export function auditMiddleware(
     action: string,
     entityType: string,
-    getEntityId?: (req: any) => string | undefined,
-    getDescription?: (req: any, before?: unknown, after?: unknown) => string
+    getEntityId?: (req: AuthRequest) => string | undefined,
+    getDescription?: (req: AuthRequest, before?: unknown, after?: unknown) => string
 ) {
-    return async (req: any, res: any, next: any) => {
+    return async (req: AuthRequest, res: Response, next: NextFunction) => {
         // Store original json method
         const originalJson = res.json.bind(res);
 
         // Override json to log after successful response
-        res.json = function (data: any) {
+        res.json = function (data: unknown) {
             // Only log on successful responses
             if (res.statusCode >= 200 && res.statusCode < 300 && req.user) {
                 const entityId = getEntityId ? getEntityId(req) : undefined;

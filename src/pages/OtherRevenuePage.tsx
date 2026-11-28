@@ -4,7 +4,7 @@ import { OtherRevenue } from '@/domain/types';
 import { getOtherRevenues, addOtherRevenue, updateOtherRevenue, deleteOtherRevenue, getOtherRevenueCategories, getTotalOtherRevenueThisMonth } from '@/data/otherRevenueData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm: Omit<OtherRevenue, 'id' | 'createdAt'> = {
     date: new Date().toISOString().split('T')[0],

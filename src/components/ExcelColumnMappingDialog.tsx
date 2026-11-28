@@ -140,12 +140,12 @@ interface ExcelColumnMappingDialogProps {
     onOpenChange: (open: boolean) => void;
     inventoryType: string;
     onSuccess: (count: number) => void;
-    onDataSave: (data: Record<string, any>[]) => void;
+    onDataSave: (data: Record<string, unknown>[]) => void;
 }
 
 interface ParsedExcelRow {
     _rowIndex: number;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export function ExcelColumnMappingDialog({
@@ -193,7 +193,7 @@ export function ExcelColumnMappingDialog({
                 const sheet = workbook.Sheets[sheetName];
 
                 // Read all data with headers
-                const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, {
+                const jsonData = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
                     header: 1,
                     defval: ''
                 });
@@ -204,7 +204,7 @@ export function ExcelColumnMappingDialog({
                 }
 
                 // Extract headers from first row
-                const headers = (jsonData[0] as any[]).map((h, i) => {
+                const headers = (jsonData[0] as unknown[]).map((h, i) => {
                     const headerValue = String(h || '').trim();
                     return headerValue || `عمود ${i + 1}`;
                 });
@@ -214,7 +214,7 @@ export function ExcelColumnMappingDialog({
                 // Parse data rows
                 const rows: ParsedExcelRow[] = [];
                 for (let i = 1; i < jsonData.length; i++) {
-                    const rowData = jsonData[i] as any[];
+                    const rowData = jsonData[i] as unknown[];
                     if (!rowData || rowData.every(cell => cell === undefined || cell === null || cell === '')) continue;
 
                     const row: ParsedExcelRow = { _rowIndex: i + 1 };
@@ -272,7 +272,7 @@ export function ExcelColumnMappingDialog({
 
     const getMappedData = useCallback(() => {
         return excelData.map(row => {
-            const mappedRow: Record<string, any> = {};
+            const mappedRow: Record<string, unknown> = {};
 
             Object.entries(columnMapping).forEach(([excelColumn, fieldKey]) => {
                 if (fieldKey && fieldKey !== 'ignore') {
@@ -284,7 +284,7 @@ export function ExcelColumnMappingDialog({
                     if (fieldDef) {
                         // Convert value based on field type
                         if (fieldDef.type === 'number') {
-                            value = parseFloat(value) || 0;
+                            value = parseFloat(String(value)) || 0;
                         } else if (fieldDef.type === 'date') {
                             // Try to parse date
                             if (value instanceof Date) {

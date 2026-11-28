@@ -12,6 +12,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { getWallets, deposit, type Wallet as WalletType } from '@/data/walletsData';
 import { cn } from '@/lib/utils';
 import { STORAGE_KEYS } from '@/config';
+import { getErrorMessage } from '@/lib/errors';
 
 // #08 FIX: Use STORAGE_KEYS.TRANSFERS unified key
 const TRANSFER_KEY = STORAGE_KEYS.TRANSFERS;
@@ -99,8 +100,8 @@ export default function TransferTab() {
             title: '✅ تم تسجيل التحويل',
             description: `${type} — ${amt.toLocaleString('ar-EG')} ج.م${com > 0 ? ` + ${com} ج.م عمولة في ${selectedWallet?.name}` : ''}`,
         });
-        } catch (err: any) {
-            toast({ title: '❌ خطأ', description: err.message, variant: 'destructive' });
+        } catch (err) {
+            toast({ title: '❌ خطأ', description: getErrorMessage(err), variant: 'destructive' });
         }
     };
 

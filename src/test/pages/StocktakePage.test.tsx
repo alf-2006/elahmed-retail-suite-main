@@ -17,7 +17,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   }),
 }));
 
-vi.mock('@/components/ConfirmDialog', () => ({
+vi.mock('@/components/confirm/confirmContext', () => ({
   useConfirm: () => ({
     confirm: mockConfirm,
   }),

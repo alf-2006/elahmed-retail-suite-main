@@ -7,7 +7,7 @@ import { getMobiles, saveMobiles } from '@/data/mobilesData';
 import { getComputers, saveComputers } from '@/data/computersData';
 import { getDevices, saveDevices } from '@/data/devicesData';
 import { getBatches, saveBatches } from '@/data/batchesData';
-import { getCategoriesBySection, addCategory } from '@/data/categoriesData';
+import { getCategoriesBySection, addCategory, type DynamicCategory } from '@/data/categoriesData';
 import { MobileItem, ComputerItem, DeviceItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 
@@ -34,7 +34,7 @@ export function migrateUsedMerge() {
         const cCats = getCategoriesBySection('computer');
         const dCats = getCategoriesBySection('device');
 
-        const getFallbackCat = (section: 'mobile' | 'computer' | 'device', type: 'device', cats: any[], name: string) => {
+        const getFallbackCat = (section: 'mobile' | 'computer' | 'device', type: 'device', cats: DynamicCategory[], name: string) => {
             const ext = cats.find(c => c.name === name);
             if (ext) return ext.id;
             const newCat = addCategory({ name, section, type });
@@ -49,7 +49,7 @@ export function migrateUsedMerge() {
                 const mobileMap: MobileItem = {
                     id: u.id,
                     name: u.name,
-                    deviceType: u.deviceType as any,
+                    deviceType: u.deviceType as MobileItem['deviceType'],
                     condition: 'used',
                     category: catId,
                     quantity: 1, // used device quantity in old system usually implicitly meant 1, or it could be derived
@@ -61,7 +61,7 @@ export function migrateUsedMerge() {
                     newCostPrice: u.purchasePrice,
                     salePrice: u.salePrice,
                     serialNumber: u.serialNumber || '',
-                    notes: (u as any).notes || '',
+                    notes: (u as { notes?: string }).notes || '',
                     description: u.description || '',
                     image: u.image,
                     createdAt: u.createdAt,
@@ -81,7 +81,7 @@ export function migrateUsedMerge() {
                     id: u.id,
                     name: u.name,
                     model: u.model || '',
-                    deviceType: u.deviceType as any,
+                    deviceType: u.deviceType as ComputerItem['deviceType'],
                     condition: 'used',
                     category: catId,
                     quantity: 1,
@@ -90,7 +90,7 @@ export function migrateUsedMerge() {
                     oldCostPrice: u.purchasePrice,
                     newCostPrice: u.purchasePrice,
                     salePrice: u.salePrice,
-                    notes: (u as any).notes || '',
+                    notes: (u as { notes?: string }).notes || '',
                     description: u.description || '',
                     image: u.image,
                     createdAt: u.createdAt,
@@ -117,7 +117,7 @@ export function migrateUsedMerge() {
                     oldCostPrice: u.purchasePrice,
                     newCostPrice: u.purchasePrice,
                     salePrice: u.salePrice,
-                    notes: (u as any).notes || '',
+                    notes: (u as { notes?: string }).notes || '',
                     description: u.description || '',
                     image: u.image,
                     createdAt: u.createdAt,

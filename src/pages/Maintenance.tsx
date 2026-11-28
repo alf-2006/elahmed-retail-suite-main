@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     Plus,
@@ -29,8 +29,10 @@ import {
     updateRepairTicket,
 } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
-import { PaginationBar, usePagination } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
+import { getErrorMessage } from '@/lib/errors';
 
 const statusLabels: Record<string, string> = {
     received: 'استلام',
@@ -217,7 +219,7 @@ export default function Maintenance() {
         [ticketParts],
     );
 
-    const refresh = async () => {
+    const refresh = useCallback(async () => {
         setIsLoading(true);
         try {
             const data = await getRepairTickets({ search: search.trim() || undefined });
@@ -230,9 +232,9 @@ export default function Maintenance() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [search, toast]);
 
-    const loadInventoryParts = async (deviceCategory?: string) => {
+    const loadInventoryParts = useCallback(async (deviceCategory?: string) => {
         const inventoryType = getRepairInventoryType(deviceCategory);
         if (!inventoryType) {
             setInventoryParts([]);
@@ -245,7 +247,7 @@ export default function Maintenance() {
             console.error(error);
             toast({ title: 'خطأ', description: 'تعذر تحميل قطع الغيار المناسبة لهذا الجهاز', variant: 'destructive' });
         }
-    };
+    }, [toast]);
 
     const loadTicketParts = async (ticketId: string) => {
         try {
@@ -260,7 +262,7 @@ export default function Maintenance() {
             void refresh();
         }, 300);
         return () => clearTimeout(timer);
-    }, [search]);
+    }, [refresh, search]);
 
     useEffect(() => {
         if (!editId) {
@@ -268,7 +270,7 @@ export default function Maintenance() {
             return;
         }
         void loadInventoryParts(form.device_category);
-    }, [editId, form.device_category]);
+    }, [editId, form.device_category, loadInventoryParts]);
 
     const openCreateForm = () => {
         setEditId(null);
@@ -310,9 +312,9 @@ export default function Maintenance() {
             }
             closeForm();
             await refresh();
-        } catch (error: any) {
+        } catch (error) {
             console.error(error);
-            toast({ title: 'خطأ', description: error?.message || 'فشلت عملية حفظ أمر الصيانة', variant: 'destructive' });
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشلت عملية حفظ أمر الصيانة', variant: 'destructive' });
         }
     };
 
@@ -359,8 +361,8 @@ export default function Maintenance() {
             } else {
                 toast({ title: 'تمت إضافة القطعة' });
             }
-        } catch (error: any) {
-            toast({ title: 'خطأ', description: error?.message || 'فشل إضافة قطعة الغيار', variant: 'destructive' });
+        } catch (error) {
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل إضافة قطعة الغيار', variant: 'destructive' });
         }
     };
 
@@ -370,8 +372,8 @@ export default function Maintenance() {
             if (editId) {
                 await Promise.all([loadTicketParts(editId), loadInventoryParts(form.device_category)]);
             }
-        } catch (error: any) {
-            toast({ title: 'خطأ', description: error?.message || 'فشل إزالة قطعة الغيار', variant: 'destructive' });
+        } catch (error) {
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل إزالة قطعة الغيار', variant: 'destructive' });
         }
     };
 

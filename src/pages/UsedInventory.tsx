@@ -7,7 +7,7 @@ import { UsedDevice, UsedDeviceType } from '@/domain/types';
 import { getUsedDevices, addUsedDevice, updateUsedDevice, deleteUsedDevice } from '@/data/usedDevicesData';
 import { useToast } from '@/hooks/use-toast';
 import { useInventoryData } from '@/hooks/useInventoryData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm: Omit<UsedDevice, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', deviceType: 'mobile', serialNumber: '', color: '', storage: '', ram: '',

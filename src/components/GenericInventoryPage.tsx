@@ -28,7 +28,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { ProductFormDialog } from '@/components/ProductFormDialog';
 import { ExcelImportDialog } from '@/components/ExcelImportDialog';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import type { Product } from '@/domain/types';
 
 // Product type interface

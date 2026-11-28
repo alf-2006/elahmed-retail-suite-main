@@ -24,7 +24,9 @@ import POSProductGrid from '@/components/pos/POSProductGrid';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
 import TransferTab from '@/components/pos/TransferTab';
 import HeldInvoicesPanel from '@/components/pos/HeldInvoicesPanel';
-import CustomerSelector, { CASH_CUSTOMER, SelectedCustomer } from '@/components/pos/CustomerSelector';
+import CustomerSelector, { SelectedCustomer } from '@/components/pos/CustomerSelector';
+import { CASH_CUSTOMER } from '@/domain/posCustomers';
+import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 // Quick discount presets (shown as buttons in the toolbar)
 const QUICK_DISCOUNTS = [
@@ -263,21 +265,21 @@ export default function POS() {
   }, [cart, holdInvoice, applyInvoiceDiscount, addToCart, updateCartItemQty, removeFromCart, toggleTheme, navigate, toast]);
 
   // ── Products ────────────────────────────────────────────────
-  const allProducts = useMemo(() => getAllInventoryProducts(), [refreshKey]);
+  const allProducts = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
 
   // ── قراءة التصنيفات مباشرة من localStorage — نفس مفاتيح المخازن ──
-  const mobileMainCats    = useMemo(() => loadCats('mobiles_main_cats',              ['موبايلات', 'تابلت', 'ساعات ذكية']), [refreshKey]);
-  const mobileAccCats     = useMemo(() => loadCats('mobiles_acc_cats',               ['سماعات سلك', 'سماعات بلوتوث', 'شواحن', 'كابلات', 'باور بنك', 'سكرينات', 'جرابات']), [refreshKey]);
-  const mobileSpareCats   = useMemo(() => loadCats('mobiles_spare_cats',             ['شاشات موبايل', 'بطاريات', 'إيرفون', 'ميكروفونات', 'مكبرات صوت', 'أخرى']), [refreshKey]);
-  const computerMainCats  = useMemo(() => loadCats('computers_cats',                 ['لابتوبات', 'كمبيوتر مكتبي', 'شاشات', 'جيمينج', 'ملحقات عرض']), [refreshKey]);
-  const computerAccCats   = useMemo(() => loadCats('computer_accessories_cats_v2',   ['ماوسات', 'كيبوردات', 'هيدسيت', 'ويب كام', 'راوترات', 'أدابتر', 'أخرى']), [refreshKey]);
-  const computerSpareCats = useMemo(() => loadCats('computer_spare_parts_cats_v2',   ['رامات', 'هاردات', 'معالجات', 'كروت شاشة', 'مراوح', 'أخرى']), [refreshKey]);
-  const deviceMainCats    = useMemo(() => loadCats('devices_cats',                   ['شاشات', 'ريسيفرات', 'راوترات']), [refreshKey]);
-  const deviceAccCats     = useMemo(() => loadCats('gx_device_accessories_sa__cats', ['ريموت', 'كابلات HDMI', 'حوامل', 'فلاتر', 'أخرى']), [refreshKey]);
-  const deviceSpareCats   = useMemo(() => loadCats('gx_device_spare_parts__cats',    ['بورد تليفزيون', 'الباور', 'شاشات', 'سبيكر', 'LED Strips', 'ريموت', 'أخرى']), [refreshKey]);
-  const carMainCats       = useMemo(() => loadCats('cars_cats',                       ['سيدان', 'SUV', 'هاتشباك', 'نقل', 'ميكروباص']), [refreshKey]);
-  const carSpareCats      = useMemo(() => loadCats('gx_car_spare_parts__cats',        ['محرك', 'فرامل', 'كهرباء', 'تعليق', 'تكييف', 'عادم', 'ترانسميشن', 'هيكل', 'زجاج', 'أخرى']), [refreshKey]);
-  const carOilCats        = useMemo(() => loadCats('gx_car_oils__cats',               ['زيت محرك', 'زيت فتيس', 'زيت دركسيون', 'زيت فرامل', 'مياه راديتر', 'أخرى']), [refreshKey]);
+  const mobileMainCats    = useRefreshableMemo(() => loadCats('mobiles_main_cats',              ['موبايلات', 'تابلت', 'ساعات ذكية']), refreshKey);
+  const mobileAccCats     = useRefreshableMemo(() => loadCats('mobiles_acc_cats',               ['سماعات سلك', 'سماعات بلوتوث', 'شواحن', 'كابلات', 'باور بنك', 'سكرينات', 'جرابات']), refreshKey);
+  const mobileSpareCats   = useRefreshableMemo(() => loadCats('mobiles_spare_cats',             ['شاشات موبايل', 'بطاريات', 'إيرفون', 'ميكروفونات', 'مكبرات صوت', 'أخرى']), refreshKey);
+  const computerMainCats  = useRefreshableMemo(() => loadCats('computers_cats',                 ['لابتوبات', 'كمبيوتر مكتبي', 'شاشات', 'جيمينج', 'ملحقات عرض']), refreshKey);
+  const computerAccCats   = useRefreshableMemo(() => loadCats('computer_accessories_cats_v2',   ['ماوسات', 'كيبوردات', 'هيدسيت', 'ويب كام', 'راوترات', 'أدابتر', 'أخرى']), refreshKey);
+  const computerSpareCats = useRefreshableMemo(() => loadCats('computer_spare_parts_cats_v2',   ['رامات', 'هاردات', 'معالجات', 'كروت شاشة', 'مراوح', 'أخرى']), refreshKey);
+  const deviceMainCats    = useRefreshableMemo(() => loadCats('devices_cats',                   ['شاشات', 'ريسيفرات', 'راوترات']), refreshKey);
+  const deviceAccCats     = useRefreshableMemo(() => loadCats('gx_device_accessories_sa__cats', ['ريموت', 'كابلات HDMI', 'حوامل', 'فلاتر', 'أخرى']), refreshKey);
+  const deviceSpareCats   = useRefreshableMemo(() => loadCats('gx_device_spare_parts__cats',    ['بورد تليفزيون', 'الباور', 'شاشات', 'سبيكر', 'LED Strips', 'ريموت', 'أخرى']), refreshKey);
+  const carMainCats       = useRefreshableMemo(() => loadCats('cars_cats',                       ['سيدان', 'SUV', 'هاتشباك', 'نقل', 'ميكروباص']), refreshKey);
+  const carSpareCats      = useRefreshableMemo(() => loadCats('gx_car_spare_parts__cats',        ['محرك', 'فرامل', 'كهرباء', 'تعليق', 'تكييف', 'عادم', 'ترانسميشن', 'هيكل', 'زجاج', 'أخرى']), refreshKey);
+  const carOilCats        = useRefreshableMemo(() => loadCats('gx_car_oils__cats',               ['زيت محرك', 'زيت فتيس', 'زيت دركسيون', 'زيت فرامل', 'مياه راديتر', 'أخرى']), refreshKey);
 
   // Chips per tab — مباشرة من نفس مفاتيح المخازن
   const chips = useMemo<string[]>(() => {

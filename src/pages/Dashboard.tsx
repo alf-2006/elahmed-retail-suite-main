@@ -28,10 +28,12 @@ import { getTotalUnpaid as getTotalUnpaidPurchases } from '@/data/purchaseInvoic
 
 import {
   GlobalSearch, HeroKPI, MetricPill,
-  BarRow, SectionLabel, fmt, fmtFull, pct,
+  BarRow, SectionLabel,
 } from '@/components/dashboard/DashboardWidgets';
+import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
+import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 /* ══════════════════ HELPERS ══════════════════ */
 /* ══════════════════════════════════════════════
@@ -82,6 +84,8 @@ function BestSellerRow({
 /* ══════════════════════════════════════════════
    MAIN DASHBOARD 
    ══════════════════════════════════════════════ */
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
 export default function Dashboard() {
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -99,19 +103,19 @@ export default function Dashboard() {
   }, []);
 
   // ── Raw Data ───────────────────────────────────────────────
-  const mobiles = useMemo(() => getMobiles(), [refreshKey]);
-  const mobileAcc = useMemo(() => getMobileAccessories(), [refreshKey]);
-  const devices = useMemo(() => getDevices(), [refreshKey]);
-  const deviceAcc = useMemo(() => getDeviceAccessories(), [refreshKey]);
-  const computers = useMemo(() => getComputers(), [refreshKey]);
-  const computerAcc = useMemo(() => getComputerAccessories(), [refreshKey]);
-  const maintenance = useMemo(() => getMaintenanceOrders(), [refreshKey]);
-  const contracts = useMemo(() => getContracts(), [refreshKey]);
-  const expenses = useMemo(() => getExpenses(), [refreshKey]);
-  const allSales = useMemo(() => getAllSales(), [refreshKey]);
-  const cars = useMemo(() => getCars(), [refreshKey]);
-  const damagedItems = useMemo(() => getDamagedItems(), [refreshKey]);
-  const otherRevenues = useMemo(() => getOtherRevenues(), [refreshKey]);
+  const mobiles = useRefreshableMemo(() => getMobiles(), refreshKey);
+  const mobileAcc = useRefreshableMemo(() => getMobileAccessories(), refreshKey);
+  const devices = useRefreshableMemo(() => getDevices(), refreshKey);
+  const deviceAcc = useRefreshableMemo(() => getDeviceAccessories(), refreshKey);
+  const computers = useRefreshableMemo(() => getComputers(), refreshKey);
+  const computerAcc = useRefreshableMemo(() => getComputerAccessories(), refreshKey);
+  const maintenance = useRefreshableMemo(() => getMaintenanceOrders(), refreshKey);
+  const contracts = useRefreshableMemo(() => getContracts(), refreshKey);
+  const expenses = useRefreshableMemo(() => getExpenses(), refreshKey);
+  const allSales = useRefreshableMemo(() => getAllSales(), refreshKey);
+  const cars = useRefreshableMemo(() => getCars(), refreshKey);
+  const damagedItems = useRefreshableMemo(() => getDamagedItems(), refreshKey);
+  const otherRevenues = useRefreshableMemo(() => getOtherRevenues(), refreshKey);
 
   // ── Monthly Reset ─────────────────────────────────────────
   const [resetSettings, setResetSettings] = useState(() => getMonthlyResetSettings());
@@ -206,11 +210,14 @@ export default function Dashboard() {
   const bestSellers = useMemo(() => {
     const map: Record<string, { name: string; count: number; revenue: number; category: string }> = {};
     sales.forEach(sale => {
-      (sale.items ?? []).forEach((item: any) => {
+      (sale.items ?? []).forEach((item) => {
+        // Legacy sale rows may carry `category`/`quantity`/`total`; current SaleItem uses qty/price.
+        const legacy = item as typeof item & { category?: string; quantity?: number; total?: number };
         const key = item.productId ?? item.name;
-        if (!map[key]) map[key] = { name: item.name ?? item.productId, count: 0, revenue: 0, category: item.category ?? '' };
-        map[key].count += item.quantity ?? 1;
-        map[key].revenue += (item.total ?? 0);
+        const qty = item.qty ?? legacy.quantity ?? 1;
+        if (!map[key]) map[key] = { name: item.name ?? item.productId, count: 0, revenue: 0, category: legacy.category ?? '' };
+        map[key].count += qty;
+        map[key].revenue += legacy.total ?? (item.price ?? 0) * qty;
       });
     });
     return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
@@ -237,7 +244,6 @@ export default function Dashboard() {
     ? (currentMaint.filter(m => m.status === 'done' || m.status === 'delivered').length / currentMaint.length) * 100 : 0;
 
   // ── Monthly Revenue Trend (last 6 months) ─────────────────
-  const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const monthlyTrend = useMemo(() => {
     return Array.from({ length: 6 }, (_, i) => {
       const d = new Date(); d.setMonth(d.getMonth() - (5 - i));
@@ -259,9 +265,10 @@ export default function Dashboard() {
       'موبيلات': 0, 'كمبيوترات': 0, 'أجهزة': 0, 'سيارات': 0, 'صيانة': 0,
     };
     allSales.filter(s => !s.voidedAt).forEach(sale => {
-      (sale.items ?? []).forEach((item: any) => {
-        const src: string = item.source ?? item.category ?? '';
-        const rev = (item.qty ?? item.quantity ?? 1) * (item.price ?? 0);
+      (sale.items ?? []).forEach((item) => {
+        const legacy = item as typeof item & { source?: string; category?: string; quantity?: number };
+        const src: string = legacy.source ?? legacy.category ?? '';
+        const rev = (item.qty ?? legacy.quantity ?? 1) * (item.price ?? 0);
         if (src.includes('mobile') || src.includes('mob')) map['موبيلات'] += rev;
         else if (src.includes('computer') || src.includes('comp')) map['كمبيوترات'] += rev;
         else if (src.includes('device') || src.includes('dev')) map['أجهزة'] += rev;
@@ -315,9 +322,9 @@ export default function Dashboard() {
     getTotalBalance().then(setWalletTotalBalance).catch(console.error);
   }, [refreshKey]);
 
-  const suppliersOwed = useMemo(() => getTotalOwedToSuppliers(), [refreshKey]);
-  const overdueReminders = useMemo(() => getPendingRemindersCount(), [refreshKey]);
-  const unpaidPurchases = useMemo(() => getTotalUnpaidPurchases(), [refreshKey]);
+  const suppliersOwed = useRefreshableMemo(() => getTotalOwedToSuppliers(), refreshKey);
+  const overdueReminders = useRefreshableMemo(() => getPendingRemindersCount(), refreshKey);
+  const unpaidPurchases = useRefreshableMemo(() => getTotalUnpaidPurchases(), refreshKey);
 
   // ── Date display ──────────────────────────────────────────
   const dateLabel = new Date().toLocaleDateString('ar-EG', {

@@ -22,9 +22,10 @@ import { exportToExcel, type ExcelColumn } from '@/services/excelService';
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { useInventoryData } from '@/hooks/useInventoryData';
 import { useDebounce } from '@/hooks/useDebounce';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import { useToast } from '@/hooks/use-toast';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ImageUpload } from '@/components/ImageUpload';
 import { InventoryProductCard } from '@/components/InventoryProductCard';
@@ -61,7 +62,6 @@ export interface TechSubItem {
   image?: string;
   createdAt?: string;
   updatedAt?: string;
-  [key: string]: unknown;
 }
 
 export interface TechNavButton {

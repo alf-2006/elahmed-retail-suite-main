@@ -69,7 +69,7 @@ export function createMockRequest(overrides = {}) {
  * Create mock response
  */
 export function createMockResponse() {
-    const res: any = {};
+    const res = {} as Record<string, jest.Mock> & { [key: string]: unknown };
 
     res.status = jest.fn().mockReturnValue(res);
     res.json = jest.fn().mockReturnValue(res);
