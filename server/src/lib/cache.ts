@@ -13,7 +13,7 @@ const DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
 
 interface CacheOptions {
     ttl?: number;        // Time to live in milliseconds
-    key?: string;        // Custom cache key generator
+    key?: (req: Request) => string; // Custom cache key generator
     condition?: (req: Request) => boolean; // When to cache
 }
 
@@ -236,7 +236,7 @@ import compression from 'compression';
 
 // Compression middleware for API responses
 export const compressResponse = compression({
-    filter: (req) => {
+    filter: (req: Request) => {
         // Don't compress if client doesn't accept it
         if (req.headers['accept-encoding']?.includes('gzip') === false) {
             return false;
