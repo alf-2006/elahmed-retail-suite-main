@@ -81,19 +81,23 @@ export default function BarcodePrintPage() {
     // Aggregate all inventory sources
     const allItems = useMemo<PrintItem[]>(() => {
         const items: PrintItem[] = [];
+        const seenIds = new Set<string>();
 
         // 1. Main inventory products (have dedicated barcode field)
-        getAllInventoryProducts().filter(p => p.barcode).forEach(p => items.push({
-            id: p.id,
-            name: p.name,
-            barcode: p.barcode,
-            price: p.sellingPrice,
-            category: p.category || 'عام',
-            source: 'مخزون',
-        }));
+        getAllInventoryProducts().filter(p => p.barcode).forEach(p => {
+            seenIds.add(p.id);
+            items.push({
+                id: p.id,
+                name: p.name,
+                barcode: p.barcode,
+                price: p.sellingPrice,
+                category: p.category || 'عام',
+                source: 'مخزون',
+            });
+        });
 
-        // 2. Mobiles — name = "name color storage"
-        getMobiles().forEach(m => {
+        // 2. Mobiles — name = "name color storage" (skip ones already listed from the main inventory)
+        getMobiles().filter(m => !seenIds.has(m.id)).forEach(m => {
             const label = [m.name, m.color, m.storage].filter(Boolean).join(' ').trim();
             items.push({
                 id: `mob-${m.id}`,
@@ -106,7 +110,7 @@ export default function BarcodePrintPage() {
         });
 
         // 3. Computers — fields: name, model, salePrice
-        getComputers().forEach(c => {
+        getComputers().filter(c => !seenIds.has(c.id)).forEach(c => {
             const label = [c.name, c.model].filter(Boolean).join(' ').trim();
             items.push({
                 id: `comp-${c.id}`,
@@ -119,7 +123,7 @@ export default function BarcodePrintPage() {
         });
 
         // 4. Devices — fields: name, model, salePrice
-        getDevices().forEach(d => {
+        getDevices().filter(d => !seenIds.has(d.id)).forEach(d => {
             const label = [d.name, d.model].filter(Boolean).join(' ').trim();
             items.push({
                 id: `dev-${d.id}`,
