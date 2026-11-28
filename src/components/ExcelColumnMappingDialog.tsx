@@ -194,7 +194,9 @@ export function ExcelColumnMappingDialog({
         reader.onload = (evt) => {
             try {
                 const data = new Uint8Array(evt.target?.result as ArrayBuffer);
-                const workbook = XLSX.read(data, { type: 'array' });
+                const workbook = isTextImportFile(file.name)
+                    ? XLSX.read(decodeCsvBytes(data), { type: 'string' })
+                    : XLSX.read(data, { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const sheet = workbook.Sheets[sheetName];
 
@@ -639,3 +641,4 @@ export function ExcelColumnMappingDialog({
         </Dialog>
     );
 }
+import { decodeCsvBytes, isTextImportFile } from '@/lib/csvDecode';
