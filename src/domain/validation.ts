@@ -7,23 +7,25 @@ import { z } from 'zod';
 // ── Shared Enums ──
 
 export const ProductConditionSchema = z.enum(['new', 'like_new', 'used', 'broken'], {
-  required_error: 'حالة المنتج مطلوبة',
-  invalid_type_error: 'حالة المنتج غير صحيحة',
+  error: 'حالة المنتج غير صحيحة',
 });
 
 // ── Shared Rules ──
 
 const requiredString = (field: string) =>
-  z.string({ required_error: `${field} مطلوب` }).min(1, `${field} مطلوب`);
+  z.string({ error: `${field} مطلوب` }).min(1, `${field} مطلوب`);
 
 const optionalString = () => z.string().optional().default('');
 
 const price = (field: string) =>
-  z.number({ required_error: `${field} مطلوب`, invalid_type_error: `${field} لازم يكون رقم` })
+  z.number({
+    error: (issue) =>
+      issue.input === undefined ? `${field} مطلوب` : `${field} لازم يكون رقم`,
+  })
     .min(0, `${field} لازم يكون 0 أو أكتر`);
 
 const quantity = () =>
-  z.number({ required_error: 'الكمية مطلوبة' })
+  z.number({ error: 'الكمية مطلوبة' })
     .int('الكمية لازم تكون عدد صحيح')
     .min(0, 'الكمية لازم تكون 0 أو أكتر');
 

@@ -24,10 +24,13 @@
     "build:protected": "node scripts/build-protected.cjs",
     "dist:protected": "node scripts/build-protected.cjs && npx electron-builder",
     "preview:e2e": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck:all": "tsc --noEmit -p tsconfig.app.json && npm run typecheck:server",
+    "typecheck:server": "cd server && npx tsc --noEmit"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^5.9.2",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-aspect-ratio": "^1.1.7",
@@ -80,8 +83,8 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.9",
-    "xlsx": "^0.18.5",
-    "zod": "^3.25.76"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.0.3",
@@ -101,6 +104,7 @@
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
+    "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^15.15.0",
     "jsdom": "^28.1.0",
     "lovable-tagger": "^1.1.13",
