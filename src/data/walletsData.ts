@@ -513,6 +513,27 @@ export async function postExpenseMovement(
 }
 
 /** Reverses the wallet effect of an expense when it is deleted. */
+/** يعكس كل دفعات فاتورة شراء (المدفوعة الآن + الدفعات اللاحقة) عند حذف الفاتورة. */
+export async function reversePurchaseInvoicePayments(
+  invoice: { id: string; invoiceNumber: string; supplierName: string },
+): Promise<void> {
+  const transactions = await getTransactions();
+  const paid = transactions
+    .filter((t) => t.reference === invoice.id && t.subType === 'purchase_payment')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const reversed = transactions
+    .filter((t) => t.reference === invoice.id && t.subType === 'purchase_payment_reversal')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const outstanding = paid - reversed;
+  if (outstanding <= 0) return;
+  await recordDefaultWalletMovement(
+    'deposit',
+    outstanding,
+    `إلغاء دفعات فاتورة شراء ${invoice.invoiceNumber} — ${invoice.supplierName}`,
+    invoice.id,
+    'purchase_payment_reversal',
+  );
+}
 export async function reverseExpenseMovement(
   expense: { id: string; description: string; amount: number },
 ): Promise<void> {

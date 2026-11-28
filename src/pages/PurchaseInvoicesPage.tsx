@@ -64,11 +64,11 @@ export default function PurchaseInvoicesPage() {
     };
 
     const validateItems = () => {
+        // الصفوف الفاضية تماماً (بدون اسم منتج وبدون سعر) تتجاهل بدل ما تعطّل الخطوة التالية.
         const meaningfulItems = wItems.filter(item =>
             item.productName.trim() ||
             item.category?.trim() ||
             item.notes?.trim() ||
-            item.quantity > 0 ||
             item.unitPrice > 0 ||
             item.totalPrice > 0
         );
@@ -280,14 +280,21 @@ export default function PurchaseInvoicesPage() {
                                         <tbody>
                                             {wItems.map((item, idx) => (
                                                 <tr key={item.id} className="border-t border-border/50">
-                                                    <td className="p-1"><input value={item.productName} onChange={e => updateItem(idx, 'productName', e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" /></td>
-                                                    <td className="p-1 w-16"><input type="number" min={1} value={item.quantity} onChange={e => updateItem(idx, 'quantity', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
-                                                    <td className="p-1 w-24"><input type="number" min={0} value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
+                                                    <td className="p-1"><input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} onChange={e => updateItem(idx, 'productName', e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" /></td>
+                                                    <td className="p-1 w-16"><input aria-label={'الكمية في البند ' + (idx + 1)} type="number" min={1} value={item.quantity} onChange={e => updateItem(idx, 'quantity', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
+                                                    <td className="p-1 w-24"><input aria-label={'السعر في البند ' + (idx + 1)} type="number" min={0} value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
                                                     <td className="p-1 w-20 text-center font-semibold text-emerald-600">{fmt(item.totalPrice)}</td>
+                                                    <td className="p-1 w-8">
+                                                        <button type="button" title="حذف البند" aria-label={'حذف البند ' + (idx + 1)} disabled={wItems.length === 1}
+                                                            onClick={() => setWItems(items => items.length === 1 ? items : items.filter((_, i) => i !== idx))}
+                                                            className="rounded-lg p-1.5 text-destructive hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-30">
+                                                            <Trash2 className="h-3 w-3" />
+                                                        </button>
+                                                    </td>
                                                 </tr>
                                             ))}
                                         </tbody>
-                                        <tfoot><tr className="border-t border-border bg-muted/20"><td colSpan={3} className="px-3 py-2 text-xs font-bold text-muted-foreground">الإجمالي</td><td className="px-3 py-2 font-extrabold">{fmt(totalAmount)}</td></tr></tfoot>
+                                        <tfoot><tr className="border-t border-border bg-muted/20"><td colSpan={4} className="px-3 py-2 text-xs font-bold text-muted-foreground">الإجمالي</td><td className="px-3 py-2 font-extrabold">{fmt(totalAmount)}</td></tr></tfoot>
                                     </table>
                                 </div>
                                 <button onClick={() => setWItems(i => [...i, emptyItem()])} className="w-full rounded-xl border-2 border-dashed border-primary/30 py-2 text-sm font-semibold text-primary hover:bg-primary/5">+ بند جديد</button>
