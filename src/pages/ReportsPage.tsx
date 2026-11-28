@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
+import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { getReturnRecords } from '@/data/returnsData';
@@ -261,9 +262,9 @@ export default function ReportsPage() {
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
-    const mobileInvValue = useMemo(() => mobiles.reduce((s, m) => s + (getWeightedAvgCost(m.id) || m.newCostPrice) * (m.quantity || 1), 0), [mobiles]);
-    const computerInvValue = useMemo(() => computers.reduce((s, c) => s + (getWeightedAvgCost(c.id) || c.newCostPrice) * (c.quantity || 1), 0), [computers]);
-    const deviceInvValue = useMemo(() => devices.reduce((s, d) => s + (getWeightedAvgCost(d.id) || d.newCostPrice) * (d.quantity || 1), 0), [devices]);
+    const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id) || m.newCostPrice), [mobiles]);
+    const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || c.newCostPrice), [computers]);
+    const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || d.newCostPrice), [devices]);
     const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
     const totalInvValue = mobileInvValue + computerInvValue + deviceInvValue + carsInvValue;
     const salesByDay = useMemo(() => {
