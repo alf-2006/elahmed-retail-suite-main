@@ -6,6 +6,7 @@ import { Expense, ExpenseCategory } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { postExpenseMovement, reverseExpenseMovement } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.EXPENSES;
 
@@ -98,6 +99,7 @@ export function addExpense(expense: Omit<Expense, 'id' | 'createdAt'>): Expense 
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   });
+  void postExpenseMovement(newExpense).catch((error) => console.error('Failed to post expense to wallet', error));
 
   if (hasElectronIpc()) {
     const saved = callElectronSync<ExpenseRow>('db-sync:expenses:add', toExpenseRow(newExpense));
@@ -110,6 +112,10 @@ export function addExpense(expense: Omit<Expense, 'id' | 'createdAt'>): Expense 
 }
 
 export function deleteExpense(id: string): void {
+  const removed = getExpenses().find((expense) => expense.id === id);
+  if (removed) {
+    void reverseExpenseMovement(removed).catch((error) => console.error('Failed to reverse expense from wallet', error));
+  }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:expenses:delete', id);
     emitDataChange(KEY);

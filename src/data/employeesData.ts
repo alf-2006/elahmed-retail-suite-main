@@ -5,6 +5,7 @@
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { recordDefaultWalletMovement } from '@/data/walletsData';
 
 const EMP_KEY = STORAGE_KEYS.EMPLOYEES;
 const SAL_KEY = STORAGE_KEYS.SALARY_RECORDS;
@@ -493,7 +494,7 @@ export function paySalary(params: {
 
   const netSalary = Math.max(0, roundCurrency(employee.baseSalary + bonus - deduction - advanceDeducted));
 
-  return addSalaryRecord({
+  const record = addSalaryRecord({
     employeeId: employee.id,
     employeeName: employee.name,
     month,
@@ -507,6 +508,14 @@ export function paySalary(params: {
     walletId,
     notes,
   });
+  void recordDefaultWalletMovement(
+    'withdrawal',
+    record.netSalary,
+    `راتب ${employee.name} — ${month}`,
+    `salary:${record.id}`,
+    'salary_payment',
+  ).catch((error) => console.error('Failed to post salary to wallet', error));
+  return record;
 }
 
 export function getSalaryForMonth(month: string): SalaryRecord[] {
@@ -553,6 +562,13 @@ export function addAdvance(data: Omit<Advance, 'id'>): Advance {
   }
 
   saveAdvances([...getAdvances(), advance]);
+  void recordDefaultWalletMovement(
+    'withdrawal',
+    advance.amount,
+    `سلفة ${getEmployees().find((item) => item.id === advance.employeeId)?.name ?? ''}`.trim(),
+    `advance:${advance.id}`,
+    'employee_advance',
+  ).catch((error) => console.error('Failed to post advance to wallet', error));
   return advance;
 }
 
