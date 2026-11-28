@@ -186,6 +186,19 @@ export default function CarsInventory() {
             toast({ title: 'خطأ', description: 'اسم السيارة مطلوب', variant: 'destructive' });
             return;
         }
+        const currentYear = new Date().getFullYear();
+        if (!Number.isFinite(form.year) || form.year < 1950 || form.year > currentYear + 1) {
+            toast({ title: 'سنة الصنع غير صحيحة', description: `اكتب سنة بين 1950 و ${currentYear + 1}`, variant: 'destructive' });
+            return;
+        }
+        if (!Number.isFinite(form.purchasePrice) || form.purchasePrice < 0) {
+            toast({ title: 'سعر الشراء غير صحيح', description: 'أدخل سعر شراء صحيح', variant: 'destructive' });
+            return;
+        }
+        if (!Number.isFinite(form.salePrice) || form.salePrice < 0) {
+            toast({ title: 'سعر البيع غير صحيح', description: 'أدخل سعر بيع صحيح', variant: 'destructive' });
+            return;
+        }
         if (editId) {
             updateCar(editId, form);
             toast({ title: '✅ تم التعديل' });
