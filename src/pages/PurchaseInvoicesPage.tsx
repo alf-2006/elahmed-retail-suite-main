@@ -158,7 +158,15 @@ export default function PurchaseInvoicesPage() {
     };
 
     const handlePay = () => {
-        if (!payDialog || payAmount <= 0) return;
+        if (!payDialog) return;
+        if (!Number.isFinite(payAmount) || payAmount <= 0) {
+            toast({ title: 'خطأ', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
+            return;
+        }
+        if (payAmount > payDialog.remaining + 0.01) {
+            toast({ title: 'خطأ', description: `المبلغ أكبر من المتبقي (${fmt(payDialog.remaining)} ج.م)`, variant: 'destructive' });
+            return;
+        }
         const updated = applyPayment(payDialog.id, payAmount);
         if (updated) {
             recordDefaultWalletMovement(
@@ -169,7 +177,7 @@ export default function PurchaseInvoicesPage() {
                 'purchase_payment',
             ).catch((err) => console.error('Failed to post purchase payment to wallet', err));
         }
-        toast({ title: '✅ تم تسجيل الدفعة' });
+        toast({ title: '✅ تم تسجيل الدفعة', description: `${fmt(payAmount)} ج.م` });
         setPayDialog(null); setPayAmount(0); refresh();
     };
 
@@ -349,7 +357,7 @@ export default function PurchaseInvoicesPage() {
                             {payAmount > payDialog.remaining && <p className="mt-1 text-xs text-amber-600 flex items-center gap-1"><AlertCircle className="h-3 w-3" />يتجاوز المبلغ المتبقي</p>}
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={handlePay} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500"><Check className="h-4 w-4" /> تأكيد</button>
+                            <button onClick={handlePay} disabled={payAmount <= 0 || payAmount > payDialog.remaining} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"><Check className="h-4 w-4" /> تأكيد</button>
                             <button onClick={() => setPayDialog(null)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">إلغاء</button>
                         </div>
                     </div>
