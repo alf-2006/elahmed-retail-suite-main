@@ -337,7 +337,7 @@ const Sales = () => {
                   </td>
                   <td className="px-4 py-3 text-end">
                     <p className="font-semibold text-card-foreground">{fmtAmount(sale.total)} ج.م</p>
-                    <p className="text-xs text-chart-3">ربح: +{fmtAmount(sale.grossProfit)} ج.م</p>
+                    <p className="text-xs text-chart-3" title="الربح التقديري">ربح: +{fmtAmount(sale.grossProfit)} ج.م</p>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium',
