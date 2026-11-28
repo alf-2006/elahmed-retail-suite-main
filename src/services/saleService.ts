@@ -23,21 +23,28 @@ import { STORAGE_KEYS } from '@/config';
 const INVOICE_COUNTER_KEY = STORAGE_KEYS.INVOICE_COUNTER;
 
 /**
- * Generate cryptographically secure random suffix.
- * 8 hex chars = 32 bits of entropy.
+ * Generate a cryptographically secure 32-bit random suffix.
  */
-function generateRandomSuffix(): string {
+function randomSuffixNumber(): number {
   const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return ((bytes[0] << 24) >>> 0) + (bytes[1] << 16) + (bytes[2] << 8) + bytes[3];
 }
+
+/**
+ * Monotonic state for same-millisecond bursts: later invoices must sort
+ * after earlier ones and never collide within this process.
+ */
+let lastIssuedMs = 0;
+let lastSuffix = -1;
+const MAX_SUFFIX = 0xffffffff;
 
 /**
  * Get unique timestamp component for invoice.
  * Format: YYYY-MM-DD-HHMMSS-SSS (millis + seconds)
  */
-function getTimestampComponent(): string {
-  const now = new Date();
+function getTimestampComponent(ms: number): string {
+  const now = new Date(ms);
   const year = now.getFullYear();
   const month = (now.getMonth() + 1).toString().padStart(2, '0');
   const day = now.getDate().toString().padStart(2, '0');
@@ -58,8 +65,22 @@ function getTimestampComponent(): string {
  * - With same timestamp across 1000 stores for 100 years: still effectively zero
  */
 export function generateInvoiceNumber(): string {
-  const timestamp = getTimestampComponent();
-  const random = generateRandomSuffix();
+  const now = Date.now();
+
+  if (now > lastIssuedMs) {
+    lastIssuedMs = now;
+    lastSuffix = randomSuffixNumber();
+  } else if (lastSuffix < MAX_SUFFIX) {
+    // Same millisecond (or clock moved backwards): increment the suffix.
+    lastSuffix += 1;
+  } else {
+    // Suffix space exhausted — advance the timestamp by 1 ms and restart.
+    lastIssuedMs += 1;
+    lastSuffix = 0;
+  }
+
+  const timestamp = getTimestampComponent(lastIssuedMs);
+  const random = lastSuffix.toString(16).padStart(8, '0');
   
   // Format: INV-2024-01-15-143052-123-abc123de
   return `INV-${timestamp}-${random}`;

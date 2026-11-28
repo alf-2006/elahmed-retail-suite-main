@@ -22,8 +22,8 @@ const TAB_ID_KEY = 'gx_tab_id';
 const LAST_MODIFIER_KEY = 'gx_last_modifier';
 const SYNC_CHANNEL = 'gx-cross-tab-sync';
 
-// Generate unique tab ID on load
-function getTabId(): string {
+/** Generate (or reuse) the unique ID for this browser tab. */
+export function getTabId(): string {
   let id = sessionStorage.getItem(TAB_ID_KEY);
   if (id) return id;
   

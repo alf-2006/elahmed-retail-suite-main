@@ -158,10 +158,12 @@ export function safeSetItem<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, serialized);
   } catch (error) {
+    // Browsers throw DOMException, but Electron/older engines may throw a
+    // plain Error whose `name` is still QuotaExceededError.
+    const errorName = (error as { name?: string } | null)?.name;
     if (
-      error instanceof DOMException &&
-      (error.name === 'QuotaExceededError' ||
-        error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+      errorName === 'QuotaExceededError' ||
+      errorName === 'NS_ERROR_DOM_QUOTA_REACHED'
     ) {
       const used = estimateStorageUsage();
       const total = estimateStorageCapacity();
