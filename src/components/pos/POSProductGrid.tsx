@@ -16,6 +16,9 @@ import { Smartphone, Tv, Car, Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Product } from '@/domain/types';
 import type { TabId, SubMode } from './CategoryNavPanel';
+import { useSettings } from '@/contexts/SettingsContext';
+import { useToast } from '@/hooks/use-toast';
+import { isProductBlocked } from '@/domain/posStock';
 
 interface POSProductGridProps {
     products: Product[];
@@ -72,6 +75,23 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
     const [gridCols, setGridCols] = useState(getGridCols());
     const gridRef = useRef<HTMLDivElement>(null);
     const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+    const { settings } = useSettings();
+    const { toast } = useToast();
+    const blockOutOfStock = settings.blockSaleWithoutStock !== false;
+    /** Ids that are out of stock while the "block sale without stock" setting is on. */
+    const blockedIds = new Set(products.filter((p) => isProductBlocked(p.quantity, blockOutOfStock)).map((p) => p.id));
+
+    const activateProduct = useCallback((product: Product) => {
+        if (isProductBlocked(product.quantity, blockOutOfStock)) {
+            toast({
+                title: '⛔ نفد المخزون',
+                description: `${product.name} غير متوفر في المخزون — راجع الإعدادات لو عايز تسمح بالبيع بدون مخزون`,
+                variant: 'destructive',
+            });
+            return;
+        }
+        onAdd(product);
+    }, [blockOutOfStock, onAdd, toast]);
 
     // Update grid columns on resize
     useEffect(() => {
@@ -91,9 +111,7 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
             case 'Enter':
             case ' ':
                 e.preventDefault();
-                if (product.quantity > 0) {
-                    onAdd(product);
-                }
+                activateProduct(product);
                 break;
             case 'ArrowRight':
                 e.preventDefault();
@@ -130,7 +148,7 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
                 setSelectedIndex(i => Math.max(i - cols * 3, 0));
                 break;
         }
-    }, [products.length, onAdd]);
+    }, [products.length, activateProduct]);
 
     // Scroll selected item into view
     useEffect(() => {
@@ -163,6 +181,7 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
         >
             {products.map((p: Product, index: number) => {
                 const outOfStock = p.quantity === 0;
+                const blocked = blockedIds.has(p.id);
                 const inCart = cartProductIds.has(p.id);
                 const lowStock = p.quantity > 0 && p.quantity <= 5;
 
@@ -191,14 +210,14 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
                         <div
                             role="button"
                             tabIndex={selectedIndex === index ? 0 : -1}
-                            aria-disabled={outOfStock}
+                            aria-disabled={blocked}
                             aria-label={`${p.name} — ${p.sellingPrice.toLocaleString('ar-EG')} جنيه${outOfStock ? ' — نفد المخزون' : inCart ? ' — في السلة' : ''}`}
-                            onClick={() => !outOfStock && onAdd(p)}
+                            onClick={() => activateProduct(p)}
                             onKeyDown={(e) => handleKeyDown(e, p, index)}
                             onFocus={() => setSelectedIndex(index)}
                             className={cn(
                                 'flex flex-col rounded-2xl border p-4 shadow-sm transition-all select-none h-full cursor-pointer',
-                                outOfStock
+                                blocked
                                     ? 'opacity-40 cursor-not-allowed border-border/40 bg-card'
                                     : inCart
                                         ? 'border-blue-400/60 bg-blue-50/30 dark:bg-blue-500/5 hover:shadow-md hover:border-blue-500/70'
