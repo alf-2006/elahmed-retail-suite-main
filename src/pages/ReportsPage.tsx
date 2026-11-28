@@ -18,6 +18,7 @@ import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAn
 import { getDevices } from '@/data/devicesData';
 import { getComputers } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
+import { getRepairStatusBucket } from '@/data/repairsData';
 import { getContracts } from '@/data/installmentsData';
 import { getExpenses } from '@/data/expensesData';
 import { getCars } from '@/data/carsData';
@@ -423,10 +424,10 @@ export default function ReportsPage() {
 
     // ── Maintenance status ────────────────────────────────────
     const maintStatus = useMemo(() => [
-        { name: 'انتظار', value: filteredMaint.filter(m => m.status === 'pending').length, color: '#f59e0b' },
-        { name: 'قيد الإصلاح', value: filteredMaint.filter(m => m.status === 'in_progress').length, color: '#3b82f6' },
-        { name: 'تم الإصلاح', value: filteredMaint.filter(m => m.status === 'done').length, color: '#10b981' },
-        { name: 'تم التسليم', value: filteredMaint.filter(m => m.status === 'delivered').length, color: '#6b7280' },
+        { name: 'انتظار', value: filteredMaint.filter(m => getRepairStatusBucket(m.status) === 'pending').length, color: '#f59e0b' },
+        { name: 'قيد الإصلاح', value: filteredMaint.filter(m => getRepairStatusBucket(m.status) === 'in_progress').length, color: '#3b82f6' },
+        { name: 'تم الإصلاح', value: filteredMaint.filter(m => getRepairStatusBucket(m.status) === 'done').length, color: '#10b981' },
+        { name: 'تم التسليم', value: filteredMaint.filter(m => getRepairStatusBucket(m.status) === 'delivered').length, color: '#6b7280' },
     ], [filteredMaint]);
 
     // ── Installments ──────────────────────────────────────────
@@ -798,7 +799,7 @@ export default function ReportsPage() {
                         <KPICard label="إجمالي الإيراد" value={`${fmt(maintRevenue)} ج.م`} sub={`${filteredMaint.length} طلب`} icon={Wrench} color="bg-violet-500" />
                         <KPICard label="صافي الربح" value={`${fmt(maintProfit)} ج.م`} icon={TrendingUp} color="bg-emerald-500" />
                         <KPICard label="متوسط ربح الطلب" value={`${fmt(filteredMaint.length > 0 ? maintProfit / filteredMaint.length : 0)} ج.م`} icon={Receipt} color="bg-blue-500" />
-                        <KPICard label="معدل الإنجاز" value={`${filteredMaint.length > 0 ? Math.round((filteredMaint.filter(m => m.status === 'done' || m.status === 'delivered').length / filteredMaint.length) * 100) : 0}%`} icon={Percent} color="bg-cyan-500" />
+                        <KPICard label="معدل الإنجاز" value={`${filteredMaint.length > 0 ? Math.round((filteredMaint.filter(m => ['done', 'delivered'].includes(getRepairStatusBucket(m.status))).length / filteredMaint.length) * 100) : 0}%`} icon={Percent} color="bg-cyan-500" />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

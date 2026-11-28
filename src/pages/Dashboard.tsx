@@ -11,6 +11,7 @@ import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
 import { getDevices, getDeviceAccessories } from '@/data/devicesData';
 import { getComputers, getComputerAccessories } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
+import { getRepairStatusBucket, isRepairOpen } from '@/data/repairsData';
 import { getContracts } from '@/data/installmentsData';
 import { getExpenses } from '@/data/expensesData';
 import { getAllSales } from '@/repositories/saleRepository';
@@ -186,7 +187,7 @@ export default function Dashboard() {
   const totalInstallments = useMemo(() => currentContracts.reduce((s, c) => s + c.installmentPrice, 0), [currentContracts]);
   const totalCollected = useMemo(() => currentContracts.reduce((s, c) => s + c.paidTotal, 0), [currentContracts]);
   const totalRemainingDebt = useMemo(() => currentContracts.reduce((s, c) => s + c.remaining, 0), [currentContracts]);
-  const activeMaintCount = currentMaint.filter(m => m.status === 'pending' || m.status === 'in_progress').length;
+  const activeMaintCount = currentMaint.filter(m => isRepairOpen(m.status)).length;
 
   // ── Inventory ─────────────────────────────────────────────
   const totalMobiles = useMemo(() => mobiles.reduce((s, m) => s + (m.quantity || 1), 0), [mobiles]);
@@ -241,7 +242,7 @@ export default function Dashboard() {
   // ── Maintenance stats ─────────────────────────────────────
   const avgMaintProfit = currentMaint.length > 0 ? maintProfit / currentMaint.length : 0;
   const maintCompletionRate = currentMaint.length > 0
-    ? (currentMaint.filter(m => m.status === 'done' || m.status === 'delivered').length / currentMaint.length) * 100 : 0;
+    ? (currentMaint.filter(m => ['done', 'delivered'].includes(getRepairStatusBucket(m.status))).length / currentMaint.length) * 100 : 0;
 
   // ── Monthly Revenue Trend (last 6 months) ─────────────────
   const monthlyTrend = useMemo(() => {
@@ -903,7 +904,7 @@ export default function Dashboard() {
                 { label: 'تم الإصلاح', status: 'done', icon: CheckCircle2, color: 'text-emerald-500' },
                 { label: 'تم التسليم', status: 'delivered', icon: Users, color: 'text-muted-foreground' },
               ].map(({ label, status, icon: Icon, color }) => {
-                const count = currentMaint.filter(m => m.status === status).length;
+                const count = currentMaint.filter(m => getRepairStatusBucket(m.status) === status).length;
                 return (
                   <Link key={status} to="/maintenance"
                     className="group flex items-center gap-4 px-4 py-3 hover:bg-muted/40 transition-colors border-b border-border/30 last:border-0">
