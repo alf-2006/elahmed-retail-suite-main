@@ -325,9 +325,14 @@ function isSaleLedgerEntry(transaction: WalletTransaction, saleId: string): bool
 }
 
 export async function recordSalePayment(
-  sale: Pick<Sale, 'id' | 'invoiceNumber' | 'paymentMethod' | 'total' | 'voidedAt'>,
+  sale: Pick<Sale, 'id' | 'invoiceNumber' | 'paymentMethod' | 'total' | 'voidedAt'> & Partial<Pick<Sale, 'cashAmount' | 'cardAmount'>>,
 ): Promise<void> {
   if (sale.total <= 0 || sale.voidedAt) return;
+
+  // الدرج يستقبل الجزء النقدي فقط: البطاقة لا تدخل الخزنة،
+  // والدفع المختلط يُوزَّع بنسبة الجزء النقدي (نفس منطق المرتجع والإلغاء).
+  const cashAmount = cashShareOfSale(sale as SaleCashInfo, sale.total);
+  if (cashAmount <= 0) return;
 
   const wallet = await getDefaultWallet();
   if (!wallet) return;
@@ -341,7 +346,7 @@ export async function recordSalePayment(
     walletId: wallet.id,
     type: 'deposit',
     subType: `sale_${sale.paymentMethod}`,
-    amount: sale.total,
+    amount: cashAmount,
     reason: `Sale ${sale.invoiceNumber}`,
     reference: sale.id,
   });
@@ -367,23 +372,24 @@ export function cashShareOfSale(sale: SaleCashInfo, amount: number): number {
 }
 
 export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber' | 'total'> & Partial<Pick<Sale, 'paymentMethod' | 'cashAmount' | 'cardAmount'>>): Promise<void> {
-  const cashAmount = sale.paymentMethod ? cashShareOfSale(sale as SaleCashInfo, sale.total) : sale.total;
-  if (cashAmount <= 0) return;
-
   const wallet = await getDefaultWallet();
   if (!wallet) return;
 
   const existing = await getTransactions(wallet.id);
-  const hasSaleEntry = existing.some((transaction) => isSaleLedgerEntry(transaction, sale.id));
+  // نعكس المبلغ الذي أُودِع فعلاً لهذه الفاتورة (وليس المبلغ المحسوب نظريًا)،
+  // حتى تُعكس الفواتير القديمة التي أودعت المبلغ كاملاً رغم أنها مختلطة/بطاقة.
+  const posted = existing
+    .filter((transaction) => isSaleLedgerEntry(transaction, sale.id) && transaction.type === 'deposit')
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
   const alreadyReversed = existing.some((transaction) => transaction.reference === sale.id && transaction.subType === 'sale_void');
 
-  if (!hasSaleEntry || alreadyReversed) return;
+  if (posted <= 0 || alreadyReversed) return;
 
   await addTransaction({
     walletId: wallet.id,
     type: 'withdrawal',
     subType: 'sale_void',
-    amount: cashAmount,
+    amount: Math.round(posted * 100) / 100,
     reason: `Void sale ${sale.invoiceNumber}`,
     reference: sale.id,
   });
