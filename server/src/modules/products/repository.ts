@@ -75,7 +75,9 @@ export class ProductRepository {
             where.deletedAt = null;
         }
 
-        return prisma.product.findUnique({
+        // `deletedAt` is not part of the unique key, so a soft-delete filter
+        // requires findFirst rather than findUnique.
+        return prisma.product.findFirst({
             where,
             include: {
                 batches: {
