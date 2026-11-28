@@ -5,7 +5,8 @@ import { Wallet, Plus, Banknote, Save, Trash2, Settings, ExternalLink } from 'lu
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
-import { STORAGE_KEYS } from '@/config';
+import { loadTransferSettings, saveTransferSettings } from '@/data/transferSettingsData';
+import type { CommissionMethod } from '@/domain/transferCommission';
 import {
     getWallets, addWallet, deleteWallet,
     type Wallet as WalletType,
@@ -15,13 +16,6 @@ import {
 
 interface TransferMethod { id: string; name: string; enabled: boolean; commission: number; }
 
-const defaultTransfers: TransferMethod[] = [
-    { id: 'vodafone', name: 'فودافون كاش', enabled: true, commission: 10 },
-    { id: 'etisalat', name: 'اتصالات كاش', enabled: true, commission: 10 },
-    { id: 'orange', name: 'أورنج كاش', enabled: true, commission: 10 },
-    { id: 'dbay', name: 'دي باي', enabled: true, commission: 10 },
-    { id: 'instapay', name: 'استلامي', enabled: true, commission: 10 },
-];
 
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/60";
 
@@ -86,18 +80,14 @@ export default function WalletsTab() {
     };
 
     // Transfers
-    const [transfers, setTransfers] = useState<TransferMethod[]>(() => {
-        try {
-            const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSFER_SETTINGS) || '[]');
-            return s.length ? s : defaultTransfers;
-        } catch { return defaultTransfers; }
-    });
-    const [commissionMethod, setCommissionMethod] = useState('per1000');
+    const [initialTransferSettings] = useState(() => loadTransferSettings());
+    const [transfers, setTransfers] = useState<TransferMethod[]>(initialTransferSettings.providers);
+    const [commissionMethod, setCommissionMethod] = useState<CommissionMethod>(initialTransferSettings.method);
     const [newTransferName, setNewTransferName] = useState('');
-
     const saveTransfers = () => {
-        localStorage.setItem(STORAGE_KEYS.TRANSFER_SETTINGS, JSON.stringify(transfers));
-        toast({ title: '✅ تم حفظ إعدادات التحويلات' });
+        const saved = saveTransferSettings({ method: commissionMethod, providers: transfers });
+        setTransfers(saved.providers);
+        toast({ title: '✅ تم حفظ إعدادات التحويلات', description: 'سيتم تطبيق العمولة تلقائياً عند التحويل بين المحافظ من صفحة المحافظ.' });
     };
     const addTransfer = () => {
         if (!newTransferName.trim()) return;
@@ -176,7 +166,7 @@ export default function WalletsTab() {
                 <div className="space-y-4">
                     <div>
                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">طريقة حساب العمولة</label>
-                        <select value={commissionMethod} onChange={e => setCommissionMethod(e.target.value)} className={IC}>
+                        <select value={commissionMethod} onChange={e => setCommissionMethod(e.target.value as CommissionMethod)} className={IC}>
                             <option value="per1000">لكل 1000 ج.م</option>
                             <option value="percentage">نسبة مئوية %</option>
                             <option value="fixed">مبلغ ثابت</option>
@@ -189,8 +179,8 @@ export default function WalletsTab() {
                                     onChange={v => setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, enabled: v } : x))}
                                     label="" />
                                 <span className="flex-1 text-sm font-bold text-foreground">{t.name}</span>
-                                <input type="number" min={0} value={t.commission}
-                                    onChange={e => setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, commission: +e.target.value } : x))}
+                                <input type="number" min={0} step="0.01" value={t.commission}
+                                    onChange={e => setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, commission: Math.max(0, +e.target.value || 0) } : x))}
                                     className="w-20 text-center rounded-xl border border-input bg-background px-2 py-1.5 text-sm font-bold tabular-nums" />
                                 <button onClick={() => setTransfers(ts => ts.filter(x => x.id !== t.id))}
                                     className="rounded-lg p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
