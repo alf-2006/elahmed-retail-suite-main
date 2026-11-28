@@ -4,6 +4,7 @@ import { exportToExcel, SUPPLIER_COLUMNS, prepareSuppliersForExport } from '@/se
 import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierTransaction, getTotalOwedToSuppliers, type Supplier } from '@/data/suppliersData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { recordDefaultWalletMovement } from '@/data/walletsData';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -49,7 +50,14 @@ export default function SuppliersPage() {
 
     const handlePay = () => {
         if (!showPayDialog || payAmount <= 0) return;
-        addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        const tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        recordDefaultWalletMovement(
+            'withdrawal',
+            payAmount,
+            `سداد للمورد ${showPayDialog.name}`,
+            tx?.id ?? showPayDialog.id,
+            'purchase_payment',
+        ).catch((err) => console.error('Failed to post supplier payment to wallet', err));
         toast({ title: '✅ تم تسجيل الدفعة', description: `${fmt(payAmount)} ج.م` });
         setShowPayDialog(null); setPayAmount(0); refresh();
     };

@@ -5,6 +5,7 @@ import { addOtherRevenue, getOtherRevenues } from '@/data/otherRevenueData';
 import { addExpense, getExpenses } from '@/data/expensesData';
 import { addReminder, getReminders } from '@/data/remindersData';
 import { addWallet, deposit, getTransactions, recordSalePayment, reverseSalePayment } from '@/data/walletsData';
+import { addPurchaseInvoice, applyPayment, getPurchaseInvoices } from '@/data/purchaseInvoicesData';
 
 // Regression coverage: local (localStorage) rows must survive a save -> load round trip
 // with the same domain field names (totalLoss, category, reminderDate, baseSalary,
@@ -167,5 +168,33 @@ describe('split sale persistence', () => {
     const sale = getAllSales().find((item) => item.id === 'split-1');
     expect(sale?.cashAmount).toBe(400);
     expect(sale?.cardAmount).toBe(600);
+  });
+});
+
+describe('purchase invoice payments', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('returns the updated invoice so the page can post the wallet withdrawal', () => {
+    const invoice = addPurchaseInvoice({
+      supplierId: 'sup-1',
+      supplierName: 'مورد اختبار',
+      totalAmount: 10000,
+      paidAmount: 0,
+      date: '2026-11-28',
+      notes: '',
+      createdBy: 'tester',
+      items: [],
+    } as never);
+    expect(invoice.paidAmount).toBe(0);
+
+    const updated = applyPayment(invoice.id, 4000);
+    expect(updated).toBeDefined();
+    expect(updated?.paidAmount).toBe(4000);
+    expect(updated?.remaining).toBe(6000);
+
+    const stored = getPurchaseInvoices().find((row) => row.id === invoice.id);
+    expect(stored?.paidAmount).toBe(4000);
   });
 });
