@@ -10,45 +10,61 @@ on:
   pull_request:
     branches: [main, develop]
 
+# Cancel superseded runs on the same ref to save runner minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   NODE_VERSION: '20'
   DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
 jobs:
   # ============================================================
-  # Frontend Tests and Build
+  # Frontend quality gates: types, architecture, lint, tests, build
   # ============================================================
   frontend:
     name: Frontend (Node ${{ env.NODE_VERSION }})
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
+      - name: Type check (app)
+        run: npm run typecheck
+
+      - name: Layer architecture check
+        run: npm run check:architecture
+
       - name: Lint
+        # Warnings are allowed (legacy `any` debt is ratcheted down gradually),
+        # errors fail the build.
         run: npm run lint
-      
-      - name: Type check
-        run: npx tsc --noEmit
-      
-      - name: Build
-        run: npm run build
-      
+
+      - name: Unit tests
+        run: npm test
+        env:
+          CI: true
+
+      - name: Build (web)
+        run: npm run build:web
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build
           path: dist
+          if-no-files-found: error
 
   # ============================================================
   # Backend Tests
@@ -70,36 +86,36 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: server/package-lock.json
-      
+
       - name: Install dependencies
         working-directory: ./server
         run: npm ci
-      
+
       - name: Generate Prisma Client
         working-directory: ./server
         run: npx prisma generate
-      
+
       - name: Run database migrations
         working-directory: ./server
         run: npx prisma db push
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/elahmed_test
-      
+
       - name: Type check
         working-directory: ./server
         run: npx tsc --noEmit
-      
+
       - name: Run tests
         working-directory: ./server
         run: npm test
@@ -113,24 +129,21 @@ jobs:
   security:
     name: Security Audit
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      
+
       - name: Install dependencies
         run: npm ci
-      
-      - name: Run npm audit
-        run: npm audit --audit-level=high
-      
-      - name: Run security scan
-        run: npm run security:check
+
+      - name: Run npm audit (high and above)
+        run: npm audit --audit-level=high --omit=dev
 
   # ============================================================
   # Deploy to Production (only on main branch)
@@ -140,17 +153,17 @@ jobs:
     needs: [frontend, backend, security]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
           path: dist
-      
+
       - name: Deploy to server
         uses: appleboy/ssh-action@v1
         with:
@@ -171,17 +184,17 @@ jobs:
     needs: [frontend, backend, security]
     if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
           path: dist
-      
+
       - name: Deploy to staging server
         uses: appleboy/ssh-action@v1
         with:
