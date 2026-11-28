@@ -118,7 +118,9 @@ export function getExistingInvoiceNumbers(type: InvoiceNumberingType): string[] 
     for (const row of rows) {
       if (!row || typeof row !== 'object') continue;
       const record = row as Record<string, unknown>;
-      const value = record.invoiceNumber ?? record.ticket_no ?? record.orderNumber;
+      // المرتجعات بتخزّن رقمها في returnNumber، ومن غيرها كانت المعاينة في
+      // الإعدادات بتقول "آخر رقم مستخدم: 0" و"التالي RET-000001" رغم وجود مرتجعات.
+      const value = record.invoiceNumber ?? record.ticket_no ?? record.orderNumber ?? record.returnNumber;
       if (typeof value === 'string' && value.trim()) numbers.push(value.trim());
     }
   }
