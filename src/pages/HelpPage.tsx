@@ -86,7 +86,7 @@ function TabContent({ tab }: { tab: string }) {
                 </div>
                 <div className="mt-4 flex items-start gap-2 rounded-xl bg-primary/10 border border-primary/20 px-4 py-3">
                     <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                    <p className="text-sm font-medium text-primary">نصيحة: استخدم الاختصار Ctrl + K للبحث السريع في أي مكان بالبرنامج</p>
+                    <p className="text-sm font-medium text-primary">نصيحة: من أي صفحة اضغط Ctrl + 2 لفتح نقطة البيع فوراً، أو Alt + H للعودة للرئيسية</p>
                 </div>
             </div>
         </div>
@@ -168,10 +168,10 @@ function TabContent({ tab }: { tab: string }) {
             <p className="font-black text-lg text-foreground flex items-center gap-2"><Keyboard className="h-5 w-5 text-primary" /> ⌨️ اختصارات لوحة المفاتيح</p>
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
                 {[
-                    ['Ctrl + K', 'البحث الشامل'],
+                    ['Ctrl + K', 'التركيز على البحث السريع (داخل نقطة البيع)'],
                     ['Ctrl + 1', 'الصفحة الرئيسية'],
                     ['Ctrl + 2', 'نقطة البيع'],
-                    ['Ctrl + 3', 'المخزون'],
+                    ['Ctrl + 3', 'مخزون الموبيلات'],
                     ['Ctrl + 5', 'المبيعات'],
                     ['Alt + H', 'العودة للرئيسية'],
                     ['ESC', 'إغلاق النوافذ المنبثقة'],

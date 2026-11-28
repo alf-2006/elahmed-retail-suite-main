@@ -4,9 +4,11 @@ import TopHeader from '@/components/TopHeader';
 import MobileNavBar from '@/components/MobileNavBar';
 import { cn } from '@/lib/utils';
 import LocalDataNotice from '@/components/LocalDataNotice';
+import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
 
 const MainLayout = () => {
   const location = useLocation();
+  useGlobalShortcuts();
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
