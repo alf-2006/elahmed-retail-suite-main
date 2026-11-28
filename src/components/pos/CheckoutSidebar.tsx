@@ -135,21 +135,19 @@ export default function CheckoutSidebar({
             // FIX: Atomic inventory updates prevent data races
             result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange));
 
+            // The sale is persisted and the stock is updated, so the cart must be
+            // emptied *now* — not when the success panel is dismissed. The cart is
+            // saved to localStorage; if the page is reloaded (or the browser is
+            // closed, or the print dialog blocks the tab) while the success panel
+            // is still open, the old items used to come back and could be sold twice.
+            onClearCart();
+
             let postSaleWarning: string | null = null;
 
             try {
                 await recordSalePayment(result.sale);
             } catch {
                 postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
-            }
-
-            try {
-                printInvoice(result.sale);
-            } catch (printError) {
-                const detail = printError instanceof Error && printError.message ? ` (${printError.message})` : '';
-                postSaleWarning = postSaleWarning
-                    ? `${postSaleWarning} وفشلت الطباعة أيضًا${detail}.`
-                    : `تم البيع لكن تعذرت طباعة الفاتورة${detail}.`;
             }
 
             const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
@@ -161,6 +159,19 @@ export default function CheckoutSidebar({
             });
             setMode('success');
 
+            // Give React a tick to paint the success panel before the (blocking)
+            // print dialog opens, otherwise the cashier only sees the dialog.
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+            try {
+                printInvoice(result.sale);
+            } catch (printError) {
+                const detail = printError instanceof Error && printError.message ? ` (${printError.message})` : '';
+                postSaleWarning = postSaleWarning
+                    ? `${postSaleWarning} وفشلت الطباعة أيضًا${detail}.`
+                    : `تم البيع لكن تعذرت طباعة الفاتورة${detail}.`;
+            }
+
             if (postSaleWarning) {
                 toast({ title: 'تم البيع مع ملاحظة', description: postSaleWarning });
             }
@@ -171,13 +182,12 @@ export default function CheckoutSidebar({
         } finally {
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer]);
+    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart]);
 
     const handleSuccessDismiss = useCallback(() => {
-        onClearCart();
         setMode('cart');
         setSuccessData(null);
-    }, [onClearCart]);
+    }, []);
 
     // ── Success state ──
     if (mode === 'success' && successData) {
