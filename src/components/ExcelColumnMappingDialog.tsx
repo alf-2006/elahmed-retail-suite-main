@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Upload, FileSpreadsheet, CheckCircle2, X, ArrowRight, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { isValidCarYear, maxCarYear } from '@/domain/cars/carImport';
 
 // Field types that can be mapped
 type FieldType = 'text' | 'number' | 'date';
@@ -16,6 +17,8 @@ interface FieldDefinition {
     label: string;
     type: FieldType;
     required?: boolean;
+    /** Optional per-cell validation; return an error message to mark the row invalid. */
+    validate?: (value: unknown, row: Record<string, unknown>) => string | null;
 }
 
 // Inventory type definitions with their fields
@@ -84,13 +87,16 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
     car: [
         { key: 'name', label: 'اسم السيارة', type: 'text', required: true },
         { key: 'model', label: 'الموديل', type: 'text' },
-        { key: 'year', label: 'سنة الصنع', type: 'number' },
+        {
+            key: 'year', label: 'سنة الصنع', type: 'number',
+            validate: (value) => (isValidCarYear(value) ? null : `يجب أن تكون بين 1950 و ${maxCarYear()}`),
+        },
         { key: 'color', label: 'اللون', type: 'text' },
         { key: 'plateNumber', label: 'رقم اللوحة', type: 'text' },
         { key: 'licenseExpiry', label: 'تاريخ انتهاء الرخصة', type: 'date' },
         { key: 'condition', label: 'الحالة', type: 'text' },
-        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number', validate: (value) => (Number(value) >= 0 ? null : 'لا يمكن أن يكون سالبًا') },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: (value) => (Number(value) >= 0 ? null : 'لا يمكن أن يكون سالبًا') },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
     ],
     warehouse: [
@@ -312,6 +318,7 @@ export function ExcelColumnMappingDialog({
         const mappedData = getMappedData();
         const errors: string[] = [];
         let validCount = 0;
+        const validRows: Record<string, unknown>[] = [];
 
         mappedData.forEach((row, index) => {
             // Check required fields
@@ -321,11 +328,20 @@ export function ExcelColumnMappingDialog({
             if (missingFields.length > 0) {
                 errors.push(`صف ${index + 1}: مفقود حقول مطلوبة - ${missingFields.map(f => f.label).join(', ')}`);
             } else {
-                validCount++;
+                const invalidFields = fieldDefinitions.filter(f => {
+                    if (!f.validate || row[f.key] === undefined || row[f.key] === null || row[f.key] === '') return false;
+                    return f.validate(row[f.key], row) !== null;
+                });
+                if (invalidFields.length > 0) {
+                    errors.push(`صف ${index + 1}: ${invalidFields.map(f => `${f.label} - ${f.validate?.(row[f.key], row)}`).join(', ')}`);
+                } else {
+                    validCount++;
+                    validRows.push(row);
+                }
             }
         });
 
-        return { validCount, errors, mappedData };
+        return { validCount, errors, mappedData, validRows };
     }, [getMappedData, fieldDefinitions]);
 
     const handleProceedToPreview = useCallback(() => {
@@ -347,24 +363,25 @@ export function ExcelColumnMappingDialog({
         setImporting(true);
 
         // Import only rows that satisfy the required fields
-        const requiredKeys = fieldDefinitions.filter(f => f.required).map(f => f.key);
-        const mappedData = validateMappedData().mappedData.filter(row =>
-            requiredKeys.every(key => row[key] !== undefined && row[key] !== null && row[key] !== '')
-        );
+        // and pass the per-field validation rules (e.g. car year range)
+        const { mappedData, validRows } = validateMappedData();
+        const skipped = mappedData.length - validRows.length;
 
         // Save data
         try {
-            onDataSave(mappedData);
+            onDataSave(validRows);
             setImportResult({
-                success: mappedData.length,
-                failed: 0,
+                success: validRows.length,
+                failed: skipped,
                 errors: []
             });
             setStep('done');
-            onSuccess(mappedData.length);
+            onSuccess(validRows.length);
             toast({
                 title: 'تم الاسترداد بنجاح',
-                description: `تم استيراد ${mappedData.length} سجل بنجاح`,
+                description: skipped > 0
+                    ? `تم استيراد ${validRows.length} سجل، وتم تجاهل ${skipped} صف غير صالح`
+                    : `تم استيراد ${validRows.length} سجل بنجاح`,
             });
         } catch (err) {
             setImportResult({
@@ -380,7 +397,7 @@ export function ExcelColumnMappingDialog({
         }
 
         setImporting(false);
-    }, [validateMappedData, fieldDefinitions, onDataSave, onSuccess, toast]);
+    }, [validateMappedData, onDataSave, onSuccess, toast]);
 
     const mappedData = step === 'preview' ? getMappedData() : [];
     // Validate on every step so the preview keeps showing the real valid count
