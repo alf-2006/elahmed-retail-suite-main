@@ -15,7 +15,7 @@ import { getRepairStatusBucket, isRepairOpen } from '@/data/repairsData';
 import { getContracts } from '@/data/installmentsData';
 import { getExpenses } from '@/data/expensesData';
 import { getAllSales } from '@/repositories/saleRepository';
-import { getMonthlyResetSettings, shouldAutoReset, archiveCurrentPeriod } from '@/data/monthlyResetData';
+import { getMonthlyResetSettings, shouldAutoReset, archiveCurrentPeriod, buildPeriodSnapshot } from '@/data/monthlyResetData';
 import { downloadManualBackup } from '@/data/backupData';
 import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
@@ -124,7 +124,7 @@ export default function Dashboard() {
   const [resetSettings, setResetSettings] = useState(() => getMonthlyResetSettings());
   useEffect(() => {
     if (shouldAutoReset()) {
-      archiveCurrentPeriod({ autoArchived: true, note: 'تصفير تلقائي' });
+      archiveCurrentPeriod({ ...buildPeriodSnapshot(getMonthlyResetSettings().lastResetDate || undefined), autoArchived: true, note: 'تصفير تلقائي' });
       setResetSettings(getMonthlyResetSettings());
       downloadManualBackup();
     }

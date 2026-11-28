@@ -22,6 +22,9 @@ export interface MonthlyArchiveEntry {
 }
 
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { getAllSales } from '@/repositories/saleRepository';
+import { getExpenses } from '@/data/expensesData';
+import { filterActiveSales } from '@/domain/calculations/salesAnalytics';
 import { STORAGE_KEYS } from '@/config';
 
 const RESET_SETTINGS_KEY = STORAGE_KEYS.MONTHLY_RESET_SETTINGS;
@@ -45,6 +48,37 @@ export function getMonthlyArchive(): MonthlyArchiveEntry[] {
 
 function saveMonthlyArchive(entries: MonthlyArchiveEntry[]): void {
     setStorageItem(MONTHLY_ARCHIVE_KEY, entries);
+}
+
+/** Real statistics of a period (start date inclusive → now), excluding voided/returned sales. */
+export interface PeriodSnapshot {
+    periodStart: string;
+    periodEnd: string;
+    salesCount: number;
+    salesTotal: number;
+    salesProfit: number;
+    expensesTotal: number;
+    netProfit: number;
+}
+
+export function buildPeriodSnapshot(periodStart?: string): PeriodSnapshot {
+    const now = new Date();
+    const start = periodStart || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const end = now.toISOString().slice(0, 10);
+    const sales = filterActiveSales(getAllSales()).filter(s => (s.date || '') >= start);
+    const expenses = getExpenses().filter(e => (e.date || '') >= start);
+    const salesTotal = Math.round(sales.reduce((acc, s) => acc + (s.total || 0), 0) * 100) / 100;
+    const salesProfit = Math.round(sales.reduce((acc, s) => acc + (s.grossProfit || 0), 0) * 100) / 100;
+    const expensesTotal = Math.round(expenses.reduce((acc, e) => acc + (e.amount || 0), 0) * 100) / 100;
+    return {
+        periodStart: start,
+        periodEnd: end,
+        salesCount: sales.length,
+        salesTotal,
+        salesProfit,
+        expensesTotal,
+        netProfit: Math.round((salesProfit - expensesTotal) * 100) / 100,
+    };
 }
 
 /** Archive the current period stats and record the new reset date */
