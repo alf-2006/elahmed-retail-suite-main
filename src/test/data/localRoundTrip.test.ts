@@ -40,6 +40,7 @@ describe('local persistence round trip keeps domain fields', () => {
       reminderDate: '2026-12-15',
       category: 'supplier',
       priority: 'high',
+      status: 'pending',
     });
 
     const [reminder] = getReminders();
@@ -100,7 +101,7 @@ describe('local persistence round trip keeps domain fields', () => {
 
   it('reverses a sale payment on void after a reload', async () => {
     await addWallet({ name: 'خزنة البيع', balance: 0, icon: '💵', color: 'green', isDefault: true });
-    const sale = { id: 'sale-1', invoiceNumber: 'INV-1', paymentMethod: 'cash', total: 5000 };
+    const sale = { id: 'sale-1', invoiceNumber: 'INV-1', paymentMethod: 'cash' as const, total: 5000, voidedAt: null };
 
     await recordSalePayment(sale);
     // Simulate a page reload: transactions are read back through the normalizer.
