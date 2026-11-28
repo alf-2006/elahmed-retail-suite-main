@@ -102,6 +102,35 @@ export function normalizeSchedule(schedule: InstallmentScheduleItem[], financedA
   });
 }
 
+/** صف الجدول في شاشة التفاصيل: قيمة القسط، المدفوع، الرصيد بعد الدفعة، والحالة. */
+export interface ScheduleTimelineRow extends InstallmentScheduleItem {
+  totalDue: number;
+  actualRemainingAfter: number;
+  statusLabel: 'مدفوع' | 'متأخر' | 'مفتوح';
+}
+
+/**
+ * الرصيد بعد الدفعة = المتبقي المخطط بعد خصم قيمة القسط كاملة (وليس المدفوع منه فقط)،
+ * حتى لا يتوقف الرصيد عند الصفوف غير المسددة.
+ */
+export function buildContractScheduleTimeline(
+  contract: Pick<InstallmentContract, 'schedule'>,
+  today: string,
+): ScheduleTimelineRow[] {
+  let runningRemaining = contract.schedule.reduce((sum, item) => sum + item.amount + (item.penalty || 0), 0);
+  return contract.schedule.map((item) => {
+    const totalDue = toCurrency(item.amount + (item.penalty || 0));
+    runningRemaining = Math.max(0, toCurrency(runningRemaining - totalDue));
+    const outstanding = Math.max(0, toCurrency(totalDue - (item.paidAmount || 0)));
+    return {
+      ...item,
+      totalDue,
+      actualRemainingAfter: runningRemaining,
+      statusLabel: outstanding <= 0 ? 'مدفوع' : item.dueDate < today ? 'متأخر' : 'مفتوح',
+    };
+  });
+}
+
 export function getScheduleTotal(schedule: InstallmentScheduleItem[]): number {
   return toCurrency(schedule.reduce((sum, item) => sum + item.amount + (item.penalty || 0), 0));
 }
