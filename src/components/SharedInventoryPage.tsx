@@ -394,7 +394,7 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
             model: item.model || '', color: item.color || '', extra: item.extra || '',
             notes: item.notes || '', description: item.description || '', image: item.image,
             warehouseId: item._raw.warehouseId || '',
-            ram: (item._raw as any).ram || '', storage: (item._raw as any).storage || '',
+            ram: (item._raw as { ram?: string }).ram || '', storage: (item._raw as { storage?: string }).storage || '',
         });
         setEditId(item.id);
         setShowForm(true);

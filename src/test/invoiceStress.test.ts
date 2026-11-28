@@ -15,7 +15,7 @@ const mockRandomValues = (arr: Uint8Array) => {
 
 // Setup global crypto if missing
 if (typeof crypto === 'undefined' || !crypto.getRandomValues) {
-  (globalThis as any).crypto = {
+  (globalThis as { crypto?: { getRandomValues: (arr: Uint8Array) => void } }).crypto = {
     getRandomValues: mockRandomValues,
   };
 }

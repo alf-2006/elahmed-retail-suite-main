@@ -162,7 +162,7 @@ function getCostPrice(item: InventoryItem): number {
 
 function getSellingPrice(item: InventoryItem): number {
   if ('salePrice' in item) return item.salePrice || 0;
-  if ('sellingPrice' in item) return (item as any).sellingPrice || 0;
+  if ('sellingPrice' in item) return (item as { sellingPrice?: number }).sellingPrice || 0;
   return 0;
 }
 
@@ -377,10 +377,10 @@ export function updateProductQuantity(productId: string, newQuantity: number): v
     return;
   }
 
-  // FIX: added missing car branch — selling a car from POS must update its quantity
+  // Cars are unique units (no quantity field): a sold car is archived, a returned one restored.
   const car = getCars().find((item) => item.id === productId);
   if (car) {
-    updateCar(productId, { quantity: newQuantity } as any);
+    updateCar(productId, { isArchived: newQuantity <= 0 });
   }
 }
 

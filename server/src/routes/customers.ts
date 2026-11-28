@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Router, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 
@@ -13,7 +14,7 @@ router.get('/', async (req: AuthRequest, res: Response) => {
     try {
         const { search, page = 1, limit = 50 } = req.query;
 
-        const where: any = {};
+        const where: Prisma.CustomerWhereInput = {};
 
         if (search) {
             where.OR = [

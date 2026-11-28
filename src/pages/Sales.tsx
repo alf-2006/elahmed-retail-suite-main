@@ -21,6 +21,7 @@ import { processReturn } from '@/domain/returns';
 import { restoreBatchQty } from '@/data/batchesData';
 import { Check, X } from 'lucide-react';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
+import { getErrorMessage } from '@/lib/errors';
 
 const PAGE_SIZE = 20;
 
@@ -346,8 +347,8 @@ const Sales = () => {
                             onClick={() => {
                               try {
                                 printInvoice(sale);
-                              } catch (err: any) {
-                                toast({ title: 'خطأ', description: err.message || 'فشلت الطباعة', variant: 'destructive' });
+                              } catch (err) {
+                                toast({ title: 'خطأ', description: getErrorMessage(err) || 'فشلت الطباعة', variant: 'destructive' });
                               }
                             }}
                             title="طباعة الفاتورة"

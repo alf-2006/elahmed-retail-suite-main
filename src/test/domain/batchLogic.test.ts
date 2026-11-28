@@ -34,7 +34,7 @@ vi.mock('@/data/batchesData', () => {
 // ─── Helper to set mock data ─────────────────────────────────
 
 async function setMockBatches(batches: ProductBatch[]) {
-    const mod = await import('@/data/batchesData') as any;
+    const mod = await import('@/data/batchesData') as typeof import('@/data/batchesData') & { __setMockBatches: (b: ProductBatch[]) => void };
     mod.__setMockBatches(batches);
 }
 

@@ -39,7 +39,9 @@ import {
     getTotalStockUnits,
     getBackupKeys,
     getBatches,
+    getSupplierTransactions,
 } from './dataLoader.js';
+import type { StoredItem } from './dataLoader.js';
 
 // ─── Create MCP Server ──────────────────────────────────────
 const server = new McpServer({
@@ -56,15 +58,15 @@ function ensureData(): string | null {
 }
 
 // ─── Helper: Filter by date range ───────────────────────────
-function filterByDateRange(items: any[], startDate?: string, endDate?: string, dateField = 'date'): any[] {
+function filterByDateRange(items: StoredItem[], startDate?: string, endDate?: string, dateField = 'date'): StoredItem[] {
     let result = items;
     if (startDate) {
         const start = new Date(startDate).getTime();
-        result = result.filter(i => new Date(i[dateField] || i.createdAt).getTime() >= start);
+        result = result.filter(i => new Date((i[dateField] ?? i.createdAt) as string | number).getTime() >= start);
     }
     if (endDate) {
         const end = new Date(endDate).getTime() + 86400000; // include end day
-        result = result.filter(i => new Date(i[dateField] || i.createdAt).getTime() < end);
+        result = result.filter(i => new Date((i[dateField] ?? i.createdAt) as string | number).getTime() < end);
     }
     return result;
 }
@@ -235,7 +237,7 @@ server.tool(
 
         // Find sales containing this product
         const relatedSales = getSales()
-            .filter(s => s.items?.some((item: any) => item.productId === productId))
+            .filter(s => s.items?.some((item) => item.productId === productId))
             .slice(0, 10)
             .map(s => ({
                 invoiceNumber: s.invoiceNumber,
@@ -490,7 +492,7 @@ server.tool(
         const err = ensureData();
         if (err) return { content: [{ type: 'text' as const, text: err }] };
 
-        function sectionSummary(items: any[], name: string) {
+        function sectionSummary(items: StoredItem[], name: string) {
             const totalQty = items.reduce((s, p) => s + (p.quantity || p.remainingQty || 0), 0);
             const totalCost = items.reduce((s, p) => {
                 const cost = p.newCostPrice || p.costPrice || p.purchasePrice || 0;

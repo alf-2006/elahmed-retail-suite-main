@@ -228,7 +228,7 @@ export function addComputer(item: Omit<ComputerItem, 'id' | 'createdAt' | 'updat
 }
 
 export function updateComputer(id: string, updates: Partial<ComputerItem>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }
@@ -267,7 +267,7 @@ export function addComputerAccessory(item: Omit<ComputerAccessory, 'id' | 'creat
 }
 
 export function updateComputerAccessory(id: string, updates: Partial<ComputerAccessory>): void {
-  const payload: any = { ...updates, updatedAt: new Date().toISOString() };
+  const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
   }

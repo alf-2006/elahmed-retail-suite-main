@@ -15,7 +15,14 @@ let removeItemCalls = 0;
 type FailureMode = 'none' | 'get' | 'set' | 'remove' | 'quota';
 
 const createMockStorage = (failureMode: FailureMode = 'none') => {
-  const mock: any = {
+  const mock: {
+    _store: Record<string, string>;
+    getItem: ReturnType<typeof vi.fn>;
+    setItem: ReturnType<typeof vi.fn>;
+    removeItem: ReturnType<typeof vi.fn>;
+    key: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
+  } = {
     _store: {} as Record<string, string>,
     getItem: vi.fn((key: string) => {
       getItemCalls++;
@@ -27,7 +34,7 @@ const createMockStorage = (failureMode: FailureMode = 'none') => {
       if (failureMode === 'set') throw new Error('setItem failed');
       if (failureMode === 'quota') {
         const error = new Error('QuotaExceeded');
-        (error as any).name = 'QuotaExceededError';
+        (error as { name: string }).name = 'QuotaExceededError';
         throw error;
       }
       mock._store[key] = value;

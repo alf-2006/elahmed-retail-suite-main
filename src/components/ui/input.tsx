@@ -37,7 +37,7 @@ const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, onKeyDown, onFocus, ...props }, ref) => {
     const isNumber = type === "number";
-    const validation = (props as any)['data-validation'] as string | undefined;
+    const validation = (props as Record<string, unknown>)['data-validation'] as string | undefined;
 
     // Pick the right validator based on type / data-validation
     const validator =

@@ -34,11 +34,12 @@ export default function BackupTab() {
 
     const handleChooseBackupDir = async () => {
         try {
-            if (!(window as any).showDirectoryPicker) {
+            const win = window as Window & { showDirectoryPicker?: (opts?: { mode?: 'readwrite' }) => Promise<FileSystemDirectoryHandle> };
+            if (!win.showDirectoryPicker) {
                 toast({ title: 'خطأ', description: 'متصفحك لا يدعم خاصية التحديد التلقائي للمجلدات.', variant: 'destructive' });
                 return;
             }
-            const dirHandle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+            const dirHandle = await win.showDirectoryPicker({ mode: 'readwrite' });
             await saveDirHandle(dirHandle);
             setHasBackupDir(true);
             toast({ title: '✅ تم تحديد مجلد الحفظ التلقائي بنجاح' });

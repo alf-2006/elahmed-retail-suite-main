@@ -533,18 +533,19 @@ export default function CarsInventory() {
                 }}
                 onDataSave={(data) => {
                     data.forEach(row => {
+                        const r = row as unknown as Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'>;
                         const car: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
-                            name: row.name || '',
-                            model: row.model || '',
-                            year: Number(row.year) || new Date().getFullYear(),
-                            color: row.color || '',
-                            plateNumber: row.plateNumber || '',
-                            licenseExpiry: row.licenseExpiry || '',
-                            condition: row.condition || 'new',
+                            name: r.name || '',
+                            model: r.model || '',
+                            year: Number(r.year) || new Date().getFullYear(),
+                            color: r.color || '',
+                            plateNumber: r.plateNumber || '',
+                            licenseExpiry: r.licenseExpiry || '',
+                            condition: r.condition || 'new',
                             category: '',
-                            purchasePrice: Number(row.purchasePrice) || 0,
-                            salePrice: Number(row.salePrice) || 0,
-                            notes: row.notes || '',
+                            purchasePrice: Number(r.purchasePrice) || 0,
+                            salePrice: Number(r.salePrice) || 0,
+                            notes: r.notes || '',
                         };
                         addCar(car);
                     });

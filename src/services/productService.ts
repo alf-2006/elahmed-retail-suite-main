@@ -50,7 +50,7 @@ export function updateProduct(
 
   // General update audit
   auditEntries.push(
-    createAuditEntry(userId, 'product_updated', 'product', existing.id, existing as any, updated as any)
+    createAuditEntry(userId, 'product_updated', 'product', existing.id, existing as unknown as Record<string, unknown>, updated as unknown as Record<string, unknown>)
   );
 
   return { product: updated, auditEntries };

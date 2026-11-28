@@ -32,6 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
+import { getErrorMessage } from '@/lib/errors';
 
 const statusLabels: Record<string, string> = {
     received: 'استلام',
@@ -311,9 +312,9 @@ export default function Maintenance() {
             }
             closeForm();
             await refresh();
-        } catch (error: any) {
+        } catch (error) {
             console.error(error);
-            toast({ title: 'خطأ', description: error?.message || 'فشلت عملية حفظ أمر الصيانة', variant: 'destructive' });
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشلت عملية حفظ أمر الصيانة', variant: 'destructive' });
         }
     };
 
@@ -360,8 +361,8 @@ export default function Maintenance() {
             } else {
                 toast({ title: 'تمت إضافة القطعة' });
             }
-        } catch (error: any) {
-            toast({ title: 'خطأ', description: error?.message || 'فشل إضافة قطعة الغيار', variant: 'destructive' });
+        } catch (error) {
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل إضافة قطعة الغيار', variant: 'destructive' });
         }
     };
 
@@ -371,8 +372,8 @@ export default function Maintenance() {
             if (editId) {
                 await Promise.all([loadTicketParts(editId), loadInventoryParts(form.device_category)]);
             }
-        } catch (error: any) {
-            toast({ title: 'خطأ', description: error?.message || 'فشل إزالة قطعة الغيار', variant: 'destructive' });
+        } catch (error) {
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل إزالة قطعة الغيار', variant: 'destructive' });
         }
     };
 
