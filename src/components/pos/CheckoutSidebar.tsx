@@ -17,6 +17,7 @@ import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import CartItemRow from './CartItemRow';
 import OrderSummaryPanel from './OrderSummaryPanel';
 import PaymentStep, { PaymentMethodChoice } from './PaymentStep';
@@ -74,6 +75,7 @@ export default function CheckoutSidebar({
     const navigate = useNavigate();
     const { user } = useAuth();
     const { toast } = useToast();
+    const { confirm } = useConfirm();
 
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
@@ -365,7 +367,15 @@ export default function CheckoutSidebar({
 
                     {/* Secondary: Clear cart */}
                     <button
-                        onClick={onClearCart}
+                        onClick={async () => {
+                            const ok = await confirm({
+                                title: 'مسح السلة',
+                                message: `هل تريد مسح كل عناصر السلة (${cart.length} عنصر)؟ لا يمكن التراجع.`,
+                                confirmLabel: 'مسح السلة',
+                                danger: true,
+                            });
+                            if (ok) onClearCart();
+                        }}
                         disabled={cart.length === 0}
                         aria-label="مسح جميع عناصر السلة"
                         className="rounded-xl bg-red-50 dark:bg-red-500/10 px-3 py-2 text-xs font-bold text-red-500 hover:bg-red-100 border border-red-100 dark:border-red-500/20 flex flex-col items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
