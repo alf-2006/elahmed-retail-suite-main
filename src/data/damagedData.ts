@@ -29,8 +29,10 @@ interface DamagedRow {
 function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
   const quantity = Math.max(1, Number(row.quantity ?? 1));
   // Prefer current field names; fall back to legacy DB column names.
-  const totalLoss = Number(row.totalLoss ?? row.estimatedLoss ?? 0);
-  const costPrice = Number(row.costPrice ?? (quantity > 0 ? totalLoss / quantity : 0));
+  const rawLoss = Number(row.totalLoss ?? row.estimatedLoss ?? 0);
+  const costPrice = Number(row.costPrice ?? (quantity > 0 ? rawLoss / quantity : 0));
+  // سجلات قديمة كانت تخزن الخسارة صفر مع وجود تكلفة — نحسبها بدل عرض 0 ج.م.
+  const totalLoss = rawLoss > 0 ? rawLoss : Math.max(0, costPrice * quantity);
 
   return {
     id: String(row.id ?? crypto.randomUUID()),
@@ -170,6 +172,9 @@ export function getTotalLossesThisMonth(): number {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   return getDamagedItems()
-    .filter((item) => new Date(item.date) >= startOfMonth)
+    .filter((item) => {
+      const d = new Date(item.date);
+      return !Number.isNaN(d.getTime()) && d >= startOfMonth && d < new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    })
     .reduce((sum, item) => sum + item.totalLoss, 0);
 }
