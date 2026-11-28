@@ -59,24 +59,19 @@ describe('CHAOS: Parallel Invoice Generation', () => {
         expect(unique.size).toBe(10);
     });
     
-    it('should handle rapid sequential generation correctly', async () => {
-        // Sequential generation should always produce sequential numbers
+    it('should keep rapid sequential generation unique and ordered', async () => {
         const { generateInvoiceNumber } = await import('@/services/saleService');
-        
+
         const invoices: string[] = [];
         for (let i = 0; i < 20; i++) {
             invoices.push(generateInvoiceNumber());
         }
-        
-        // Extract sequence numbers
-        const sequences = invoices.map(inv => {
-            const match = inv.match(/INV-\d{4}-(\d+)/);
-            return match ? parseInt(match[1], 10) : 0;
-        });
-        
-        // Must be sequential: 1, 2, 3, ... 20
-        for (let i = 1; i < sequences.length; i++) {
-            expect(sequences[i]).toBe(sequences[i-1] + 1);
+
+        // Every invoice must be unique...
+        expect(new Set(invoices).size).toBe(20);
+        // ...and later invoices must sort after earlier ones (timestamp + suffix).
+        for (let i = 1; i < invoices.length; i++) {
+            expect(invoices[i] > invoices[i - 1]).toBe(true);
         }
     });
 });

@@ -20,7 +20,8 @@ import { cn } from '@/lib/utils';
 
 // ─── Types ───────────────────────────────────────────────────
 
-export type { SubItem } from '@/domain/types';
+import type { SubItem } from '@/domain/types';
+export type { SubItem };
 
 export interface NavButton {
     label: string;

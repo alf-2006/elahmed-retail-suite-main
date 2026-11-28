@@ -15,13 +15,12 @@ let removeItemCalls = 0;
 type FailureMode = 'none' | 'get' | 'set' | 'remove' | 'quota';
 
 const createMockStorage = (failureMode: FailureMode = 'none') => {
-  const store: Record<string, string> = {};
-  
-  return {
+  const mock: any = {
+    _store: {} as Record<string, string>,
     getItem: vi.fn((key: string) => {
       getItemCalls++;
       if (failureMode === 'get') throw new Error('getItem failed');
-      return store[key] ?? null;
+      return mock._store[key] ?? null;
     }),
     setItem: vi.fn((key: string, value: string) => {
       setItemCalls++;
@@ -31,20 +30,23 @@ const createMockStorage = (failureMode: FailureMode = 'none') => {
         (error as any).name = 'QuotaExceededError';
         throw error;
       }
-      store[key] = value;
+      mock._store[key] = value;
     }),
     removeItem: vi.fn((key: string) => {
       removeItemCalls++;
       if (failureMode === 'remove') throw new Error('removeItem failed');
-      delete store[key];
+      delete mock._store[key];
     }),
-    key: vi.fn((i: number) => Object.keys(store)[i] ?? null),
-    length: Object.keys(store).length,
+    key: vi.fn((i: number) => Object.keys(mock._store)[i] ?? null),
     clear: vi.fn(() => {
-      Object.keys(store).forEach(k => delete store[k]);
+      Object.keys(mock._store).forEach(k => delete mock._store[k]);
     }),
-    _store: store,
   };
+  // Live length: reassigning mock._store must be reflected immediately.
+  Object.defineProperty(mock, 'length', {
+    get: () => Object.keys(mock._store).length,
+  });
+  return mock;
 };
 
 // Test the storage module's survival strategies

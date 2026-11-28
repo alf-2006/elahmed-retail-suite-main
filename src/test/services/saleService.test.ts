@@ -139,18 +139,23 @@ describe('processSale', () => {
         expect(result.auditEntries).toHaveLength(1);
     });
 
-    it('should generate invoice number in correct format', () => {
+    it('should generate invoice number in the V2 collision-safe format', () => {
         const cart = [makeCartItem()];
         const result = processSale(cart, 0, 'cash', 'user-1', 'Ahmed');
-        expect(result.sale.invoiceNumber).toMatch(/^INV-\d{4}-\d{4}$/);
+        expect(result.sale.invoiceNumber).toMatch(/^INV-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}-[a-f0-9]{8}$/);
     });
 
-    it('should continue invoice sequencing from the current gx sales key', () => {
+    it('should keep generating unique numbers even when legacy invoices exist', () => {
         localStorage.setItem('gx_sales_v2', JSON.stringify([
             { invoiceNumber: 'INV-2026-0012' },
         ]));
 
-        expect(generateInvoiceNumber()).toBe('INV-2026-0013');
+        const first = generateInvoiceNumber();
+        const second = generateInvoiceNumber();
+
+        expect(first).not.toBe('INV-2026-0013'); // legacy counter is no longer the source
+        expect(first).not.toBe(second);
+        expect(first).toMatch(/^INV-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}-[a-f0-9]{8}$/);
     });
 
     it('should apply invoice discount', () => {
