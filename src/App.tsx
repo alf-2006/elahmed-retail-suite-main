@@ -220,7 +220,8 @@ const App = () => (
                   <TooltipProvider>
                     <Toaster />
                     <Sonner />
-                    <AppRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    {/* React Router 7 enables v7_startTransition and v7_relativeSplatPath by default. */}
+                    <AppRouter>
                       <AutoBackupRunner />
                       <DataMigrationRunner />
                       <AiNotificationsRunner />
