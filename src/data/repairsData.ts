@@ -30,6 +30,26 @@ export function getRepairStatusBucket(status?: string | null): RepairStatusBucke
     return REPAIR_STATUS_BUCKETS[status] ?? 'pending';
 }
 
+/** الحالات التفصيلية المعتمدة في الواجهة (الأحدث). */
+export type RepairStatus = 'received' | 'diagnosing' | 'repairing' | 'waiting_parts' | 'testing' | 'ready' | 'delivered' | 'cancelled';
+
+const LEGACY_TO_REPAIR_STATUS: Record<string, RepairStatus> = {
+    pending: 'received',
+    in_progress: 'repairing',
+    waiting_for_parts: 'waiting_parts',
+    completed: 'ready',
+    done: 'ready',
+};
+
+/**
+ * يوحّد الحالة القديمة (pending / in_progress / completed…) مع الحالات التفصيلية
+ * حتى لا تظهر حالتان مختلفتان لنفس المرحلة في الفلاتر والقوائم.
+ */
+export function normalizeRepairStatus(status?: string | null): RepairStatus {
+    if (!status) return 'received';
+    return (LEGACY_TO_REPAIR_STATUS[status] ?? status) as RepairStatus;
+}
+
 /** هل التذكرة ما زالت مفتوحة (لم تُسلَّم ولم تُلغَ)؟ */
 export function isRepairOpen(status?: string | null): boolean {
     const bucket = getRepairStatusBucket(status);

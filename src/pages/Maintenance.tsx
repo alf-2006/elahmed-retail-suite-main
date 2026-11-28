@@ -34,6 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
+import { normalizeRepairStatus } from '@/data/repairsData';
 import { getErrorMessage } from '@/lib/errors';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 
@@ -46,10 +47,6 @@ const statusLabels: Record<string, string> = {
     ready: 'جاهز للتسليم',
     delivered: 'تم التسليم',
     cancelled: 'ملغي',
-    pending: 'انتظار',
-    in_progress: 'إصلاح',
-    waiting_for_parts: 'قطع',
-    completed: 'جاهز',
 };
 
 const statusClasses: Record<string, string> = {
@@ -61,10 +58,6 @@ const statusClasses: Record<string, string> = {
     ready: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30',
     delivered: 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-500/20 dark:text-violet-400 dark:border-violet-500/30',
     cancelled: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30',
-    pending: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30',
-    in_progress: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-500/30',
-    waiting_for_parts: 'bg-pink-100 text-pink-700 border-pink-200 dark:bg-pink-500/20 dark:text-pink-400 dark:border-pink-500/30',
-    completed: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30',
 };
 
 const statusDotClasses: Record<string, string> = {
@@ -76,13 +69,9 @@ const statusDotClasses: Record<string, string> = {
     ready: 'bg-emerald-500',
     delivered: 'bg-violet-500',
     cancelled: 'bg-red-500',
-    pending: 'bg-amber-500',
-    in_progress: 'bg-blue-500',
-    waiting_for_parts: 'bg-pink-500',
-    completed: 'bg-emerald-500',
 };
 
-const OPEN_STATUSES = ['received', 'diagnosing', 'repairing', 'waiting_parts', 'testing', 'pending', 'in_progress', 'waiting_for_parts'];
+const OPEN_STATUSES = ['received', 'diagnosing', 'repairing', 'waiting_parts', 'testing'];
 
 const statusCards = [
     { id: 'all', label: 'كل الحالات' },
@@ -93,10 +82,6 @@ const statusCards = [
     { id: 'ready', label: 'جاهز للتسليم' },
     { id: 'delivered', label: 'تم التسليم' },
     { id: 'cancelled', label: 'ملغي' },
-    { id: 'pending', label: 'انتظار' },
-    { id: 'in_progress', label: 'إصلاح' },
-    { id: 'waiting_for_parts', label: 'قطع' },
-    { id: 'completed', label: 'جاهز' },
 ] as const;
 
 const emptyTicket: Partial<RepairTicket> = {
@@ -132,7 +117,7 @@ function normalizeRepairTicketForForm(ticket: Partial<RepairTicket> = {}): Parti
         issue_description: ticket.issue_description ?? ticket.problem_desc ?? '',
         accessories_received: ticket.accessories_received ?? ticket.accessories ?? '',
         device_passcode: ticket.device_passcode ?? ticket.password ?? '',
-        status: (ticket.status ?? 'received') as RepairTicket['status'],
+        status: normalizeRepairStatus(ticket.status) as RepairTicket['status'],
         package_price: Number(ticket.package_price ?? ticket.expected_cost ?? 0) || 0,
         final_cost: Number(ticket.final_cost ?? 0) || 0,
         deposit_amount: Number(ticket.deposit_amount ?? 0) || 0,
@@ -186,8 +171,9 @@ function getRepairInventoryType(deviceCategory?: string): string | null {
 
 function matchesStatusFilter(ticket: RepairTicket, filter: string): boolean {
     if (filter === 'all') return true;
-    if (filter === 'open') return OPEN_STATUSES.includes(ticket.status);
-    return ticket.status === filter;
+    const status = normalizeRepairStatus(ticket.status);
+    if (filter === 'open') return OPEN_STATUSES.includes(status);
+    return status === filter;
 }
 
 function getTicketDeviceLabel(ticket: Partial<RepairTicket>): string {
@@ -298,7 +284,7 @@ export default function Maintenance() {
     const handleSubmit = async () => {
         const submitData = prepareRepairTicketForSubmit(form);
         submitData.partsCost = partsTotal;
-        if (submitData.status === 'completed' || submitData.status === 'delivered') {
+        if (normalizeRepairStatus(submitData.status) === 'delivered') {
             submitData.completedAt = submitData.completedAt || new Date().toISOString();
         }
 
@@ -312,8 +298,8 @@ export default function Maintenance() {
             if (editId) {
                 const previous = tickets.find((ticket) => ticket.id === editId);
                 const saved = await updateRepairTicket(editId, submitData);
-                const wasFinished = previous?.status === 'delivered' || previous?.status === 'completed';
-                const isFinished = saved?.status === 'delivered' || saved?.status === 'completed';
+                const wasFinished = normalizeRepairStatus(previous?.status) === 'delivered';
+                const isFinished = normalizeRepairStatus(saved?.status) === 'delivered';
                 if (!wasFinished && isFinished) {
                     const price = Math.max(0, Number(saved.final_cost ?? 0) || Number(saved.package_price ?? saved.expected_cost ?? 0));
                     const remaining = Math.max(0, price - Math.max(deposit, Number(previous?.deposit_amount ?? 0)));
@@ -484,8 +470,9 @@ export default function Maintenance() {
         const counts: Record<string, number> = { all: tickets.length, open: 0 };
         for (const card of statusCards) counts[card.id] = counts[card.id] || 0;
         for (const ticket of tickets) {
-            if (OPEN_STATUSES.includes(ticket.status)) counts.open += 1;
-            counts[ticket.status] = (counts[ticket.status] || 0) + 1;
+            const status = normalizeRepairStatus(ticket.status);
+            if (OPEN_STATUSES.includes(status)) counts.open += 1;
+            counts[status] = (counts[status] || 0) + 1;
         }
         return counts;
     }, [tickets]);
@@ -619,10 +606,10 @@ export default function Maintenance() {
                                     <td className="px-4 py-3 align-top"><div className="font-bold text-foreground">{ticket.final_cost != null ? formatCurrency(ticket.final_cost) : '—'}</div></td>
                                     <td className="px-4 py-3 align-top">
                                         <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${statusClasses[ticket.status] || 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'}`}
+                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${statusClasses[normalizeRepairStatus(ticket.status)] || 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'}`}
                                         >
-                                            <div className={`h-1.5 w-1.5 rounded-full ${statusDotClasses[ticket.status] || 'bg-gray-500'}`}></div>
-                                            {statusLabels[ticket.status] || ticket.status}
+                                            <div className={`h-1.5 w-1.5 rounded-full ${statusDotClasses[normalizeRepairStatus(ticket.status)] || 'bg-gray-500'}`}></div>
+                                            {statusLabels[normalizeRepairStatus(ticket.status)] || normalizeRepairStatus(ticket.status)}
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 align-top">
@@ -725,7 +712,7 @@ export default function Maintenance() {
                                             <div><label className="block text-xs text-muted-foreground mb-1">الكمية</label><input type="number" value={newPart.quantity || ''} onChange={(e) => setNewPart({ ...newPart, quantity: Number(e.target.value) || 1 })} className={IC} min="1" /></div>
                                             <div className="md:col-span-2 flex items-end gap-2">
                                                 <div className="flex-1"><label className="block text-xs text-muted-foreground mb-1">السعر للعميل</label><input type="number" value={newPart.salePrice || ''} onChange={(e) => setNewPart({ ...newPart, salePrice: Number(e.target.value) || 0 })} className={IC} /></div>
-                                                <button onClick={() => void handleAddPart()} className="shrink-0 bg-primary/10 text-primary p-2.5 rounded-xl hover:bg-primary hover:text-primary-foreground transition-colors border border-primary/20"><Plus className="h-5 w-5" /></button>
+                                                <button type="button" title="إضافة القطعة" aria-label="إضافة القطعة" onClick={() => void handleAddPart()} className="shrink-0 bg-primary/10 text-primary p-2.5 rounded-xl hover:bg-primary hover:text-primary-foreground transition-colors border border-primary/20"><Plus className="h-5 w-5" /></button>
                                             </div>
                                         </div>
 
@@ -740,7 +727,7 @@ export default function Maintenance() {
                                                                 <td className="p-3 text-muted-foreground">{part.qty || part.quantity}</td>
                                                                 <td className="p-3 text-muted-foreground">{formatCurrency(Number(part.unit_cost || part.unit_price || 0))}</td>
                                                                 <td className="p-3 font-bold text-primary">{formatCurrency(Number(part.qty || part.quantity || 0) * Number(part.unit_cost || part.unit_price || 0))}</td>
-                                                                <td className="p-3 text-center"><button onClick={() => void handleRemovePart(part.id)} className="text-destructive hover:bg-red-50 p-1.5 rounded-lg transition-colors"><X className="h-4 w-4" /></button></td>
+                                                                <td className="p-3 text-center"><button type="button" title="حذف القطعة" aria-label="حذف القطعة" onClick={() => void handleRemovePart(part.id)} className="text-destructive hover:bg-red-50 p-1.5 rounded-lg transition-colors"><X className="h-4 w-4" /></button></td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
