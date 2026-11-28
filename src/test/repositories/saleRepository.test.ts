@@ -52,3 +52,13 @@ describe('saleRepository', () => {
     expect(getStorageItem<Sale[]>(STORAGE_KEYS.SALES, [])).toHaveLength(1);
   });
 });
+
+describe('saleRepository customer link', () => {
+  it('keeps customerId and customerName when a sale is saved and reloaded', async () => {
+    const { saveSale, getAllSales } = await import('@/repositories/saleRepository');
+    saveSale(makeSale({ id: 'sale-cust', invoiceNumber: 'SAL-900001', customerId: 'cust-42', customerName: 'محمد حسن' }));
+    const reloaded = getAllSales().find((sale) => sale.id === 'sale-cust');
+    expect(reloaded?.customerId).toBe('cust-42');
+    expect(reloaded?.customerName).toBe('محمد حسن');
+  });
+});

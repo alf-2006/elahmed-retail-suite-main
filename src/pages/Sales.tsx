@@ -304,6 +304,7 @@ const Sales = () => {
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">
                     {sale.invoiceNumber}
                     {sale.voidedAt && <span className="ms-2 text-[10px] text-destructive font-bold no-underline">(ملغية)</span>}
+                    {sale.customerName && <p className="mt-0.5 font-sans text-[10px] font-normal text-muted-foreground">{sale.customerName}</p>}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{new Date(sale.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                   <td className="px-4 py-3">
