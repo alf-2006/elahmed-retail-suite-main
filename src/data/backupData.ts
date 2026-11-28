@@ -52,6 +52,12 @@ export function restoreBackupData(jsonString: string): boolean {
         if (typeof parsed !== 'object' || parsed === null) return false;
         const parsedRecord = parsed as Record<string, unknown>;
 
+        // ── Manifest-based format (produced by createBackup/fullBackup) ──
+        // Shape: { manifest, users, sales, inventory: { MOBILES: [...] }, settings: { APP_SETTINGS: {...} } }
+        if (typeof parsedRecord.manifest === 'object' && parsedRecord.manifest !== null) {
+            return importManifestBackup(parsedRecord);
+        }
+
         // ── Detect format ─────────────────────────────────────────
         // Native format: all values are strings (raw localStorage dump)
         // Structured format: values are arrays or objects (user-friendly JSON)
@@ -61,7 +67,7 @@ export function restoreBackupData(jsonString: string): boolean {
             // ── Native localStorage dump ──────────────────────────
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const key = localStorage.key(i);
-                if (key && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories') && key !== 'app_settings' && key !== BACKUP_SETTINGS_KEY) {
+                if (key && isRestorableKey(key)) {
                     localStorage.removeItem(key);
                 }
             }
@@ -77,6 +83,90 @@ export function restoreBackupData(jsonString: string): boolean {
         return importStructuredBackup(parsedRecord);
 
     } catch {
+        return false;
+    }
+}
+
+/** Keys that must survive a restore (active login session + app/backup preferences) */
+const PRESERVED_KEYS: readonly string[] = [
+    STORAGE_KEYS.APP_SETTINGS,
+    BACKUP_SETTINGS_KEY,
+    STORAGE_KEYS.AUTH_USER,
+    STORAGE_KEYS.AUTH_TOKEN,
+    // Session binding (AuthContext): clearing it invalidates the current login
+    'gx_session_version',
+    'gx_session_ts',
+    // Local owner recovery code — keep the machine's own code to avoid lockout
+    'gx_recovery_code_v1',
+];
+
+function isRestorableKey(key: string): boolean {
+    return (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')
+        && !PRESERVED_KEYS.includes(key);
+}
+
+/**
+ * Restores the manifest-based backup format (see `createBackup` in lib/backupRestore.ts).
+ * Maps raw key names (USERS, MOBILES, WALLETS…) back to their real versioned storage keys.
+ */
+export function importManifestBackup(data: Record<string, unknown>): boolean {
+    try {
+        const writeMapped = (keyName: string, value: unknown): boolean => {
+            const storageKey = STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS];
+            if (!storageKey || value === undefined || value === null) return false;
+            localStorage.setItem(storageKey, typeof value === 'string' ? value : JSON.stringify(value));
+            return true;
+        };
+
+        // Clear previous business data (keep session + preferences)
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key && isRestorableKey(key)) {
+                localStorage.removeItem(key);
+            }
+        }
+
+        let imported = 0;
+
+        // Critical data (stored flat with lowercase names)
+        for (const keyName of ['users', 'sales', 'returns']) {
+            if (data[keyName] !== undefined && writeMapped(keyName.toUpperCase(), data[keyName])) imported++;
+        }
+        if (data.invoice_counter !== undefined && writeMapped('INVOICE_COUNTER', data.invoice_counter)) imported++;
+
+        // Inventory (raw key names → versioned storage keys)
+        const inventory = data.inventory;
+        if (inventory && typeof inventory === 'object') {
+            for (const [keyName, value] of Object.entries(inventory as Record<string, unknown>)) {
+                if (writeMapped(keyName, value)) imported++;
+            }
+        }
+
+        // Settings
+        const settings = data.settings;
+        if (settings && typeof settings === 'object') {
+            for (const [keyName, value] of Object.entries(settings as Record<string, unknown>)) {
+                if (PRESERVED_KEYS.includes(keyName)) continue; // never overwrite local preferences/session
+                if (writeMapped(keyName, value)) imported++;
+            }
+        }
+
+        // Any extra flat keys (includeAllData mode: non gx_ keys such as categories)
+        for (const [key, value] of Object.entries(data)) {
+            if (['manifest', 'users', 'sales', 'returns', 'invoice_counter', 'inventory', 'settings'].includes(key)) continue;
+            if (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings') {
+                if (isRestorableKey(key) && value !== undefined && value !== null) {
+                    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                    imported++;
+                }
+            }
+        }
+
+        if (imported === 0) return false;
+        console.info(`[importManifestBackup] restored ${imported} keys`);
+        return true;
+    } catch (err) {
+        console.error('[importManifestBackup] failed:', err);
         return false;
     }
 }
@@ -105,8 +195,18 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         // Clear existing business data first
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const key = localStorage.key(i);
-            if (key && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories') && key !== 'app_settings' && key !== BACKUP_SETTINGS_KEY) {
+            if (key && isRestorableKey(key)) {
                 localStorage.removeItem(key);
+            }
+        }
+
+        // Merge raw-key inventory blocks (e.g. { inventory: { MOBILES: [...] } })
+        if (data.inventory && typeof data.inventory === 'object') {
+            for (const [keyName, value] of Object.entries(data.inventory as Record<string, unknown>)) {
+                const storageKey = STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS];
+                if (storageKey && value !== undefined && value !== null) {
+                    localStorage.setItem(storageKey, JSON.stringify(value));
+                }
             }
         }
 

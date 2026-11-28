@@ -153,15 +153,28 @@ export async function createBackup(options?: {
 
   // Include ALL data if requested
   if (options?.includeAllData) {
+    const alreadyIncluded = new Set<string>([
+      ...CRITICAL_KEYS.map(k => STORAGE_KEYS[k] as string),
+      ...IMPORTANT_KEYS.map(k => STORAGE_KEYS[k] as string),
+      ...SETTINGS_KEYS.map(k => STORAGE_KEYS[k] as string),
+    ]);
+    // Never export the active login session
+    const neverExport = new Set<string>([
+      STORAGE_KEYS.AUTH_USER as string,
+      STORAGE_KEYS.AUTH_TOKEN as string,
+      'gx_session_version',
+      'gx_session_ts',
+      'gx_recovery_code_v1',
+    ]);
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && !key.startsWith('gx_')) {
+      if (key && !alreadyIncluded.has(key) && !neverExport.has(key)) {
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
             data[key] = JSON.parse(raw);
           } catch {
-            // Skip
+            data[key] = raw;
           }
         }
       }
