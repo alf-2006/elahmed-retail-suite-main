@@ -1,4 +1,5 @@
 ﻿import { useState, useMemo } from 'react';
+import { printHtml } from '@/lib/printHtml';
 import { createPortal } from 'react-dom';
 import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone, Monitor, Tv, Car, Layers, Send, Tag, Trash2, AlertTriangle, Download, Pencil, Plus } from 'lucide-react';
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
@@ -611,8 +612,7 @@ export default function Installments() {
   </div>
 </body>
 </html>`;
-        const w = window.open('', '_blank');
-        if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 250); }
+        printHtml(html, { title: 'عقد تقسيط' });
     };
 
     const filtered = useMemo(() => contracts

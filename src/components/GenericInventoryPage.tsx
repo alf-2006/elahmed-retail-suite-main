@@ -24,6 +24,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { useToast } from '@/hooks/use-toast';
+import { barcodeSvgHtml } from '@/components/BarcodeSVG';
+import { printHtml } from '@/lib/printHtml';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ProductFormDialog } from '@/components/ProductFormDialog';
 import { ExcelImportDialog } from '@/components/ExcelImportDialog';
@@ -167,22 +169,18 @@ export function GenericInventoryPage({
     }, [onDeleteProduct, toast, confirm]);
 
     const handlePrintBarcode = useCallback((product: InventoryProduct) => {
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-            printWindow.document.write(`
-        <html>
-          <head><title>باركود - ${product.name}</title></head>
+        const barcode = product.barcode || String(product.id);
+        const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>باركود - ${product.name}</title></head>
           <body style="text-align:center;padding:20px;font-family:Arial;">
             <h2>${product.name}</h2>
-            <svg id="barcode"></svg>
-            <p>${product.barcode}</p>
+            ${barcodeSvgHtml(barcode, { height: 70 })}
+            <p>${barcode}</p>
             <p>${product.sellingPrice} ج.م</p>
-          </body>
-        </html>
-      `);
-            printWindow.document.close();
+          </body></html>`;
+        if (!printHtml(html, { title: `باركود - ${product.name}` })) {
+            toast({ title: 'تعذر الطباعة', variant: 'destructive' });
         }
-    }, []);
+    }, [toast]);
 
     // Sync URL params on mount
     useEffect(() => {

@@ -5,6 +5,7 @@
 
 import { Sale } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
+import { printHtml } from '@/lib/printHtml';
 
 // Safe number formatting to avoid IEEE 754 float errors
 function fmtMoney(amount: number): number {
@@ -186,17 +187,8 @@ export function printInvoice(sale: Sale) {
     </html>
   `;
 
-  const printWindow = window.open('', '', 'width=800,height=600');
-  if (!printWindow) {
+  const ok = printHtml(html, { title: 'فاتورة', width: 800, height: 600 });
+  if (!ok) {
     throw new Error('تعذر فتح نافذة الطباعة');
   }
-
-  printWindow.document.write(html);
-  printWindow.document.close();
-
-  printWindow.onload = () => {
-    printWindow.focus();
-    printWindow.print();
-    setTimeout(() => printWindow.close(), 500);
-  };
 }
