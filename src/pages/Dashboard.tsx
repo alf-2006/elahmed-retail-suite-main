@@ -130,7 +130,12 @@ export default function Dashboard() {
   const lrd = resetSettings.resetDay > 0 ? resetSettings.lastResetDate : '';
 
   // ── Filtered by reset period ───────────────────────────────
-  const sales = useMemo(() => lrd ? allSales.filter(s => (s.date || '') >= lrd) : allSales, [allSales, lrd]);
+  // Voided sales and fully returned sales (status === 'deleted') are excluded
+  // everywhere: KPIs, invoice counts, best sellers and payment methods.
+  const sales = useMemo(() => {
+    const periodSales = lrd ? allSales.filter(s => (s.date || '') >= lrd) : allSales;
+    return filterActiveSales(periodSales);
+  }, [allSales, lrd]);
   const currentExpenses = useMemo(() => lrd ? expenses.filter(e => (e.date || '') >= lrd) : expenses, [expenses, lrd]);
   const currentMaint = useMemo(() => lrd ? maintenance.filter(m => (m.createdAt || m.date || '') >= lrd) : maintenance, [maintenance, lrd]);
   const currentContracts = useMemo(() => lrd ? contracts.filter(c => (c.createdAt || '') >= lrd) : contracts, [contracts, lrd]);

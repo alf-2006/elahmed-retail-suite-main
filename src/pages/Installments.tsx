@@ -4,6 +4,7 @@ import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
+import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { generateInstallmentSchedule, getDefaultFirstInstallmentDate, getFinancedAmount, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -312,7 +313,7 @@ export default function Installments() {
         setShowForm(true);
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!form.customerName.trim()) {
             toast({ title: 'خطأ', description: 'اسم العميل مطلوب', variant: 'destructive' });
             return;
@@ -407,6 +408,20 @@ export default function Installments() {
             }]);
         }
 
+        if (!editingId && savedContract.downPayment > 0) {
+            try {
+                await recordDefaultWalletMovement(
+                    'deposit',
+                    savedContract.downPayment,
+                    `مقدم عقد ${savedContract.contractNumber} — ${savedContract.customerName}`,
+                    savedContract.id,
+                    'installment_down_payment',
+                );
+            } catch (err) {
+                console.error('Failed to post installment down payment to wallet', err);
+            }
+        }
+
         toast({
             title: editingId ? '✅ تم تحديث العقد' : `✅ تم إنشاء عقد ${TYPE_LABELS[form.contractType]} بالأجل`,
             description: savedContract.customerName,
@@ -427,7 +442,15 @@ export default function Installments() {
             return;
         }
 
-        addPaymentToContract(contractId, payment);
+        const updated = addPaymentToContract(contractId, payment);
+        const paymentId = updated?.payments?.[updated.payments.length - 1]?.id;
+        recordDefaultWalletMovement(
+            'deposit',
+            payment.amount,
+            `قسط عقد ${contract.contractNumber} — ${contract.customerName}`,
+            paymentId ? `${contractId}:${paymentId}` : contractId,
+            'installment_payment',
+        ).catch((err) => console.error('Failed to post installment payment to wallet', err));
         toast({ title: '✅ تم تسجيل الدفعة', description: `${payment.amount.toLocaleString()} ج.م` });
         setShowPayment(null);
         setPayment({ amount: 0, date: new Date().toISOString().slice(0, 10), note: '' });

@@ -12,6 +12,7 @@ import { getActiveSales, saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { recordSaleRefund } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { BatchSaleResult } from '@/domain/types';
 import { deleteInvoice } from '@/services/saleService';
@@ -109,7 +110,7 @@ export default function ReturnsPage() {
     setReturnItems(items => items.map((item, i) => i === idx ? { ...item, [key]: value } : item));
   };
 
-  const handleReturn = () => {
+  const handleReturn = async () => {
     const itemsToReturn = returnItems.filter(i => i.returnQty > 0);
     if (itemsToReturn.length === 0) {
       toast({ title: 'خطأ', description: 'حدد كمية مرتجعة لمنتج واحد على الأقل', variant: 'destructive' });
@@ -180,6 +181,13 @@ export default function ReturnsPage() {
       processedBy: user?.id || 'system',
     });
 
+
+    try {
+      await recordSaleRefund(foundSale, returnRecord.totalRefund);
+    } catch (err) {
+      console.error('Failed to post return refund to wallet', err);
+      toast({ title: 'ملاحظة', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة.' });
+    }
     toast({ title: '✅ تم تسجيل المرتجع', description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م` });
     setFoundSale(null);
     setReturnItems([]);
@@ -253,6 +261,13 @@ export default function ReturnsPage() {
         processedBy: user?.id || 'system',
       });
 
+
+    try {
+      await recordSaleRefund(foundSale, returnRecord.totalRefund);
+    } catch (err) {
+      console.error('Failed to post return refund to wallet', err);
+      toast({ title: 'ملاحظة', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة.' });
+    }
       toast({ title: '✅ تم الإرجاع بالكامل', description: 'تم إرجاع المخزون وحذف الفاتورة بنجاح.' });
       setFoundSale(null);
       setReturnItems([]);

@@ -60,17 +60,22 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setStorageItem(HELD_INVOICES_KEY, heldInvoices);
     }, [heldInvoices]);
 
+    // Never allow the cart to exceed the live stock quantity.
+    const availableQty = (product: Product) => Math.max(0, Number(product.quantity) || 0);
+
     const addToCart = useCallback((product: Product, qty: number = 1) => {
+        const available = availableQty(product);
+        if (available <= 0) return;
         setCart(prev => {
             const existing = prev.find(item => item.product.id === product.id);
             if (existing) {
                 return prev.map(item =>
                     item.product.id === product.id
-                        ? { ...item, qty: item.qty + qty }
+                        ? { ...item, qty: Math.min(available, item.qty + qty) }
                         : item
                 );
             }
-            return [...prev, { product, qty, lineDiscount: 0 }];
+            return [...prev, { product, qty: Math.min(available, qty), lineDiscount: 0 }];
         });
     }, []);
 
@@ -84,7 +89,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } else {
             setCart(prev =>
                 prev.map(item =>
-                    item.product.id === productId ? { ...item, qty } : item
+                    item.product.id === productId
+                        ? { ...item, qty: Math.min(qty, availableQty(item.product)) }
+                        : item
                 )
             );
         }

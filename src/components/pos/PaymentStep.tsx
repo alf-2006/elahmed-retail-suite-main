@@ -12,7 +12,7 @@ export type PaymentMethodChoice = 'cash' | 'card' | 'split';
 
 interface PaymentStepProps {
     grandTotal: number;
-    onConfirm: (method: PaymentMethodChoice, amountTendered: number) => void;
+    onConfirm: (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => void;
     onBack: () => void;
     isProcessing: boolean;
 }
@@ -26,7 +26,9 @@ const METHODS: { id: PaymentMethodChoice; label: string; icon: React.ElementType
 export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessing }: PaymentStepProps) {
     const [method, setMethod] = useState<PaymentMethodChoice>('cash');
     const [amountStr, setAmountStr] = useState<string>('');
+    const [splitCashStr, setSplitCashStr] = useState<string>('');
     const amountRef = useRef<HTMLInputElement>(null);
+    const splitRef = useRef<HTMLInputElement>(null);
 
     // Auto-focus amount input on mount
     useEffect(() => {
@@ -36,14 +38,27 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
 
     const amountTendered = parseFloat(amountStr) || 0;
     const change = amountTendered - grandTotal;
+
+    // Split payment: the cash part is entered by the user, the card part is the rest.
+    const splitCash = Math.min(Math.max(parseFloat(splitCashStr) || 0, 0), grandTotal);
+    const splitCard = Math.max(0, grandTotal - splitCash);
+    const splitValid = method !== 'split' || (splitCash > 0 && splitCard > 0) || grandTotal === 0;
+
     const hasEnoughTendered = method === 'card' || method === 'split' || amountTendered >= grandTotal;
-    const canConfirm = !isProcessing && (method === 'card' || method === 'split' || amountTendered > 0);
+    const canConfirm = !isProcessing && splitValid && (method === 'card' || method === 'split' || amountTendered > 0);
 
     const handleConfirm = useCallback(() => {
         if (!canConfirm || !hasEnoughTendered) return;
         const tendered = method === 'cash' ? amountTendered : grandTotal;
-        onConfirm(method, tendered);
-    }, [canConfirm, hasEnoughTendered, method, amountTendered, grandTotal, onConfirm]);
+        onConfirm(method, tendered, method === 'split' ? splitCash : undefined);
+    }, [canConfirm, hasEnoughTendered, method, amountTendered, grandTotal, onConfirm, splitCash]);
+
+    useEffect(() => {
+        if (method === 'split') {
+            const t = setTimeout(() => splitRef.current?.focus(), 80);
+            return () => clearTimeout(t);
+        }
+    }, [method]);
 
     // Keyboard: Enter = confirm, Escape = back (global within this component)
     useEffect(() => {
@@ -150,15 +165,52 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                     </div>
                 )}
 
-                {/* Card/split info */}
-                {method !== 'cash' && (
+                {/* Card info */}
+                {method === 'card' && (
                     <div className="rounded-xl border border-blue-200 dark:border-blue-800/40 bg-blue-50 dark:bg-blue-500/10 p-3 text-center">
                         <p className="text-sm font-bold text-blue-700 dark:text-blue-400">
-                            {method === 'card' ? '💳 سيتم تحصيل المبلغ بالبطاقة' : '🔀 سيتم تقسيم المدفوعات'}
+                            💳 سيتم تحصيل المبلغ بالبطاقة
                         </p>
                         <p className="text-xs text-blue-600 dark:text-blue-400/70 mt-0.5">
-                            {method === 'card' ? 'لا حاجة لإدخال مبلغ يدوي' : 'سيتم إتمام المعاملة بالمبلغ الكامل'}
+                            لا حاجة لإدخال مبلغ يدوي
                         </p>
+                    </div>
+                )}
+
+                {/* Split payment breakdown */}
+                {method === 'split' && (
+                    <div className="rounded-xl border border-violet-200 dark:border-violet-800/40 bg-violet-50 dark:bg-violet-500/10 p-3 space-y-2">
+                        <p className="text-sm font-bold text-violet-700 dark:text-violet-400 text-center">
+                            🔀 تقسيم الدفع: نقدي + بطاقة
+                        </p>
+                        <div>
+                            <p className="text-xs font-bold text-muted-foreground mb-1">الجزء النقدي</p>
+                            <div className="relative">
+                                <input
+                                    ref={splitRef}
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    max={grandTotal}
+                                    step={0.5}
+                                    value={splitCashStr}
+                                    onChange={e => setSplitCashStr(e.target.value)}
+                                    placeholder="0.00"
+                                    aria-label="الجزء النقدي من المبلغ"
+                                    className="w-full rounded-xl border-2 border-border bg-card px-4 py-2.5 text-lg font-black text-center tabular-nums focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 transition-all"
+                                />
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">ج.م</span>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-sm">
+                            <span className="font-bold text-muted-foreground">الجزء بالبطاقة</span>
+                            <span className="font-black tabular-nums text-violet-700 dark:text-violet-400">
+                                {splitCard.toLocaleString('ar-EG', { minimumFractionDigits: 2 })} ج.م
+                            </span>
+                        </div>
+                        {!splitValid && (
+                            <p className="text-xs font-bold text-red-600 text-center">أدخل مبلغًا نقديًا أقل من الإجمالي وأكبر من صفر</p>
+                        )}
                     </div>
                 )}
 

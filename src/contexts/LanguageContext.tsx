@@ -165,10 +165,8 @@ function getInitialLanguage(): Language {
     // Ignore storage access issues and fall back to browser preference.
   }
 
-  if (typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('en')) {
-    return 'en';
-  }
-
+  // The store is Arabic-first: always default to Arabic unless the user
+  // explicitly chose another language before.
   return 'ar';
 }
 

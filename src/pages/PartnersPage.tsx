@@ -130,7 +130,7 @@ export default function PartnersPage() {
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-card rounded-2xl border border-dashed border-border">
           <Users className="w-16 h-16 text-muted-foreground/20 mb-4" />
-          <p className="text-muted-foreground font-medium">لا يوجد شريك يطابق البحث</p>
+          <p className="text-muted-foreground font-medium">{partners.length === 0 ? 'لا يوجد شركاء مضافون بعد' : 'لا يوجد شريك يطابق البحث'}</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -150,7 +150,7 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   const today = new Date().toISOString().slice(0, 10);
   const lastClose = getLastShiftClosing();
   const lastClosedAt = lastClose?.closedAt ?? new Date(`${today}T00:00:00`).toISOString();
-  const currentSales = getAllSales().filter((sale) => !sale.voidedAt && sale.date >= lastClosedAt);
+  const currentSales = getAllSales().filter((sale) => !sale.voidedAt && sale.status !== 'deleted' && sale.date >= lastClosedAt);
 
   let salesCash = 0;
   let salesCard = 0;
@@ -159,7 +159,13 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   currentSales.forEach((sale) => {
     if (sale.paymentMethod === 'cash') salesCash += sale.total;
     else if (sale.paymentMethod === 'card') salesCard += sale.total;
-    else salesTransfer += sale.total;
+    else if (sale.paymentMethod === 'split') {
+      // Split payments store their cash/card breakdown on the sale.
+      const cash = sale.cashAmount ?? 0;
+      const card = sale.cardAmount ?? Math.max(0, sale.total - cash);
+      salesCash += cash;
+      salesCard += card;
+    } else salesTransfer += sale.total;
   });
 
   const salesTotal = salesCash + salesCard + salesTransfer;

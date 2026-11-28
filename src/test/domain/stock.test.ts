@@ -101,7 +101,7 @@ describe('calculateNewQuantity', () => {
             calculateNewQuantity(3, -10);
             expect.fail('should have thrown');
         } catch (e: unknown) {
-            expect((e as Error).message).toContain('negative');
+            expect((e as Error).message).toContain('سالب');
         }
     });
 

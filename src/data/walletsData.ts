@@ -369,6 +369,49 @@ export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber'
   });
 }
 
+/**
+ * Refunds part (or all) of a sale from the default wallet without touching the
+ * original sale ledger entry. Used by the returns page (partial and full).
+ */
+export async function recordSaleRefund(
+  sale: Pick<Sale, 'id' | 'invoiceNumber'>,
+  amount: number,
+): Promise<void> {
+  await recordDefaultWalletMovement(
+    'withdrawal',
+    amount,
+    `مرتجع فاتورة ${sale.invoiceNumber}`,
+    sale.id,
+    'sale_refund',
+  );
+}
+
+/**
+ * Posts a movement on the default wallet. Silently ignores non-positive amounts
+ * or a missing wallet so it never blocks the primary business action.
+ */
+export async function recordDefaultWalletMovement(
+  type: 'deposit' | 'withdrawal',
+  amount: number,
+  reason: string,
+  reference?: string,
+  subType?: string,
+): Promise<void> {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  const wallet = await getDefaultWallet();
+  if (!wallet) return;
+
+  await addTransaction({
+    walletId: wallet.id,
+    type,
+    subType: subType ?? type,
+    amount,
+    reason,
+    reference,
+  });
+}
+
 export async function deposit(
   walletId: string,
   amount: number,

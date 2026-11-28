@@ -15,11 +15,11 @@ export class StockError extends Error {
 /** Validate stock availability before any deduction */
 export function validateStock(product: Product, requestedQty: number): void {
   if (requestedQty <= 0) {
-    throw new StockError(`Invalid quantity: ${requestedQty}`);
+    throw new StockError(`الكمية غير صحيحة: ${requestedQty}`);
   }
   if (product.quantity < requestedQty) {
     throw new StockError(
-      `Insufficient stock for "${product.name}". Available: ${product.quantity}, Requested: ${requestedQty}`
+      `الكمية غير متوفرة من "${product.name}". المتاح: ${product.quantity}، المطلوب: ${requestedQty}`
     );
   }
 }
@@ -32,7 +32,7 @@ export function calculateNewQuantity(
   const result = currentQty + change;
   if (result < 0) {
     throw new StockError(
-      `Stock cannot go negative. Current: ${currentQty}, Change: ${change}`
+      `لا يمكن أن يصبح المخزون سالبًا. الحالي: ${currentQty}، التغيير: ${change}`
     );
   }
   return result;
