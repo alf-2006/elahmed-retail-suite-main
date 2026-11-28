@@ -7,19 +7,18 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '@/hooks/use-toast';
 import {
-  Sun, Moon, Globe, Plus, X, Printer, Save, Upload, Image as ImageIcon,
+  Sun, Moon, Globe, Printer, Save, Upload, Image as ImageIcon,
   Settings, Building2, Bell, Database, Shield, Type,
   Minus as MinusIcon, Plus as PlusIcon,
-  Wallet, Receipt, Hash, AlertTriangle, Info,
-  Phone, Clock, ExternalLink, MessageCircle, RotateCcw
+  Wallet, Receipt, AlertTriangle, Info,
+  Phone, Clock, ExternalLink, MessageCircle
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { getLegacyCategories, saveLegacyCategories } from '@/data/categoriesData';
 import { STORAGE_KEYS } from '@/config';
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
-import { getMonthlyResetSettings, saveMonthlyResetSettings } from '@/data/monthlyResetData';
+import { getMonthlyResetSettings } from '@/data/monthlyResetData';
 
 // ─ Tab sub-components ─
 import BackupTab from '@/components/settings/tabs/BackupTab';
@@ -46,7 +45,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; color?: string }[
 // ─────────────────────────────────────────────────────────────
 
 const SettingsPage = () => {
-  const { t, language, setLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const { settings, updateSettings } = useSettings();
   const { toast } = useToast();
@@ -68,24 +67,6 @@ const SettingsPage = () => {
   const handleSave = () => {
     updateSettings(formData);
     toast({ title: '✅ تم الحفظ', description: 'تم تطبيق إعدادات المحل.' });
-  };
-
-  // ─ Categories ─
-  const [cats, setCats] = useState<string[]>(() => getLegacyCategories());
-  const [newCat, setNewCat] = useState('');
-
-  const addCategory = () => {
-    const trimmed = newCat.trim();
-    if (!trimmed) return;
-    if (cats.includes(trimmed)) { toast({ title: 'خطأ', description: 'الفئة موجودة بالفعل', variant: 'destructive' }); return; }
-    const updated = [...cats, trimmed];
-    setCats(updated); saveLegacyCategories(updated); setNewCat('');
-    toast({ title: 'تم إضافة الفئة', description: trimmed });
-  };
-  const removeCategory = (cat: string) => {
-    const updated = cats.filter(c => c !== cat);
-    setCats(updated); saveLegacyCategories(updated);
-    toast({ title: 'تم حذف الفئة', description: cat });
   };
 
   // ─ Logo Upload ─

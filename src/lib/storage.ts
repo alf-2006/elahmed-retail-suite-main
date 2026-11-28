@@ -4,7 +4,6 @@
 // Handles: quota exhaustion, JSON parse errors, tampering detection
 // ============================================================
 
-import { STORAGE_KEYS } from '@/config';
 
 // ─── Types ────────────────────────────────────────────────────────────
 

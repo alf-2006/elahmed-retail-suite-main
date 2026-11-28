@@ -4,7 +4,7 @@
 
 import { Router, Request, Response } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
-import { requireRole, requirePermission, SystemPermissions } from '../middleware/rbac.js';
+import { requirePermission, SystemPermissions } from '../middleware/rbac.js';
 import prisma from '../lib/prisma.js';
 import logger from '../lib/logger.js';
 

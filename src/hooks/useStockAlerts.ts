@@ -2,7 +2,7 @@
 // Stock Alerts Hook — تنبيهات المخزون
 // ============================================================
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 export interface StockAlert {
   id: string;
@@ -70,7 +70,7 @@ function generateAlerts(products: ProductForAlert[], categoryLabel: string): Sto
  * @param allProducts - All inventory products across different types
  * @param refreshIntervalMs - How often to recheck (default: 5 minutes)
  */
-export function useStockAlerts(allProducts: ProductForAlert[], refreshIntervalMs = 5 * 60 * 1000) {
+export function useStockAlerts(allProducts: ProductForAlert[], _refreshIntervalMs = 5 * 60 * 1000) {
   const [readIds, setReadIds] = useState<Set<string>>(() => {
     try {
       const stored = localStorage.getItem('__stock_alerts_read');

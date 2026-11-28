@@ -151,7 +151,7 @@ export default function BarcodePrintPage() {
         ), [allItems, search, sourceFilter]
     );
 
-    const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+    const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); if (n.has(id)) { n.delete(id); } else { n.add(id); } return n; });
     const selectAll = () => setSelected(new Set(filtered.map(p => p.id)));
     const clearAll = () => setSelected(new Set());
     const getCopies = (id: string) => copies[id] ?? 1;

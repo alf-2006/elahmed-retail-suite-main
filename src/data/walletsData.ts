@@ -128,12 +128,24 @@ function saveLocalTransactions(transactions: WalletTransaction[]): void {
   setStorageItem(TRANSACTIONS_KEY, transactions);
 }
 
-async function readElectronWalletRows(): Promise<WalletRow[]> {
-  const rows = await window.electron.ipcRenderer.invoke('db:wallets:get');
+type ElectronBridge = NonNullable<typeof window.electron>;
+
+/**
+ * Narrowed accessor for the Electron preload bridge: returns it only when IPC is
+ * actually available, so callers never touch `window.electron` when it is undefined
+ * (browser/localStorage fallback path).
+ */
+function getElectronWalletBridge(): ElectronBridge | null {
+  if (!hasElectronIpc()) return null;
+  return window.electron ?? null;
+}
+
+async function readElectronWalletRows(electron: ElectronBridge): Promise<WalletRow[]> {
+  const rows = await electron.ipcRenderer.invoke('db:wallets:get');
   const list = Array.isArray(rows) ? (rows as WalletRow[]) : [];
   if (list.length > 0) return list;
 
-  await window.electron.ipcRenderer.invoke('db:wallets:add', {
+  await electron.ipcRenderer.invoke('db:wallets:add', {
     id: DEFAULT_WALLETS[0].id,
     name: DEFAULT_WALLETS[0].name,
     type: 'cash',
@@ -144,13 +156,14 @@ async function readElectronWalletRows(): Promise<WalletRow[]> {
     createdAt: DEFAULT_WALLETS[0].createdAt,
   });
 
-  const nextRows = await window.electron.ipcRenderer.invoke('db:wallets:get');
+  const nextRows = await electron.ipcRenderer.invoke('db:wallets:get');
   return Array.isArray(nextRows) ? (nextRows as WalletRow[]) : [];
 }
 
 async function getWalletMetadata(): Promise<Wallet[]> {
-  if (hasElectronIpc()) {
-    return (await readElectronWalletRows()).map(normalizeWallet);
+  const electron = getElectronWalletBridge();
+  if (electron) {
+    return (await readElectronWalletRows(electron)).map(normalizeWallet);
   }
 
   return loadLocalWallets();
@@ -188,8 +201,9 @@ export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise
 
   let wallet = walletSeed;
 
-  if (hasElectronIpc()) {
-    const saved = await window.electron.ipcRenderer.invoke('db:wallets:add', {
+  const electron = getElectronWalletBridge();
+  if (electron) {
+    const saved = await electron.ipcRenderer.invoke('db:wallets:add', {
       id: walletSeed.id,
       name: walletSeed.name,
       type: 'cash',
@@ -212,8 +226,9 @@ export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise
 }
 
 export async function updateWallet(id: string, data: Partial<Wallet>): Promise<void> {
-  if (hasElectronIpc()) {
-    await window.electron.ipcRenderer.invoke('db:wallets:update', id, {
+  const electron = getElectronWalletBridge();
+  if (electron) {
+    await electron.ipcRenderer.invoke('db:wallets:update', id, {
       name: data.name,
       isDefault: data.isDefault,
       icon: data.icon,
@@ -229,8 +244,9 @@ export async function updateWallet(id: string, data: Partial<Wallet>): Promise<v
 }
 
 export async function deleteWallet(id: string): Promise<void> {
-  if (hasElectronIpc()) {
-    const deleted = await window.electron.ipcRenderer.invoke('db:wallets:delete', id);
+  const electron = getElectronWalletBridge();
+  if (electron) {
+    const deleted = await electron.ipcRenderer.invoke('db:wallets:delete', id);
     if (!deleted) {
       throw new Error('تعذر حذف المحفظة');
     }
@@ -247,9 +263,10 @@ export async function getTotalBalance(): Promise<number> {
 }
 
 export async function getTransactions(walletId?: string): Promise<WalletTransaction[]> {
-  if (hasElectronIpc()) {
+  const electron = getElectronWalletBridge();
+  if (electron) {
     try {
-      const rows = await window.electron.ipcRenderer.invoke('db:safe_transactions:get', walletId);
+      const rows = await electron.ipcRenderer.invoke('db:safe_transactions:get', walletId);
       const transactions = Array.isArray(rows) ? (rows as SafeTransactionRow[]).map(normalizeTransaction) : [];
       return walletId ? transactions.filter((transaction) => transaction.walletId === walletId) : transactions;
     } catch (error) {
@@ -263,8 +280,9 @@ export async function getTransactions(walletId?: string): Promise<WalletTransact
 }
 
 async function addTransaction(transaction: Omit<WalletTransaction, 'id' | 'date'>): Promise<WalletTransaction> {
-  if (hasElectronIpc()) {
-    const saved = await window.electron.ipcRenderer.invoke('db:safe_transactions:add', {
+  const electron = getElectronWalletBridge();
+  if (electron) {
+    const saved = await electron.ipcRenderer.invoke('db:safe_transactions:add', {
       walletId: transaction.walletId,
       type: transaction.type,
       subType: transaction.subType ?? null,

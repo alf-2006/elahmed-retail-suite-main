@@ -4,11 +4,11 @@
 
 import { useState, useMemo, useCallback, memo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
     Tv, Plus, Trash2, Pencil, X, Check, LayoutGrid, List, Tag,
-    FileSpreadsheet, Download, Upload, ShoppingCart, RefreshCw, Filter,
-    CheckCircle, Package, AlertCircle, MoreHorizontal, Headphones, Wrench
+    FileSpreadsheet, Download, ShoppingCart, RefreshCw, Filter,
+    CheckCircle, AlertCircle, Headphones, Wrench
 } from 'lucide-react';
 import { exportToExcel, DEVICE_COLUMNS, prepareConditionForExport } from '@/services/excelService';
 import { Button } from '@/components/ui/button';
@@ -23,9 +23,6 @@ import {
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -93,7 +90,7 @@ const DeviceCard = memo(function DeviceCard({
     onEdit,
     onDelete,
     onAddToCart,
-    onShowBatches
+    onShowBatches: _onShowBatches
 }: {
     item: DeviceItem;
     onDetails: () => void;
@@ -291,7 +288,6 @@ function DeviceCategoriesManager({
 export default function DevicesInventory() {
     const { toast } = useToast();
     const { confirm } = useConfirm();
-    const location = useLocation();
     const navigate = useNavigate();
 
     // Data
@@ -493,51 +489,6 @@ export default function DevicesInventory() {
         }
         setIsFormOpen(true);
     }, []);
-
-    const handleSave = useCallback(() => {
-        if (!form.name || !form.category) {
-            toast({ title: 'خطأ', description: 'الاسم والفئة مطلوبة', variant: 'destructive' });
-            return;
-        }
-
-        if (isBarcodeDuplicate(form.barcode, editingId || '')) {
-            toast({ title: 'خطأ', description: 'الباركود مستخدم من قبل', variant: 'destructive' });
-            return;
-        }
-
-        const purchaseCost = normalizeCostPrice(form.newCostPrice, form.oldCostPrice);
-
-        const payload = {
-            name: form.name,
-            model: form.model,
-            barcode: form.barcode,
-            category: form.category,
-            condition: form.condition,
-            color: form.color,
-            brand: form.brand.trim(),
-            supplier: form.supplier.trim(),
-            source: form.source.trim(),
-            quantity: form.quantity,
-            oldCostPrice: purchaseCost,
-            newCostPrice: purchaseCost,
-            salePrice: form.salePrice,
-            profitMargin: calculateProfitAmount(purchaseCost, form.salePrice),
-            notes: form.notes,
-            description: form.description,
-            image: form.image,
-            warehouseId: form.warehouseId || warehouses.find(w => w.isDefault)?.id || '',
-        };
-
-        if (editingId) {
-            updateDevice(editingId, payload);
-            toast({ title: '✅ تم التحديث', description: 'تم تعديل الجهاز بنجاح' });
-        } else {
-            addDevice(payload);
-            toast({ title: '✅ تم الإضافة', description: 'تم إضافة الجهاز بنجاح' });
-        }
-
-        setIsFormOpen(false);
-    }, [form, editingId, toast, warehouses]);
 
     const handleValidatedSave = useCallback(() => {
         const normalizedName = form.name.trim();

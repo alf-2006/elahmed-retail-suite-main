@@ -16,10 +16,6 @@ interface MonthData {
     count: number;
 }
 
-interface SalesChartsProps {
-    weeklyData: DayData[];
-    monthlyTrend: MonthData[];
-}
 
 const fmt = (n: number) =>
     n >= 1_000_000

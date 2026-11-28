@@ -3,7 +3,7 @@
 // ============================================================
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { CartItem, Product, PaymentMethod } from '@/domain/types';
+import { CartItem, Product } from '@/domain/types';
 import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';

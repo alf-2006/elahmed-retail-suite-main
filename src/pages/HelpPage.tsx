@@ -5,8 +5,7 @@
 import { useState } from 'react';
 import {
     BookOpen, ShoppingCart, Package, Wrench, Wallet,
-    Keyboard, HelpCircle, Zap, ChevronDown, ChevronUp,
-    CheckCircle, AlertTriangle, Lightbulb,
+    Keyboard, HelpCircle, Zap, ChevronDown, ChevronUp, AlertTriangle, Lightbulb,
 } from 'lucide-react';
 
 // ─── Types ──────────────────────────────────────────────────

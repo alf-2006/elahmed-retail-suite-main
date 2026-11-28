@@ -5,7 +5,7 @@
 import { Router, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import prisma from '../lib/prisma.js';
-import { AuthRequest, requireRole } from '../middleware/auth.js';
+import { AuthRequest } from '../middleware/auth.js';
 
 const router = Router();
 

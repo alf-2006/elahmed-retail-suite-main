@@ -136,7 +136,7 @@ export default function Installments() {
     );
     const isInventoryLinkLocked = form.contractType === 'product' && Boolean(editingContract?.productId);
 
-    const productCategories = [
+    const productCategories: { id: InventoryFilter; label: string; icon: typeof Layers }[] = [
         { id: 'all', label: 'الكل', icon: Layers },
         { id: 'mobiles', label: 'موبيلات', icon: Smartphone },
         { id: 'computers', label: 'كمبيوترات', icon: Monitor },

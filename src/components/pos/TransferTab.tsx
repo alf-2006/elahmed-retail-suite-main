@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CreditCard, CheckCircle, Wallet, ChevronRight, Send, X } from 'lucide-react';
+import { CreditCard, CheckCircle, Wallet, ChevronRight, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { getWallets, deposit, type Wallet as WalletType } from '@/data/walletsData';

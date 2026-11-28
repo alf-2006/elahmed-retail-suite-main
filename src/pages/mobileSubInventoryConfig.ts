@@ -48,5 +48,7 @@ export function buildMobileSubInventoryItem<T extends MobileSubInventoryItem>(
         notes: toText(row.notes),
         description: toText(row.description),
         image: toOptionalText(row.image),
-    } as MobileSubInventoryDraft<T>;
+        // The row is normalised into the shared MobileAccessory/MobileSparePart shape;
+        // T only selects which sub-inventory concrete type the caller wants back.
+    } as unknown as MobileSubInventoryDraft<T>;
 }

@@ -10,13 +10,13 @@ import {
 import {
     BarChart3, TrendingUp, TrendingDown, ShoppingCart, Wrench, CreditCard,
     Package, Car, Smartphone, Monitor, Tv, DollarSign, AlertTriangle,
-    FileText, Download, Calendar, Users, Receipt, Percent,
+    FileText, Calendar, Users, Receipt, Percent,
 } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
-import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
+import { getMobiles } from '@/data/mobilesData';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
-import { getDevices, getDeviceAccessories } from '@/data/devicesData';
-import { getComputers, getComputerAccessories } from '@/data/computersData';
+import { getDevices } from '@/data/devicesData';
+import { getComputers } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
 import { getContracts } from '@/data/installmentsData';
 import { getExpenses } from '@/data/expensesData';
@@ -40,7 +40,6 @@ import { cn } from '@/lib/utils';
 const fmt = (n: number) => n.toLocaleString('ar-EG', { maximumFractionDigits: 0 });
 const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}ك` : fmt(n);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-const DAYS_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
 const CHART_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
 
@@ -159,11 +158,8 @@ export default function ReportsPage() {
     // ── Raw Data ───────────────────────────────────────────────
     const allSales = useMemo(() => getAllSales(), [refreshKey]);
     const mobiles = useMemo(() => getMobiles(), [refreshKey]);
-    const mobileAcc = useMemo(() => getMobileAccessories(), [refreshKey]);
     const computers = useMemo(() => getComputers(), [refreshKey]);
-    const computerAcc = useMemo(() => getComputerAccessories(), [refreshKey]);
     const devices = useMemo(() => getDevices(), [refreshKey]);
-    const deviceAcc = useMemo(() => getDeviceAccessories(), [refreshKey]);
     const cars = useMemo(() => getCars(), [refreshKey]);
     const maintenance = useMemo(() => getMaintenanceOrders(), [refreshKey]);
     const contracts = useMemo(() => getContracts(), [refreshKey]);
@@ -866,9 +862,8 @@ export default function ReportsPage() {
                             <div className="space-y-3 mt-2">
                                 {[
                                     { label: 'نشط', count: filteredContracts.filter(c => c.status === 'active').length, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-                                    { label: 'مكتمل', count: filteredContracts.filter(c => c.status === 'paid').length, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+                                    { label: 'مكتمل', count: filteredContracts.filter(c => c.status === 'completed').length, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
                                     { label: 'متأخر', count: overdueCount, color: 'text-red-500', bg: 'bg-red-500/10' },
-                                    { label: 'ملغي', count: filteredContracts.filter(c => c.status === 'cancelled').length, color: 'text-muted-foreground', bg: 'bg-muted/30' },
                                 ].map(s => (
                                     <div key={s.label} className={`flex items-center justify-between p-3 rounded-xl ${s.bg}`}>
                                         <span className="font-medium text-sm">{s.label}</span>
@@ -1000,11 +995,11 @@ export default function ReportsPage() {
                                 <p className="text-sm text-muted-foreground text-center py-8">لا توجد معاملات</p>
                             ) : (
                                 <div className="space-y-2">
-                                    {[...supplierTxns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map((t) => (
+                                    {[...supplierTxns].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8).map((t) => (
                                         <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border/30">
                                             <div>
                                                 <p className="text-xs font-semibold text-foreground">{t.type === 'purchase' ? '🛒 شراء' : t.type === 'payment' ? '💸 سداد' : '↩ مرتجع'}</p>
-                                                <p className="text-[10px] text-muted-foreground">{(t as any).date?.slice(0, 10)}</p>
+                                                <p className="text-[10px] text-muted-foreground">{t.createdAt?.slice(0, 10)}</p>
                                             </div>
                                             <span className={`text-sm font-black tabular-nums ${t.type === 'purchase' ? 'text-red-500' : 'text-emerald-500'}`}>
                                                 {t.type === 'purchase' ? '+' : '-'}{fmt(t.amount)} ج.م

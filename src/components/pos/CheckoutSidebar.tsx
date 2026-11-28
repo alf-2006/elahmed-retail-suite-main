@@ -12,7 +12,7 @@ import { processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
-import { getAllInventoryProducts, updateProductQuantity, incrementProductQuantity } from '@/repositories/productRepository';
+import { getAllInventoryProducts, incrementProductQuantity } from '@/repositories/productRepository';
 import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { useAuth } from '@/contexts/AuthContext';
@@ -126,7 +126,7 @@ export default function CheckoutSidebar({
             saveAuditEntries(result.auditEntries);
             
             // FIX: Atomic inventory updates prevent data races
-            result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantity));
+            result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange));
 
             let postSaleWarning: string | null = null;
 

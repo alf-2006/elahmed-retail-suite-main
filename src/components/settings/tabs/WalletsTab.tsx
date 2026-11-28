@@ -1,7 +1,7 @@
 // ── Wallets Tab ── (rewired to use walletsData.ts — same data as WalletsPage)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
-import { Wallet, CreditCard, Plus, Banknote, Save, Trash2, Settings, ExternalLink } from 'lucide-react';
+import { Wallet, Plus, Banknote, Save, Trash2, Settings, ExternalLink } from 'lucide-react';
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';

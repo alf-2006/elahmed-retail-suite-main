@@ -2,10 +2,10 @@ import { useState, useEffect, useMemo, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
-import { usePagination, PaginationBar } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
 import {
     Plus, Trash2, Pencil, X, Check, Headphones, Search,
-    AlignLeft, LayoutGrid, List, Tag, FileSpreadsheet, ImageOff, Wrench, Monitor, Tv, Laptop, Download
+    AlignLeft, LayoutGrid, List, Tag, FileSpreadsheet, ImageOff, Wrench, Laptop, Download
 } from 'lucide-react';
 import { exportToExcel, ExcelColumn } from '@/services/excelService';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -349,7 +349,7 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
     }, [unifiedProducts, debouncedSearch, activeFilter, config.extraDeviceField]);
 
     // ── Pagination ──
-    const { paginatedItems, page, totalPages, totalItems, pageSize, nextPage, prevPage, setPage, reset: resetPagination } = usePagination(filteredList, 30);
+    usePagination(filteredList, 30);
 
     const refreshData = () => setCategories(loadCats(config.categoryStorageKey, []));
 

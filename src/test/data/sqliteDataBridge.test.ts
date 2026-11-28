@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addToBlacklist, getBlacklist } from '@/data/blacklistData';
+import { addToBlacklist } from '@/data/blacklistData';
 import { getCustomers } from '@/data/customersData';
 import { getOtherRevenues } from '@/data/otherRevenueData';
 import { addReminder, markReminderDone } from '@/data/remindersData';
@@ -177,7 +177,8 @@ describe('sqlite-backed data modules', () => {
     const updateCall = sendSync.mock.calls[2];
     expect(updateCall[0]).toBe('db-sync:reminders:update');
     expect(updateCall[1]).toBe('rem-1');
-    expect(updateCall[2].status).toBe('done');
-    expect(updateCall[2].completed).toBe(true);
+    const updatePayload = updateCall[2] as { status?: string; completed?: boolean };
+    expect(updatePayload.status).toBe('done');
+    expect(updatePayload.completed).toBe(true);
   });
 });

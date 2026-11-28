@@ -84,7 +84,7 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
     }, []);
 
     // Keyboard navigation handler
-    const handleKeyDown = useCallback((e: React.KeyboardEvent, product: Product, index: number) => {
+    const handleKeyDown = useCallback((e: React.KeyboardEvent, product: Product, _index: number) => {
         const cols = getColCount();
 
         switch (e.key) {
