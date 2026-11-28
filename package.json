@@ -10,7 +10,7 @@
     "build": "npm run build:electron",
     "build:electron": "vite build --mode electron",
     "build:e2e": "vite build --mode e2e",
-    "build:web": "vite build --mode web",
+    "build:web": "vite build --mode web && node scripts/generate-sw-precache.mjs",
     "build:dev": "vite build --mode development",
     "e2e:serve": "npm run build:e2e && npm run preview:e2e",
     "lint": "eslint .",

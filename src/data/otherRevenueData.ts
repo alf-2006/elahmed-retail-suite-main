@@ -168,6 +168,15 @@ export function getOtherRevenueCategories(): string[] {
   return Array.from(categories);
 }
 
+/**
+ * إيرادات الصيانة المُرحّلة تلقائيًا من صفحة الصيانة (id يبدأ بـ repair-revenue-).
+ * تُحتسب في بطاقة "أرباح الصيانة" من التذاكر نفسها، ولذلك تُستبعد من مجموع
+ * "إيرادات أخرى" حتى لا يتضاعف الربح في لوحة التحكم والتقارير.
+ */
+export function isRepairRevenueEntry(item: Pick<OtherRevenue, 'id' | 'category'>): boolean {
+  return item.id.startsWith('repair-revenue-') || item.category === 'إيراد صيانة';
+}
+
 export function getTotalOtherRevenueThisMonth(): number {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

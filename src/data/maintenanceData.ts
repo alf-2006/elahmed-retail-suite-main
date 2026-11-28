@@ -8,8 +8,50 @@ import { STORAGE_KEYS } from '@/config';
 
 const KEY = STORAGE_KEYS.MAINTENANCE;
 
+/** يحوّل تذكرة صيانة (من صفحة الصيانة) إلى صيغة أمر صيانة للإحصاءات. */
+export function repairTicketToOrder(ticket: RepairTicket): MaintenanceOrder {
+    const bucket = getRepairStatusBucket(ticket.status);
+    // الإيراد يُحتسب فقط بعد اكتمال الإصلاح أو التسليم، حتى لا يتضخم الربح بتذاكر ما زالت مفتوحة.
+    const finished = bucket === 'done' || bucket === 'delivered';
+    const agreedPrice = Number(ticket.final_cost ?? 0) > 0
+        ? Number(ticket.final_cost)
+        : Number(ticket.package_price ?? ticket.expected_cost ?? 0);
+    const sale = finished ? agreedPrice : 0;
+    const cost = Number(ticket.partsCost ?? 0);
+    const deviceCategory = ['mobile', 'tablet', 'computer', 'laptop', 'device', 'other'].includes(ticket.device_category ?? '')
+        ? (ticket.device_category as MaintenanceOrder['deviceCategory'])
+        : 'other';
+    return {
+        id: ticket.id,
+        orderNumber: ticket.ticket_no,
+        customerName: ticket.customer_name,
+        customerPhone: ticket.customer_phone,
+        date: ticket.createdAt,
+        deviceName: ticket.device_model || ticket.device_type || '',
+        deviceCategory,
+        issueDescription: ticket.issue_description,
+        spareParts: [],
+        totalCost: cost,
+        totalSale: sale,
+        netProfit: finished ? sale - cost : 0,
+        status: bucket === 'delivered' ? 'delivered' : bucket === 'done' ? 'done' : bucket === 'in_progress' ? 'in_progress' : 'pending',
+        description: ticket.internal_notes ?? '',
+        createdAt: ticket.createdAt,
+        updatedAt: ticket.updatedAt || ticket.createdAt,
+    };
+}
+
+/**
+ * أوامر الصيانة للإحصاءات: تذاكر صفحة الصيانة (gx_repairs) هي المصدر الأساسي،
+ * مع دمج أي أوامر قديمة من المتجر القديم بدون تكرار. التذاكر الملغاة مستبعدة.
+ */
 export function getMaintenanceOrders(): MaintenanceOrder[] {
-    return getStorageItem<MaintenanceOrder[]>(KEY, []);
+    const legacy = getStorageItem<MaintenanceOrder[]>(KEY, []);
+    const tickets = getStorageItem<RepairTicket[]>(STORAGE_KEYS.REPAIRS, [])
+        .filter(t => t.status !== 'cancelled')
+        .map(repairTicketToOrder);
+    const seen = new Set(tickets.map(o => o.id));
+    return [...tickets, ...legacy.filter(o => !seen.has(o.id))];
 }
 
 export function saveMaintenanceOrders(orders: MaintenanceOrder[]): void {
@@ -59,14 +101,14 @@ export function deleteMaintenanceOrder(id: string): void {
 // Profit & Parts Cost Tracking (Uses repairsData SQLite)
 // ============================================================
 
-import { RepairTicket } from './repairsData';
+import { RepairTicket, getRepairStatusBucket } from './repairsData';
 
 export function getTodayPartsCost(): number {
     const tickets = getStorageItem<RepairTicket[]>(STORAGE_KEYS.REPAIRS, []);
     const today = new Date().toISOString().split('T')[0];
     
     return tickets
-        .filter(t => t.status === 'completed' || t.status === 'delivered')
+        .filter(t => ['done', 'delivered'].includes(getRepairStatusBucket(t.status)))
         .filter(t => t.createdAt?.startsWith(today) || t.updatedAt?.startsWith(today) || t.completedAt?.startsWith(today))
         .reduce((sum, t) => sum + (Number(t.partsCost) || 0), 0);
 }
@@ -76,7 +118,7 @@ export function getTodayMaintenanceNetProfit(): number {
     const today = new Date().toISOString().split('T')[0];
     
     const todayRevenue = tickets
-        .filter(t => t.status === 'completed' || t.status === 'delivered')
+        .filter(t => ['done', 'delivered'].includes(getRepairStatusBucket(t.status)))
         .filter(t => t.createdAt?.startsWith(today) || t.updatedAt?.startsWith(today) || t.completedAt?.startsWith(today))
         .reduce((sum, t) => sum + (Number(t.final_cost || t.package_price) || 0), 0);
         

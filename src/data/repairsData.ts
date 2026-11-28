@@ -2,6 +2,40 @@
 // Repairs & Maintenance — Data Layer (SQLite via IPC)
 // ============================================================
 
+/** المجالات الموحدة لحالة تذكرة الصيانة (تُستخدم في لوحة التحكم والتقارير). */
+export type RepairStatusBucket = 'pending' | 'in_progress' | 'done' | 'delivered' | 'cancelled';
+
+const REPAIR_STATUS_BUCKETS: Record<string, RepairStatusBucket> = {
+    pending: 'pending',
+    received: 'pending',
+    diagnosing: 'pending',
+    in_progress: 'in_progress',
+    repairing: 'in_progress',
+    waiting_parts: 'in_progress',
+    waiting_for_parts: 'in_progress',
+    testing: 'in_progress',
+    done: 'done',
+    ready: 'done',
+    completed: 'done',
+    delivered: 'delivered',
+    cancelled: 'cancelled',
+};
+
+/**
+ * يحوّل أي حالة من حالات التذكرة (القديمة أو الجديدة) إلى مجال موحد،
+ * حتى لا تختفي التذاكر الجديدة (status = received) من عدادات لوحة التحكم.
+ */
+export function getRepairStatusBucket(status?: string | null): RepairStatusBucket {
+    if (!status) return 'pending';
+    return REPAIR_STATUS_BUCKETS[status] ?? 'pending';
+}
+
+/** هل التذكرة ما زالت مفتوحة (لم تُسلَّم ولم تُلغَ)؟ */
+export function isRepairOpen(status?: string | null): boolean {
+    const bucket = getRepairStatusBucket(status);
+    return bucket === 'pending' || bucket === 'in_progress';
+}
+
 export interface RepairTicket {
     id: string;
     ticket_no: string;
@@ -189,8 +223,12 @@ function syncRepairRevenue(ticket: RepairTicket | null): void {
 
     const amount = getRepairRevenueAmount(ticket);
     const revenueId = getRepairRevenueId(ticket.id);
+    const bucket = getRepairStatusBucket(ticket.status);
+    const finished = bucket === 'done' || bucket === 'delivered';
 
-    if (amount <= 0) {
+    // الإيراد يُرحّل لصفحة "أرباح أخرى" بعد اكتمال الإصلاح/التسليم فقط،
+    // حتى لا تُحتسب تذكرة مفتوحة كربح قبل تنفيذها.
+    if (amount <= 0 || !finished) {
         deleteOtherRevenue(revenueId);
         return;
     }

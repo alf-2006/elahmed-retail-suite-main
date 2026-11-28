@@ -2,10 +2,15 @@
 // ElAhmed Retail Suite - Service Worker
 // For offline support and caching
 // ============================================================
+const CACHE_VERSION = 'v3';
+const STATIC_CACHE = `elahmed-static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `elahmed-dynamic-${CACHE_VERSION}`;
+const KNOWN_CACHES = [STATIC_CACHE, DYNAMIC_CACHE];
 
-const CACHE_NAME = 'elahmed-retail-v1';
-const STATIC_CACHE = 'elahmed-static-v1';
-const DYNAMIC_CACHE = 'elahmed-dynamic-v1';
+// تُستبدَل هذه القائمة عند البناء (scripts/generate-sw-precache.mjs) بكل ملفات dist/assets،
+// حتى تعمل كل صفحات التطبيق أوفلاين من أول زيارة.
+// __PRECACHE_MANIFEST__
+const PRECACHE_MANIFEST = [];
 
 // Static assets to cache immediately
 const STATIC_ASSETS = [
@@ -15,47 +20,111 @@ const STATIC_ASSETS = [
     '/manifest.json',
 ];
 
-// Install event - cache static assets
+/**
+ * يزيل الترويسات التي تُفسد المطابقة من الكاش أوفلاين:
+ * Vary: Origin يجعل طلبات cors (الوحدات والأنماط) لا تجد النسخة المخزنة،
+ * وcontent-encoding يصف ضغطًا لم يعد قائمًا بعد فك الضغط.
+ */
+async function sanitizeResponse(response) {
+    if (!response) return response;
+    const headers = new Headers(response.headers);
+    ['vary', 'content-encoding', 'content-length', 'etag', 'last-modified',
+        'connection', 'keep-alive', 'transfer-encoding', 'cache-control', 'date']
+        .forEach((name) => headers.delete(name));
+    try {
+        const body = await response.blob();
+        return new Response(body, { status: response.status, statusText: response.statusText, headers });
+    } catch {
+        return response;
+    }
+}
+
+async function putInCache(cache, request, response) {
+    const clean = await sanitizeResponse(response);
+    await cache.put(request, clean);
+}
+
+/**
+ * يستخرج روابط الـJS/CSS من صفحة index.html حتى تُخزَّن مع أول تثبيت،
+ * وبذلك يعمل التطبيق أوفلاين من أول زيارة دون انتظار تصفح كل الصفحات.
+ */
+async function cacheShellAssets() {
+    const response = await fetch('/index.html', { cache: 'no-cache' });
+    if (!response || response.status !== 200) return;
+    const html = await response.clone().text();
+    const cache = await caches.open(STATIC_CACHE);
+    await putInCache(cache, '/index.html', response.clone());
+    const assets = Array.from(html.matchAll(/(?:src|href)="(\/?assets\/[^"]+)"/g), (m) => m[1]);
+    await Promise.all(assets.map(async (asset) => {
+        try {
+            const assetResponse = await fetch(asset);
+            if (assetResponse && assetResponse.status === 200) {
+                await putInCache(cache, asset, assetResponse);
+            }
+        } catch {
+            /* أصل غير متاح الآن - سيُخزَّن عند أول طلب */
+        }
+    }));
+}
+
+// Install event - cache static assets + the app shell bundles
 self.addEventListener('install', (event) => {
-    console.log('[SW] Installing service worker...');
-
-    event.waitUntil(
-        caches.open(STATIC_CACHE).then((cache) => {
-            console.log('[SW] Caching static assets');
-            return cache.addAll(STATIC_ASSETS);
-        })
-    );
-
-    self.skipWaiting();
+    event.waitUntil((async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        await Promise.all(STATIC_ASSETS.map(async (asset) => {
+            try {
+                await cache.add(asset);
+            } catch {
+                /* تجاهل الأصل غير المتاح */
+            }
+        }));
+        try {
+            await cacheShellAssets();
+        } catch {
+            /* بدون شبكة أثناء التثبيت */
+        }
+        await Promise.all(PRECACHE_MANIFEST.map(async (asset) => {
+            try {
+                const existing = await cache.match(asset);
+                if (existing) return;
+                const assetResponse = await fetch(asset);
+                if (assetResponse && assetResponse.status === 200) {
+                    await putInCache(cache, asset, assetResponse);
+                }
+            } catch {
+                /* سيُخزَّن عند أول طلب */
+            }
+        }));
+        await self.skipWaiting();
+    })());
 });
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-    console.log('[SW] Activating service worker...');
-
-    event.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys
-                    .filter((key) => key !== STATIC_CACHE && key !== DYNAMIC_CACHE)
-                    .map((key) => {
-                        console.log('[SW] Deleting old cache:', key);
-                        return caches.delete(key);
-                    })
-            );
-        })
-    );
-
-    self.clients.claim();
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        await Promise.all(
+            keys
+                .filter((key) => !KNOWN_CACHES.includes(key))
+                .map((key) => caches.delete(key)),
+        );
+        await self.clients.claim();
+    })());
 });
+
+async function cacheResponse(request, response) {
+    if (!response || response.status !== 200 || response.type === 'opaque') return;
+    const cache = await caches.open(DYNAMIC_CACHE);
+    await putInCache(cache, request, response.clone());
+}
 
 // Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // Skip non-GET requests
-    if (request.method !== 'GET') {
+    // Skip non-GET requests and cross-origin requests (fonts, CDNs)
+    if (request.method !== 'GET' || url.origin !== self.location.origin) {
         return;
     }
 
@@ -64,53 +133,37 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // For HTML pages - Network First
+    // For HTML pages - Network First with cached fallback
     if (request.headers.get('accept')?.includes('text/html')) {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const clone = response.clone();
-                    caches.open(DYNAMIC_CACHE).then((cache) => {
-                        cache.put(request, clone);
-                    });
-                    return response;
-                })
-                .catch(() => {
-                    return caches.match(request).then((cachedResponse) => {
-                        return cachedResponse || caches.match('/');
-                    });
-                })
-        );
+        event.respondWith((async () => {
+            try {
+                const response = await fetch(request);
+                await cacheResponse(request, response.clone());
+                return response;
+            } catch {
+                const cached = await caches.match(request);
+                return cached || (await caches.match('/index.html')) || (await caches.match('/'));
+            }
+        })());
         return;
     }
 
-    // For static assets - Cache First
-    event.respondWith(
-        caches.match(request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-
-            return fetch(request).then((response) => {
-                if (!response || response.status !== 200 || response.type !== 'basic') {
-                    return response;
-                }
-
-                const clone = response.clone();
-                caches.open(DYNAMIC_CACHE).then((cache) => {
-                    cache.put(request, clone);
-                });
-
-                return response;
-            });
-        })
-    );
+    // For static assets - Cache First, then network
+    event.respondWith((async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        try {
+            const response = await fetch(request);
+            await cacheResponse(request, response.clone());
+            return response;
+        } catch {
+            return Response.error();
+        }
+    })());
 });
 
 // Background sync for offline actions
 self.addEventListener('sync', (event) => {
-    console.log('[SW] Background sync:', event.tag);
-
     if (event.tag === 'sync-sales') {
         event.waitUntil(syncSales());
     }
@@ -118,13 +171,11 @@ self.addEventListener('sync', (event) => {
 
 async function syncSales() {
     // Get pending sales from IndexedDB and sync
-    console.log('[SW] Syncing offline sales...');
 }
 
 // Push notifications
 self.addEventListener('push', (event) => {
     const data = event.data?.json() || {};
-
     const options = {
         body: data.body || 'New notification',
         icon: '/logo.png',
@@ -134,17 +185,13 @@ self.addEventListener('push', (event) => {
             url: data.url || '/',
         },
     };
-
     event.waitUntil(
-        self.registration.showNotification(data.title || 'ElAhmed Retail', options)
+        self.registration.showNotification(data.title || 'ElAhmed Retail', options),
     );
 });
 
 // Notification click
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-
-    event.waitUntil(
-        clients.openWindow(event.notification.data.url)
-    );
+    event.waitUntil(clients.openWindow(event.notification.data.url));
 });

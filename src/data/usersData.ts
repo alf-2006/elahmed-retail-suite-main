@@ -300,6 +300,34 @@ export function isPasswordHashed(user: AppUser): boolean {
   return Boolean(user.salt);
 }
 
+const OWNER_SETUP_FLAG = 'gx_owner_setup_done';
+
+/**
+ * أول تشغيل على هذا المتصفح: صاحب النظام الافتراضي لديه كلمة مرور عشوائية
+ * غير معروفة للمستخدم، لذلك يجب أن يعيّن كلمة مروره قبل أول دخول.
+ */
+export function isOwnerSetupPending(): boolean {
+  try {
+    if (localStorage.getItem(OWNER_SETUP_FLAG)) return false;
+  } catch {
+    return false;
+  }
+  const owner = getUsers().find((user) => user.role === 'owner');
+  return Boolean(owner && owner.mustChangePassword);
+}
+
+export function markOwnerSetupDone(): void {
+  try {
+    localStorage.setItem(OWNER_SETUP_FLAG, '1');
+  } catch {
+    /* التخزين غير متاح */
+  }
+}
+
+export function getOwnerUsername(): string {
+  return getUsers().find((user) => user.role === 'owner')?.username ?? 'admin';
+}
+
 export function getUsers(): AppUser[] {
   if (usersCache) return usersCache;
 

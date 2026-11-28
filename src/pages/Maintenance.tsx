@@ -482,7 +482,7 @@ export default function Maintenance() {
                 <div className="rounded-2xl border border-green-200 bg-green-50 p-4 shadow-sm flex items-center justify-between">
                     <div>
                         <p className="text-sm font-bold text-green-700">صافي ربح الصيانة اليوم</p>
-                        <h3 className="text-2xl font-black text-green-800">{todayProfit.toLocaleString()} د.ع</h3>
+                        <h3 className="text-2xl font-black text-green-800">{todayProfit.toLocaleString()} ج.م</h3>
                     </div>
                     <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
                         <DollarSign className="h-6 w-6 text-green-600" />
@@ -491,7 +491,7 @@ export default function Maintenance() {
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm flex items-center justify-between">
                     <div>
                         <p className="text-sm font-bold text-red-700">تكلفة قطع الغيار اليوم</p>
-                        <h3 className="text-2xl font-black text-red-800">{todayPartsCost.toLocaleString()} د.ع</h3>
+                        <h3 className="text-2xl font-black text-red-800">{todayPartsCost.toLocaleString()} ج.م</h3>
                     </div>
                     <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
                         <PackageCheck className="h-6 w-6 text-red-600" />
