@@ -152,3 +152,20 @@ async function recordDefaultWalletDepositForTest() {
   const { recordDefaultWalletMovement } = await import('@/data/walletsData');
   await recordDefaultWalletMovement('deposit', 1000, 'رصيد اختبار', 'seed', 'manual');
 }
+
+describe('split sale persistence', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('keeps cashAmount and cardAmount through saveSale', async () => {
+    const { saveSale, getAllSales } = await import('@/repositories/saleRepository');
+    saveSale({
+      id: 'split-1', invoiceNumber: 'INV-SPLIT', date: '2026-11-28T10:00:00.000Z', items: [],
+      subtotal: 1000, discount: 0, total: 1000, totalCost: 700, grossProfit: 300, marginPct: 30,
+      paymentMethod: 'split', cashAmount: 400, cardAmount: 600, employee: 'admin',
+      voidedAt: null, voidReason: null, voidedBy: null,
+    });
+    const sale = getAllSales().find((item) => item.id === 'split-1');
+    expect(sale?.cashAmount).toBe(400);
+    expect(sale?.cardAmount).toBe(600);
+  });
+});
