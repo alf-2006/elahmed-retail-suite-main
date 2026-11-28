@@ -3,6 +3,7 @@
 // ============================================================
 
 import type { InstallmentContract, InstallmentPayment } from '@/domain/types';
+import { buildPaymentNote } from '@/domain/installmentNotes';
 import {
   applyPaymentToSchedule,
   buildContractFromDraft,
@@ -144,12 +145,7 @@ export function addPaymentToContract(contractId: string, payment: Omit<Installme
     .filter(Boolean)
     .join(' و ');
     
-  let actualNote = payment.note;
-  if (!actualNote || actualNote.startsWith('دفعة للقسط رقم')) {
-    actualNote = `دفعة للأقساط المنقضية آلياً: ${paidMonths}`;
-  } else if (!actualNote.includes('آلياً')) {
-    actualNote = `${actualNote} (توجيه آلي للأقساط: ${paidMonths})`;
-  }
+  const actualNote = buildPaymentNote(payment.note, paidMonths);
 
   const nextPayment: InstallmentPayment = {
     id: crypto.randomUUID(),
