@@ -26,6 +26,8 @@ model User {
   updatedAt   DateTime  @updatedAt
 
   // Relations
+  branchId         String?
+  branch           Branch?         @relation("BranchUsers", fields: [branchId], references: [id])
   sales            Sale[]
   auditLogs        AuditLog[]
   stockMovements   StockMovement[]
@@ -122,6 +124,10 @@ model Product {
   deletedAt       DateTime?
 
   // Relations
+  supplierId      String?
+  supplierRef     Supplier?       @relation("SupplierProducts", fields: [supplierId], references: [id])
+  branchId        String?
+  branchRef       Branch?         @relation("BranchProducts", fields: [branchId], references: [id])
   batches         ProductBatch[]
   saleItems       SaleItem[]
   stockMovements  StockMovement[]
@@ -172,6 +178,10 @@ model Sale {
   voidedBy      String?
 
   // Relations
+  customerId    String?
+  customer      Customer?    @relation("CustomerSales", fields: [customerId], references: [id])
+  branchId      String?
+  branch        Branch?      @relation("BranchSales", fields: [branchId], references: [id])
   employee      User         @relation(fields: [employeeId], references: [id])
   items         SaleItem[]
 
@@ -316,7 +326,7 @@ model Customer {
   updatedAt   DateTime  @updatedAt
 
   // Relations
-  sales       Sale[]
+  sales       Sale[]      @relation("CustomerSales")
 
   @@index([phone])
   @@index([email])
@@ -340,7 +350,7 @@ model Supplier {
   updatedAt   DateTime  @updatedAt
 
   // Relations
-  products    Product[]
+  products    Product[]    @relation("SupplierProducts")
   purchaseOrders PurchaseOrder[]
 
   @@map("suppliers")
@@ -407,9 +417,9 @@ model Branch {
   updatedAt   DateTime  @updatedAt
 
   // Relations
-  sales       Sale[]
-  products    Product[]
-  users      User[]
+  sales       Sale[]      @relation("BranchSales")
+  products    Product[]   @relation("BranchProducts")
+  users       User[]      @relation("BranchUsers")
 
   @@map("branches")
 }
