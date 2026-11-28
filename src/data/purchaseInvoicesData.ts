@@ -6,6 +6,7 @@ import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { reversePurchaseInvoicePayments } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
 
@@ -227,6 +228,12 @@ export function applyPayment(id: string, amount: number): PurchaseInvoice | unde
 }
 
 export function deletePurchaseInvoice(id: string): void {
+  const removed = getPurchaseInvoices().find((invoice) => invoice.id === id);
+  if (removed && removed.paidAmount > 0) {
+    void reversePurchaseInvoicePayments(removed).catch((error) =>
+      console.error('Failed to reverse purchase invoice payments', error),
+    );
+  }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:delete', id);
     refreshElectronInvoices();
