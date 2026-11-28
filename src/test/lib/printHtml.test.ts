@@ -37,6 +37,15 @@ describe('printHtml', () => {
     expect(doc.body.textContent).toContain('إيصال');
   });
 
+  it('cleans the hidden frame up on a timer and never throws after teardown', () => {
+    vi.useFakeTimers();
+    expect(printHtml('<p>تنظيف</p>')).toBe(true);
+    expect(document.getElementById('gx-print-frame')).toBeInstanceOf(HTMLIFrameElement);
+    vi.advanceTimersByTime(2000);
+    expect(document.getElementById('gx-print-frame')).toBeNull();
+    // A timer that fires after the environment is gone must stay silent.
+    expect(() => vi.runAllTimers()).not.toThrow();
+  });
   it('falls back to a popup only when iframes are unavailable', () => {
     const popup = {
       document: { write: vi.fn(), close: vi.fn(), title: '' },
