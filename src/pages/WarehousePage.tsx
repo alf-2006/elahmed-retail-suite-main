@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',
@@ -34,8 +35,9 @@ export default function WarehousePage() {
     };
 
     const handleSubmit = () => {
-        if (!form.name.trim()) {
-            toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
+        const validationError = firstWarehouseError(validateWarehouseItem(form));
+        if (validationError) {
+            toast({ title: 'تحقق من البيانات', description: validationError, variant: 'destructive' });
             return;
         }
         if (editId) {
