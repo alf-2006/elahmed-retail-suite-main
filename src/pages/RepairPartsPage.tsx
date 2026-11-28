@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Trash2, Pencil, X, Search, Package, AlertTriangle, CheckCircle2, DollarSign, Tag, Layers, MapPin, Hash, QrCode } from 'lucide-react';
+import { Plus, Pencil, Search, Package, AlertTriangle, CheckCircle2, Tag, Layers, MapPin, Hash, QrCode } from 'lucide-react';
 import { RepairPart, getRepairParts, addRepairPart, updateRepairPart } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
 import { usePagination, PaginationBar } from '@/hooks/usePagination';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Pencil, X, Check, Warehouse, Search, LayoutGrid, List, FileSpreadsheet } from 'lucide-react';
+import { Plus, Trash2, Pencil, X, Check, Warehouse, Search, FileSpreadsheet } from 'lucide-react';
 import { WarehouseItem } from '@/domain/types';
 import { getWarehouseItems, addWarehouseItem, updateWarehouseItem, deleteWarehouseItem, getWarehouseCategories, getWarehouseCapital, saveWarehouseItems } from '@/data/warehouseData';
 import { useToast } from '@/hooks/use-toast';

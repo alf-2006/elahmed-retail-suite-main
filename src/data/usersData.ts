@@ -366,7 +366,7 @@ export async function addUser(data: Omit<AppUser, 'id' | 'createdAt'>): Promise<
 
 export async function updateUser(id: string, updates: Partial<Omit<AppUser, 'id' | 'createdAt'>>): Promise<void> {
   const users = getUsers();
-  let finalUpdates = { ...updates };
+  const finalUpdates = { ...updates };
   
   if (updates.password && updates.password.trim() !== '') {
     const salt = generateSalt();

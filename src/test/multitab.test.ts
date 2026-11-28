@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 // Test the cross-tab sync utility logic directly
-import { TAB_ID, getTabId, isAnotherTabActive, getLastModifier, subscribeSync, syncSetItem, forceRefresh } from '@/lib/crossTabSync';
+import { TAB_ID, getTabId, isAnotherTabActive, getLastModifier } from '@/lib/crossTabSync';
 
 describe('Multi-Tab Concurrency Tests', () => {
   // ─────────────────────────────────────────
@@ -51,6 +51,7 @@ describe('Multi-Tab Concurrency Tests', () => {
     // Simulate tab A
     mockSessionStorage['gx_tab_id'] = 'aaaa1111';
     const idA = TAB_ID;
+    expect(idA).not.toBe('bbbb2222');
     
     // Simulate tab B modifying data
     localStorage.setItem('gx_last_modifier', JSON.stringify({

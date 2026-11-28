@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Users, Plus, Phone, Trash2, X, Check, Save } from 'lucide-react';
+import { Users, Plus, Phone, Trash2, X, Save } from 'lucide-react';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
 

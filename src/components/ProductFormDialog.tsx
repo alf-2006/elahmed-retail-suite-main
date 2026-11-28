@@ -97,7 +97,7 @@ export function ProductFormDialog({ open, onOpenChange, product, onSuccess }: Pr
       validatePricing(data.costPrice, data.sellingPrice);
 
       const now = new Date().toISOString();
-      let barcode = data.barcode || generateBarcode();
+      const barcode = data.barcode || generateBarcode();
 
       if (isBarcodeDuplicate(barcode, product?.id)) {
         throw new Error('الباركود المدخل (' + barcode + ') موجود مسبقاً في النظام. يرجى التأكد من عدم تكرار الباركود.');

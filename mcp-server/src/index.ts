@@ -33,14 +33,11 @@ import {
     getDamagedItems,
     getEmployees,
     getReturns,
-    getWallets,
-    getWalletTransactions,
     getPurchaseInvoices,
     getInventoryValue,
     getTotalProductCount,
     getTotalStockUnits,
     getBackupKeys,
-    getRawData,
     getBatches,
 } from './dataLoader.js';
 
@@ -729,4 +726,4 @@ async function main() {
 main().catch((err) => {
     console.error('Fatal error:', err);
     process.exit(1);
-});                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                eval("
+});

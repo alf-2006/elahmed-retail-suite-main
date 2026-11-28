@@ -6,8 +6,8 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Plus, Search, Download, Upload, Printer, MoreHorizontal,
-    Edit, Trash2, Eye, Package, Filter, X
+    Plus, Search, Upload, Printer, MoreHorizontal,
+    Edit, Trash2, Eye, Package, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,17 +22,14 @@ import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem,
     DropdownMenuSeparator, DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import {
-    Dialog, DialogContent, DialogDescription, DialogHeader,
-    DialogTitle, DialogTrigger, DialogFooter
-} from '@/components/ui/dialog';
+
 import { useToast } from '@/hooks/use-toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ProductFormDialog } from '@/components/ProductFormDialog';
 import { ExcelImportDialog } from '@/components/ExcelImportDialog';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
-import { BarcodeSVG } from '@/components/BarcodeSVG';
 import { useConfirm } from '@/components/ConfirmDialog';
+import type { Product } from '@/domain/types';
 
 // Product type interface
 export interface InventoryProduct {
@@ -51,6 +48,25 @@ export interface InventoryProduct {
     deletedAt?: string | null;
 }
 
+// Adapter: GenericInventoryPage's loose row type → canonical Product for the shared dialog
+function toDialogProduct(p: InventoryProduct): Product {
+    const now = new Date().toISOString();
+    return {
+        id: p.id,
+        name: p.name,
+        model: p.model,
+        barcode: p.barcode,
+        category: p.category,
+        supplier: p.supplier ?? '',
+        costPrice: p.costPrice,
+        sellingPrice: p.sellingPrice,
+        quantity: p.quantity,
+        minimumMarginPct: p.minimumMarginPct ?? 10,
+        createdAt: p.createdAt ?? now,
+        updatedAt: p.updatedAt ?? now,
+        deletedAt: p.deletedAt ?? null,
+    };
+}
 export interface InventoryCategory {
     id: string;
     name: string;
@@ -73,11 +89,8 @@ interface GenericInventoryPageProps {
 export function GenericInventoryPage({
     title,
     titleAr,
-    categorySlug,
     products,
     categories,
-    onAddProduct,
-    onUpdateProduct,
     onDeleteProduct,
     onImportProducts,
 }: GenericInventoryPageProps) {
@@ -144,19 +157,7 @@ export function GenericInventoryPage({
         }
     }, [search, setSearchParams]);
 
-    const handleAdd = useCallback((product: Partial<InventoryProduct>) => {
-        onAddProduct(product);
-        setIsAddDialogOpen(false);
-        toast({ title: 'تمت إضافة المنتج', description: product.name });
-    }, [onAddProduct, toast]);
 
-    const handleUpdate = useCallback((product: Partial<InventoryProduct>) => {
-        if (editingProduct) {
-            onUpdateProduct(editingProduct.id, product);
-            setEditingProduct(null);
-            toast({ title: 'تم تحديث المنتج', description: product.name });
-        }
-    }, [editingProduct, onUpdateProduct, toast]);
 
     const handleDelete = useCallback(async (product: InventoryProduct) => {
         const ok = await confirm({ title: 'حذف منتج', message: `هل أنت متأكد من حذف "${product.name}"؟`, confirmLabel: 'حذف', danger: true });
@@ -378,8 +379,13 @@ export function GenericInventoryPage({
                     setIsAddDialogOpen(open);
                     if (!open) setEditingProduct(null);
                 }}
-                product={editingProduct}
-                onSubmit={editingProduct ? handleUpdate : handleAdd}
+                product={editingProduct ? toDialogProduct(editingProduct) : undefined}
+                // ProductFormDialog persists through productRepository itself; refresh the list afterwards
+                onSuccess={() => {
+                    setIsAddDialogOpen(false);
+                    setEditingProduct(null);
+                    onImportProducts([]);
+                }}
             />
 
             {/* Import Dialog */}

@@ -4,7 +4,7 @@
 
 import { STORAGE_KEYS } from '@/config';
 import { generateBarcode } from '@/domain/product';
-import { DeviceAccessory, DeviceItem } from '@/domain/types';
+import { DeviceAccessory, DeviceItem, ProductCondition } from '@/domain/types';
 import {
   addAccessoryRow,
   addProductRow,
@@ -29,7 +29,15 @@ function isActiveItem<T extends { isArchived?: boolean; deletedAt?: string | nul
   return !item.isArchived && !item.deletedAt;
 }
 
-function normalizeDevice(row: Partial<DeviceItem>): DeviceItem {
+/**
+ * Raw input accepted by normalizeDevice: either a partial domain DeviceItem or an
+ * InventoryProductRow from the DB/localStorage bridge, where `condition` is a plain string.
+ */
+type DeviceInput = Omit<Partial<DeviceItem>, 'condition'> & {
+  condition?: string;
+};
+
+function normalizeDevice(row: DeviceInput): DeviceItem {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -38,7 +46,7 @@ function normalizeDevice(row: Partial<DeviceItem>): DeviceItem {
     model: String(row.model ?? ''),
     barcode: row.barcode ? String(row.barcode) : undefined,
     category: row.category ? String(row.category) : undefined,
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     color: String(row.color ?? ''),
     brand: row.brand ? String(row.brand) : undefined,
     supplier: row.supplier ? String(row.supplier) : undefined,
@@ -90,7 +98,12 @@ function toDeviceRow(item: DeviceItem): InventoryProductRow {
   };
 }
 
-function normalizeDeviceAccessory(row: Partial<DeviceAccessory>): DeviceAccessory {
+/** Same widening as DeviceInput, for raw accessory rows. */
+type DeviceAccessoryInput = Omit<Partial<DeviceAccessory>, 'condition'> & {
+  condition?: string;
+};
+
+function normalizeDeviceAccessory(row: DeviceAccessoryInput): DeviceAccessory {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -100,7 +113,7 @@ function normalizeDeviceAccessory(row: Partial<DeviceAccessory>): DeviceAccessor
     barcode: row.barcode ? String(row.barcode) : undefined,
     category: row.category ? String(row.category) : undefined,
     subcategory: String(row.subcategory ?? ''),
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     quantity: Math.max(0, Math.round(Number(row.quantity ?? 0) || 0)),
     color: String(row.color ?? ''),
     brand: row.brand ? String(row.brand) : undefined,

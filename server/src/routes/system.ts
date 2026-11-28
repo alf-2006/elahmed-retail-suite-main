@@ -5,7 +5,7 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/rbac.js';
-import { healthCheck, backupDatabase, listBackups, getBackupStats, restoreDatabase } from '../services/backup.js';
+import { healthCheck, listBackups, getBackupStats, restoreDatabase } from '../services/backup.js';
 import { getJobStatus, getJobs, queueBackup, queueCleanupBackups } from '../lib/jobs.js';
 import { getAuditStats } from '../services/auditService.js';
 import logger from '../lib/logger.js';

@@ -4,7 +4,7 @@
 
 import { STORAGE_KEYS } from '@/config';
 import { generateBarcode } from '@/domain/product';
-import { MobileAccessory, MobileItem, MobileSparePart } from '@/domain/types';
+import { MobileAccessory, MobileItem, MobileSparePart, ProductCondition } from '@/domain/types';
 import {
   addAccessoryRow,
   addProductRow,
@@ -31,7 +31,17 @@ function isActiveItem<T extends { isArchived?: boolean; deletedAt?: string | nul
   return !item.isArchived && !item.deletedAt;
 }
 
-function normalizeMobileItem(row: Partial<MobileItem>): MobileItem {
+/**
+ * Raw input accepted by normalizeMobileItem: either a partial domain MobileItem or
+ * an InventoryProductRow from the DB/localStorage bridge, where enum fields
+ * (`condition`, `deviceType`) are stored as plain strings.
+ */
+type MobileItemInput = Omit<Partial<MobileItem>, 'condition' | 'deviceType'> & {
+  condition?: string;
+  deviceType?: string;
+};
+
+function normalizeMobileItem(row: MobileItemInput): MobileItem {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -40,7 +50,7 @@ function normalizeMobileItem(row: Partial<MobileItem>): MobileItem {
     barcode: row.barcode ? String(row.barcode) : undefined,
     deviceType: row.deviceType === 'tablet' ? 'tablet' : 'mobile',
     category: row.category ? String(row.category) : undefined,
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     quantity: Math.max(0, Math.round(Number(row.quantity ?? 0) || 0)),
     boxNumber: row.boxNumber ? String(row.boxNumber) : undefined,
     source: row.source ? String(row.source) : undefined,
@@ -104,7 +114,12 @@ function toMobileRow(item: MobileItem): InventoryProductRow {
   };
 }
 
-function normalizeMobileAccessory(row: Partial<MobileAccessory>): MobileAccessory {
+/** Same widening as MobileItemInput, for raw accessory rows. */
+type MobileAccessoryInput = Omit<Partial<MobileAccessory>, 'condition'> & {
+  condition?: string;
+};
+
+function normalizeMobileAccessory(row: MobileAccessoryInput): MobileAccessory {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -115,7 +130,7 @@ function normalizeMobileAccessory(row: Partial<MobileAccessory>): MobileAccessor
     category: row.category ? String(row.category) : undefined,
     subcategory: String(row.subcategory ?? ''),
     quantity: Math.max(0, Math.round(Number(row.quantity ?? 0) || 0)),
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     boxNumber: row.boxNumber ? String(row.boxNumber) : undefined,
     source: row.source ? String(row.source) : undefined,
     taxExcluded: Boolean(row.taxExcluded),
@@ -174,7 +189,12 @@ function toMobileAccessoryRow(item: MobileAccessory, inventoryType: string): Inv
   };
 }
 
-function normalizeMobileSparePart(row: Partial<MobileSparePart>): MobileSparePart {
+/** Same widening as MobileItemInput, for raw spare-part rows. */
+type MobileSparePartInput = Omit<Partial<MobileSparePart>, 'condition'> & {
+  condition?: string;
+};
+
+function normalizeMobileSparePart(row: MobileSparePartInput): MobileSparePart {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -185,7 +205,7 @@ function normalizeMobileSparePart(row: Partial<MobileSparePart>): MobileSparePar
     category: row.category ? String(row.category) : undefined,
     subcategory: String(row.subcategory ?? ''),
     quantity: Math.max(0, Math.round(Number(row.quantity ?? 0) || 0)),
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     boxNumber: row.boxNumber ? String(row.boxNumber) : undefined,
     source: row.source ? String(row.source) : undefined,
     taxExcluded: Boolean(row.taxExcluded),

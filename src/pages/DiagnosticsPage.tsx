@@ -3,7 +3,7 @@
 // Scans all data sources and reports issues with fix buttons
 // ============================================================
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { AlertTriangle, CheckCircle2, XCircle, RefreshCw, Wrench, Database, TrendingDown, Package, CreditCard, Activity, Info, Shield, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, XCircle, RefreshCw, Wrench, Database, Activity, Info, Shield, Zap } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
 import { getDamagedItems } from '@/data/damagedData';
 import { getContracts } from '@/data/installmentsData';
@@ -357,13 +357,13 @@ export default function DiagnosticsPage() {
                 title: 'قائمة سوداء ب IMEI غير صالح',
                 description: `${invalidBlacklist.length} سجل في القائمة السوداء بدون IMEI صحيح.`,
                 count: invalidBlacklist.length,
-                details: invalidBlacklist.slice(0, 10).map(b => `${b.name || 'غير محدد'} | IMEI: ${b.imei || 'فارغ'}`),
+                details: invalidBlacklist.slice(0, 10).map(b => `${b.deviceName || 'غير محدد'} | IMEI: ${b.imei || 'فارغ'}`),
             });
         }
 
         // ── 13. Employees with missing salary ──
         const employees = getEmployees();
-        const noSalaryEmployees = employees.filter(e => !e.salary || e.salary <= 0);
+        const noSalaryEmployees = employees.filter(e => !e.baseSalary || e.baseSalary <= 0);
         if (noSalaryEmployees.length > 0 && employees.length > 0) {
             result.push({
                 id: 'no_salary_employees',
@@ -399,7 +399,7 @@ export default function DiagnosticsPage() {
             ...getDevices(),
         ];
         const underpricedProducts = allProducts.filter(p => 
-            (p.sellingPrice ?? 0) < (p.costPrice ?? 0)
+            (p.salePrice ?? 0) < (p.costPrice ?? p.newCostPrice ?? 0)
         );
         if (underpricedProducts.length > 0) {
             result.push({
@@ -409,14 +409,13 @@ export default function DiagnosticsPage() {
                 description: `${underpricedProducts.length} منتج بسعر بيع أقل من سعر التكلفة.`,
                 count: underpricedProducts.length,
                 details: underpricedProducts.slice(0, 10).map(p => 
-                    `${p.name} | تكلفة: ${p.costPrice} | بيع: ${p.sellingPrice}`
+                    `${p.name} | تكلفة: ${p.costPrice ?? p.newCostPrice} | بيع: ${p.salePrice}`
                 ),
             });
         }
 
         // ── 16. Batch inventory sync check ──
-        const productsWithBatches = allProducts.filter(p => p.quantity > 0).slice(0, 50);
-        // This would require checking batch data - simplified check
+        // Batch sync would require checking batch data - simplified check
         const totalProductQty = allProducts.reduce((sum, p) => sum + (p.quantity || 0), 0);
         if (totalProductQty === 0 && allProducts.length > 0) {
             result.push({

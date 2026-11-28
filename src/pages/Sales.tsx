@@ -13,7 +13,6 @@ import { printInvoice } from '@/services/invoicePrinter';
 import { reverseSalePayment } from '@/data/walletsData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { useConfirm } from '@/components/ConfirmDialog';
 import { Sale } from '@/domain/types';
 
 // NEW: Quick return dialog imports
@@ -191,7 +190,6 @@ const Sales = () => {
   const { t } = useLanguage();
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const { confirm } = useConfirm();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);

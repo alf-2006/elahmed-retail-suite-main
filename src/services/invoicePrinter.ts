@@ -7,7 +7,7 @@ import { Sale } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 
 // Safe number formatting to avoid IEEE 754 float errors
-function fmtMoney(amount: number): string {
+function fmtMoney(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 

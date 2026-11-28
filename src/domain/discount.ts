@@ -3,7 +3,7 @@
 // Role-based discount limits and validation
 // ============================================================
 
-import { DiscountRule, UserRole, CartItem } from './types';
+import { DiscountRule, UserRole } from './types';
 
 const DISCOUNT_RULES: DiscountRule[] = [
   { role: 'super_admin', maxLinePct: 100, maxInvoicePct: 100 },

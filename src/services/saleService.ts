@@ -9,7 +9,6 @@ import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
-import { STORAGE_KEYS } from '@/config';
 
 // ============================================================
 // INVOICE NUMBER GENERATOR V2
@@ -20,7 +19,6 @@ import { STORAGE_KEYS } from '@/config';
 // - No locks, no busy waiting, practically collision-free
 // ============================================================
 
-const INVOICE_COUNTER_KEY = STORAGE_KEYS.INVOICE_COUNTER;
 
 /**
  * Generate a cryptographically secure 32-bit random suffix.
@@ -84,74 +82,6 @@ export function generateInvoiceNumber(): string {
   
   // Format: INV-2024-01-15-143052-123-abc123de
   return `INV-${timestamp}-${random}`;
-}
-
-/**
- * Legacy support: extract sequence number from old-format invoices.
- */
-function extractInvoiceSequence(invoiceNumber: string): number {
-  const match = /^INV-\d{4}-(\d+)$/.exec(invoiceNumber.trim());
-  if (!match) return 0;
-  const parsed = Number.parseInt(match[1], 10);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-/**
- * Legacy support: get stored counter for migration.
- */
-function getStoredInvoiceCounter(): number {
-  try {
-    const stored = localStorage.getItem(INVOICE_COUNTER_KEY);
-    if (stored) {
-      const parsed = parseInt(stored, 10);
-      if (!isNaN(parsed) && parsed > 0) return parsed;
-    }
-  } catch (e) {
-    if (import.meta.env.DEV) {
-      console.error('[Invoice] Failed to read counter:', e);
-    }
-  }
-  return 0;
-}
-
-/**
- * Legacy support: infer counter from existing sales.
- */
-function getPersistedInvoiceSequence(): number {
-  try {
-    if (window.electron?.ipcRenderer) {
-      const sequence = window.electron.ipcRenderer.sendSync('db-sync:sales:maxInvoiceSequence');
-      return Number.isFinite(Number(sequence)) ? Number(sequence) : 0;
-    }
-
-    const salesKeys = [STORAGE_KEYS.SALES, STORAGE_KEYS.SALES_LEGACY];
-    const sales = salesKeys.flatMap((key) => {
-      const rawSales = localStorage.getItem(key);
-      if (!rawSales) return [];
-
-      const parsed = JSON.parse(rawSales) as Array<{ invoiceNumber?: string }>;
-      return Array.isArray(parsed) ? parsed : [];
-    });
-    return sales.reduce((max, sale) => Math.max(max, extractInvoiceSequence(String(sale.invoiceNumber ?? ''))), 0);
-  } catch (e) {
-    if (import.meta.env.DEV) {
-      console.error('[Invoice] Failed to infer counter:', e);
-    }
-    return 0;
-  }
-}
-
-/**
- * Legacy migration support: save counter in old format.
- */
-function saveInvoiceCounter(counter: number): void {
-  try {
-    localStorage.setItem(INVOICE_COUNTER_KEY, String(counter));
-  } catch (e) {
-    if (import.meta.env.DEV) {
-      console.error('[Invoice] Failed to save counter:', e);
-    }
-  }
 }
 
 export interface SaleResult {

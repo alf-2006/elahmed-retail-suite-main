@@ -92,12 +92,6 @@ const BRAND_OPTIONS = [
 ];
 const STORAGE_OPTIONS = ['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
 const RAM_OPTIONS = ['2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB'];
-const CONDITION_OPTIONS = [
-    { v: 'new', l: 'جديد' },
-    { v: 'like_new', l: 'مثل الجديد' },
-    { v: 'used', l: 'مستعمل' },
-    { v: 'broken', l: 'معطل' },
-] as const;
 
 
 // ─── Mobile Categories Manager Modal ─────────────────────────
@@ -660,50 +654,6 @@ export default function MobilesInventory() {
         });
     };
 
-    const handleFormSubmit = () => {
-        if (!f.category) { toast({ title: '⚠️ اختر تصنيفاً', variant: 'destructive' }); return; }
-        if (!f.name.trim()) { toast({ title: '⚠️ أدخل اسم المنتج', variant: 'destructive' }); return; }
-        
-        if (f.newCostPrice < 0 || f.salePrice < 0 || f.profitMargin < 0) { toast({ title: 'âڑ ï¸ڈ ط£ط¯ط®ظ„ ط£ط±ظ‚ط§ظ…ط§ظ‹ طµط­ظٹط­ط©', variant: 'destructive' }); return; }
-
-        if (editId) {
-            // ─ تعديل وحدة واحدة ─
-            const u = units[0] || emptyUnit();
-            updateMobile(editId, {
-                name: f.name, barcode: u.barcode || f.barcode, deviceType: 'mobile',
-                category: f.category, condition: f.condition, quantity: f.quantity,
-                storage: f.storage, ram: f.ram, color: u.color || f.color, model: f.model, brand: f.brand, supplier: f.supplier,
-                oldCostPrice: f.oldCostPrice, newCostPrice: f.newCostPrice, salePrice: f.salePrice, profitMargin: f.profitMargin,
-                serialNumber: u.imei1 || f.serialNumber, imei2: u.imei2 || f.imei2,
-                boxNumber: f.boxNumber, source: f.source, taxExcluded: f.taxExcluded,
-                notes: '', description: f.description, image: f.image, warehouseId: f.warehouseId,
-            });
-            toast({ title: '✅ تم تعديل المنتج' });
-        } else {
-            // ─ إضافة: سجل منفصل لكل وحدة ─
-            const validUnits = units.filter(u => u.imei1.trim());
-            if (validUnits.length === 0) {
-                toast({ title: '⚠️ أدخل IMEI 1 لوحدة واحدة على الأقل', variant: 'destructive' });
-                return;
-            }
-            validUnits.forEach(u => {
-                addMobile({
-                    name: f.name, barcode: u.barcode || genBarcode('MOB'),
-                    deviceType: 'mobile', category: f.category, condition: f.condition,
-                    quantity: 1, storage: f.storage, ram: f.ram, color: u.color || f.color, model: f.model,
-                    brand: f.brand, supplier: f.supplier, oldCostPrice: f.oldCostPrice, newCostPrice: f.newCostPrice,
-                    salePrice: f.salePrice, profitMargin: f.profitMargin, serialNumber: u.imei1, imei2: u.imei2,
-                    boxNumber: f.boxNumber, source: f.source, taxExcluded: f.taxExcluded,
-                    notes: '', description: f.description, image: f.image, warehouseId: f.warehouseId || warehouses.find(w => w.isDefault)?.id || '',
-                });
-            });
-            toast({ title: `✅ تم إضافة ${validUnits.length} وحدة` });
-        }
-        
-        closeForm();
-        refreshData();
-    };
-
     const handleStrictFormSubmit = () => {
         const category = f.category.trim();
         const name = f.name.trim();
@@ -818,7 +768,7 @@ export default function MobilesInventory() {
                 return;
             }
 
-            validUnits.forEach((unit, index) => {
+            validUnits.forEach((unit) => {
                 addMobile({
                     name,
                     barcode: unit.barcode || genBarcode('MOB'),
@@ -867,7 +817,7 @@ export default function MobilesInventory() {
     const openEdit = (item: InventoryViewItem) => {
         setEditId(item.id);
         setF({
-            name: item.name, barcode: item.barcode || '', category: item.category,
+            name: item.name, barcode: item.barcode || '', category: item.category || '',
             condition: item.condition, quantity: item.quantity,
             oldCostPrice: item.oldCostPrice, newCostPrice: item.newCostPrice, salePrice: item.salePrice, profitMargin: item.profitMargin,
             storage: item.storage || '', ram: item.ram || '', color: item.color || '',

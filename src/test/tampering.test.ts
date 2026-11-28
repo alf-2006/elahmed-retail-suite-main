@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 // Need to test with wrapper (data has _data and _checksum)
-import { safeSetItem, verifyIntegrity, safeGetItemWithIntegrity, safeGetItem } from '@/lib/storage';
+import { safeSetItem, verifyIntegrity, safeGetItemWithIntegrity } from '@/lib/storage';
 
 describe('Tampering Detection Tests', () => {
   // ─────────────────────────────────────────

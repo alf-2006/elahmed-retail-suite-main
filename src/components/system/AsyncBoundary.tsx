@@ -3,7 +3,7 @@
 // Unified Loading + Error States
 // ============================================================
 
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertCircle, RefreshCw, Loader2 } from 'lucide-react';

@@ -2,9 +2,9 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Smartphone, Monitor, Tv, Wrench, CreditCard, TrendingUp, TrendingDown,
-  DollarSign, RotateCcw, ShoppingCart, Activity, Users, CheckCircle2,
-  Clock, AlertCircle, Car, ChevronLeft, Package, Star, Target,
-  Receipt, Percent, BarChart3, Zap, AlertTriangle, Award,
+  DollarSign, ShoppingCart, Activity, Users, CheckCircle2,
+  Clock, AlertCircle, Car, ChevronLeft, Star, Target,
+  Receipt, Percent, BarChart3, AlertTriangle, Award,
 } from 'lucide-react';
 
 import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
@@ -27,17 +27,13 @@ import { getPendingRemindersCount } from '@/data/remindersData';
 import { getTotalUnpaid as getTotalUnpaidPurchases } from '@/data/purchaseInvoicesData';
 
 import {
-  GlobalSearch, HeroKPI, MetricPill, InventoryRow,
+  GlobalSearch, HeroKPI, MetricPill,
   BarRow, SectionLabel, fmt, fmtFull, pct,
 } from '@/components/dashboard/DashboardWidgets';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
-import { AlertsPanel } from '@/components/dashboard/AlertsPanel';
-import { BestSellers } from '@/components/dashboard/BestSellers';
-import { WeeklyBarChart, MonthlyTrendChart } from '@/components/dashboard/SalesCharts';
+import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 
 /* ══════════════════ HELPERS ══════════════════ */
-const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-
 /* ══════════════════════════════════════════════
    INLINE STAT CHIP — small badge-style stat 
    ══════════════════════════════════════════════ */
@@ -57,73 +53,10 @@ function StatChip({
   );
 }
 
-/* ══════════════════════════════════════════════
-   MINI WEEKLY BAR — shows 7-day sales bars 
-   ══════════════════════════════════════════════ */
+/* Short Arabic weekday names (0 = Sunday) for weekly labels */
 const DAY_SHORT: Record<number, string> = {
   0: 'الأحد', 1: 'الاثنين', 2: 'الثلاثاء', 3: 'الأربعاء', 4: 'الخميس', 5: 'الجمعة', 6: 'السبت',
 };
-
-function InlineWeeklyBarChart({ data }: { data: { day: string; rev: number; count: number }[] }) {
-  const max = Math.max(...data.map(d => d.rev), 1);
-  const todayIdx = new Date().getDay();
-  // Rebuild with corrected short names using index
-  return (
-    <div className="space-y-3">
-      <div className="flex items-end gap-1.5 h-36 w-full">
-        {data.map((d, i) => {
-          const barH = Math.max(4, (d.rev / max) * 120);
-          const isToday = i === 6; // last item = today
-          const hasData = d.rev > 0;
-          return (
-            <div key={i} className="flex flex-col items-center gap-1 flex-1 group relative min-w-0">
-              {/* hover tooltip */}
-              <div className="absolute -top-12 left-1/2 -translate-x-1/2 hidden group-hover:flex
-                bg-foreground text-background text-[10px] font-bold px-2.5 py-1.5 rounded-lg
-                whitespace-nowrap shadow-xl z-20 flex-col items-center leading-snug pointer-events-none">
-                <span>{fmt(d.rev)} ج.م</span>
-                <span className="text-background/60 text-[9px]">{d.count} فاتورة</span>
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-foreground rotate-45" />
-              </div>
-              {/* bar */}
-              <div className="w-full flex items-end justify-center" style={{ height: '120px' }}>
-                <div
-                  className={`w-full rounded-t-lg transition-all duration-700 relative overflow-hidden
-                    ${isToday
-                      ? 'bg-primary shadow-[0_0_12px_rgba(var(--primary-rgb,99,102,241),0.4)]'
-                      : hasData
-                        ? 'bg-primary/25 group-hover:bg-primary/50'
-                        : 'bg-muted/40 border border-dashed border-border/60'
-                    }`}
-                  style={{ height: `${barH}px` }}
-                >
-                  {isToday && hasData && (
-                    <div className="absolute inset-0 bg-white/10 animate-pulse" />
-                  )}
-                </div>
-              </div>
-              {/* day label - rotated for full name */}
-              <div className="h-14 flex items-start justify-center mt-1">
-                <span
-                  className={`text-[10px] font-semibold whitespace-nowrap origin-top-right
-                    ${isToday ? 'text-primary' : 'text-muted-foreground'}`}
-                  style={{ transform: 'rotate(-45deg)', display: 'inline-block', marginTop: '4px' }}
-                >
-                  {d.day}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      {/* underline summary */}
-      <div className="flex items-center justify-between text-[10px] text-muted-foreground border-t border-border/30 pt-2">
-        <span>📊 آخر 7 أيام</span>
-        <span className="font-bold text-foreground">{fmt(data.reduce((s, d) => s + d.rev, 0))} ج.م</span>
-      </div>
-    </div>
-  );
-}
 
 /* ══════════════════════════════════════════════
    BEST SELLER ROW 
@@ -297,8 +230,6 @@ export default function Dashboard() {
   // ── Recent Sales & Maintenance ────────────────────────────
   const recentSales = useMemo(() =>
     [...sales].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 6), [sales]);
-  const recentMaint = useMemo(() =>
-    [...currentMaint].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')).slice(0, 4), [currentMaint]);
 
   // ── Maintenance stats ─────────────────────────────────────
   const avgMaintProfit = currentMaint.length > 0 ? maintProfit / currentMaint.length : 0;
@@ -836,7 +767,7 @@ export default function Dashboard() {
               <MetricPill icon={Wrench} label="طلبات الصيانة" value={`${currentMaint.length}`} sub={`${activeMaintCount} نشط الآن`} linkTo="/maintenance" />
               <MetricPill icon={TrendingDown} label="إجمالي المصروفات" value={`${fmt(totalExpenses)} ج.م`} sub={`${currentExpenses.length} بند`} linkTo="/expenses" />
               <MetricPill icon={DollarSign} label="إيرادات أخرى" value={`${fmt(totalOtherRev)} ج.م`} sub={`${currentOtherRev.length} عملية`} linkTo="/other-revenue" />
-              <MetricPill icon={AlertCircle} label="خسائر الهالك" value={`${fmt(totalDamaged)} ج.م`} sub={`${currentDamaged.length} عنصر`} linkTo="/damaged" />
+              <MetricPill icon={AlertCircle} label="خسائر الهالك" value={`${fmt(totalDamaged)} ج.م`} sub={`${currentDamaged.length} عنصر • ${returnRate.toFixed(1)}% من المبيعات`} linkTo="/damaged" />
             </div>
           </div>
         </div>

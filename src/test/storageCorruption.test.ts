@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', storageMock);
 });
 
-import { safeGetItem, safeSetItem, verifyIntegrity, StorageCorruptedError } from '@/lib/storage';
+import { safeGetItem } from '@/lib/storage';
 
 describe('Storage Corruption Tests', () => {
   // ─────────────────────────────────────────

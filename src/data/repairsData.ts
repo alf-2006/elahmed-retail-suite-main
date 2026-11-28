@@ -126,7 +126,6 @@ import { MaintenanceOrder } from '@/domain/types';
 import { deleteOtherRevenue, upsertOtherRevenue } from '@/data/otherRevenueData';
 
 function getIpc() {
-  // @ts-ignore - ContextBridge from Electron
   return window.electron?.ipcRenderer;
 }
 
@@ -239,8 +238,9 @@ function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrd
         totalCost: totalCost,
         totalSale: totalSale,
         netProfit: totalSale - totalCost,
-        createdAt: t.createdAt || t.created_at,
-        updatedAt: t.updatedAt || t.updated_at
+        // MaintenanceOrder requires strings; the legacy snake_case columns are optional.
+        createdAt: t.createdAt || t.created_at || '',
+        updatedAt: t.updatedAt || t.updated_at || ''
     };
 }
 

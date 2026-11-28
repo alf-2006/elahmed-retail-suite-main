@@ -28,7 +28,9 @@ export default defineConfig(({ mode }) => ({
 
     react(),
     mode === "development" && componentTagger(),
-    electron({
+    // The Electron plugin builds/launches the desktop shell; a pure web build
+    // (`npm run build:web`) must not touch it.
+    mode !== "web" && electron({
       main: {
         entry: "electron/main.ts",
         vite: {
