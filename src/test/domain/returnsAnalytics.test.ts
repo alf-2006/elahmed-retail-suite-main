@@ -122,3 +122,31 @@ describe('shiftCashMovements', () => {
     expect(cash.cashIn).toBe(2500 + 200 + 500 + 100);
   });
 });
+
+describe('cashShareOfSale (الجزء النقدي من الاسترداد/الإلغاء)', () => {
+  it('الفاتورة النقدية تُرجع كامل المبلغ', async () => {
+    const { cashShareOfSale } = await import('@/data/walletsData');
+    expect(cashShareOfSale({ total: 5000, paymentMethod: 'cash' }, 5000)).toBe(5000);
+  });
+
+  it('فاتورة البطاقة لا تخصم نقدًا', async () => {
+    const { cashShareOfSale } = await import('@/data/walletsData');
+    expect(cashShareOfSale({ total: 5000, paymentMethod: 'card' }, 5000)).toBe(0);
+  });
+
+  it('الدفع المختلط يوزَّع بنسبة الجزء النقدي', async () => {
+    const { cashShareOfSale } = await import('@/data/walletsData');
+    const sale = { total: 10500, paymentMethod: 'split' as const, cashAmount: 4000, cardAmount: 6500 };
+    expect(cashShareOfSale(sale, 10500)).toBe(4000);
+    expect(cashShareOfSale(sale, 5250)).toBe(2000);
+  });
+
+  it('استرداد فاتورة بطاقة لا ينشئ حركة في الخزنة', async () => {
+    localStorage.clear();
+    const { recordSaleRefund, getTotalBalance } = await import('@/data/walletsData');
+    const { recordDefaultWalletMovement } = await import('@/data/walletsData');
+    await recordDefaultWalletMovement('deposit', 10000, 'رصيد', 'seed', 'manual');
+    await recordSaleRefund({ id: 'card-1', invoiceNumber: 'SAL-C', total: 8000, paymentMethod: 'card' }, 8000);
+    expect(await getTotalBalance()).toBe(10000);
+  });
+});
