@@ -24,6 +24,7 @@ import { planFifoSale } from '@/domain/calculations/fifo';
 import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
 import { getStorageItem } from '@/lib/localStorageHelper';
 import { STORAGE_KEYS } from '@/config';
+import { getReturnsBySaleId } from '@/data/returnsData';
 
 // ============================================================
 // INVOICE NUMBER GENERATOR V2
@@ -210,6 +211,12 @@ export function voidSale(
   const trimmedReason = reason.trim();
   if (!trimmedReason) {
     throw new Error('Void reason is required');
+  }
+
+  // حماية من الاسترداد المزدوج: فاتورة عليها مرتجع لا يمكن إلغاؤها بالكامل،
+  // لأن الإلغاء يعيد كامل المبلغ إلى الخزنة ويُرجع كل الكميات للمخزن مرة أخرى.
+  if (getReturnsBySaleId(sale.id).length > 0) {
+    throw new Error('لا يمكن إلغاء فاتورة عليها مرتجعات مسجلة — استخدم صفحة المرتجعات لإرجاع الباقي');
   }
 
   const voidedSale: Sale = {

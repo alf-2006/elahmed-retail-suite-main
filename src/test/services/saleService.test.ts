@@ -195,6 +195,15 @@ describe('processSale', () => {
     });
 });
 
+vi.mock('@/data/returnsData', () => {
+    const state: { returns: Array<{ id: string; originalSaleId: string }> } = { returns: [] };
+    return {
+        __setReturns: (r: Array<{ id: string; originalSaleId: string }>) => { state.returns = r; },
+        getReturnsBySaleId: vi.fn((saleId: string) => state.returns.filter((r) => r.originalSaleId === saleId)),
+        getReturnRecords: vi.fn(() => state.returns),
+    };
+});
+
 // ─── voidSale ─────────────────────────────────────────────────
 
 describe('voidSale', () => {
@@ -220,6 +229,13 @@ describe('voidSale', () => {
         expect(stockMovements[0].type).toBe('return');
     });
 
+    it('should refuse to void a sale that already has returns', async () => {
+        const returns = await import('@/data/returnsData') as unknown as { __setReturns: (r: Array<{ id: string; originalSaleId: string }>) => void };
+        const sale = makeSale();
+        returns.__setReturns([{ id: 'ret-1', originalSaleId: sale.id }]);
+        expect(() => voidSale(sale, 'سبب', 'admin-1', { p1: makeProduct() })).toThrow('مرتجعات');
+        returns.__setReturns([]);
+    });
     it('should throw when trying to void an already voided sale', () => {
         const sale = makeSale({ voidedAt: '2024-01-16T00:00:00Z' });
         expect(() => voidSale(sale, 'سبب', 'admin-1', {})).toThrow('already voided');
