@@ -9,6 +9,8 @@ import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
+import { getBatchesForProduct } from '@/data/batchesData';
+import { planFifoSale } from '@/domain/calculations/fifo';
 import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
 import { getStorageItem } from '@/lib/localStorageHelper';
 import { STORAGE_KEYS } from '@/config';
@@ -34,13 +36,22 @@ export function generateInvoiceNumber(): string {
   const existing = getStorageItem<Array<{ invoiceNumber?: string }>>(STORAGE_KEYS.SALES, [])
     .map((row) => row?.invoiceNumber)
     .filter((value): value is string => Boolean(value));
-  const next = Math.max(stored, maxInvoiceSequence('sales', existing)) + 1;
+  // Prefix/padding come from Settings → Invoice numbering (default ACC-000001).
+  // The persisted counter keeps numbers unique even when several invoices are
+  // generated before any of them is saved (rapid POS sales, tests).
+  let sequence = Math.max(stored, maxInvoiceSequence('sales', existing)) + 1;
+  const used = new Set(existing);
+  let candidate = formatInvoiceNumber('sales', sequence);
+  while (used.has(candidate)) {
+    sequence += 1;
+    candidate = formatInvoiceNumber('sales', sequence);
+  }
   try {
-    localStorage.setItem(counterKey, String(next));
+    localStorage.setItem(counterKey, String(sequence));
   } catch {
     /* ignore quota errors — الرقم ما زال فريدًا داخل الجلسة */
   }
-  return formatInvoiceNumber('sales', next);
+  return candidate;
 }
 
 
@@ -82,23 +93,43 @@ export function processSale(
       // Try FIFO from batches first
       result = calculateFIFOSale(item.product.id, item.qty, netUnitPrice);
     } catch {
-      // ── No batches fallback ─────────────────────────────────────────
-      // If the product has enough quantity in its own record, use it directly.
-      // This handles imported backups that lack batch records.
+      // ── No / partial batches fallback ───────────────────────────────
+      // Products without purchase batches (imported stock, quick add) are sold
+      // from their own quantity record. If some batches do exist but do not
+      // cover the whole quantity, consume them FIFO first and only treat the
+      // remainder as a synthetic `auto-` batch.
       const costPerUnit = item.product.costPrice ?? 0;
       const netUnitPrice = Math.max(0, (item.product.sellingPrice * item.qty - (item.lineDiscount || 0)) / item.qty);
-      const profit = (netUnitPrice - costPerUnit) * item.qty;
-      result = {
-        batches: [{
+      const existingBatches = getBatchesForProduct(item.product.id);
+      const availableInBatches = existingBatches.reduce((sum, b) => sum + b.remainingQty, 0);
+      const fromBatchesQty = Math.min(availableInBatches, item.qty);
+
+      let batches: BatchSaleResult['batches'] = [];
+      let totalCost = 0;
+      let totalProfit = 0;
+
+      if (fromBatchesQty > 0) {
+        const partial = planFifoSale(existingBatches, fromBatchesQty, netUnitPrice);
+        batches = [...partial.batches];
+        totalCost += partial.totalCost;
+        totalProfit += partial.totalProfit;
+      }
+
+      const remainder = item.qty - batches.reduce((sum, b) => sum + b.qtyFromBatch, 0);
+      if (remainder > 0) {
+        const profit = (netUnitPrice - costPerUnit) * remainder;
+        batches.push({
           batchId: `auto-${item.product.id}`,
-          qtyFromBatch: item.qty,
+          qtyFromBatch: remainder,
           costPrice: costPerUnit,
           salePrice: netUnitPrice,
           profit,
-        }],
-        totalCost: costPerUnit * item.qty,
-        totalProfit: profit,
-      };
+        });
+        totalCost += costPerUnit * remainder;
+        totalProfit += profit;
+      }
+
+      result = { batches, totalCost, totalProfit };
     }
     fifoResults.push(result);
     totalFifoCost += result.totalCost;

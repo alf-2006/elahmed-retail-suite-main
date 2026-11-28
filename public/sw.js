@@ -2,7 +2,7 @@
 // ElAhmed Retail Suite - Service Worker
 // For offline support and caching
 // ============================================================
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `elahmed-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `elahmed-dynamic-${CACHE_VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, DYNAMIC_CACHE];
@@ -132,6 +132,15 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/api/')) {
         return;
     }
+    // Never cache the Vite dev server modules: cache-first there pins stale
+    // code in the browser and even creates a second copy of React.
+    if (
+        url.pathname.startsWith('/src/') ||
+        url.pathname.startsWith('/@') ||
+        url.pathname.startsWith('/node_modules/')
+    ) {
+        return;
+    }
 
     // For HTML pages - Network First with cached fallback
     if (request.headers.get('accept')?.includes('text/html')) {
@@ -148,6 +157,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Only real static assets use Cache First; everything else goes to the
+    // network so a fresh deployment is never masked by an old entry.
+    const isStaticAsset = /\.(js|mjs|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|json|txt)$/i.test(url.pathname);
+    if (!isStaticAsset) {
+        return;
+    }
     // For static assets - Cache First, then network
     event.respondWith((async () => {
         const cached = await caches.match(request);
