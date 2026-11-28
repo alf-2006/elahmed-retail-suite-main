@@ -4,7 +4,7 @@
 
 // Must match usersData.ts UserRole — 'owner' is the super user, 'user' is a staff member
 // Extended with legacy role names used in discount rules and permission checks
-export type UserRole = 'owner' | 'user' | 'super_admin' | 'admin' | 'employee';
+export type UserRole = 'owner' | 'user' | 'super_admin' | 'admin' | 'manager' | 'employee' | 'viewer';
 
 export interface User {
   id: string;
