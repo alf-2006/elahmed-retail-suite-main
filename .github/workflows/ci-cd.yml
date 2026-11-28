@@ -95,12 +95,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: server/package-lock.json
-
+          # server/ has no lockfile committed yet, so npm's cache and `npm ci`
+          # cannot be used there; install normally until one is added.
       - name: Install dependencies
         working-directory: ./server
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Generate Prisma Client
         working-directory: ./server
