@@ -32,6 +32,13 @@ export interface WriteOptions {
 // Current default source - can be changed to 'api' when backend is ready
 let DEFAULT_SOURCE: DataSource = 'localStorage';
 
+/**
+ * Base URL for the optional API backend. The web build on Vercel has no
+ * serverless functions, so it stays empty and `api` is never selected;
+ * set VITE_API_BASE only when an Express/Prisma backend is actually deployed.
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
+
 // Check if running in Electron
 const isElectron = typeof window !== 'undefined' && 
   !!window.electron?.ipcRenderer;
@@ -187,7 +194,7 @@ async function readFromSource<T>(key: string, source: DataSource): Promise<T | n
     }
     
     case 'api': {
-      const response = await fetch(`/api/${key}`);
+      const response = await fetch(`${API_BASE}/api/${key}`);
       if (!response.ok) return null;
       return response.json() as Promise<T>;
     }
@@ -210,7 +217,7 @@ async function writeToSource<T>(key: string, data: T, source: DataSource): Promi
       break;
     
     case 'api':
-      await fetch(`/api/${key}`, {
+      await fetch(`${API_BASE}/api/${key}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: serialized,
