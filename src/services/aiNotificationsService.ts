@@ -2,13 +2,14 @@ import { getRepairTickets, type RepairTicket } from '@/data/repairsData';
 import { syncAiNotifications, type AiNotificationDraft } from '@/data/aiNotificationsData';
 import { computerSparePartsDB, deviceSparePartsDB, mobileSparePartsDB } from '@/data/subInventoryData';
 import { getActiveSales } from '@/repositories/saleRepository';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
 
 type SparePartSnapshot = {
     id: string;
     name: string;
     quantity: number;
     minStock: number;
-    inventoryType: 'mobile_spare_part' | 'device_spare_part' | 'computer_spare_part';
+    inventoryType: string;
 };
 
 function daysSince(dateValue?: string): number {
@@ -23,11 +24,23 @@ function normalizeName(value: string): string {
 }
 
 function collectSpareParts(): SparePartSnapshot[] {
-    return [
-        ...mobileSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'mobile_spare_part' as const })),
-        ...deviceSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'device_spare_part' as const })),
-        ...computerSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'computer_spare_part' as const })),
+    const dedicated = [
+        ...mobileSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'mobile_spare_part' })),
+        ...deviceSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'device_spare_part' })),
+        ...computerSparePartsDB.get().map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, minStock: item.minStock || 0, inventoryType: 'computer_spare_part' })),
     ];
+    const seen = new Set(dedicated.map((item) => item.id));
+    // الأجهزة الرئيسية (موبايلات/كمبيوترات/أجهزة/سيارات وإكسسواراتها) أيضاً تحتاج تنبيه نفاد المخزون.
+    const inventory = getAllInventoryProducts()
+        .filter((product) => !seen.has(product.id))
+        .map((product) => ({
+            id: product.id,
+            name: product.name,
+            quantity: Number(product.quantity || 0),
+            minStock: Number((product as { minStock?: number }).minStock || 0),
+            inventoryType: String(product.source ?? 'inventory'),
+        }));
+    return [...dedicated, ...inventory];
 }
 
 function buildLowStockNotifications(parts: SparePartSnapshot[]): AiNotificationDraft[] {
