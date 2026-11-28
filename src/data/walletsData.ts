@@ -347,8 +347,28 @@ export async function recordSalePayment(
   });
 }
 
-export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber' | 'total'>): Promise<void> {
-  if (sale.total <= 0) return;
+type SaleCashInfo = Pick<Sale, 'total' | 'paymentMethod'> & Partial<Pick<Sale, 'cashAmount' | 'cardAmount'>>;
+
+/**
+ * الجزء النقدي فعليًا من مبلغ على فاتورة: البطاقة لا تدخل الدرج،
+ * والدفع المختلط يُوزَّع بنسبة الجزء النقدي من إجمالي الفاتورة.
+ */
+export function cashShareOfSale(sale: SaleCashInfo, amount: number): number {
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  if (sale.paymentMethod === 'card') return 0;
+  if (sale.paymentMethod === 'split') {
+    const total = Number(sale.total) || 0;
+    const cash = Math.max(0, Number(sale.cashAmount) || 0);
+    if (total <= 0) return Math.min(value, cash);
+    return Math.min(value, Math.round(((value * cash) / total) * 100) / 100);
+  }
+  return value;
+}
+
+export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber' | 'total'> & Partial<Pick<Sale, 'paymentMethod' | 'cashAmount' | 'cardAmount'>>): Promise<void> {
+  const cashAmount = sale.paymentMethod ? cashShareOfSale(sale as SaleCashInfo, sale.total) : sale.total;
+  if (cashAmount <= 0) return;
 
   const wallet = await getDefaultWallet();
   if (!wallet) return;
@@ -363,7 +383,7 @@ export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber'
     walletId: wallet.id,
     type: 'withdrawal',
     subType: 'sale_void',
-    amount: sale.total,
+    amount: cashAmount,
     reason: `Void sale ${sale.invoiceNumber}`,
     reference: sale.id,
   });
@@ -374,12 +394,14 @@ export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber'
  * original sale ledger entry. Used by the returns page (partial and full).
  */
 export async function recordSaleRefund(
-  sale: Pick<Sale, 'id' | 'invoiceNumber'>,
+  sale: Pick<Sale, 'id' | 'invoiceNumber'> & Partial<SaleCashInfo>,
   amount: number,
 ): Promise<void> {
+  const cashAmount = sale.paymentMethod ? cashShareOfSale(sale as SaleCashInfo, amount) : amount;
+  if (cashAmount <= 0) return;
   await recordDefaultWalletMovement(
     'withdrawal',
-    amount,
+    cashAmount,
     `مرتجع فاتورة ${sale.invoiceNumber}`,
     sale.id,
     'sale_refund',
