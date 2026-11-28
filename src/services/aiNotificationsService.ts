@@ -54,7 +54,7 @@ function buildLowStockNotifications(parts: SparePartSnapshot[]): AiNotificationD
             title: part.quantity === 0 ? `نفاد ${part.name}` : `مخزون منخفض: ${part.name}`,
             details: `الكمية الحالية ${part.quantity} والحد الأدنى ${Math.max(1, part.minStock)}.`,
             priority: part.quantity === 0 ? 'high' : 'medium',
-            recommendation: 'أعد الطلب أو انقل كمية من فرع آخر قبل تسجيل عمليات صيانة جديدة.',
+            recommendation: 'أعد الطلب من المورد أو انقل كمية من فرع آخر لتجنب توقف البيع.',
             source: 'inventory',
         }));
 }
