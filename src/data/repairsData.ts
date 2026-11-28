@@ -155,6 +155,7 @@ export interface AccessoryRepairPart {
 // IPC Wrapper (React side)
 // ----------------------------------------------------
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { mobileSparePartsDB, computerSparePartsDB, deviceSparePartsDB } from '@/data/subInventoryData';
 import { STORAGE_KEYS } from '@/config';
 import { MaintenanceOrder } from '@/domain/types';
 import { deleteOtherRevenue, upsertOtherRevenue } from '@/data/otherRevenueData';
@@ -483,9 +484,43 @@ export async function removeTicketPart(id: string): Promise<boolean> {
 }
 
 // -- ACCESSORY SPARE PARTS (for repair integration) --
+const SUB_INVENTORY_BY_TYPE: Record<string, { get: () => Array<{ id: string; name: string; quantity: number; minStock?: number; costPrice: number; salePrice: number; barcode?: string; category?: string; brand?: string }>; update: (id: string, updates: Record<string, unknown>) => void }> = {
+    mobile_spare_part: mobileSparePartsDB,
+    computer_spare_part: computerSparePartsDB,
+    device_spare_part: deviceSparePartsDB,
+};
+
+/** يخصم (أو يعيد) كمية قطعة غيار من مخزون قطع الغيار المحلي. يستخدم في نسخة الويب. */
+export function adjustSubInventoryStock(inventoryType: string | undefined, partId: string, delta: number): void {
+    if (!inventoryType || !partId || partId.startsWith('custom-') || delta === 0) return;
+    const db = SUB_INVENTORY_BY_TYPE[inventoryType];
+    if (!db) return;
+    const item = db.get().find((row) => row.id === partId);
+    if (!item) return;
+    db.update(partId, { quantity: Math.max(0, Number(item.quantity || 0) + delta) });
+}
+
 export async function getAccessoryPartsForRepair(inventoryType?: string): Promise<AccessoryRepairPart[]> {
     const ipc = getIpc();
-    if (!ipc) return [];
+    if (!ipc) {
+        const db = inventoryType ? SUB_INVENTORY_BY_TYPE[inventoryType] : undefined;
+        if (!db) return [];
+        return db.get()
+            .filter((item) => Number(item.quantity || 0) > 0)
+            .map((item) => ({
+                id: item.id,
+                name: item.name,
+                quantity: Number(item.quantity || 0),
+                minStock: Number(item.minStock || 0),
+                costPrice: Number(item.costPrice || 0),
+                salePrice: Number(item.salePrice || 0),
+                inventoryType: inventoryType as string,
+                source: 'accessories' as const,
+                barcode: item.barcode,
+                category: item.category,
+                brand: item.brand,
+            }));
+    }
     const result = await ipc.invoke('db:repairs:getAccessoryParts', inventoryType);
     return ((result || []) as Array<Record<string, unknown>>).map((part) => ({
         id: String(part.id ?? ''),

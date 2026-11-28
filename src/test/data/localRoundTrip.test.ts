@@ -198,3 +198,37 @@ describe('purchase invoice payments', () => {
     expect(stored?.paidAmount).toBe(4000);
   });
 });
+
+describe('repair spare parts from local inventory', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('lists spare parts and deducts/restores stock', async () => {
+    const { mobileSparePartsDB } = await import('@/data/subInventoryData');
+    const { getAccessoryPartsForRepair, adjustSubInventoryStock } = await import('@/data/repairsData');
+    const part = mobileSparePartsDB.add({
+      name: 'شاشة iPhone 13',
+      quantity: 5,
+      costPrice: 200,
+      salePrice: 300,
+      category: 'شاشات',
+      condition: 'new',
+      profitMargin: 100,
+      minStock: 1,
+    });
+
+    const parts = await getAccessoryPartsForRepair('mobile_spare_part');
+    expect(parts.map((row) => row.name)).toContain('شاشة iPhone 13');
+    expect(parts.find((row) => row.id === part.id)?.quantity).toBe(5);
+
+    adjustSubInventoryStock('mobile_spare_part', part.id, -1);
+    expect(mobileSparePartsDB.get().find((row) => row.id === part.id)?.quantity).toBe(4);
+
+    adjustSubInventoryStock('mobile_spare_part', part.id, 1);
+    expect(mobileSparePartsDB.get().find((row) => row.id === part.id)?.quantity).toBe(5);
+
+    adjustSubInventoryStock('mobile_spare_part', 'custom-123', -1);
+    expect(mobileSparePartsDB.get().find((row) => row.id === part.id)?.quantity).toBe(5);
+  });
+});

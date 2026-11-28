@@ -26,6 +26,7 @@ import {
     getRepairTickets,
     getTicketParts,
     removeTicketPart,
+    adjustSubInventoryStock,
     updateRepairTicket,
 } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +34,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
 import { getErrorMessage } from '@/lib/errors';
+import { recordDefaultWalletMovement } from '@/data/walletsData';
 
 const statusLabels: Record<string, string> = {
     received: 'استلام',
@@ -132,6 +134,7 @@ function normalizeRepairTicketForForm(ticket: Partial<RepairTicket> = {}): Parti
         status: (ticket.status ?? 'received') as RepairTicket['status'],
         package_price: Number(ticket.package_price ?? ticket.expected_cost ?? 0) || 0,
         final_cost: Number(ticket.final_cost ?? 0) || 0,
+        deposit_amount: Number(ticket.deposit_amount ?? 0) || 0,
         internal_notes: ticket.internal_notes ?? '',
         receipt_notes: ticket.receipt_notes ?? '',
     };
@@ -159,6 +162,7 @@ function prepareRepairTicketForSubmit(ticket: Partial<RepairTicket>): Partial<Re
         package_price: Number(normalized.package_price ?? 0) || 0,
         expected_cost: Number(normalized.package_price ?? 0) || 0,
         final_cost: Number(normalized.final_cost ?? 0) || 0,
+        deposit_amount: Number(normalized.deposit_amount ?? 0) || 0,
         internal_notes: normalized.internal_notes,
         receipt_notes: normalized.receipt_notes,
     };
@@ -303,11 +307,37 @@ export default function Maintenance() {
         }
 
         try {
+            const deposit = Math.max(0, Number(submitData.deposit_amount ?? 0));
             if (editId) {
-                await updateRepairTicket(editId, submitData);
+                const previous = tickets.find((ticket) => ticket.id === editId);
+                const saved = await updateRepairTicket(editId, submitData);
+                const wasFinished = previous?.status === 'delivered' || previous?.status === 'completed';
+                const isFinished = saved?.status === 'delivered' || saved?.status === 'completed';
+                if (!wasFinished && isFinished) {
+                    const price = Math.max(0, Number(saved.final_cost ?? 0) || Number(saved.package_price ?? saved.expected_cost ?? 0));
+                    const remaining = Math.max(0, price - Math.max(deposit, Number(previous?.deposit_amount ?? 0)));
+                    if (remaining > 0) {
+                        await recordDefaultWalletMovement(
+                            'deposit',
+                            remaining,
+                            `تحصيل صيانة ${saved.ticket_no} — ${saved.customer_name}`,
+                            saved.id,
+                            'repair_payment',
+                        ).catch((err) => console.error('Failed to post repair payment to wallet', err));
+                    }
+                }
                 toast({ title: 'تم التحديث', description: 'تم حفظ تعديلات أمر الصيانة' });
             } else {
-                await addRepairTicket(submitData);
+                const saved = await addRepairTicket(submitData);
+                if (deposit > 0) {
+                    await recordDefaultWalletMovement(
+                        'deposit',
+                        deposit,
+                        `عربون صيانة ${saved.ticket_no} — ${saved.customer_name}`,
+                        saved.id,
+                        'repair_deposit',
+                    ).catch((err) => console.error('Failed to post repair deposit to wallet', err));
+                }
                 toast({ title: 'تم الإنشاء', description: submitData.device_model || 'طلب صيانة جديد' });
             }
             closeForm();
@@ -354,6 +384,9 @@ export default function Maintenance() {
                 source: selectedPart ? 'accessories' : undefined,
             });
 
+            if (selectedPart) {
+                adjustSubInventoryStock(getRepairInventoryType(form.device_category) ?? undefined, selectedPart.id, -quantity);
+            }
             await Promise.all([loadTicketParts(editId), loadInventoryParts(form.device_category)]);
             setNewPart({ name: '', salePrice: 0, quantity: 1, part_id: '' });
             if (selectedPart && selectedPart.quantity - quantity <= Number(selectedPart.minStock || 0)) {
@@ -367,8 +400,12 @@ export default function Maintenance() {
     };
 
     const handleRemovePart = async (partId: string) => {
+        const removed = ticketParts.find((part) => part.id === partId);
         try {
             await removeTicketPart(partId);
+            if (removed?.part_id && !removed.part_id.startsWith('custom-')) {
+                adjustSubInventoryStock(getRepairInventoryType(form.device_category) ?? undefined, removed.part_id, Number(removed.qty ?? 1));
+            }
             if (editId) {
                 await Promise.all([loadTicketParts(editId), loadInventoryParts(form.device_category)]);
             }
@@ -651,10 +688,12 @@ export default function Maintenance() {
 
                                 <div className="space-y-4">
                                     <h3 className="text-sm font-bold text-primary flex items-center gap-2 border-b border-border pb-2"><DollarSign className="h-4 w-4" /> المالية والتفاصيل</h3>
-                                    <div className="grid grid-cols-2 gap-2">
+                                    <div className="grid grid-cols-3 gap-2">
                                         <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">التكلفة التقديرية</label><input data-testid="maintenance-package-price" type="number" value={form.package_price ?? ''} onChange={(e) => setForm({ ...form, package_price: Number(e.target.value) || 0 })} className={IC} /></div>
                                         <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">التكلفة النهائية</label><input data-testid="maintenance-final-cost" type="number" value={form.final_cost ?? ''} onChange={(e) => setForm({ ...form, final_cost: Number(e.target.value) || 0 })} className={IC} /></div>
+                                        <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">عربون مستلم</label><input data-testid="maintenance-deposit" type="number" value={form.deposit_amount ?? ''} onChange={(e) => setForm({ ...form, deposit_amount: Number(e.target.value) || 0 })} className={IC} /></div>
                                     </div>
+                                    <p className="text-[11px] text-muted-foreground">العربون والمتبقي عند التسليم يُسجَّلان تلقائياً في الخزنة.</p>
                                     <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">وصف العطل</label><textarea data-testid="maintenance-issue-description" value={form.issue_description ?? ''} onChange={(e) => setForm({ ...form, issue_description: e.target.value })} rows={3} className={`${IC} resize-none`} /></div>
                                     <div className="rounded-2xl border border-border bg-muted/20 p-4">
                                         <div className="text-xs font-bold text-muted-foreground mb-1">مبلغ الصيانة المسجل</div>
