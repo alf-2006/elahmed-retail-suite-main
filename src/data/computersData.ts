@@ -4,7 +4,7 @@
 
 import { STORAGE_KEYS } from '@/config';
 import { generateBarcode } from '@/domain/product';
-import { ComputerAccessory, ComputerItem } from '@/domain/types';
+import { ComputerAccessory, ComputerItem, ProductCondition } from '@/domain/types';
 import {
   addAccessoryRow,
   addProductRow,
@@ -29,7 +29,17 @@ function isActiveItem<T extends { isArchived?: boolean; deletedAt?: string | nul
   return !item.isArchived && !item.deletedAt;
 }
 
-function normalizeComputer(row: Partial<ComputerItem>): ComputerItem {
+/**
+ * Raw input accepted by normalizeComputer: either a partial domain ComputerItem
+ * or an InventoryProductRow coming from the DB/localStorage bridge, where enum
+ * fields (`condition`, `deviceType`) are stored as plain strings.
+ */
+type ComputerInput = Omit<Partial<ComputerItem>, 'condition' | 'deviceType'> & {
+  condition?: string;
+  deviceType?: string;
+};
+
+function normalizeComputer(row: ComputerInput): ComputerItem {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -39,7 +49,7 @@ function normalizeComputer(row: Partial<ComputerItem>): ComputerItem {
     barcode: row.barcode ? String(row.barcode) : undefined,
     deviceType: row.deviceType === 'laptop' ? 'laptop' : 'computer',
     category: row.category ? String(row.category) : undefined,
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     color: String(row.color ?? ''),
     brand: row.brand ? String(row.brand) : undefined,
     supplier: row.supplier ? String(row.supplier) : undefined,
@@ -98,7 +108,12 @@ function toComputerRow(item: ComputerItem): InventoryProductRow {
   };
 }
 
-function normalizeComputerAccessory(row: Partial<ComputerAccessory>): ComputerAccessory {
+/** Same widening as ComputerInput, for raw accessory rows. */
+type ComputerAccessoryInput = Omit<Partial<ComputerAccessory>, 'condition'> & {
+  condition?: string;
+};
+
+function normalizeComputerAccessory(row: ComputerAccessoryInput): ComputerAccessory {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   const newCostPrice = Number(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice ?? 0) || 0;
   return {
@@ -108,7 +123,7 @@ function normalizeComputerAccessory(row: Partial<ComputerAccessory>): ComputerAc
     barcode: row.barcode ? String(row.barcode) : undefined,
     category: row.category ? String(row.category) : undefined,
     subcategory: String(row.subcategory ?? ''),
-    condition: row.condition ?? 'new',
+    condition: (row.condition as ProductCondition | undefined) ?? 'new',
     quantity: Math.max(0, Math.round(Number(row.quantity ?? 0) || 0)),
     color: String(row.color ?? ''),
     brand: row.brand ? String(row.brand) : undefined,

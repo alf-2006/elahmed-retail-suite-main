@@ -415,9 +415,9 @@ export default function ComputersInventory() {
 
   const stats = useMemo(() => {
     const totalTypes = filteredItems.length;
-    const totalQuantity = filteredItems.reduce((sum, item) => sum + item.quantity, 0);
-    const totalCost = filteredItems.reduce((sum, item) => sum + item.costPrice * item.quantity, 0);
-    const totalSale = filteredItems.reduce((sum, item) => sum + item.salePrice * item.quantity, 0);
+    const totalQuantity = filteredItems.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+    const totalCost = filteredItems.reduce((sum, item) => sum + (item.costPrice ?? 0) * (item.quantity ?? 0), 0);
+    const totalSale = filteredItems.reduce((sum, item) => sum + (item.salePrice ?? 0) * (item.quantity ?? 0), 0);
     return { totalTypes, totalQuantity, totalCost, totalSale };
   }, [filteredItems]);
 
@@ -486,7 +486,7 @@ export default function ComputersInventory() {
       deviceType: item._raw.deviceType || 'computer',
       category: item.category || '',
       condition: (item.condition as ProductConditionValue) || 'new',
-      quantity: item.quantity,
+      quantity: item.quantity ?? 0,
       model: item.model || '',
       color: item.color || '',
       brand: item.brand || '',
@@ -512,61 +512,6 @@ export default function ComputersInventory() {
   };
 
   const openDetails = (item: ComputerViewItem) => setSelectedDetails(item);
-
-  const handleSave = () => {
-    if (!form.name.trim()) {
-      toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
-      return;
-    }
-    if (!form.category) {
-      toast({ title: 'خطأ', description: 'التصنيف مطلوب', variant: 'destructive' });
-      return;
-    }
-    if (form.barcode && isBarcodeDuplicate(form.barcode, editId || undefined)) {
-      toast({ title: 'خطأ', description: 'الباركود مستخدم بالفعل', variant: 'destructive' });
-      return;
-    }
-    if ([form.quantity, form.newCostPrice, form.salePrice, form.profitMargin].some((value) => value < 0)) {
-      toast({ title: 'خطأ', description: 'القيم الرقمية لا يمكن أن تكون سالبة', variant: 'destructive' });
-      return;
-    }
-
-    const costPrice = normalizeCostPrice(form.newCostPrice, form.oldCostPrice);
-    const payload: Omit<ComputerItem, 'id' | 'createdAt' | 'updatedAt'> = {
-      name: form.name.trim(),
-      barcode: form.barcode.trim() || undefined,
-      deviceType: form.deviceType,
-      category: form.category,
-      condition: form.condition,
-      color: form.color.trim(),
-      brand: form.brand.trim() || undefined,
-      supplier: form.supplier.trim() || undefined,
-      source: form.source.trim() || undefined,
-      quantity: form.quantity,
-      processor: form.processor.trim() || undefined,
-      ram: form.ram.trim() || undefined,
-      storage: form.storage.trim() || undefined,
-      oldCostPrice: costPrice,
-      newCostPrice: costPrice,
-      salePrice: form.salePrice,
-      profitMargin: calculateProfitAmount(costPrice, form.salePrice),
-      notes: form.notes.trim(),
-      description: form.description.trim(),
-      image: form.image,
-      warehouseId: form.warehouseId || undefined,
-      model: form.model.trim(),
-    };
-
-    if (editId) {
-      updateComputer(editId, payload);
-      toast({ title: 'تم تحديث الكمبيوتر', description: form.name });
-    } else {
-      addComputer(payload);
-      toast({ title: 'تمت إضافة الكمبيوتر', description: form.name });
-    }
-
-    closeForm();
-  };
 
   const handleValidatedSave = () => {
     const normalizedName = form.name.trim();
@@ -778,6 +723,8 @@ export default function ComputersInventory() {
                 key={item.id}
                 item={{
                   ...item,
+                  quantity: item.quantity ?? 0,
+                  salePrice: item.salePrice ?? 0,
                   newCostPrice: item.costPrice,
                   oldCostPrice: item.costPrice,
                   brand: item.brand,

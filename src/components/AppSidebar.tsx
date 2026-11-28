@@ -44,7 +44,6 @@ import {
   Activity,
   PanelLeftClose,
   PanelLeft,
-  Keyboard,
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';

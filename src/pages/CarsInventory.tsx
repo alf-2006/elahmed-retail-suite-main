@@ -1,14 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Pencil, X, Check, Car, Search, ImagePlus, ImageOff, AlignLeft, LayoutGrid, List, FileSpreadsheet, Wrench, Fuel, Download } from 'lucide-react';
+import { Plus, Trash2, Pencil, X, Check, Car, Search, ImagePlus, ImageOff, FileSpreadsheet, Wrench, Fuel, Download } from 'lucide-react';
 import { exportToExcel, CAR_COLUMNS, prepareConditionForExport } from '@/services/excelService';
 import { CarItem } from '@/domain/types';
 import { getCars, addCar, updateCar, deleteCar, getNewCars, getUsedCars, getCarsCapital, getCarsProfit } from '@/data/carsData';
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { useToast } from '@/hooks/use-toast';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/ConfirmDialog';
 
 const emptyForm: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
@@ -171,7 +170,6 @@ export default function CarsInventory() {
     const [search, setSearch] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
     const [showExcelRestore, setShowExcelRestore] = useState(false);
-    const { user } = useAuth();
     const { confirm } = useConfirm();
 
     // Read navigation state from Dashboard

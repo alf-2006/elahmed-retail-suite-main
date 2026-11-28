@@ -37,7 +37,7 @@ export function exportToExcel({ data, columns, fileName, sheetName = 'البيا
         columns.forEach(col => {
             let value = row[col.key];
             if (col.format === 'currency' && typeof value === 'number') {
-                value = value; // keep as number for Excel formatting
+                // keep as number for Excel formatting — nothing to do
             } else if (col.format === 'date' && value) {
                 // Format ISO date to readable date
                 try { value = new Date(value).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }

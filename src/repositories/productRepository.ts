@@ -473,10 +473,7 @@ export function incrementProductQuantity(productId: string, qtyDelta: number): v
     return;
   }
 
-  const car = getCars().find((item) => item.id === productId);
-  if (car) {
-    updateCar(productId, { quantity: Math.max(0, car.quantity + qtyDelta) } as any);
-  }
+  // Cars are not quantity-tracked (CarItem has no quantity field), so nothing to update.
 }
 
 export function softDeleteProduct(productId: string): void {

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Search, Plus, Filter, FileSpreadsheet, Pencil, Trash2, Package, Sparkles, Tag, Building2, DollarSign, TrendingUp, Boxes, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Search, Plus, Filter, FileSpreadsheet, Pencil, Trash2, Package, Sparkles, Tag, Building2, TrendingUp, Boxes, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getLegacyCategories } from '@/data/categoriesData';
 import { cn } from '@/lib/utils';
@@ -59,7 +59,6 @@ const Inventory = () => {
   const totalProducts = allProducts.length;
   const lowStockCount = allProducts.filter(p => p.quantity <= 5 && p.quantity > 0).length;
   const outOfStockCount = allProducts.filter(p => p.quantity === 0).length;
-  const totalValue = allProducts.reduce((sum, p) => sum + p.costPrice * p.quantity, 0);
 
   return (
     <div className="space-y-5 p-1">

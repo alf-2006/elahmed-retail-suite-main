@@ -137,7 +137,9 @@ describe('installmentsData', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     });
-    const sendSync = vi.fn(() => []);
+    const sendSync = vi.fn(
+      (_channel: string, _payload?: Array<{ contractNumber: string; remaining: number }>) => [],
+    );
 
     Object.defineProperty(window, 'electron', {
       configurable: true,
@@ -150,7 +152,7 @@ describe('installmentsData', () => {
     expect(sendSync).toHaveBeenCalledWith('db:installments:replaceAll', expect.any(Array));
     const payload = sendSync.mock.calls[0][1];
     expect(Array.isArray(payload)).toBe(true);
-    expect(payload[0].contractNumber).toBe('INS-0002');
-    expect(payload[0].remaining).toBe(1000);
+    expect(payload?.[0].contractNumber).toBe('INS-0002');
+    expect(payload?.[0].remaining).toBe(1000);
   });
 });

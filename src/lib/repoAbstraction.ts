@@ -303,22 +303,3 @@ export function notifyDataChange(key: string, action: 'set' | 'delete'): void {
     }
   });
 }
-
-// ─── Export ──────────────────────────────────────────────────
-
-export {
-  DEFAULT_SOURCE,
-  isElectron,
-  getDataSource,
-  setDataSource,
-  isSourceAvailable,
-  getBestSource,
-  readData,
-  writeData,
-  getCached,
-  setCached,
-  invalidateCache,
-  cleanupCache,
-  subscribeToDataChanges,
-  notifyDataChange,
-};

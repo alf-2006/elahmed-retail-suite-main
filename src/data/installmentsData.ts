@@ -17,14 +17,21 @@ import { STORAGE_KEYS } from '@/config';
 const KEY = STORAGE_KEYS.INSTALLMENTS;
 const SEQUENCE_KEY = `${KEY}_sequence`;
 
-function hasElectronInstallmentsDb(): boolean {
-  return typeof window !== 'undefined' && !!window.electron?.ipcRenderer;
+/**
+ * Returns the Electron bridge when the installments DB is reachable,
+ * or null in the browser (localStorage) fallback path.
+ */
+function getElectronInstallmentsBridge(): NonNullable<typeof window.electron> | null {
+  if (typeof window === 'undefined') return null;
+  const electron = window.electron;
+  return electron?.ipcRenderer ? electron : null;
 }
 
 function readContracts(): InstallmentContract[] {
-  if (hasElectronInstallmentsDb()) {
+  const electron = getElectronInstallmentsBridge();
+  if (electron) {
     try {
-      const contracts = window.electron.ipcRenderer.sendSync('db:installments:get');
+      const contracts = electron.ipcRenderer.sendSync('db:installments:get');
       if (Array.isArray(contracts)) {
         return contracts as InstallmentContract[];
       }
@@ -43,9 +50,10 @@ export function getContracts(): InstallmentContract[] {
 export function saveContracts(contracts: InstallmentContract[]): void {
   const normalized = contracts.map(normalizeContract);
 
-  if (hasElectronInstallmentsDb()) {
+  const electron = getElectronInstallmentsBridge();
+  if (electron) {
     try {
-      window.electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
+      electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
       return;
     } catch {
       // Fall back to legacy storage below.

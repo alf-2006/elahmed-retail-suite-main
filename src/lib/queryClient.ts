@@ -24,7 +24,7 @@ export const queryClient = new QueryClient({
             retry: 1,
 
             // Use stale-while-revalidate pattern (show cached data while fetching)
-            placeholderData: (previousData) => previousData,
+            placeholderData: <TData,>(previousData: TData | undefined) => previousData,
 
             // Always refetch on mount
             refetchOnMount: 'always',
