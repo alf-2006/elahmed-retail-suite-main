@@ -16,9 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Sale } from '@/domain/types';
 
 // NEW: Quick return dialog imports
-import { getReturnedQuantitiesBySaleId, addReturnRecord, getReturnsBySaleId } from '@/data/returnsData';
-import { processReturn } from '@/domain/returns';
-import { restoreBatchQty } from '@/data/batchesData';
+import { getReturnedQuantitiesBySaleId } from '@/data/returnsData';
+import { registerQuickReturn } from '@/services/quickReturnService';
 import { Check, X } from 'lucide-react';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 import { getErrorMessage } from '@/lib/errors';
@@ -43,13 +42,15 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
   const [items, setItems] = useState(
     sale.items.map(item => {
       const already = returnedQtys[item.productId] ?? 0;
+      const availableQty = Math.max(0, item.qty - already);
       return {
         productId: item.productId,
         name: item.name,
         soldQty: item.qty,
-        availableQty: Math.max(0, item.qty - already),
+        availableQty,
         price: item.price,
-        returnQty: 0,
+        // الافتراضي: إرجاع كل الكمية المتاحة فورًا
+        returnQty: availableQty,
         reason: '',
         batches: item.batches,
       };
@@ -61,64 +62,37 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
     setItems(prev => prev.map((it, i) => i === idx ? { ...it, [key]: value } : it));
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!user?.id) {
       toast({ title: 'خطأ', description: 'يجب تسجيل الدخول لإجراء الإرجاع', variant: 'destructive' });
       return;
     }
-
     const toReturn = items.filter(i => i.returnQty > 0);
     if (toReturn.length === 0) {
       toast({ title: 'خطأ', description: 'حدد كمية مرتجعة لمنتج واحد على الأقل', variant: 'destructive' });
       return;
     }
-
-    const inventoryProducts = getAllInventoryProducts();
-    const currentProductQuantities = Object.fromEntries(inventoryProducts.map(p => [p.id, p.quantity]));
     const reason = toReturn.map(i => i.reason.trim() ? `${i.name}: ${i.reason.trim()}` : i.name).join(' | ') || 'مرتجع مبيعات';
-
-    // Fraud guard: fetch existing returns for this sale before calling processReturn
-    const existingReturns = getReturnsBySaleId(sale.id);
-
-    const { returnRecord, stockMovements, auditEntries } = processReturn(
-      sale,
-      toReturn.map(i => ({ productId: i.productId, qty: i.returnQty })),
-      reason,
-      user?.id || 'system',
-      currentProductQuantities,
-      existingReturns
-    );
-
-    toReturn.forEach(item => {
-      if (item.batches && item.batches.length > 0) {
-        let qty = item.returnQty;
-        for (const batch of [...item.batches].reverse()) {
-          if (qty <= 0) break;
-          const amt = Math.min(qty, batch.qtyFromBatch);
-          restoreBatchQty(batch.batchId, amt);
-          qty -= amt;
-        }
-      }
-    });
-
-    saveMovements(stockMovements);
-    saveAuditEntries(auditEntries);
-    stockMovements.forEach(m => updateProductQuantity(m.productId, m.newQuantity));
-    addReturnRecord({
-      originalInvoiceNumber: sale.invoiceNumber,
-      originalSaleId: sale.id,
-      date: returnDate,
-      items: toReturn.map(i => ({ productId: i.productId, name: i.name, qty: i.returnQty, price: i.price, reason: i.reason })),
-      totalRefund: returnRecord.totalRefund,
-      reason,
-      processedBy: user?.id || 'system',
-    });
-
-    toast({ title: '✅ تم تسجيل المرتجع', description: `استرداد: ${returnRecord.totalRefund.toLocaleString()} ج.م` });
-    onDone();
-    onClose();
+    try {
+      const result = await registerQuickReturn({
+        sale,
+        lines: items,
+        reason,
+        processedBy: user?.id || 'system',
+        returnDate,
+      });
+      toast({
+        title: '✅ تم تسجيل المرتجع',
+        description: result.walletPosted
+          ? `استرداد: ${result.totalRefund.toLocaleString()} ج.م — تم خصمه من الخزنة`
+          : `استرداد: ${result.totalRefund.toLocaleString()} ج.م`,
+      });
+      onDone();
+      onClose();
+    } catch (err) {
+      toast({ title: 'تعذر الإرجاع', description: getErrorMessage(err), variant: 'destructive' });
+    }
   };
-
   const totalRefund = items.reduce((s, i) => s + i.returnQty * i.price, 0);
 
   return (

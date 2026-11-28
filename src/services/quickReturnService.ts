@@ -1,0 +1,110 @@
+// ============================================================
+// ELAHMED RETAIL OS — Quick return (from the sales list)
+// Registers a partial return: restores stock + FIFO batches, writes the
+// stock movements and audit entries, saves the return record AND posts the
+// refund to the default wallet (cash leaves the drawer when you refund).
+// ============================================================
+import type { Sale, SaleItem } from '@/domain/types';
+import { addReturnRecord, getReturnsBySaleId, getReturnedQuantitiesBySaleId } from '@/data/returnsData';
+import { processReturn } from '@/domain/returns';
+import { restoreBatchQty } from '@/data/batchesData';
+import { recordSaleRefund } from '@/data/walletsData';
+import { saveMovements } from '@/repositories/stockRepository';
+import { saveAuditEntries } from '@/repositories/auditRepository';
+import { updateProductQuantity, getAllInventoryProducts } from '@/repositories/productRepository';
+
+export interface QuickReturnLine {
+  productId: string;
+  name: string;
+  soldQty: number;
+  price: number;
+  returnQty: number;
+  reason: string;
+  batches?: SaleItem['batches'];
+}
+
+export interface QuickReturnResult {
+  /** إجمالي المبلغ المسترد نقدًا. */
+  totalRefund: number;
+  /** هل تم خصم الاسترداد من الخزنة فعلاً؟ */
+  walletPosted: boolean;
+}
+
+/** كمية كل منتج يمكن إرجاعها فعلاً (المباع ناقص ما رُجع سابقًا). */
+export function availableReturnQty(saleId: string, productId: string, soldQty: number): number {
+  const already = getReturnedQuantitiesBySaleId(saleId)[productId] ?? 0;
+  return Math.max(0, soldQty - already);
+}
+
+/**
+ * ينفذ الإرجاع السريع بالكامل. يُرمى خطأ إذا لم تكن هناك كمية صالحة للإرجاع.
+ */
+export async function registerQuickReturn(params: {
+  sale: Sale;
+  lines: QuickReturnLine[];
+  reason: string;
+  processedBy: string;
+  returnDate?: string;
+}): Promise<QuickReturnResult> {
+  const { sale, lines, reason, processedBy } = params;
+  const returnDate = params.returnDate ?? new Date().toISOString().slice(0, 10);
+  const toReturn = lines.filter((line) => line.returnQty > 0);
+  if (toReturn.length === 0) {
+    throw new Error('حدد كمية مرتجعة لمنتج واحد على الأقل');
+  }
+
+  const inventoryProducts = getAllInventoryProducts();
+  const currentProductQuantities = Object.fromEntries(inventoryProducts.map((p) => [p.id, p.quantity]));
+
+  // Fraud guard: fetch existing returns for this sale before calling processReturn
+  const existingReturns = getReturnsBySaleId(sale.id);
+  const { returnRecord, stockMovements, auditEntries } = processReturn(
+    sale,
+    toReturn.map((line) => ({ productId: line.productId, qty: line.returnQty })),
+    reason,
+    processedBy,
+    currentProductQuantities,
+    existingReturns,
+  );
+
+  toReturn.forEach((line) => {
+    if (line.batches && line.batches.length > 0) {
+      let qty = line.returnQty;
+      for (const batch of [...line.batches].reverse()) {
+        if (qty <= 0) break;
+        const amount = Math.min(qty, batch.qtyFromBatch);
+        restoreBatchQty(batch.batchId, amount);
+        qty -= amount;
+      }
+    }
+  });
+
+  saveMovements(stockMovements);
+  saveAuditEntries(auditEntries);
+  stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
+  addReturnRecord({
+    originalInvoiceNumber: sale.invoiceNumber,
+    originalSaleId: sale.id,
+    date: returnDate,
+    items: toReturn.map((line) => ({
+      productId: line.productId,
+      name: line.name,
+      qty: line.returnQty,
+      price: line.price,
+      reason: line.reason,
+    })),
+    totalRefund: returnRecord.totalRefund,
+    reason,
+    processedBy,
+  });
+
+  let walletPosted = false;
+  try {
+    await recordSaleRefund(sale, returnRecord.totalRefund);
+    walletPosted = returnRecord.totalRefund > 0;
+  } catch (error) {
+    console.error('Failed to post quick return refund to wallet', error);
+  }
+
+  return { totalRefund: returnRecord.totalRefund, walletPosted };
+}
