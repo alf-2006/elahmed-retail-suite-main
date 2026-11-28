@@ -5,6 +5,7 @@ import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierT
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
+import { validateCustomerPhone } from '@/domain/customerContact';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -33,6 +34,8 @@ export default function SuppliersPage() {
 
     const handleSubmit = () => {
         if (!form.name.trim()) { toast({ title: 'خطأ', description: 'اسم المورد مطلوب', variant: 'destructive' }); return; }
+        const phoneError = validateCustomerPhone(form.phone);
+        if (phoneError) { toast({ title: 'خطأ', description: phoneError, variant: 'destructive' }); return; }
         if (editId) {
             updateSupplier(editId, form);
             toast({ title: '✅ تم التعديل' });
@@ -49,7 +52,19 @@ export default function SuppliersPage() {
     };
 
     const handlePay = () => {
-        if (!showPayDialog || payAmount <= 0) return;
+        if (!showPayDialog) return;
+        if (!Number.isFinite(payAmount) || payAmount <= 0) {
+            toast({ title: 'خطأ', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
+            return;
+        }
+        if (payAmount > showPayDialog.balance + 0.01) {
+            toast({
+                title: 'خطأ',
+                description: `المبلغ أكبر من المستحق على المورد (${fmt(showPayDialog.balance)} ج.م)`,
+                variant: 'destructive',
+            });
+            return;
+        }
         const tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
         recordDefaultWalletMovement(
             'withdrawal',
