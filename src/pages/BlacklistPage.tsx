@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { ShieldAlert, Plus, X, Check, Search, Trash2, AlertTriangle } from 'lucide-react';
-import { getBlacklist, addToBlacklist, updateBlacklistEntry, removeFromBlacklist, checkIMEI, REASON_LABELS, type BlacklistedDevice, type BlacklistReason } from '@/data/blacklistData';
+import { getBlacklist, addToBlacklist, updateBlacklistEntry, removeFromBlacklist, checkIMEI, normalizeImei, isValidImei, findBlacklistByImei, REASON_LABELS, type BlacklistedDevice, type BlacklistReason } from '@/data/blacklistData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -33,11 +33,21 @@ export default function BlacklistPage() {
     };
 
     const handleSubmit = () => {
-        if (!form.imei.trim() || !form.deviceName.trim()) {
+        const imei = normalizeImei(form.imei);
+        if (!imei || !form.deviceName.trim()) {
             toast({ title: 'خطأ', description: 'IMEI واسم الجهاز مطلوبان', variant: 'destructive' });
             return;
         }
-        addToBlacklist({ ...form, createdBy: user?.fullName ?? 'system' });
+        if (!isValidImei(imei)) {
+            toast({ title: 'رقم IMEI غير صحيح', description: 'IMEI لازم يكون 14 أو 15 رقم بالكامل بدون حروف', variant: 'destructive' });
+            return;
+        }
+        const existing = findBlacklistByImei(imei);
+        if (existing) {
+            toast({ title: 'الجهاز مسجل بالفعل', description: existing.deviceName + ' — ' + (existing.status === 'active' ? 'نشط' : 'تم الحل'), variant: 'destructive' });
+            return;
+        }
+        addToBlacklist({ ...form, imei, createdBy: user?.fullName ?? 'system' });
         toast({ title: '✅ تمت الإضافة للقائمة السوداء', description: form.deviceName });
         setForm(emptyForm); setShowForm(false); refresh();
     };
