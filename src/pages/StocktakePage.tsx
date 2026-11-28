@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
-import { getAllInventoryProducts } from '@/repositories/productRepository';
+import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 
 type StocktakeStatus = 'draft' | 'completed';
 
@@ -73,6 +73,7 @@ export default function StocktakePage() {
   const [sessions, setSessions] = useState<StocktakeSession[]>(() => readSessions());
   const [selectedId, setSelectedId] = useState<string | null>(() => readSessions()[0]?.id ?? null);
   const [search, setSearch] = useState('');
+  const [applyToStock, setApplyToStock] = useState(false);
 
   useEffect(() => {
     const refresh = (event?: Event) => {
@@ -223,22 +224,32 @@ export default function StocktakePage() {
 
     const approved = await confirm({
       title: 'اعتماد الجرد',
-      message: 'سيتم إغلاق الجلسة كجلسة مكتملة بدون تعديل المخزون تلقائيًا. يمكنك لاحقًا مراجعة الفروقات يدويًا.',
+      message: applyToStock
+        ? 'سيتم إغلاق الجلسة وتعديل كميات المخزون لتطابق الكميات المعدودة.'
+        : 'سيتم إغلاق الجلسة كجلسة مكتملة بدون تعديل المخزون تلقائيًا. يمكنك لاحقًا مراجعة الفروقات يدويًا.',
       confirmLabel: 'اعتماد الجلسة',
     });
-
     if (!approved) {
       return;
     }
-
+    let applied = 0;
+    if (applyToStock) {
+      currentSession.items.forEach((item) => {
+        if (Number(item.difference || 0) !== 0) {
+          updateProductQuantity(item.productId, Math.max(0, Number(item.countedQty || 0)));
+          applied += 1;
+        }
+      });
+    }
     updateSession(currentSession.id, (session) => ({
       ...session,
       status: 'completed',
     }));
-
     toast({
       title: 'تم اعتماد الجلسة',
-      description: 'الفروقات محفوظة للمراجعة ولم يتم تطبيق أي تعديل على المخزون.',
+      description: applyToStock
+        ? `تم تعديل ${applied} صنفًا في المخزون حسب الجرد.`
+        : 'الفروقات محفوظة للمراجعة ولم يتم تطبيق أي تعديل على المخزون.',
     });
   };
 
@@ -383,6 +394,16 @@ export default function StocktakePage() {
                       />
                     </div>
 
+                    <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-input px-3 py-2.5 text-xs font-semibold text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={applyToStock}
+                        onChange={(event) => setApplyToStock(event.target.checked)}
+                        disabled={currentSession.status === 'completed'}
+                        data-testid="stocktake-apply-stock"
+                      />
+                      تطبيق الكميات على المخزون
+                    </label>
                     <button
                       type="button"
                       onClick={finalizeSession}
