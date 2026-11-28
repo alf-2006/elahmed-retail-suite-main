@@ -37,6 +37,7 @@ import {
   getProductConditionBadgeClass,
   getProductConditionLabel,
 } from '@/domain/productConditions';
+import { parseProductCondition } from '@/domain/productConditions';
 import { calculateMarginPercent, calculateProfitAmount } from '@/domain/pricing';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
@@ -153,11 +154,7 @@ const emptyForm = (): TechFormState => ({
 });
 
 function normalizeCondition(input: unknown): ProductConditionValue {
-  const value = String(input ?? '').trim().toLowerCase();
-  if (value === 'like new' || value === 'like_new' || value === 'مثل الجديد' || value === 'كالجديد') return 'like_new';
-  if (value === 'used' || value === 'مستعمل') return 'used';
-  if (value === 'broken' || value === 'defective' || value === 'معطل' || value === 'عاطل') return 'broken';
-  return 'new';
+  return parseProductCondition(input);
 }
 
 function buildImportedItem(row: Record<string, unknown>, barcodePrefix: string): Omit<TechSubItem, 'id' | 'createdAt' | 'updatedAt'> {

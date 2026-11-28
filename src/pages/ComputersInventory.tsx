@@ -42,6 +42,7 @@ import {
   getProductConditionBadgeClass,
   getProductConditionLabel,
 } from '@/domain/productConditions';
+import { parseProductCondition } from '@/domain/productConditions';
 import {
   calculateMarginPercent,
   calculateProfitAmount,
@@ -1086,7 +1087,7 @@ export default function ComputersInventory() {
               barcode: (row.barcode as string) || undefined,
               deviceType: (row.deviceType as ComputerDeviceType) || 'computer',
               category: (row.category as string) || '',
-              condition: PRODUCT_CONDITION_OPTIONS.some((option) => option.value === row.condition) ? (row.condition as ProductConditionValue) : 'new',
+              condition: parseProductCondition(row.condition),
               color: (row.color as string) || '',
               brand: (row.brand as string) || undefined,
               supplier: (row.supplier as string) || undefined,
