@@ -2,7 +2,7 @@
 // ELAHMED RETAIL SUITE — Inventory Routes
 // ============================================================
 
-import { Prisma } from '@prisma/client';
+import { Prisma, StockMovementType } from '@prisma/client';
 import { Router, Response } from 'express';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
@@ -74,7 +74,7 @@ router.get('/movements', async (req: AuthRequest, res: Response) => {
         const where: Prisma.StockMovementWhereInput = {};
 
         if (productId) where.productId = String(productId);
-        if (type) where.type = type as Prisma.StockMovementType;
+        if (type) where.type = type as StockMovementType;
 
         if (startDate || endDate) {
             where.createdAt = {};
