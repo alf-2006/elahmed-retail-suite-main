@@ -11,8 +11,24 @@ import { getCategoriesBySection, addCategory, type DynamicCategory } from '@/dat
 import { MobileItem, ComputerItem, DeviceItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 
+let usedMergeRunning = false;
+
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
+    const seen = new Set<string>();
+    return items.filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+    });
+}
+
 export function migrateUsedMerge() {
     const MIGRATION_KEY = STORAGE_KEYS.MIGRATION_USED_MERGE_DONE;
+
+    // Guard against two concurrent mounts (React StrictMode) merging the same
+    // device twice, which used to leave duplicate rows with the same id.
+    if (usedMergeRunning) return;
+    usedMergeRunning = true;
 
     try {
         const alreadyMigrated = localStorage.getItem(MIGRATION_KEY);
@@ -25,9 +41,12 @@ export function migrateUsedMerge() {
             return;
         }
 
-        const mobiles = getMobiles();
-        const computers = getComputers();
-        const devices = getDevices();
+        // Mark first so a second runner cannot merge in parallel.
+        localStorage.setItem(MIGRATION_KEY, 'true');
+
+        const mobiles = dedupeById(getMobiles());
+        const computers = dedupeById(getComputers());
+        const devices = dedupeById(getDevices());
         const batches = getBatches();
 
         const mCats = getCategoriesBySection('mobile');
@@ -42,9 +61,14 @@ export function migrateUsedMerge() {
             return newCat.id;
         };
 
+        const mobileIds = new Set(mobiles.map((item) => item.id));
+        const computerIds = new Set(computers.map((item) => item.id));
+        const deviceIds = new Set(devices.map((item) => item.id));
+
         for (const u of used) {
             // Determine map type
             if (u.deviceType === 'mobile' || u.deviceType === 'tablet') {
+                if (mobileIds.has(u.id)) continue;
                 const catId = getFallbackCat('mobile', 'device', mCats, 'أجهزة مستعملة (مرحلة)');
                 const mobileMap: MobileItem = {
                     id: u.id,
@@ -68,6 +92,7 @@ export function migrateUsedMerge() {
                     updatedAt: u.updatedAt
                 };
                 mobiles.push(mobileMap);
+                mobileIds.add(u.id);
 
                 // Update batches
                 for (const b of batches) {
@@ -76,6 +101,7 @@ export function migrateUsedMerge() {
                     }
                 }
             } else if (u.deviceType === 'computer' || u.deviceType === 'laptop') {
+                if (computerIds.has(u.id)) continue;
                 const catId = getFallbackCat('computer', 'device', cCats, 'كمبيوتر مستعمل (مرحلة)');
                 const compMap: ComputerItem = {
                     id: u.id,
@@ -97,6 +123,7 @@ export function migrateUsedMerge() {
                     updatedAt: u.updatedAt
                 };
                 computers.push(compMap);
+                computerIds.add(u.id);
 
                 for (const b of batches) {
                     if (b.productId === u.id && b.inventoryType === 'used_device') {
@@ -104,6 +131,7 @@ export function migrateUsedMerge() {
                     }
                 }
             } else {
+                if (deviceIds.has(u.id)) continue;
                 // other => DeviceItem
                 const catId = getFallbackCat('device', 'device', dCats, 'أجهزة عامة مستعملة');
                 const devMap: DeviceItem = {
@@ -124,6 +152,7 @@ export function migrateUsedMerge() {
                     updatedAt: u.updatedAt
                 };
                 devices.push(devMap);
+                deviceIds.add(u.id);
 
                 for (const b of batches) {
                     if (b.productId === u.id && b.inventoryType === 'used_device') {
@@ -133,17 +162,18 @@ export function migrateUsedMerge() {
             }
         }
 
-        saveMobiles(mobiles);
-        saveComputers(computers);
-        saveDevices(devices);
+        saveMobiles(dedupeById(mobiles));
+        saveComputers(dedupeById(computers));
+        saveDevices(dedupeById(devices));
         saveBatches(batches);
 
         // Remove old used devices storage to clean up
         localStorage.removeItem(STORAGE_KEYS.USED_DEVICES);
-        localStorage.setItem(MIGRATION_KEY, 'true');
         console.log('[Used Merge Migration] Successfully merged legacy used devices.');
 
     } catch (err) {
         console.error('[Used Merge Migration] Failed to merge items:', err);
+    } finally {
+        usedMergeRunning = false;
     }
 }

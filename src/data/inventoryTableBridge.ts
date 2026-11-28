@@ -102,6 +102,15 @@ function sortByCreatedAtDesc<T extends { createdAt?: string; id: string }>(items
   });
 }
 
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
 export function normalizeInventoryProductRow(row: Partial<InventoryProductRow>, source?: string): InventoryProductRow {
   const createdAt = toStringValue(row.createdAt, new Date().toISOString());
   const newCostPrice = toNumberValue(row.newCostPrice ?? row.oldCostPrice);
@@ -181,13 +190,13 @@ export function getProductRows(source: string, storageKey: string): InventoryPro
   if (hasElectronIpc()) {
     const rows = readElectronSync<InventoryProductRow[]>('db-sync:products:get', [], source);
     const rowsArray = Array.isArray(rows) ? rows : [];
-    return sortByCreatedAtDesc(rowsArray.map((row) => normalizeInventoryProductRow(row, source)));
+    return sortByCreatedAtDesc(dedupeById(rowsArray.map((row) => normalizeInventoryProductRow(row, source))));
   }
 
   const saved = getStorageItem<InventoryProductRow[]>(storageKey, []);
   const rows = Array.isArray(saved) ? saved : [];
   return sortByCreatedAtDesc(
-    rows.map((row) => normalizeInventoryProductRow(row, source)),
+    dedupeById(rows.map((row) => normalizeInventoryProductRow(row, source))),
   );
 }
 
@@ -229,7 +238,10 @@ export function addProductRow(source: string, storageKey: string, row: Inventory
     return normalizeInventoryProductRow(saved ?? normalized, source);
   }
 
-  setStorageItem(storageKey, [...getProductRows(source, storageKey), normalized]);
+  // Never append a second row with an id that already exists: a migration that
+  // ran twice used to leave duplicated rows and duplicate React keys.
+  const existing = getProductRows(source, storageKey).filter((current) => current.id !== normalized.id);
+  setStorageItem(storageKey, [...existing, normalized]);
   return normalized;
 }
 
@@ -271,13 +283,13 @@ export function getAccessoryRows(inventoryType: string, storageKey: string): Inv
   if (hasElectronIpc()) {
     const rows = readElectronSync<InventoryAccessoryRow[]>('db-sync:accessories:get', [], inventoryType);
     const rowsArray = Array.isArray(rows) ? rows : [];
-    return sortByCreatedAtDesc(rowsArray.map((row) => normalizeInventoryAccessoryRow(row, inventoryType)));
+    return sortByCreatedAtDesc(dedupeById(rowsArray.map((row) => normalizeInventoryAccessoryRow(row, inventoryType))));
   }
 
   const saved = getStorageItem<InventoryAccessoryRow[]>(storageKey, []);
   const rows = Array.isArray(saved) ? saved : [];
   return sortByCreatedAtDesc(
-    rows.map((row) => normalizeInventoryAccessoryRow(row, inventoryType)),
+    dedupeById(rows.map((row) => normalizeInventoryAccessoryRow(row, inventoryType))),
   );
 }
 
@@ -323,7 +335,8 @@ export function addAccessoryRow(
     return normalizeInventoryAccessoryRow(saved ?? normalized, inventoryType);
   }
 
-  setStorageItem(storageKey, [...getAccessoryRows(inventoryType, storageKey), normalized]);
+  const existing = getAccessoryRows(inventoryType, storageKey).filter((current) => current.id !== normalized.id);
+  setStorageItem(storageKey, [...existing, normalized]);
   return normalized;
 }
 
