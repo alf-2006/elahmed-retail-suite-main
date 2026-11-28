@@ -6,7 +6,7 @@ import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
-import { reversePurchaseInvoicePayments } from '@/data/walletsData';
+import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
 import { addSupplierTransaction } from '@/data/suppliersData';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
@@ -210,6 +210,9 @@ export function addPurchaseInvoice(
     emitDataChange(KEY);
     syncSupplierBalance(data.supplierId, data.supplierName, 'purchase', data.totalAmount, data.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
     syncSupplierBalance(data.supplierId, data.supplierName, 'payment', data.paidAmount, data.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
+    void postPurchaseInvoicePayment(invoice, data.paidAmount).catch((error) =>
+      console.error('Failed to post purchase invoice payment to wallet', error),
+    );
     return invoices.find((item) => item.id === invoice.id) ?? invoice;
   }
 
@@ -229,6 +232,9 @@ export function addPurchaseInvoice(
   saveInvoices([...all, invoice]);
   syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'purchase', invoice.totalAmount, invoice.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
   syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'payment', invoice.paidAmount, invoice.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
+  void postPurchaseInvoicePayment(invoice, invoice.paidAmount).catch((error) =>
+    console.error('Failed to post purchase invoice payment to wallet', error),
+  );
   return invoice;
 }
 
@@ -258,6 +264,9 @@ export function applyPayment(id: string, amount: number): PurchaseInvoice | unde
     const after = getPurchaseInvoices().find((item) => item.id === id);
     if (before && after) {
       syncSupplierBalance(after.supplierId, after.supplierName, 'payment', after.paidAmount - before.paidAmount, after.createdBy, `دفعة فاتورة شراء ${after.invoiceNumber}`);
+      void postPurchaseInvoicePayment(after, after.paidAmount - before.paidAmount).catch((error) =>
+        console.error('Failed to post purchase invoice payment to wallet', error),
+      );
     }
     return after;
   }
@@ -268,6 +277,9 @@ export function applyPayment(id: string, amount: number): PurchaseInvoice | unde
   const updated = getPurchaseInvoices().find((item) => item.id === id);
   if (updated) {
     syncSupplierBalance(updated.supplierId, updated.supplierName, 'payment', updated.paidAmount - invoice.paidAmount, updated.createdBy, `دفعة فاتورة شراء ${updated.invoiceNumber}`);
+    void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
+      console.error('Failed to post purchase invoice payment to wallet', error),
+    );
   }
   return updated;
 }
