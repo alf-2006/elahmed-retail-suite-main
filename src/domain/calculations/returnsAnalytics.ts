@@ -49,8 +49,10 @@ export function summarizeReturns(returns: ReturnRecord[], sales: Sale[]): Return
 
   for (const record of returns) {
     if (!record) continue;
-    counted += 1;
     const sale = salesById.get(record.originalSaleId) ?? salesByInvoice.get(record.originalInvoiceNumber);
+    // فاتورة ملغاة/محذوفة لا تُحتسب مبيعاتها أصلًا، فلا نخصم مرتجعها مرة أخرى
+    if (sale && (sale.voidedAt || sale.status === 'deleted')) continue;
+    counted += 1;
     let recordRefund = toNumber(record.totalRefund);
     let recordCost = 0;
     const items = Array.isArray(record.items) ? record.items : [];

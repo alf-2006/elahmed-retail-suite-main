@@ -71,6 +71,15 @@ describe('summarizeReturns', () => {
     expect(impact.refundedProfit).toBe(0);
   });
 
+  it('يتجاهل مرتجعات فاتورة ملغاة أو محذوفة (مبيعاتها غير محسوبة أصلًا)', () => {
+    const voided = { ...sale(), voidedAt: '2026-11-28T13:00:00.000Z', status: 'deleted' as const };
+    const impact = summarizeReturns([returnRecord()], [voided]);
+    expect(impact.refund).toBe(0);
+    expect(impact.count).toBe(0);
+    const partial = summarizeReturns([returnRecord({ id: 'ret-9' })], [{ ...voided, voidedAt: null }]);
+    expect(partial.count).toBe(0);
+  });
+
   it('يعيد صفرًا بدون مرتجعات', () => {
     expect(summarizeReturns([], [sale()])).toEqual({ count: 0, refund: 0, refundedCost: 0, refundedProfit: 0 });
   });
