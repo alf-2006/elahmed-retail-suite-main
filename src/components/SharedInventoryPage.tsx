@@ -334,8 +334,8 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
         } else if (activeFilter !== 'all') {
             res = res.filter(p => p.category === activeFilter);
         }
-        if (search) {
-            const sl = search.toLowerCase();
+        if (debouncedSearch) {
+            const sl = debouncedSearch.toLowerCase();
             res = res.filter(p =>
                 p.name.toLowerCase().includes(sl) ||
                 (p.model && p.model.toLowerCase().includes(sl)) ||

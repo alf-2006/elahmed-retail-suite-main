@@ -35,6 +35,7 @@ import {
 } from '@/data/walletsData';
 import { getEmployees } from '@/data/employeesData';
 import { cn } from '@/lib/utils';
+import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 // ── Helpers ──────────────────────────────────────────────────
 const fmt = (n: number) => n.toLocaleString('ar-EG', { maximumFractionDigits: 0 });
@@ -42,6 +43,11 @@ const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}ك` : fmt(n);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 const CHART_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
+
+const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+    rent: 'إيجار', utilities: 'مرافق', salaries: 'رواتب',
+    supplies: 'مستلزمات', maintenance: 'صيانة', transport: 'مواصلات', other: 'أخرى',
+};
 
 // ── Types ─────────────────────────────────────────────────────
 type DateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
@@ -156,19 +162,19 @@ export default function ReportsPage() {
     }, []);
 
     // ── Raw Data ───────────────────────────────────────────────
-    const allSales = useMemo(() => getAllSales(), [refreshKey]);
-    const mobiles = useMemo(() => getMobiles(), [refreshKey]);
-    const computers = useMemo(() => getComputers(), [refreshKey]);
-    const devices = useMemo(() => getDevices(), [refreshKey]);
-    const cars = useMemo(() => getCars(), [refreshKey]);
-    const maintenance = useMemo(() => getMaintenanceOrders(), [refreshKey]);
-    const contracts = useMemo(() => getContracts(), [refreshKey]);
-    const expenses = useMemo(() => getExpenses(), [refreshKey]);
-    const damagedItems = useMemo(() => getDamagedItems(), [refreshKey]);
-    const otherRevenues = useMemo(() => getOtherRevenues(), [refreshKey]);
+    const allSales = useRefreshableMemo(() => getAllSales(), refreshKey);
+    const mobiles = useRefreshableMemo(() => getMobiles(), refreshKey);
+    const computers = useRefreshableMemo(() => getComputers(), refreshKey);
+    const devices = useRefreshableMemo(() => getDevices(), refreshKey);
+    const cars = useRefreshableMemo(() => getCars(), refreshKey);
+    const maintenance = useRefreshableMemo(() => getMaintenanceOrders(), refreshKey);
+    const contracts = useRefreshableMemo(() => getContracts(), refreshKey);
+    const expenses = useRefreshableMemo(() => getExpenses(), refreshKey);
+    const damagedItems = useRefreshableMemo(() => getDamagedItems(), refreshKey);
+    const otherRevenues = useRefreshableMemo(() => getOtherRevenues(), refreshKey);
     // #18 FIX: New module data
-    const suppliers = useMemo(() => getSuppliers(), [refreshKey]);
-    const supplierTxns = useMemo(() => getSupplierTransactions(), [refreshKey]);
+    const suppliers = useRefreshableMemo(() => getSuppliers(), refreshKey);
+    const supplierTxns = useRefreshableMemo(() => getSupplierTransactions(), refreshKey);
     
     // #18 FIX Async wallets data
     const [wallets, setWallets] = useState<WalletType[]>([]);
@@ -201,7 +207,7 @@ export default function ReportsPage() {
             cancelled = true;
         };
     }, [refreshKey]);
-    const employees = useMemo(() => getEmployees(), [refreshKey]);
+    const employees = useRefreshableMemo(() => getEmployees(), refreshKey);
 
     // ── Date filtering ─────────────────────────────────────────
     const { from, to } = useMemo(() => getDateRange(dateRange), [dateRange]);
@@ -308,7 +314,7 @@ export default function ReportsPage() {
         const today = new Date().toISOString().slice(0, 10);
         return allSales.filter((sale) => !sale.voidedAt && sale.date?.startsWith(today)).length;
     }, [allSales]);
-    const owedToSuppliers = useMemo(() => getTotalOwedToSuppliers(), [suppliers]);
+    const owedToSuppliers = useRefreshableMemo(() => getTotalOwedToSuppliers(), suppliers);
     const sortedWallets = useMemo(() => [...wallets].sort((a, b) => b.balance - a.balance), [wallets]);
     const recentWalletTxns = useMemo(
         () => [...walletTxns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8),
@@ -400,14 +406,10 @@ export default function ReportsPage() {
     }, [sales]);
 
     // ── Expense breakdown ─────────────────────────────────────
-    const expenseMap: Record<string, string> = {
-        rent: 'إيجار', utilities: 'مرافق', salaries: 'رواتب',
-        supplies: 'مستلزمات', maintenance: 'صيانة', transport: 'مواصلات', other: 'أخرى',
-    };
     const expensePie = useMemo(() => {
         const map: Record<string, number> = {};
         filteredExpenses.forEach(e => { map[e.category] = (map[e.category] ?? 0) + e.amount; });
-        return Object.entries(map).map(([k, v]) => ({ name: expenseMap[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+        return Object.entries(map).map(([k, v]) => ({ name: EXPENSE_CATEGORY_LABELS[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
     }, [filteredExpenses]);
 
     // ── Maintenance status ────────────────────────────────────

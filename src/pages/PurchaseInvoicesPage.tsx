@@ -8,7 +8,7 @@ import {
 import { getSuppliers } from '@/data/suppliersData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');

@@ -4,6 +4,7 @@
 // ============================================================
 
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { CASH_CUSTOMER } from '@/domain/posCustomers';
 import { createPortal } from 'react-dom';
 import { UserCheck, Search, Plus, X, ChevronDown, User, Phone, Mail, MapPin, FileText, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,10 +16,6 @@ export interface SelectedCustomer {
     phone?: string;
 }
 
-const CASH_CUSTOMER: SelectedCustomer = {
-    id: '__cash__',
-    name: 'عميل نقدي',
-};
 
 interface CustomerSelectorProps {
     selected: SelectedCustomer;
@@ -228,6 +225,8 @@ export default function CustomerSelector({ selected, onChange }: CustomerSelecto
         }
     }, [isOpen]);
 
+    // Reload customers each time the dropdown opens or after a customer is added.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional cache-busting on open/add
     const customers = useMemo(() => getCustomers(), [isOpen, showAddModal]);
 
     const filtered = useMemo(() => {
@@ -359,4 +358,3 @@ export default function CustomerSelector({ selected, onChange }: CustomerSelecto
     );
 }
 
-export { CASH_CUSTOMER };

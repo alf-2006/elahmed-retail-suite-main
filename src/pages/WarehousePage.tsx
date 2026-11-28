@@ -5,7 +5,7 @@ import { getWarehouseItems, addWarehouseItem, updateWarehouseItem, deleteWarehou
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',

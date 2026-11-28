@@ -2,26 +2,12 @@
 // ConfirmDialog — reusable delete / destructive action modal
 // ============================================================
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { useState, useCallback, ReactNode } from 'react';
+import { ConfirmContext, type ConfirmOptions } from './confirm/confirmContext';
 import { AlertTriangle, X } from 'lucide-react';
 
 // ─── Types ──────────────────────────────────────────────────
 
-interface ConfirmOptions {
-    title?: string;
-    message: string;
-    confirmLabel?: string;
-    cancelLabel?: string;
-    danger?: boolean;
-}
-
-interface ConfirmContextType {
-    confirm: (options: ConfirmOptions) => Promise<boolean>;
-}
-
-// ─── Context ────────────────────────────────────────────────
-
-const ConfirmContext = createContext<ConfirmContextType | null>(null);
 
 // ─── Provider ───────────────────────────────────────────────
 
@@ -108,12 +94,4 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             )}
         </ConfirmContext.Provider>
     );
-}
-
-// ─── Hook ────────────────────────────────────────────────────
-
-export function useConfirm(): ConfirmContextType {
-    const ctx = useContext(ConfirmContext);
-    if (!ctx) throw new Error('useConfirm must be used inside ConfirmProvider');
-    return ctx;
 }

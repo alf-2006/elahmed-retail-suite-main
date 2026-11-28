@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, ClipboardList, PackageSearch, Plus, Search
 
 import { STORAGE_KEYS } from '@/config';
 import { useAuth } from '@/contexts/AuthContext';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { getAllInventoryProducts } from '@/repositories/productRepository';

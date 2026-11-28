@@ -8,7 +8,7 @@ import { getCars, addCar, updateCar, deleteCar, getNewCars, getUsedCars, getCars
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { useToast } from '@/hooks/use-toast';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const emptyForm: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', year: new Date().getFullYear(), color: '',

@@ -9,7 +9,7 @@ import {
     deposit, withdraw, transfer,
     type Wallet as WalletType, type WalletTransaction,
 } from '@/data/walletsData';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];

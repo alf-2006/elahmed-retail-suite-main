@@ -205,7 +205,7 @@ const LoginPage = () => {
       }
       setError(err instanceof Error ? err.message : String(err));
     } finally { setLoading(false); }
-  }, [LOCKOUT_SEC, attempts, clearLockout, isLocked, login, password, username]);
+  }, [LOCKOUT_SEC, attempts, clearLockout, isLocked, login, password, setAttempts, setLockoutEnd, username]);
 
   const handleFpStep1 = (e: React.FormEvent) => {
     e.preventDefault(); setFpError('');

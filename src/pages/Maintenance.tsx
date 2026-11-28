@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     Plus,
@@ -29,7 +29,8 @@ import {
     updateRepairTicket,
 } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
-import { PaginationBar, usePagination } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
 
 const statusLabels: Record<string, string> = {
@@ -217,7 +218,7 @@ export default function Maintenance() {
         [ticketParts],
     );
 
-    const refresh = async () => {
+    const refresh = useCallback(async () => {
         setIsLoading(true);
         try {
             const data = await getRepairTickets({ search: search.trim() || undefined });
@@ -230,9 +231,9 @@ export default function Maintenance() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [search, toast]);
 
-    const loadInventoryParts = async (deviceCategory?: string) => {
+    const loadInventoryParts = useCallback(async (deviceCategory?: string) => {
         const inventoryType = getRepairInventoryType(deviceCategory);
         if (!inventoryType) {
             setInventoryParts([]);
@@ -245,7 +246,7 @@ export default function Maintenance() {
             console.error(error);
             toast({ title: 'خطأ', description: 'تعذر تحميل قطع الغيار المناسبة لهذا الجهاز', variant: 'destructive' });
         }
-    };
+    }, [toast]);
 
     const loadTicketParts = async (ticketId: string) => {
         try {
@@ -260,7 +261,7 @@ export default function Maintenance() {
             void refresh();
         }, 300);
         return () => clearTimeout(timer);
-    }, [search]);
+    }, [refresh, search]);
 
     useEffect(() => {
         if (!editId) {
@@ -268,7 +269,7 @@ export default function Maintenance() {
             return;
         }
         void loadInventoryParts(form.device_category);
-    }, [editId, form.device_category]);
+    }, [editId, form.device_category, loadInventoryParts]);
 
     const openCreateForm = () => {
         setEditId(null);

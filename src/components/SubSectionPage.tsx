@@ -15,7 +15,7 @@ import {
 
 import { exportToExcel, ExcelColumn } from '@/services/excelService';
 import { useToast } from '@/hooks/use-toast';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { cn } from '@/lib/utils';
 
 // ─── Types ───────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import { ShieldAlert, Plus, X, Check, Search, Trash2, AlertTriangle } from 'luci
 import { getBlacklist, addToBlacklist, updateBlacklistEntry, removeFromBlacklist, checkIMEI, REASON_LABELS, type BlacklistedDevice, type BlacklistReason } from '@/data/blacklistData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { useConfirm } from '@/components/ConfirmDialog';
+import { useConfirm } from '@/components/confirm/confirmContext';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
