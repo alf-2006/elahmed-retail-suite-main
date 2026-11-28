@@ -34,6 +34,17 @@ export interface TemplateConfig {
     sheetName?: string;
 }
 
+/**
+ * تواريخ Excel كانت بتتصدّر بأرقام عربية-هندية (٢٨/١١/٢٠٢٦) فمش بتترتب ولا
+ * بتتفلتر ولا بتترجع تتحسب عند الاستيراد. نصدّرها ISO (2026-11-28).
+ */
+export function formatExcelDate(value: unknown): unknown {
+    if (!value) return value;
+    const date = value instanceof Date ? value : new Date(value as string | number);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toISOString().slice(0, 10);
+}
+
 // ─── Export Function ────────────────────────────────────────
 
 export function exportToExcel({ data, columns, fileName, sheetName = 'البيانات' }: ExportConfig): void {
@@ -46,8 +57,7 @@ export function exportToExcel({ data, columns, fileName, sheetName = 'البيا
             if (col.format === 'currency' && typeof value === 'number') {
                 // keep as number for Excel formatting — nothing to do
             } else if (col.format === 'date' && value) {
-                // Format ISO date to readable date
-                try { value = new Date(value as string | number).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
+                value = formatExcelDate(value);
             }
             mapped[col.header] = value ?? '';
         });
@@ -109,7 +119,7 @@ export function exportMultiSheetExcel(
             columns.forEach(col => {
                 let value = record[col.key];
                 if (col.format === 'date' && value) {
-                    try { value = new Date(value as string | number).toLocaleDateString('ar-EG'); } catch { /* keep as-is */ }
+                    value = formatExcelDate(value);
                 }
                 mapped[col.header] = value ?? '';
             });
