@@ -15,6 +15,7 @@ import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, incrementProductQuantity } from '@/repositories/productRepository';
 import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
+import { findBlacklistedProduct } from '@/data/blacklistData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -113,6 +114,21 @@ export default function CheckoutSidebar({
                     },
                 };
             });
+
+            // حظر البيع: جهاز مدرج في القائمة السوداء (IMEI/سيريال) لا يُباع
+            const blacklisted = liveCart
+                .map((item) => ({ item, hit: findBlacklistedProduct(item.product) }))
+                .find((entry) => entry.hit);
+            if (blacklisted && blacklisted.hit) {
+                const entry = blacklisted.hit;
+                toast({
+                    title: '⛔ الجهاز في القائمة السوداء',
+                    description: `"${blacklisted.item.product.name}" — IMEI ${entry.imei} (${entry.deviceName}). احذفه من السلة أو راجع صفحة القائمة السوداء.`,
+                    variant: 'destructive',
+                });
+                setMode('cart');
+                return;
+            }
 
             const result = processSale(
                 liveCart,

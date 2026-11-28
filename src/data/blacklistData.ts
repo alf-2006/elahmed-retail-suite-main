@@ -5,6 +5,7 @@
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { getMobiles } from '@/data/mobilesData';
 
 const KEY = STORAGE_KEYS.BLACKLIST;
 
@@ -63,7 +64,7 @@ function normalizeEntry(row: Partial<BlacklistRow>): BlacklistedDevice {
   const now = new Date().toISOString();
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    imei: String(row.imei ?? row.nationalId ?? '').replace(/\s/g, ''),
+    imei: normalizeImei(String(row.imei ?? row.nationalId ?? '')),
     deviceName: String(row.deviceName ?? row.name ?? '').trim(),
     ownerName: row.ownerName ? String(row.ownerName) : undefined,
     ownerPhone: row.ownerPhone ? String(row.ownerPhone) : row.phone ? String(row.phone) : undefined,
@@ -191,6 +192,44 @@ export function checkIMEI(imei: string): BlacklistedDevice | null {
   const clean = normalizeImei(imei);
   if (!clean) return null;
   return getBlacklist().find((entry) => entry.imei === clean && entry.status === 'active') ?? null;
+}
+
+/**
+ * فحص منتج (موبايل/جهاز/كمبيوتر) ضد القائمة السوداء قبل بيعه.
+ * المنتجات المولدة من المخزون لا تحمل رقم IMEI، فنقرأ السيريال وIMEI
+ * من سجل المخزون الأصلي بالإضافة للباركود نفسه.
+ */
+export function findBlacklistedProduct(product: {
+  id: string;
+  barcode?: string;
+  source?: string;
+}): BlacklistedDevice | null {
+  const candidates = new Set<string>();
+  const add = (value?: string | null) => {
+    const clean = normalizeImei(value ?? '');
+    if (clean) candidates.add(clean);
+  };
+
+  add(product.barcode);
+
+  try {
+    if (product.source === 'mobile') {
+      const mobile = getMobiles().find((item) => item.id === product.id);
+      if (mobile) {
+        add(mobile.serialNumber);
+        add(mobile.imei2);
+        add(mobile.barcode);
+      }
+    }
+  } catch {
+    // بيانات المخزون غير متاحة — نكتفي بالباركود
+  }
+
+  for (const candidate of candidates) {
+    const hit = checkIMEI(candidate);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 /** يطبع رقم IMEI: يزيل المسافات والشرطات ويحول الأرقام العربية. */
