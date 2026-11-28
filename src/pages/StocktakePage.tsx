@@ -7,6 +7,10 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
+import { saveMovements } from '@/repositories/stockRepository';
+import { saveAuditEntries } from '@/repositories/auditRepository';
+import { createStockMovement } from '@/domain/stock';
+import { createAuditEntry } from '@/domain/audit';
 
 type StocktakeStatus = 'draft' | 'completed';
 
@@ -234,12 +238,45 @@ export default function StocktakePage() {
     }
     let applied = 0;
     if (applyToStock) {
+      // تسجيل حركة مخزون + قيد مراجعة لكل صنف تعدّل (كان التعديل يتم بصمت)
+      const products = getAllInventoryProducts();
+      const movements = currentSession.items
+        .filter((item) => Number(item.difference || 0) !== 0)
+        .flatMap((item) => {
+          const product = products.find((p) => p.id === item.productId);
+          const previousQty = Number(product?.quantity ?? item.expectedQty ?? 0);
+          const nextQty = Math.max(0, Number(item.countedQty || 0));
+          if (previousQty === nextQty) return [];
+          return [createStockMovement(
+            item.productId,
+            'manual_adjustment',
+            nextQty - previousQty,
+            previousQty,
+            `جرد ${currentSession.title}: ${nextQty} بدلاً من ${previousQty}`,
+            user?.id || 'system',
+            currentSession.id,
+            product?.warehouseId
+          )];
+        });
       currentSession.items.forEach((item) => {
         if (Number(item.difference || 0) !== 0) {
           updateProductQuantity(item.productId, Math.max(0, Number(item.countedQty || 0)));
           applied += 1;
         }
       });
+      if (movements.length > 0) {
+        saveMovements(movements);
+        saveAuditEntries([
+          createAuditEntry(
+            user?.id || 'system',
+            'stock_adjusted',
+            'stocktake',
+            currentSession.id,
+            null,
+            { sessionTitle: currentSession.title, adjustedItems: movements.length }
+          ),
+        ]);
+      }
     }
     updateSession(currentSession.id, (session) => ({
       ...session,
