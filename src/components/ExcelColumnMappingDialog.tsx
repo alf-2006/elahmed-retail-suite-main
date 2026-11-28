@@ -146,7 +146,12 @@ interface ExcelColumnMappingDialogProps {
     onOpenChange: (open: boolean) => void;
     inventoryType: string;
     onSuccess: (count: number) => void;
-    onDataSave: (data: Record<string, unknown>[]) => void;
+    /**
+     * Persists the imported rows. When it returns a number, the dialog reports
+     * that as the number of records actually imported (rows can be skipped,
+     * e.g. duplicates or invalid values); otherwise all rows are assumed saved.
+     */
+    onDataSave: (data: Record<string, unknown>[]) => void | number;
 }
 
 interface ParsedExcelRow {
@@ -367,24 +372,35 @@ export function ExcelColumnMappingDialog({
         // Import only rows that satisfy the required fields
         // and pass the per-field validation rules (e.g. car year range)
         const { mappedData, validRows } = validateMappedData();
-        const skipped = mappedData.length - validRows.length;
 
         // Save data
         try {
-            onDataSave(validRows);
+            const savedResult = onDataSave(validRows);
+            const saved = typeof savedResult === 'number'
+                ? Math.max(0, Math.min(savedResult, validRows.length))
+                : validRows.length;
+            const totalSkipped = mappedData.length - saved;
             setImportResult({
-                success: validRows.length,
-                failed: skipped,
+                success: saved,
+                failed: totalSkipped,
                 errors: []
             });
             setStep('done');
-            onSuccess(validRows.length);
-            toast({
-                title: 'تم الاسترداد بنجاح',
-                description: skipped > 0
-                    ? `تم استيراد ${validRows.length} سجل، وتم تجاهل ${skipped} صف غير صالح`
-                    : `تم استيراد ${validRows.length} سجل بنجاح`,
-            });
+            onSuccess(saved);
+            if (saved === 0) {
+                toast({
+                    title: 'لم يتم استيراد أي سجل',
+                    description: `كل الصفوف تم تجاهلها (${totalSkipped} صف): مكررة أو غير صالحة`,
+                    variant: 'destructive',
+                });
+            } else {
+                toast({
+                    title: 'تم الاسترداد بنجاح',
+                    description: totalSkipped > 0
+                        ? `تم استيراد ${saved} سجل، وتم تجاهل ${totalSkipped} صف (مكرر أو غير صالح)`
+                        : `تم استيراد ${saved} سجل بنجاح`,
+                });
+            }
         } catch (err) {
             setImportResult({
                 success: 0,

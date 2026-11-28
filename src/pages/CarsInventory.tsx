@@ -546,16 +546,9 @@ export default function CarsInventory() {
                     refresh();
                 }}
                 onDataSave={(data) => {
-                    const { toImport, skippedDuplicates, skippedInvalid } = partitionImportedCars(data, getCars());
+                    const { toImport } = partitionImportedCars(data, getCars());
                     toImport.forEach(car => addCar({ ...car, image: undefined }));
-                    const skipped = skippedDuplicates.length + skippedInvalid.length;
-                    if (skipped > 0) {
-                        toast({
-                            title: 'تم الاستيراد مع تجاهل بعض الصفوف',
-                            description: `تم استيراد ${toImport.length} سيارة، وتم تجاهل ${skipped} صف (${skippedDuplicates.length} مكرر، ${skippedInvalid.length} غير صالح${skippedInvalid[0] ? `: ${skippedInvalid[0].reason}` : ''})`,
-                            variant: skippedInvalid.length > 0 ? 'destructive' : undefined,
-                        });
-                    }
+                    return toImport.length;
                 }}
             />
         </div>
