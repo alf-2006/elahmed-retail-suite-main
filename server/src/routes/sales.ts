@@ -86,7 +86,7 @@ router.get('/', async (req: AuthRequest, res: Response) => {
         }
 
         if (paymentMethod) {
-            where.paymentMethod = paymentMethod;
+            where.paymentMethod = paymentMethod as PaymentMethod;
         }
 
         if (voided === 'true') {

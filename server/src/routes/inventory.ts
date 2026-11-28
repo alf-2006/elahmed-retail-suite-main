@@ -73,8 +73,8 @@ router.get('/movements', async (req: AuthRequest, res: Response) => {
 
         const where: Prisma.StockMovementWhereInput = {};
 
-        if (productId) where.productId = productId;
-        if (type) where.type = type;
+        if (productId) where.productId = String(productId);
+        if (type) where.type = type as Prisma.StockMovementType;
 
         if (startDate || endDate) {
             where.createdAt = {};
@@ -184,9 +184,9 @@ router.get('/audit', async (req: AuthRequest, res: Response) => {
 
         const where: Prisma.AuditLogWhereInput = {};
 
-        if (userId) where.userId = userId;
-        if (action) where.action = action;
-        if (entityType) where.entityType = entityType;
+        if (userId) where.userId = String(userId);
+        if (action) where.action = String(action);
+        if (entityType) where.entityType = String(entityType);
 
         if (startDate || endDate) {
             where.createdAt = {};

@@ -370,7 +370,7 @@ export async function seedRBAC(): Promise<void> {
         });
 
         // Assign limited permissions to manager
-        const managerPermissionNames = [
+        const managerPermissionNames: PermissionName[] = [
             SystemPermissions.SALES_VIEW,
             SystemPermissions.SALES_CREATE,
             SystemPermissions.INVENTORY_VIEW,
@@ -396,7 +396,7 @@ export async function seedRBAC(): Promise<void> {
         });
 
         // Assign basic permissions to employee
-        const employeePermissionNames = [
+        const employeePermissionNames: PermissionName[] = [
             SystemPermissions.SALES_VIEW,
             SystemPermissions.SALES_CREATE,
             SystemPermissions.INVENTORY_VIEW,

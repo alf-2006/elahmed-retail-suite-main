@@ -171,7 +171,7 @@ export async function getMetrics(): Promise<string> {
 /**
  * Get metrics as JSON
  */
-export async function getMetricsJSON(): Promise<Record<string, unknown>> {
+export async function getMetricsJSON(): Promise<unknown[]> {
     return register.getMetricsAsJSON();
 }
 
