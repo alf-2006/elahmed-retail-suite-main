@@ -10,6 +10,7 @@ import {
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
+import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
 
 // ─── Customer Form Modal ──────────────────────────────────────
@@ -35,18 +36,34 @@ function CustomerModal({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!form.name.trim()) { setError('الاسم مطلوب'); return; }
+        const name = form.name.trim();
+        const phone = form.phone.trim();
+        if (!name) { setError('الاسم مطلوب'); return; }
+
+        const phoneError = validateCustomerPhone(phone);
+        if (phoneError) { setError(phoneError); return; }
+
+        if (phone) {
+            const duplicate = getCustomers().find((item) =>
+                item.id !== customer?.id && !item.deletedAt
+                && normalizePhoneDigits(item.phone ?? '') === normalizePhoneDigits(phone));
+            if (duplicate) { setError(`رقم الهاتف مسجّل بالفعل عند العميل «${duplicate.name}»`); return; }
+        }
+
+        const payload = { ...form, name, phone };
         if (isEdit && customer) {
-            updateCustomer(customer.id, form);
+            updateCustomer(customer.id, payload);
         } else {
-            addCustomer(form);
+            addCustomer(payload);
         }
         onSave();
         onClose();
     };
 
-    const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    const f = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setForm(prev => ({ ...prev, [k]: e.target.value }));
+        if (error) setError('');
+    };
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onClose}>
