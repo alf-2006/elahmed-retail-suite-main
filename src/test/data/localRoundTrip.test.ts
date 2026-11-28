@@ -120,3 +120,52 @@ describe('local persistence round trip keeps domain fields', () => {
     });
   });
 });
+
+describe('sale analytics exclude returned/voided sales', () => {
+  const baseSale = {
+    id: 's1', invoiceNumber: 'INV-1', date: '2026-11-28', items: [], subtotal: 100,
+    discount: 0, total: 100, totalCost: 60, grossProfit: 40, marginPct: 40,
+    paymentMethod: 'cash' as const, employee: 'admin', voidedAt: null,
+    voidReason: null, voidedBy: null,
+  };
+
+  it('treats status=deleted as inactive', async () => {
+    const { isVoidedSale, filterActiveSales, summarizeSales } = await import('@/domain/calculations/salesAnalytics');
+    expect(isVoidedSale({ ...baseSale, status: 'deleted' })).toBe(true);
+    expect(filterActiveSales([baseSale, { ...baseSale, id: 's2', status: 'deleted' as const }])).toHaveLength(1);
+    expect(summarizeSales([baseSale, { ...baseSale, id: 's2', status: 'deleted' as const }]).totalRevenue).toBe(100);
+  });
+});
+
+describe('recordSaleRefund', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('withdraws the refunded amount from the default wallet', async () => {
+    const { recordSaleRefund, getTotalBalance } = await import('@/data/walletsData');
+    await recordDefaultWalletDepositForTest();
+    await recordSaleRefund({ id: 'sale-9', invoiceNumber: 'INV-9' }, 700);
+    expect(await getTotalBalance()).toBe(300);
+  });
+});
+
+async function recordDefaultWalletDepositForTest() {
+  const { recordDefaultWalletMovement } = await import('@/data/walletsData');
+  await recordDefaultWalletMovement('deposit', 1000, 'رصيد اختبار', 'seed', 'manual');
+}
+
+describe('split sale persistence', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('keeps cashAmount and cardAmount through saveSale', async () => {
+    const { saveSale, getAllSales } = await import('@/repositories/saleRepository');
+    saveSale({
+      id: 'split-1', invoiceNumber: 'INV-SPLIT', date: '2026-11-28T10:00:00.000Z', items: [],
+      subtotal: 1000, discount: 0, total: 1000, totalCost: 700, grossProfit: 300, marginPct: 30,
+      paymentMethod: 'split', cashAmount: 400, cardAmount: 600, employee: 'admin',
+      voidedAt: null, voidReason: null, voidedBy: null,
+    });
+    const sale = getAllSales().find((item) => item.id === 'split-1');
+    expect(sale?.cashAmount).toBe(400);
+    expect(sale?.cardAmount).toBe(600);
+  });
+});

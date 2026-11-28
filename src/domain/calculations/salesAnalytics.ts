@@ -10,7 +10,9 @@ export type SalesSummary = {
 };
 
 export function isVoidedSale(sale: Sale): boolean {
-  return !!sale.voidedAt;
+  // A full return marks the sale as `deleted` without setting voidedAt,
+  // so both flags must be treated as "not an active sale".
+  return !!sale.voidedAt || sale.status === 'deleted';
 }
 
 export function filterActiveSales(sales: Sale[]): Sale[] {

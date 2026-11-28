@@ -84,6 +84,10 @@ export interface Sale {
   grossProfit: number;
   marginPct: number;
   paymentMethod: PaymentMethod;
+  /** Split payments only: cash part of the total */
+  cashAmount?: number;
+  /** Split payments only: card part of the total */
+  cardAmount?: number;
   /** @deprecated — kept for backward compatibility with old sales */
   employee: string;
   customerId?: string;

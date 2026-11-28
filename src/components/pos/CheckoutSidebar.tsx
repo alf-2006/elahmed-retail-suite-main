@@ -89,7 +89,7 @@ export default function CheckoutSidebar({
         onCheckoutReady(initiateCheckout);
     }, [initiateCheckout, onCheckoutReady]);
 
-    const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number) => {
+    const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
         if (isProcessing) return;
         setIsProcessing(true);
         try {
@@ -121,6 +121,11 @@ export default function CheckoutSidebar({
                 selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
                 selectedCustomer.name
             );
+            if (method === 'split') {
+                const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
+                result.sale.cashAmount = cash;
+                result.sale.cardAmount = Math.max(0, result.sale.total - cash);
+            }
             saveSale(result.sale);
             saveMovements(result.stockMovements);
             saveAuditEntries(result.auditEntries);

@@ -34,6 +34,8 @@ interface SaleRow {
   grossProfit?: number | null;
   marginPct?: number | null;
   paymentMethod?: string | null;
+  cashAmount?: number | null;
+  cardAmount?: number | null;
   employee?: string | null;
   voidedAt?: string | null;
   voidReason?: string | null;
@@ -74,6 +76,8 @@ function normalizeSale(row: SaleRow): Sale {
     grossProfit: toNumber(row.grossProfit),
     marginPct: toNumber(row.marginPct),
     paymentMethod: (row.paymentMethod ?? 'cash') as Sale['paymentMethod'],
+    cashAmount: row.cashAmount === undefined || row.cashAmount === null ? undefined : toNumber(row.cashAmount),
+    cardAmount: row.cardAmount === undefined || row.cardAmount === null ? undefined : toNumber(row.cardAmount),
     employee: String(row.employee ?? 'system'),
     status: (row.status as Sale['status']) ?? 'active',
     voidedAt: row.voidedAt ? String(row.voidedAt) : null,
