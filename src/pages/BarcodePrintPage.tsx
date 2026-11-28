@@ -5,6 +5,8 @@ import { getMobiles } from '@/data/mobilesData';
 import { getComputers } from '@/data/computersData';
 import { getDevices } from '@/data/devicesData';
 import { useSettings } from '@/contexts/SettingsContext';
+import { BarcodeSVG } from '@/components/BarcodeSVG';
+import { printHtml } from '@/lib/printHtml';
 
 /* ─── Unified print item ─── */
 interface PrintItem {
@@ -51,27 +53,8 @@ function PrintLabel({ name, barcode, price, category, copies, companyName }: {
 
 /* ─── Inline SVG barcode ─── */
 function InlineSVGBarcode({ value, width = 140, height = 28 }: { value: string; width?: number; height?: number }) {
-    const bars: { x: number; w: number }[] = [];
-    if (value) {
-        const pattern: number[] = [2, 1, 1, 2, 1, 1];
-        for (let i = 0; i < value.length; i++) {
-            const c = value.charCodeAt(i);
-            pattern.push(((c >> 0) & 3) + 1, ((c >> 2) & 1) + 1, ((c >> 3) & 3) + 1, ((c >> 5) & 1) + 1, ((c >> 1) & 3) + 1, ((c >> 4) & 1) + 1);
-        }
-        pattern.push(2, 1, 1, 1, 2, 1, 2);
-        const total = pattern.reduce((s, p) => s + p, 0);
-        const unit = (width - 10) / total;
-        let x = 5;
-        pattern.forEach((u, idx) => {
-            if (idx % 2 === 0) bars.push({ x, w: Math.max(u * unit, 0.5) });
-            x += u * unit;
-        });
-    }
-    return (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: 'block' }}>
-            {bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={height - 2} fill="#000" />)}
-        </svg>
-    );
+    // Real CODE128 barcode (scannable by POS scanners), not a decorative pattern.
+    return <BarcodeSVG value={value} width={width} height={height} />;
 }
 
 /* ─── Main page ─── */
@@ -176,33 +159,15 @@ export default function BarcodePrintPage() {
         const content = printRef.current;
         if (!content) return;
         
-        const win = window.open('', '_blank', 'width=900,height=700');
-        if (!win) return;
-        
-        win.document.title = 'طباعة الباركود';
-        win.document.documentElement.dir = 'rtl';
-        win.document.documentElement.lang = 'ar';
-        
-        const style = win.document.createElement('style');
-        style.textContent = `
+        const style = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: white; font-family: Arial, sans-serif; }
 .grid { display: grid; grid-template-columns: repeat(${labelsPerRow}, 6cm); gap: 4px; padding: 8px; }
 @media print { @page { size: A4; margin: 10mm; } }
 `;
-        win.document.head.appendChild(style);
-        
-        const grid = win.document.createElement('div');
-        grid.className = 'grid';
-        
-        Array.from(content.childNodes).forEach(node => {
-            grid.appendChild(win.document.importNode(node, true));
-        });
-        
-        win.document.body.appendChild(grid);
-        
-        win.focus();
-        setTimeout(() => { win.print(); win.close(); }, 400);
+        const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طباعة الباركود</title><style>${style}</style></head><body><div class="grid">${content.innerHTML}</div></body></html>`;
+        // Hidden-iframe printing keeps working when popups are blocked.
+        printHtml(html, { title: 'طباعة الباركود', width: 900, height: 700 });
     };
 
     return (

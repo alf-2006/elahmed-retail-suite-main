@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { printHtml } from '@/lib/printHtml';
 import {
     Plus,
     Trash2,
@@ -464,15 +465,8 @@ export default function Maintenance() {
         </div>
         <div class="footer">يرجى الاحتفاظ بالإيصال حتى التسليم النهائي.</div>
         </body></html>`;
-        const win = window.open('', '_blank');
-        if (win) {
-            win.document.write(html);
-            win.document.close();
-            win.onload = () => {
-                win.focus();
-                win.print();
-                setTimeout(() => win.close(), 400);
-            };
+        if (!printHtml(html, { title: 'إيصال صيانة' })) {
+            toast({ title: 'تعذر الطباعة', description: 'المتصفح منع فتح نافذة الطباعة', variant: 'destructive' });
         }
     };
 

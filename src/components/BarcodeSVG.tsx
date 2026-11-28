@@ -1,94 +1,100 @@
-import { useMemo } from 'react';
+import { useEffect, useRef } from 'react';
+import JsBarcode from 'jsbarcode';
 
 interface BarcodeSVGProps {
     value: string;
     width?: number;
     height?: number;
+    /** Draw the human-readable value under the bars. */
+    showValue?: boolean;
 }
 
 /**
- * Pure SVG barcode renderer — no external libraries needed.
- * Generates a Code128-style visual barcode from any string.
+ * Real CODE128 barcode rendered with JsBarcode — scannable by laser and
+ * camera scanners. (The previous implementation drew a decorative pattern
+ * that no scanner could read.)
  */
-export function BarcodeSVG({ value, width = 140, height = 36 }: BarcodeSVGProps) {
-    const bars = useMemo(() => {
-        if (!value) return [];
+export function BarcodeSVG({ value, width = 140, height = 36, showValue = true }: BarcodeSVGProps) {
+    const ref = useRef<SVGSVGElement>(null);
 
-        // Generate a deterministic pattern from the string
-        const result: { x: number; w: number }[] = [];
-        const totalChars = value.length;
-        const barAreaWidth = width - 10; // leave 5px padding each side
-
-        // Create binary pattern from character codes
-        const pattern: number[] = [];
-        // Start pattern
-        pattern.push(2, 1, 1, 2, 1, 1);
-
-        for (let i = 0; i < totalChars; i++) {
-            const code = value.charCodeAt(i);
-            // Generate 6-bar groups per character
-            pattern.push(
-                ((code >> 0) & 3) + 1,
-                ((code >> 2) & 1) + 1,
-                ((code >> 3) & 3) + 1,
-                ((code >> 5) & 1) + 1,
-                ((code >> 1) & 3) + 1,
-                ((code >> 4) & 1) + 1,
-            );
+    useEffect(() => {
+        const svg = ref.current;
+        if (!svg) return;
+        svg.innerHTML = '';
+        if (!value) return;
+        // Approximate module width so the symbol fits the requested width.
+        const modules = value.length * 11 + 35;
+        const barWidth = Math.max(1, Math.min(2.5, (width - 4) / modules));
+        try {
+            JsBarcode(svg, value, {
+                format: 'CODE128',
+                width: barWidth,
+                height: Math.max(height - (showValue ? 12 : 2), 8),
+                displayValue: showValue,
+                fontSize: 9,
+                textMargin: 1,
+                margin: 2,
+                background: '#ffffff',
+                lineColor: '#000000',
+            });
+            // Scale the symbol down when it is wider than the label.
+            const w = Number(svg.getAttribute('width')) || width;
+            const h = Number(svg.getAttribute('height')) || height;
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        } catch {
+            svg.innerHTML = '';
         }
-
-        // Stop pattern
-        pattern.push(2, 1, 1, 1, 2, 1, 2);
-
-        // Calculate total units
-        const totalUnits = pattern.reduce((sum, p) => sum + p, 0);
-        const unitWidth = barAreaWidth / totalUnits;
-
-        let x = 5; // start padding
-        pattern.forEach((units, idx) => {
-            if (idx % 2 === 0) {
-                // Even indices = black bars
-                result.push({ x, w: Math.max(units * unitWidth, 0.5) });
-            }
-            x += units * unitWidth;
-        });
-
-        return result;
-    }, [value, width]);
+    }, [value, width, height, showValue]);
 
     if (!value) return null;
 
     return (
         <div className="inline-flex flex-col items-center gap-0.5">
             <svg
+                ref={ref}
                 width={width}
                 height={height}
-                viewBox={`0 0 ${width} ${height}`}
+                data-barcode={value}
+                aria-label={`باركود ${value}`}
                 className="block"
-            >
-                {bars.map((bar, i) => (
-                    <rect
-                        key={i}
-                        x={bar.x}
-                        y={0}
-                        width={bar.w}
-                        height={height - 10}
-                        fill="currentColor"
-                        className="text-card-foreground"
-                    />
-                ))}
-                <text
-                    x={width / 2}
-                    y={height - 1}
-                    textAnchor="middle"
-                    fontSize="8"
-                    fill="currentColor"
-                    className="text-muted-foreground"
-                    fontFamily="monospace"
-                >
-                    {value}
-                </text>
-            </svg>
+                style={{ width: '100%', maxWidth: width, height: 'auto' }}
+            />
         </div>
     );
+}
+
+/**
+ * Standalone SVG markup for printing outside React (uses a temporary
+ * off-screen container because JsBarcode measures text in the DOM).
+ */
+export function barcodeSvgHtml(value: string, opts: { height?: number; showValue?: boolean } = {}): string {
+    const { height = 60, showValue = true } = opts;
+    if (!value) return '';
+    const holder = document.createElement('div');
+    holder.style.position = 'fixed';
+    holder.style.left = '-10000px';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    holder.appendChild(svg);
+    document.body.appendChild(holder);
+    try {
+        JsBarcode(svg, value, {
+            format: 'CODE128',
+            width: 1.6,
+            height,
+            displayValue: showValue,
+            fontSize: 12,
+            margin: 4,
+            background: '#ffffff',
+            lineColor: '#000000',
+        });
+        const w = Number(svg.getAttribute('width'));
+        const h = Number(svg.getAttribute('height'));
+        if (w && h) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.setAttribute('style', 'width:100%;max-width:200px;height:auto;display:block;margin:0 auto');
+        return holder.innerHTML;
+    } catch {
+        return `<div style="font-family:monospace;font-size:12px">${value}</div>`;
+    } finally {
+        holder.remove();
+    }
 }
