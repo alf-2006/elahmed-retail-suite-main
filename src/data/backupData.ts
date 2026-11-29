@@ -65,17 +65,20 @@ export function restoreBackupData(jsonString: string): boolean {
 
         if (isNativeFormat) {
             // ── Native localStorage dump ──────────────────────────
+            // Validate first: a file with no restorable keys (e.g. {"foo":"bar"})
+            // must never wipe the current data.
+            const entries = Object.entries(parsedRecord).filter(([key]) =>
+                (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')
+                && isRestorableKey(key)
+            ) as Array<[string, string]>;
+            if (entries.length === 0) return false;
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const key = localStorage.key(i);
                 if (key && isRestorableKey(key)) {
                     localStorage.removeItem(key);
                 }
             }
-            Object.keys(parsedRecord).forEach(key => {
-                if (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings') {
-                    localStorage.setItem(key, String(parsedRecord[key]));
-                }
-            });
+            entries.forEach(([key, value]) => localStorage.setItem(key, String(value)));
             return true;
         }
 
@@ -111,34 +114,34 @@ function isRestorableKey(key: string): boolean {
  */
 export function importManifestBackup(data: Record<string, unknown>): boolean {
     try {
-        const writeMapped = (keyName: string, value: unknown): boolean => {
+        // Build the full list of entries first and only touch localStorage
+        // after we know the file actually contains restorable data — a
+        // manifest with a bad shape must never wipe the current data.
+        const entries: Array<[string, string]> = [];
+        const collect = (keyName: string, value: unknown): boolean => {
             const storageKey = STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS];
             if (!storageKey || value === undefined || value === null) return false;
-            localStorage.setItem(storageKey, typeof value === 'string' ? value : JSON.stringify(value));
+            entries.push([storageKey, typeof value === 'string' ? value : JSON.stringify(value)]);
             return true;
         };
 
-        // Clear previous business data (keep session + preferences)
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (key && isRestorableKey(key)) {
-                localStorage.removeItem(key);
-            }
-        }
-
         let imported = 0;
 
-        // Critical data (stored flat with lowercase names)
+        // Critical data (stored flat with lowercase names) — must be arrays.
         for (const keyName of ['users', 'sales', 'returns']) {
-            if (data[keyName] !== undefined && writeMapped(keyName.toUpperCase(), data[keyName])) imported++;
+            const value = data[keyName];
+            if (value === undefined) continue;
+            if (!Array.isArray(value)) continue;
+            if (collect(keyName.toUpperCase(), value)) imported++;
         }
-        if (data.invoice_counter !== undefined && writeMapped('INVOICE_COUNTER', data.invoice_counter)) imported++;
+        if (data.invoice_counter !== undefined && collect('INVOICE_COUNTER', data.invoice_counter)) imported++;
 
-        // Inventory (raw key names → versioned storage keys)
+        // Inventory (raw key names → versioned storage keys) — every section must be an array.
         const inventory = data.inventory;
         if (inventory && typeof inventory === 'object') {
             for (const [keyName, value] of Object.entries(inventory as Record<string, unknown>)) {
-                if (writeMapped(keyName, value)) imported++;
+                if (!Array.isArray(value)) continue;
+                if (collect(keyName, value)) imported++;
             }
         }
 
@@ -147,7 +150,7 @@ export function importManifestBackup(data: Record<string, unknown>): boolean {
         if (settings && typeof settings === 'object') {
             for (const [keyName, value] of Object.entries(settings as Record<string, unknown>)) {
                 if (PRESERVED_KEYS.includes(keyName)) continue; // never overwrite local preferences/session
-                if (writeMapped(keyName, value)) imported++;
+                if (collect(keyName, value)) imported++;
             }
         }
 
@@ -156,13 +159,23 @@ export function importManifestBackup(data: Record<string, unknown>): boolean {
             if (['manifest', 'users', 'sales', 'returns', 'invoice_counter', 'inventory', 'settings'].includes(key)) continue;
             if (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings') {
                 if (isRestorableKey(key) && value !== undefined && value !== null) {
-                    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                    entries.push([key, typeof value === 'string' ? value : JSON.stringify(value)]);
                     imported++;
                 }
             }
         }
 
-        if (imported === 0) return false;
+        if (imported === 0 || entries.length === 0) return false;
+
+        // Clear previous business data (keep session + preferences)
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key && isRestorableKey(key)) {
+                localStorage.removeItem(key);
+            }
+        }
+        entries.forEach(([key, value]) => localStorage.setItem(key, value));
+
         console.info(`[importManifestBackup] restored ${imported} keys`);
         return true;
     } catch (err) {
@@ -190,8 +203,33 @@ interface LegacySale {
     [key: string]: unknown;
 }
 
+/** Legacy sections that a structured backup must contain (as arrays). */
+const LEGACY_SECTION_KEYS = [
+    'mobiles', 'mobileAccessories', 'mobileSpareParts', 'computers', 'computerAccessories', 'computerSpareParts',
+    'devices', 'deviceAccessories', 'deviceSpareParts', 'usedDevices', 'cars', 'carOils', 'carSpareParts',
+    'warehouseItems', 'batches', 'products', 'sales', 'returns', 'expenses', 'otherRevenue', 'damagedItems',
+    'wallets', 'walletTransactions', 'purchaseInvoices', 'shiftClosings', 'stockMovements', 'auditLogs',
+    'customers', 'suppliers', 'supplierTransactions', 'employees', 'partners', 'blacklist', 'reminders',
+    'salaryRecords', 'advances', 'maintenances', 'installments', 'repairTickets', 'repairParts', 'users',
+    'categories',
+] as const;
+
+function hasLegacySections(data: Record<string, unknown>): boolean {
+    if (LEGACY_SECTION_KEYS.some(key => Array.isArray(data[key]) && (data[key] as unknown[]).length > 0)) {
+        return true;
+    }
+    const inventory = data.inventory;
+    if (inventory && typeof inventory === 'object' && !Array.isArray(inventory)) {
+        return Object.values(inventory as Record<string, unknown>).some(Array.isArray);
+    }
+    return false;
+}
+
 export function importStructuredBackup(data: Record<string, unknown>): boolean {
     try {
+        // Refuse files that carry none of the known legacy sections — otherwise
+        // an unrelated JSON would clear every stored record.
+        if (!hasLegacySections(data)) return false;
         // Clear existing business data first
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const key = localStorage.key(i);
