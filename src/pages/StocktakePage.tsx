@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from '@/config';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
+import { MAX_ITEM_QUANTITY } from '@/domain/money';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -200,6 +201,14 @@ export default function StocktakePage() {
   };
 
   const updateCountedQty = (sessionId: string, productId: string, countedQty: number) => {
+    if (!Number.isFinite(countedQty) || countedQty < 0 || !Number.isInteger(countedQty) || countedQty > MAX_ITEM_QUANTITY) {
+      toast({
+        title: 'كمية غير صالحة',
+        description: `الكمية المعدودة لازم تكون رقم صحيح من 0 إلى ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}`,
+        variant: 'destructive',
+      });
+      return;
+    }
     updateSession(sessionId, (session) => ({
       ...session,
       items: session.items.map((item) => (
@@ -223,6 +232,21 @@ export default function StocktakePage() {
 
   const finalizeSession = async () => {
     if (!currentSession || currentSession.status === 'completed') {
+      return;
+    }
+
+    const invalidItem = currentSession.items.find((item) => (
+      !Number.isFinite(item.countedQty) ||
+      item.countedQty < 0 ||
+      !Number.isInteger(item.countedQty) ||
+      item.countedQty > MAX_ITEM_QUANTITY
+    ));
+    if (invalidItem) {
+      toast({
+        title: 'كمية غير صالحة',
+        description: `راجع الكمية المعدودة للصنف "${invalidItem.name}" — الحد الأقصى ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}`,
+        variant: 'destructive',
+      });
       return;
     }
 
