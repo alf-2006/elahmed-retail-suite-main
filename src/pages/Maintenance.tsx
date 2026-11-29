@@ -36,6 +36,7 @@ import { PaginationBar } from '@/components/PaginationBar';
 import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintenanceData';
 import { normalizeRepairStatus } from '@/data/repairsData';
 import { getErrorMessage } from '@/lib/errors';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { recordDefaultWalletMovement, reverseRepairTicketPayments, syncRepairTicketPayment } from '@/data/walletsData';
 
 const statusLabels: Record<string, string> = {
@@ -290,6 +291,28 @@ export default function Maintenance() {
 
         if (!submitData.customer_name?.trim() || !String(submitData.device_model ?? '').trim()) {
             toast({ title: 'خطأ', description: 'اسم العميل واسم الجهاز مطلوبان', variant: 'destructive' });
+            return;
+        }
+        const amountFields: Array<[unknown, string]> = [
+            [submitData.package_price ?? submitData.expected_cost, 'التكلفة التقديرية'],
+            [submitData.final_cost, 'التكلفة النهائية'],
+            [submitData.deposit_amount, 'العربون'],
+        ];
+        for (const [raw, label] of amountFields) {
+            if (raw === undefined || raw === null) continue;
+            const value = Number(raw);
+            if (!Number.isFinite(value) || value < 0) {
+                toast({ title: 'خطأ', description: `${label} لا يمكن أن تكون سالبة`, variant: 'destructive' });
+                return;
+            }
+            if (value > MAX_MONEY_AMOUNT) {
+                toast({ title: 'خطأ', description: `${label} أكبر من الحد المسموح (${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م)`, variant: 'destructive' });
+                return;
+            }
+        }
+        const priceForDeposit = Math.max(Number(submitData.final_cost ?? 0) || 0, Number(submitData.package_price ?? submitData.expected_cost ?? 0) || 0);
+        if (priceForDeposit > 0 && Number(submitData.deposit_amount ?? 0) > priceForDeposit) {
+            toast({ title: 'خطأ', description: 'العربون أكبر من تكلفة الصيانة', variant: 'destructive' });
             return;
         }
 

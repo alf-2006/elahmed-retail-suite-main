@@ -1,3 +1,4 @@
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 // ============================================================
 // Repairs & Maintenance — Data Layer (SQLite via IPC)
 // ============================================================
@@ -374,7 +375,27 @@ export async function getRepairTicket(id: string): Promise<RepairTicket | null> 
     return (result || null) as RepairTicket | null;
 }
 
+/** حدود مبالغ تذكرة الصيانة: عربون أو تكلفة بترليون جنيه كانت بتتحفظ وترحّل إيراد وهمي. */
+function assertRepairAmounts(ticket: Partial<RepairTicket>): void {
+    const fields: Array<[unknown, string]> = [
+        [ticket.package_price ?? ticket.expected_cost, 'التكلفة التقديرية'],
+        [ticket.final_cost, 'التكلفة النهائية'],
+        [ticket.deposit_amount, 'العربون'],
+    ];
+    for (const [raw, label] of fields) {
+        if (raw === undefined || raw === null) continue;
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < 0) {
+            throw new Error(`${label} لا يمكن أن تكون سالبة`);
+        }
+        if (value > MAX_MONEY_AMOUNT) {
+            throw new Error(`${label} أكبر من الحد المسموح (${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م)`);
+        }
+    }
+}
+
 export async function addRepairTicket(ticket: Partial<RepairTicket>): Promise<RepairTicket> {
+    assertRepairAmounts(ticket);
     const ipc = getIpc();
     if (!ipc) {
         const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
@@ -394,6 +415,7 @@ export async function addRepairTicket(ticket: Partial<RepairTicket>): Promise<Re
 }
 
 export async function updateRepairTicket(id: string, updates: Partial<RepairTicket>): Promise<RepairTicket> {
+    assertRepairAmounts(updates);
     const ipc = getIpc();
     if (!ipc) {
         const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
