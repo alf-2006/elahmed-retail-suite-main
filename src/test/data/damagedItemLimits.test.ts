@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addDamagedItem, damagedItemError, getDamagedItems, updateDamagedItem } from '@/data/damagedData';
-import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { MAX_ITEM_QUANTITY } from '@/domain/money';
 
 const base = {
   date: '2026-11-29',
@@ -10,6 +10,7 @@ const base = {
   totalLoss: 100,
   reason: 'قطع',
   category: 'cable' as const,
+  addedBy: 'tester',
 };
 
 beforeEach(() => {
