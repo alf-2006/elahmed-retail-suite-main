@@ -8,6 +8,7 @@ import { executeAutoBackupIfDue } from '@/data/backupData';
 import { preloadDashboardData } from '@/hooks/useFastData';
 import { migrateLegacyDataToBatches } from '@/data/migrations/batchMigration';
 import { migrateUsedMerge } from "@/data/migrations/migrationUsedMerge";
+import { migrateBarcodes } from '@/data/migrations/barcodeCleanup';
 // Registers the machine-id provider consumed by domain audit entries.
 import '@/data/machineId';
 import { syncRepairsToLegacy } from "@/data/repairsData";
@@ -131,6 +132,7 @@ function DataMigrationRunner(): React.ReactElement | null {
     try { migrateLegacyDataToBatches(); } catch (e) { console.error(e); }
     try { migrateUsedMerge(); } catch (e) { console.error(e); }
     try { syncRepairsToLegacy(); } catch (e) { console.error(e); }
+    try { migrateBarcodes(); } catch (e) { console.error(e); }
   }, [isAuthenticated]);
   return null;
 }

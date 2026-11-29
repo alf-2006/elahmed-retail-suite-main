@@ -85,7 +85,7 @@ export default function BarcodePrintPage() {
             items.push({
                 id: `mob-${m.id}`,
                 name: label || 'موبايل',
-                barcode: `GX-M-${m.id.slice(-8).toUpperCase()}`,
+                barcode: m.barcode?.trim() || `GX-M-${m.id.slice(-8).toUpperCase()}`,
                 price: m.salePrice || undefined,
                 category: 'موبيلات',
                 source: 'موبيلات',
@@ -98,7 +98,7 @@ export default function BarcodePrintPage() {
             items.push({
                 id: `comp-${c.id}`,
                 name: label || 'كمبيوتر',
-                barcode: `GX-C-${c.id.slice(-8).toUpperCase()}`,
+                barcode: c.barcode?.trim() || `GX-C-${c.id.slice(-8).toUpperCase()}`,
                 price: c.salePrice || undefined,
                 category: 'كمبيوتر',
                 source: 'كمبيوتر',
@@ -111,7 +111,7 @@ export default function BarcodePrintPage() {
             items.push({
                 id: `dev-${d.id}`,
                 name: label || 'جهاز',
-                barcode: `GX-D-${d.id.slice(-8).toUpperCase()}`,
+                barcode: d.barcode?.trim() || `GX-D-${d.id.slice(-8).toUpperCase()}`,
                 price: d.salePrice || undefined,
                 category: 'أجهزة',
                 source: 'أجهزة',
