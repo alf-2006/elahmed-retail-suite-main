@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Plus, Trash2, X, Check, TrendingDown, Download } from 'lucide-react';
+import { Plus, Trash2, X, Check, TrendingDown, Download, Pencil } from 'lucide-react';
 import { exportToExcel, EXPENSE_COLUMNS, prepareExpensesForExport } from '@/services/excelService';
 import { Expense, ExpenseCategory } from '@/domain/types';
-import { getExpenses, addExpense, deleteExpense, getExpenseCategoryLabel } from '@/data/expensesData';
+import { getExpenses, addExpense, updateExpense, deleteExpense, getExpenseCategoryLabel } from '@/data/expensesData';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
 
@@ -39,6 +39,7 @@ export default function Expenses() {
     const { confirm } = useConfirm();
     const [expenses, setExpenses] = useState<Expense[]>(() => getExpenses());
     const [showForm, setShowForm] = useState(false);
+    const [editingId, setEditingId] = useState<string | null>(null);
     const [form, setForm] = useState(emptyForm);
     const [filterMonth, setFilterMonth] = useState<string>('');
     const [filterCat, setFilterCat] = useState<string>('');
@@ -51,9 +52,15 @@ export default function Expenses() {
             toast({ title: 'خطأ', description: 'الوصف والمبلغ مطلوبان', variant: 'destructive' });
             return;
         }
-        addExpense(form);
-        toast({ title: 'تمت الإضافة', description: `${form.description} — ${form.amount.toLocaleString()} ج.م` });
+        if (editingId) {
+            updateExpense(editingId, form);
+            toast({ title: '✏️ تم التعديل', description: `${form.description} — ${form.amount.toLocaleString()} ج.م` });
+        } else {
+            addExpense(form);
+            toast({ title: 'تمت الإضافة', description: `${form.description} — ${form.amount.toLocaleString()} ج.م` });
+        }
         setForm(emptyForm);
+        setEditingId(null);
         setShowForm(false);
         refresh();
     };
@@ -81,7 +88,7 @@ export default function Expenses() {
                     </div>
                 </div>
             <div className="flex items-center gap-2">
-                <button onClick={() => { setShowForm(true); setForm(emptyForm); }}
+                <button onClick={() => { setShowForm(true); setEditingId(null); setForm(emptyForm); }}
                     className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
                     <Plus className="h-4 w-4" /> إضافة مصروف
                 </button>
@@ -131,7 +138,7 @@ export default function Expenses() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setShowForm(false)}>
                     <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-scale-in mx-4" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-bold text-foreground">إضافة مصروف</h2>
+                            <h2 className="text-lg font-bold text-foreground">{editingId ? 'تعديل مصروف' : 'إضافة مصروف'}</h2>
                             <button onClick={() => setShowForm(false)} className="rounded-lg p-1.5 hover:bg-muted transition-colors"><X className="h-5 w-5 text-muted-foreground" /></button>
                         </div>
                         <div className="space-y-3">
@@ -164,9 +171,9 @@ export default function Expenses() {
                         </div>
                         <div className="flex gap-2 pt-2">
                             <button onClick={handleSubmit} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all">
-                                <Check className="h-4 w-4" /> إضافة
+                                <Check className="h-4 w-4" /> {editingId ? 'حفظ التعديل' : 'إضافة'}
                             </button>
-                            <button onClick={() => setShowForm(false)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">إلغاء</button>
+                            <button onClick={() => { setShowForm(false); setEditingId(null); setForm(emptyForm); }} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">إلغاء</button>
                         </div>
                     </div>
                 </div>
@@ -183,7 +190,7 @@ export default function Expenses() {
                                 <th className="px-4 py-3 text-center font-semibold text-muted-foreground">الفئة</th>
                                 <th className="px-4 py-3 text-center font-semibold text-muted-foreground">المبلغ</th>
                                 <th className="px-4 py-3 text-center font-semibold text-muted-foreground">بواسطة</th>
-                                <th className="px-4 py-3 text-center font-semibold text-muted-foreground">حذف</th>
+                                <th className="px-4 py-3 text-center font-semibold text-muted-foreground">إجراءات</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -201,12 +208,20 @@ export default function Expenses() {
                                     <td className="px-4 py-3 text-center font-semibold text-rose-500">{e.amount.toLocaleString()} ج.م</td>
                                     <td className="px-4 py-3 text-center text-muted-foreground text-xs">{e.addedBy || '—'}</td>
                                     <td className="px-4 py-3 text-center">
+                                        <div className="flex items-center justify-center gap-1">
+                                        <button onClick={() => {
+                                            setEditingId(e.id);
+                                            setForm({ date: e.date, description: e.description, amount: e.amount, category: e.category, addedBy: e.addedBy || '' });
+                                            setShowForm(true);
+                                        }}
+                                            title="تعديل" className="rounded-lg p-1.5 hover:bg-primary/10 text-primary transition-colors"><Pencil className="h-4 w-4" /></button>
                                         <button onClick={async () => {
                                             const ok = await confirm({ title: 'حذف مصروف', message: `هل أنت متأكد من حذف "${e.description}" (${e.amount.toLocaleString()} ج.م)؟`, confirmLabel: 'حذف', danger: true });
                                             if (!ok) return;
                                             deleteExpense(e.id); refresh(); toast({ title: '🗑️ تم الحذف', description: e.description });
                                         }}
-                                            className="rounded-lg p-1.5 hover:bg-destructive/10 text-destructive transition-colors"><Trash2 className="h-4 w-4" /></button>
+                                            title="حذف" className="rounded-lg p-1.5 hover:bg-destructive/10 text-destructive transition-colors"><Trash2 className="h-4 w-4" /></button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

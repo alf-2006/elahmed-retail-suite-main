@@ -676,6 +676,36 @@ export async function reverseExpenseMovement(
   );
 }
 
+/**
+ * Keeps the cash drawer in sync when an existing expense is edited: a larger
+ * amount posts an extra withdrawal, a smaller one posts a deposit for the
+ * difference (subType `expense_adjust`).
+ */
+export async function postExpenseAdjustment(
+  before: { id: string; description: string; amount: number },
+  after: { id: string; description: string; amount: number },
+): Promise<void> {
+  const diff = Math.round((after.amount - before.amount) * 100) / 100;
+  if (!Number.isFinite(diff) || diff === 0) return;
+  if (diff > 0) {
+    await recordDefaultWalletMovement(
+      'withdrawal',
+      diff,
+      `تعديل مصروف: ${after.description} (+${diff.toLocaleString()} ج.م)`,
+      after.id,
+      'expense_adjust',
+    );
+    return;
+  }
+  await recordDefaultWalletMovement(
+    'deposit',
+    Math.abs(diff),
+    `تعديل مصروف: ${after.description} (-${Math.abs(diff).toLocaleString()} ج.م)`,
+    after.id,
+    'expense_adjust',
+  );
+}
+
 /** Posts "other revenue" as a cash deposit (once per revenue id). */
 export async function postOtherRevenueMovement(
   revenue: { id: string; description: string; amount: number },

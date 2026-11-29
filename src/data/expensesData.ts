@@ -7,6 +7,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postExpenseMovement, reverseExpenseMovement } from '@/data/walletsData';
+import { postExpenseAdjustment } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.EXPENSES;
 
@@ -123,6 +124,30 @@ export function deleteExpense(id: string): void {
   }
 
   setStorageItem(KEY, loadLocalExpenses().filter((expense) => expense.id !== id));
+}
+
+/**
+ * Edits an existing expense. The cash drawer is adjusted by the amount
+ * difference (extra withdrawal when raised, deposit when lowered).
+ */
+export function updateExpense(id: string, changes: Partial<Omit<Expense, 'id' | 'createdAt'>>): Expense | undefined {
+  const current = getExpenses().find((expense) => expense.id === id);
+  if (!current) return undefined;
+
+  const updated = normalizeExpense({ ...current, ...changes, id: current.id, createdAt: current.createdAt });
+  if (updated.description.trim() === '') updated.description = current.description;
+  if (!Number.isFinite(updated.amount) || updated.amount <= 0) updated.amount = current.amount;
+
+  void postExpenseAdjustment(current, updated).catch((error) => console.error('Failed to adjust expense in wallet', error));
+
+  if (hasElectronIpc()) {
+    callElectronSync('db-sync:expenses:update', id, toExpenseRow(updated));
+    emitDataChange(KEY);
+    return updated;
+  }
+
+  setStorageItem(KEY, loadLocalExpenses().map((expense) => (expense.id === id ? updated : expense)));
+  return updated;
 }
 
 export function getExpenseCategoryLabel(cat: ExpenseCategory): string {
