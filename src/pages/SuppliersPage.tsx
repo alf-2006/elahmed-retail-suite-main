@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Truck, Plus, X, Check, Search, Trash2, Pencil, Phone, MapPin, DollarSign, AlertCircle, Download } from 'lucide-react';
 import { exportToExcel, SUPPLIER_COLUMNS, prepareSuppliersForExport } from '@/services/excelService';
-import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierTransaction, getTotalOwedToSuppliers, type Supplier } from '@/data/suppliersData';
+import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierTransaction, getTotalOwedToSuppliers, supplierBalanceError, type Supplier } from '@/data/suppliersData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { validateCustomerPhone } from '@/domain/customerContact';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -36,12 +37,19 @@ export default function SuppliersPage() {
         if (!form.name.trim()) { toast({ title: 'خطأ', description: 'اسم المورد مطلوب', variant: 'destructive' }); return; }
         const phoneError = validateCustomerPhone(form.phone);
         if (phoneError) { toast({ title: 'خطأ', description: phoneError, variant: 'destructive' }); return; }
-        if (editId) {
-            updateSupplier(editId, form);
-            toast({ title: '✅ تم التعديل' });
-        } else {
-            addSupplier(form);
-            toast({ title: '✅ تمت الإضافة', description: form.name });
+        const balanceError = supplierBalanceError(Number(form.balance));
+        if (balanceError) { toast({ title: 'خطأ', description: balanceError, variant: 'destructive' }); return; }
+        try {
+            if (editId) {
+                updateSupplier(editId, form);
+                toast({ title: '✅ تم التعديل' });
+            } else {
+                addSupplier(form);
+                toast({ title: '✅ تمت الإضافة', description: form.name });
+            }
+        } catch (err) {
+            toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'تعذر حفظ المورد', variant: 'destructive' });
+            return;
         }
         setForm(emptyForm); setEditId(null); setShowForm(false); refresh();
     };
@@ -57,6 +65,10 @@ export default function SuppliersPage() {
             toast({ title: 'خطأ', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
             return;
         }
+        if (payAmount > MAX_MONEY_AMOUNT) {
+            toast({ title: 'خطأ', description: `الحد الأقصى للمبلغ ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`, variant: 'destructive' });
+            return;
+        }
         if (payAmount > showPayDialog.balance + 0.01) {
             toast({
                 title: 'خطأ',
@@ -65,7 +77,13 @@ export default function SuppliersPage() {
             });
             return;
         }
-        const tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        let tx: ReturnType<typeof addSupplierTransaction>;
+        try {
+            tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        } catch (err) {
+            toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'تعذر تسجيل الدفعة', variant: 'destructive' });
+            return;
+        }
         recordDefaultWalletMovement(
             'withdrawal',
             payAmount,
@@ -171,7 +189,7 @@ export default function SuppliersPage() {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المورد *</label><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الهاتف</label><input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={IC} /></div>
-                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الرصيد المبدئي</label><input type="number" min={0} value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} /></div>
+                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الرصيد المبدئي</label><input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} /></div>
                             <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان</label><input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} className={IC} /></div>
                             <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={`${IC} resize-none`} /></div>
                         </div>
@@ -195,7 +213,7 @@ export default function SuppliersPage() {
                         </div>
                         <p className="text-sm text-muted-foreground">{showPayDialog.name} • مستحق: <span className="font-bold text-red-600">{fmt(showPayDialog.balance)} ج.م</span></p>
                         <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">المبلغ المدفوع (ج.م)</label>
-                            <input type="number" min={0} value={payAmount} onChange={e => setPayAmount(+e.target.value)} className={IC} /></div>
+                            <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={payAmount} onChange={e => setPayAmount(+e.target.value)} className={IC} /></div>
                         <div className="flex gap-2">
                             <button onClick={handlePay} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500">
                                 <Check className="h-4 w-4" /> تأكيد الدفع
