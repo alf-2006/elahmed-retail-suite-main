@@ -5,6 +5,8 @@
  * destroy wallet balances and reports because of a typo or a stuck key.
  */
 export const MAX_MONEY_AMOUNT = 100_000_000; // 100 million EGP
+/** Upper bound for a single line quantity (purchase invoices, stock edits…). */
+export const MAX_ITEM_QUANTITY = 100_000;
 
 export function isValidMoneyAmount(value: number): boolean {
   return Number.isFinite(value) && value > 0 && value <= MAX_MONEY_AMOUNT;

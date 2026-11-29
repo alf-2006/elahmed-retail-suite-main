@@ -49,4 +49,41 @@ describe('purchaseInvoicesData', () => {
     expect(third.invoiceNumber).toBe('PI-0003');
     expect(getPurchaseInvoices()).toHaveLength(2);
   });
+
+  const baseInvoice = (overrides: Record<string, unknown>) => ({
+    supplierName: 'Supplier A',
+    supplierId: 'sup-1',
+    invoiceDate: '2026-03-25',
+    totalAmount: 1000,
+    paidAmount: 0,
+    paymentMethod: 'credit' as const,
+    items: [{ id: 'item-1', productName: 'Phone', quantity: 1, unitPrice: 1000, totalPrice: 1000 }],
+    notes: '',
+    createdBy: 'tester',
+    ...overrides,
+  });
+
+  it('rejects an absurd invoice total (1e30 EGP)', () => {
+    expect(() => addPurchaseInvoice(baseInvoice({ totalAmount: 1_000_000_000_000_000_000_000_000_000_000 }))).toThrow(/100,000,000/);
+  });
+
+  it('rejects paid amounts above the invoice total or below zero', () => {
+    expect(() => addPurchaseInvoice(baseInvoice({ paidAmount: 5000 }))).toThrow();
+    expect(() => addPurchaseInvoice(baseInvoice({ paidAmount: -1 }))).toThrow();
+  });
+
+  it('rejects absurd or fractional purchase quantities', () => {
+    expect(() => addPurchaseInvoice(baseInvoice({
+      items: [{ id: 'i', productName: 'Phone', quantity: 1_000_000_000_000_000, unitPrice: 1, totalPrice: 1_000_000_000_000_000 }],
+    }))).toThrow(/الكمية/);
+    expect(() => addPurchaseInvoice(baseInvoice({
+      items: [{ id: 'i', productName: 'Phone', quantity: 1.5, unitPrice: 10, totalPrice: 15 }],
+    }))).toThrow(/الكمية/);
+  });
+
+  it('rejects unit prices above the money limit', () => {
+    expect(() => addPurchaseInvoice(baseInvoice({
+      items: [{ id: 'i', productName: 'Phone', quantity: 1, unitPrice: 1_000_000_000_000_000, totalPrice: 1_000_000_000_000_000 }],
+    }))).toThrow(/سعر/);
+  });
 });
