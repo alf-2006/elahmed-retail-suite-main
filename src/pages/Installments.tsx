@@ -8,6 +8,7 @@ import { getContracts, addContract, addPaymentToContract, deleteContract, update
 import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from '@/data/walletsData';
 import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
+import { moneyAmountError } from '@/domain/money';
 import { buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -454,8 +455,9 @@ export default function Installments() {
     };
 
     const handlePayment = (contractId: string) => {
-        if (payment.amount <= 0) {
-            toast({ title: 'خطأ', description: 'المبلغ يجب أن يكون أكبر من صفر', variant: 'destructive' });
+        const amountError = moneyAmountError(payment.amount);
+        if (amountError) {
+            toast({ title: 'خطأ', description: amountError, variant: 'destructive' });
             return;
         }
         const contract = contracts.find(item => item.id === contractId);

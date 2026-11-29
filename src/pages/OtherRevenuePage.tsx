@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { fmtDate } from '@/lib/format';
+import { moneyAmountError } from '@/domain/money';
 
 const emptyForm: Omit<OtherRevenue, 'id' | 'createdAt'> = {
     date: new Date().toISOString().split('T')[0],
@@ -44,8 +45,9 @@ export default function OtherRevenuePage() {
             toast({ title: 'التاريخ مطلوب', description: 'اختر تاريخ الإيراد', variant: 'destructive' });
             return;
         }
-        if (!Number.isFinite(form.amount) || form.amount <= 0) {
-            toast({ title: 'المبلغ غير صحيح', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
+        const amountError = moneyAmountError(form.amount);
+        if (amountError) {
+            toast({ title: 'المبلغ غير صحيح', description: amountError, variant: 'destructive' });
             return;
         }
         if (editId) {

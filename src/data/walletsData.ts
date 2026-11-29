@@ -4,6 +4,7 @@
 
 import { STORAGE_KEYS } from '@/config';
 import type { Sale } from '@/domain/types';
+import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 import { hasElectronIpc } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 
@@ -288,26 +289,31 @@ export async function getTransactions(walletId?: string): Promise<WalletTransact
 }
 
 async function addTransaction(transaction: Omit<WalletTransaction, 'id' | 'date'>): Promise<WalletTransaction> {
+  const amountError = moneyAmountError(transaction.amount);
+  if (amountError) {
+    throw new Error(amountError);
+  }
+  const safeTransaction = { ...transaction, amount: Math.min(transaction.amount, MAX_MONEY_AMOUNT) };
   const electron = getElectronWalletBridge();
   if (electron) {
     const saved = await electron.ipcRenderer.invoke('db:safe_transactions:add', {
-      walletId: transaction.walletId,
-      type: transaction.type,
-      subType: transaction.subType ?? null,
-      amount: transaction.amount,
-      description: transaction.reason,
-      relatedId: transaction.reference,
+      walletId: safeTransaction.walletId,
+      type: safeTransaction.type,
+      subType: safeTransaction.subType ?? null,
+      amount: safeTransaction.amount,
+      description: safeTransaction.reason,
+      relatedId: safeTransaction.reference,
       affectsCapital: true,
       affectsProfit: false,
     });
     return normalizeTransaction((saved as SafeTransactionRow | undefined) ?? {
-      ...transaction,
+      ...safeTransaction,
       createdAt: new Date().toISOString(),
     });
   }
 
   const nextTransaction: WalletTransaction = {
-    ...transaction,
+    ...safeTransaction,
     id: crypto.randomUUID(),
     date: new Date().toISOString(),
   };
