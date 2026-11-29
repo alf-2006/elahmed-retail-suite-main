@@ -4,6 +4,7 @@
 // ============================================================
 
 import { STORAGE_KEYS } from '@/config';
+import { buildItemBarcode, cleanBarcode, isLegacyIdBarcode } from '@/domain/barcodeNormalize';
 import {
   CarItem,
   ComputerAccessory,
@@ -131,10 +132,34 @@ export function isBarcodeDuplicate(barcode: string, excludeId?: string): boolean
   return allProducts.some((product) => product.barcode === barcode && product.id !== excludeId && product.deletedAt === null);
 }
 
-function getBarcode(item: InventoryItem): string {
-  return 'barcode' in item && typeof item.barcode === 'string' && item.barcode.trim()
-    ? item.barcode
-    : item.id;
+/**
+ * Short, scannable barcode prefixes per inventory source. Items without a
+ * stored barcode (cars, used devices, some legacy rows) used to expose their raw
+ * UUID as the barcode, so printed labels showed a 36-character code that no
+ * scanner/label printer can handle.
+ */
+const BARCODE_PREFIX_BY_SOURCE: Record<ProductSource, string> = {
+  mobile: 'GX-M',
+  mobile_acc: 'GX-MA',
+  mobile_spare: 'GX-MS',
+  computer: 'GX-C',
+  computer_acc: 'GX-CA',
+  computer_spare: 'GX-CS',
+  device: 'GX-D',
+  device_acc: 'GX-DA',
+  device_spare: 'GX-DS',
+  car: 'GX-CAR',
+  car_spare: 'GX-CSP',
+  car_oils: 'GX-OIL',
+  legacy: 'GX',
+};
+function getBarcode(item: InventoryItem, source: ProductSource = 'legacy'): string {
+  const stored = 'barcode' in item && typeof item.barcode === 'string' ? item.barcode.trim() : '';
+  // A UUID / id / product name is not a usable barcode — derive a short code.
+  if (isLegacyIdBarcode(stored, item.id, item.name)) {
+    return buildItemBarcode(BARCODE_PREFIX_BY_SOURCE[source] ?? 'GX', item.id);
+  }
+  return cleanBarcode(stored);
 }
 
 function getSupplier(item: InventoryItem): string {
@@ -202,7 +227,7 @@ const mapToProduct = (
   id: item.id,
   name: item.name,
   model: getModel(item),
-  barcode: getBarcode(item),
+  barcode: getBarcode(item, source),
   category: categoryLabel,
   categoryId: getCategoryId(item, categoryId),
   source,
