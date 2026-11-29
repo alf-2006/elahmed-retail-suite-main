@@ -65,6 +65,10 @@ export default function SuppliersPage() {
             toast({ title: 'خطأ', description: 'أدخل مبلغ أكبر من صفر', variant: 'destructive' });
             return;
         }
+        if (payAmount > MAX_MONEY_AMOUNT) {
+            toast({ title: 'خطأ', description: `الحد الأقصى للمبلغ ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`, variant: 'destructive' });
+            return;
+        }
         if (payAmount > showPayDialog.balance + 0.01) {
             toast({
                 title: 'خطأ',
@@ -73,7 +77,13 @@ export default function SuppliersPage() {
             });
             return;
         }
-        const tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        let tx: ReturnType<typeof addSupplierTransaction>;
+        try {
+            tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+        } catch (err) {
+            toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'تعذر تسجيل الدفعة', variant: 'destructive' });
+            return;
+        }
         recordDefaultWalletMovement(
             'withdrawal',
             payAmount,
