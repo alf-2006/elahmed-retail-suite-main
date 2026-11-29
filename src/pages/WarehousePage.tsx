@@ -35,19 +35,26 @@ export default function WarehousePage() {
     };
 
     const handleSubmit = () => {
-        const validationError = firstWarehouseError(validateWarehouseItem(form));
+        // لو المستخدم كتب تصنيفًا جديدًا ولم يضغط Enter، نستخدمه مباشرة
+        // بدل ما يظهر خطأ «التصنيف مطلوب» بدون سبب واضح.
+        const typedCategory = newCategory.trim();
+        const effectiveForm = !form.category && typedCategory
+            ? { ...form, category: typedCategory }
+            : form;
+        const validationError = firstWarehouseError(validateWarehouseItem(effectiveForm));
         if (validationError) {
             toast({ title: 'تحقق من البيانات', description: validationError, variant: 'destructive' });
             return;
         }
         if (editId) {
-            updateWarehouseItem(editId, form);
+            updateWarehouseItem(editId, effectiveForm);
             toast({ title: '✅ تم التعديل' });
         } else {
-            addWarehouseItem({ ...form, addedBy: user?.fullName || 'غير معروف' });
+            addWarehouseItem({ ...effectiveForm, addedBy: user?.fullName || 'غير معروف' });
             toast({ title: '✅ تمت الإضافة', description: form.name });
         }
         setForm(emptyForm);
+        setNewCategory('');
         setEditId(null);
         setShowForm(false);
         refresh();
@@ -149,6 +156,7 @@ export default function WarehousePage() {
                                         {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                                     </select>
                                     <input data-validation="text-only" value={newCategory} onChange={e => setNewCategory(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNewCategory()} placeholder="تصنيف جديد" className={`${IC} w-32`} />
+                                    <button type="button" onClick={addNewCategory} aria-label="إضافة التصنيف" title="إضافة التصنيف" className="rounded-xl border border-input px-3 text-lg font-bold text-primary hover:bg-primary/10">+</button>
                                 </div>
                             </div>
                             <div className="grid grid-cols-3 gap-3">
