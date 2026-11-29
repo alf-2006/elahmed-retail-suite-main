@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Pencil, X, Check, Car, Search, ImagePlus, ImageOff, FileSpreadsheet, Wrench, Fuel, Download } from 'lucide-react';
 import { exportToExcel, CAR_COLUMNS, prepareConditionForExport } from '@/services/excelService';
 import { CarItem } from '@/domain/types';
-import { getCars, addCar, updateCar, deleteCar, getNewCars, getUsedCars, getCarsCapital, getCarsProfit } from '@/data/carsData';
+import { getCars, addCar, updateCar, deleteCar, getNewCars, getUsedCars, getCarsCapital, getCarsProfit, carPriceError } from '@/data/carsData';
 import { loadCats, saveCats } from '@/data/categoriesData';
 import { useToast } from '@/hooks/use-toast';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
@@ -200,12 +200,22 @@ export default function CarsInventory() {
             toast({ title: 'سعر البيع غير صحيح', description: 'أدخل سعر بيع صحيح', variant: 'destructive' });
             return;
         }
-        if (editId) {
-            updateCar(editId, form);
-            toast({ title: '✅ تم التعديل' });
-        } else {
-            addCar(form);
-            toast({ title: '✅ تمت الإضافة', description: form.name });
+        const priceError = carPriceError(form);
+        if (priceError) {
+            toast({ title: 'سعر غير صحيح', description: priceError, variant: 'destructive' });
+            return;
+        }
+        try {
+            if (editId) {
+                updateCar(editId, form);
+                toast({ title: '✅ تم التعديل' });
+            } else {
+                addCar(form);
+                toast({ title: '✅ تمت الإضافة', description: form.name });
+            }
+        } catch (error) {
+            toast({ title: 'تعذر الحفظ', description: error instanceof Error ? error.message : 'حدث خطأ غير متوقع', variant: 'destructive' });
+            return;
         }
         setForm(emptyForm);
         setEditId(null);
