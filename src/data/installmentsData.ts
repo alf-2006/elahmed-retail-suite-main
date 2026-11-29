@@ -9,6 +9,7 @@ import {
   buildContractFromDraft,
   getDefaultFirstInstallmentDate,
   getPaymentsTotal,
+  installmentDraftError,
   normalizeContract,
   type InstallmentDraftInput,
 } from '@/domain/installments';
@@ -78,6 +79,8 @@ function getNextContractSequence(contracts: InstallmentContract[]): number {
 }
 
 export function addContract(input: InstallmentDraftInput): InstallmentContract {
+  const draftError = installmentDraftError(input);
+  if (draftError) throw new Error(draftError);
   const all = getContracts();
   const nextSequence = getNextContractSequence(all);
   const contract = buildContractFromDraft(input, {
@@ -96,6 +99,13 @@ export function updateContract(id: string, updates: Partial<InstallmentContract>
   const current = all.find((item) => item.id === id);
   if (!current) return null;
 
+  const draftError = installmentDraftError({
+    cashPrice: updates.cashPrice ?? current.cashPrice,
+    installmentPrice: updates.installmentPrice ?? current.installmentPrice,
+    downPayment: updates.downPayment ?? current.downPayment,
+    months: updates.months ?? current.months,
+  });
+  if (draftError) throw new Error(draftError);
   const next = buildContractFromDraft(
     {
       contractType: updates.contractType ?? current.contractType,

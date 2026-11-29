@@ -1,9 +1,15 @@
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import type {
   InstallmentContract,
   InstallmentCustomField,
   InstallmentPayment,
   InstallmentScheduleItem,
 } from '@/domain/types';
+
+/** Upper bound for the number of installments in one contract (30 years). */
+export const MAX_INSTALLMENT_MONTHS = 360;
+/** Hard cap for schedule rows loaded from storage (protects the UI from a freeze). */
+export const MAX_INSTALLMENT_SCHEDULE_ROWS = 600;
 
 export interface InstallmentDraftInput {
   contractType?: 'product' | 'transfer' | 'car';
@@ -50,8 +56,10 @@ export function getFinancedAmount(installmentPrice: number, downPayment: number)
 }
 
 export function generateInstallmentSchedule(total: number, months: number, firstInstallmentDate: string): InstallmentScheduleItem[] {
-  const financed = toCurrency(total);
-  if (months <= 0 || financed <= 0) return [];
+  const financed = toCurrency(Math.min(total, MAX_MONEY_AMOUNT));
+  const safeMonths = Math.floor(months);
+  if (!Number.isFinite(safeMonths) || safeMonths <= 0 || financed <= 0) return [];
+  months = Math.min(MAX_INSTALLMENT_MONTHS, safeMonths);
 
   const totalPiasters = Math.round(financed * 100);
   const base = Math.floor(totalPiasters / months);
@@ -81,7 +89,7 @@ export function generateInstallmentSchedule(total: number, months: number, first
 export function normalizeSchedule(schedule: InstallmentScheduleItem[], financedAmount: number): InstallmentScheduleItem[] {
   let runningRemaining = toCurrency(financedAmount);
 
-  return schedule.map((item, index) => {
+  return schedule.slice(0, MAX_INSTALLMENT_SCHEDULE_ROWS).map((item, index) => {
     const amount = toCurrency(item.amount);
     const penalty = toCurrency(item.penalty || 0);
     const paidAmount = toCurrency(item.paidAmount || 0);
@@ -244,6 +252,30 @@ export function normalizeContract(contract: InstallmentContract): InstallmentCon
     customFields: contract.customFields || [],
     status: remaining === 0 ? 'completed' : hasOverdue ? 'overdue' : 'active',
   };
+}
+
+/** Returns an Arabic message when the draft amounts are out of range, otherwise null. */
+export function installmentDraftError(input: Pick<InstallmentDraftInput, 'cashPrice' | 'installmentPrice' | 'downPayment' | 'months'>): string | null {
+  const limit = MAX_MONEY_AMOUNT.toLocaleString('en-US');
+  if (!Number.isFinite(input.installmentPrice) || input.installmentPrice <= 0) {
+    return 'أدخل إجمالي الأجل';
+  }
+  if (input.installmentPrice > MAX_MONEY_AMOUNT) {
+    return `إجمالي الأجل يتجاوز الحد الأقصى ${limit} ج.م`;
+  }
+  if (!Number.isFinite(input.cashPrice) || input.cashPrice < 0 || input.cashPrice > MAX_MONEY_AMOUNT) {
+    return `السعر النقدي يجب أن يكون بين صفر و${limit} ج.م`;
+  }
+  if (!Number.isFinite(input.downPayment) || input.downPayment < 0 || input.downPayment > input.installmentPrice) {
+    return 'المقدم يجب أن يكون بين صفر وإجمالي الأجل';
+  }
+  if (!Number.isFinite(input.months) || input.months < 1 || !Number.isInteger(input.months)) {
+    return 'عدد الأشهر يجب أن يكون عدداً صحيحاً أكبر من صفر';
+  }
+  if (input.months > MAX_INSTALLMENT_MONTHS) {
+    return `الحد الأقصى لعدد الأشهر ${MAX_INSTALLMENT_MONTHS}`;
+  }
+  return null;
 }
 
 export function buildContractFromDraft(

@@ -9,6 +9,8 @@ import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from 
 import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
 import { moneyAmountError } from '@/domain/money';
+import { installmentDraftError, MAX_INSTALLMENT_MONTHS } from '@/domain/installments';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -207,7 +209,7 @@ export default function Installments() {
             if (!scheduleEdited) {
                 next.schedule = generateInstallmentSchedule(
                     getFinancedAmount(next.installmentPrice, next.downPayment),
-                    Math.max(1, next.months),
+                    Math.min(MAX_INSTALLMENT_MONTHS, Math.max(1, Math.floor(next.months) || 1)),
                     next.firstInstallmentDate,
                 );
             }
@@ -221,7 +223,7 @@ export default function Installments() {
             ...current,
             schedule: generateInstallmentSchedule(
                 getFinancedAmount(current.installmentPrice, current.downPayment),
-                Math.max(1, current.months),
+                Math.min(MAX_INSTALLMENT_MONTHS, Math.max(1, Math.floor(current.months) || 1)),
                 current.firstInstallmentDate,
             ),
         }));
@@ -326,8 +328,9 @@ export default function Installments() {
             toast({ title: 'خطأ', description: 'اسم المنتج أو السيارة مطلوب', variant: 'destructive' });
             return;
         }
-        if (form.installmentPrice <= 0) {
-            toast({ title: 'خطأ', description: 'أدخل إجمالي الأجل', variant: 'destructive' });
+        const draftError = installmentDraftError(form);
+        if (draftError) {
+            toast({ title: 'خطأ', description: draftError, variant: 'destructive' });
             return;
         }
         if (form.downPayment < 0 || form.downPayment > form.installmentPrice) {
@@ -870,23 +873,23 @@ export default function Installments() {
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">سعر الكاش (ج.م)</label>
-                                        <input type="number" min={0} value={form.cashPrice || ''}
+                                        <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.cashPrice || ''}
                                             onChange={e => updateBaseForm({ cashPrice: +e.target.value })} className={IC} />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">إجمالي الأجل <span className="text-destructive">*</span></label>
-                                        <input type="number" min={0} value={form.installmentPrice || ''}
+                                        <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.installmentPrice || ''}
                                             onChange={e => updateBaseForm({ installmentPrice: +e.target.value })} className={IC} />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">المقدم (ج.م)</label>
-                                        <input type="number" min={0} value={form.downPayment || ''}
+                                        <input type="number" min={0} max={form.installmentPrice || undefined} value={form.downPayment || ''}
                                             onChange={e => updateBaseForm({ downPayment: +e.target.value })} className={IC} />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">عدد الأشهر</label>
-                                        <input type="number" min={1} value={form.months || ''}
-                                            onChange={e => updateBaseForm({ months: Math.max(1, +e.target.value || 1) })} className={IC} />
+                                        <input type="number" min={1} max={MAX_INSTALLMENT_MONTHS} value={form.months || ''}
+                                            onChange={e => updateBaseForm({ months: Math.min(MAX_INSTALLMENT_MONTHS, Math.max(1, Math.floor(+e.target.value) || 1)) })} className={IC} />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">أول تاريخ استحقاق</label>
