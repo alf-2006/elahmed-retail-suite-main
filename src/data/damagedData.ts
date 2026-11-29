@@ -6,6 +6,32 @@ import { DamagedItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+
+/** Returns an Arabic message when a damaged record is out of range, otherwise null. */
+export function damagedItemError(item: Pick<DamagedItem, 'quantity' | 'costPrice'>): string | null {
+  if (!Number.isFinite(item.quantity) || item.quantity < 1 || !Number.isInteger(item.quantity)) {
+    return 'الكمية لازم تكون عدد صحيح 1 على الأقل';
+  }
+  if (item.quantity > MAX_ITEM_QUANTITY) {
+    return `الحد الأقصى للكمية ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}`;
+  }
+  if (!Number.isFinite(item.costPrice) || item.costPrice < 0) {
+    return 'سعر التكلفة غير صحيح';
+  }
+  if (item.costPrice > MAX_MONEY_AMOUNT) {
+    return `الحد الأقصى لسعر التكلفة ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`;
+  }
+  if (item.quantity * item.costPrice > MAX_MONEY_AMOUNT) {
+    return `إجمالي الخسارة يتجاوز ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`;
+  }
+  return null;
+}
+
+function assertDamagedItem(item: Pick<DamagedItem, 'quantity' | 'costPrice'>): void {
+  const message = damagedItemError(item);
+  if (message) throw new Error(message);
+}
 
 const KEY = STORAGE_KEYS.DAMAGED_ITEMS;
 
@@ -116,6 +142,7 @@ export function saveDamagedItems(items: DamagedItem[]): void {
 }
 
 export function addDamagedItem(item: Omit<DamagedItem, 'id' | 'createdAt'>): DamagedItem {
+  assertDamagedItem(item);
   const newItem = normalizeDamagedItem({
     ...item,
     id: crypto.randomUUID(),
@@ -133,6 +160,10 @@ export function addDamagedItem(item: Omit<DamagedItem, 'id' | 'createdAt'>): Dam
 }
 
 export function updateDamagedItem(id: string, updates: Partial<DamagedItem>): void {
+  const current = loadLocalDamagedItems().find((item) => item.id === id);
+  if (current) {
+    assertDamagedItem({ quantity: updates.quantity ?? current.quantity, costPrice: updates.costPrice ?? current.costPrice });
+  }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:damaged_items:update', id, {
       date: updates.date,
