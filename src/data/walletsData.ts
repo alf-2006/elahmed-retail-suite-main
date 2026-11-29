@@ -485,6 +485,34 @@ export async function reverseRepairTicketPayments(ticketId: string, ticketNumber
   return net;
 }
 /**
+ * يعكس كل الحركات المسجلة على المحفظة الافتراضية لعقد تقسيط (المقدم + الدفعات).
+ * يُستخدم عند حذف العقد حتى لا تبقى فلوس مودعة في المحفظة مقابل عقد غير موجود.
+ * المرجع يكون معرف العقد نفسه للمقدم و`contractId:paymentId` لكل دفعة.
+ */
+export async function reverseInstallmentContractPayments(contractId: string, contractNumber: string): Promise<number> {
+  const wallet = await getDefaultWallet();
+  if (!wallet) return 0;
+  const existing = await getTransactions(wallet.id);
+  const posted = existing
+    .filter((transaction) => {
+      if (transaction.type !== 'deposit') return false;
+      const ref = transaction.reference || '';
+      return ref === contractId || ref.startsWith(`${contractId}:`);
+    })
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
+  const alreadyReversed = existing.some((transaction) => transaction.reference === contractId && transaction.subType === 'installment_contract_deleted');
+  if (posted <= 0 || alreadyReversed) return 0;
+  await addTransaction({
+    walletId: wallet.id,
+    type: 'withdrawal',
+    subType: 'installment_contract_deleted',
+    amount: Math.round(posted * 100) / 100,
+    reason: `حذف عقد تقسيط ${contractNumber}`,
+    reference: contractId,
+  });
+  return Math.round(posted * 100) / 100;
+}
+/**
  * Posts a movement on the default wallet. Silently ignores non-positive amounts
  * or a missing wallet so it never blocks the primary business action.
  */

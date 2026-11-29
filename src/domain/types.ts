@@ -130,7 +130,10 @@ export type AuditAction =
   | 'user_created'
   | 'user_updated'
   | 'user_deleted'
-  | 'user_status_changed';
+  | 'user_status_changed'
+  | 'installment_contract_created'
+  | 'installment_contract_updated'
+  | 'installment_contract_deleted';
 
 export interface AuditEntry {
   id: string;
