@@ -1224,6 +1224,7 @@ export default function Installments() {
                                     <p className="font-mono text-xs text-muted-foreground">{c.contractNumber}</p>
                                     <p className="text-sm font-semibold text-foreground">{c.productName}</p>
                                     <p className="text-xs text-muted-foreground mt-0.5">قسط شهري: <span className="font-bold text-primary">{c.monthlyInstallment.toLocaleString()} ج.م</span></p>
+                                    <p className="text-xs text-muted-foreground mt-0.5">المقدم: <span className="font-bold text-emerald-600">{c.downPayment.toLocaleString()} ج.م</span>{c.paidTotal - c.downPayment > 0 ? <> • أقساط مدفوعة: <span className="font-semibold text-emerald-600">{(c.paidTotal - c.downPayment).toLocaleString()} ج.م</span></> : null}</p>
                                 </div>
                             </div>
 
