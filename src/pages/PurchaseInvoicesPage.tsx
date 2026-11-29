@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -94,11 +95,14 @@ export default function PurchaseInvoicesPage() {
             if (!item.productName.trim()) {
                 return { ok: false as const, message: 'اسم المنتج مطلوب لكل بند شراء' };
             }
-            if (item.quantity <= 0) {
-                return { ok: false as const, message: `الكمية غير صالحة في البند "${item.productName}"` };
+            if (!Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isInteger(item.quantity) || item.quantity > MAX_ITEM_QUANTITY) {
+                return { ok: false as const, message: `الكمية غير صالحة في البند "${item.productName}" — لازم تكون رقم صحيح من 1 إلى ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}` };
             }
-            if (item.unitPrice < 0) {
-                return { ok: false as const, message: `سعر الوحدة غير صالح في البند "${item.productName}"` };
+            if (!Number.isFinite(item.unitPrice) || item.unitPrice < 0 || item.unitPrice > MAX_MONEY_AMOUNT) {
+                return { ok: false as const, message: `سعر الوحدة غير صالح في البند "${item.productName}" — الحد الأقصى ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م` };
+            }
+            if (item.quantity * item.unitPrice > MAX_MONEY_AMOUNT) {
+                return { ok: false as const, message: `إجمالي البند "${item.productName}" أكبر من الحد المسموح (${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م)` };
             }
         }
 
@@ -111,6 +115,9 @@ export default function PurchaseInvoicesPage() {
 
         if (computedTotal <= 0) {
             return { ok: false as const, message: 'إجمالي الفاتورة يجب أن يكون أكبر من صفر' };
+        }
+        if (computedTotal > MAX_MONEY_AMOUNT) {
+            return { ok: false as const, message: `إجمالي الفاتورة أكبر من الحد المسموح (${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م)` };
         }
 
         return { ok: true as const, items, totalAmount: computedTotal };

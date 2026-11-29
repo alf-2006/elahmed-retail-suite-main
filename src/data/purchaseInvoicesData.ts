@@ -9,6 +9,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
 import { addSupplierTransaction } from '@/data/suppliersData';
 import { incrementProductQuantity } from '@/repositories/productRepository';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
 
@@ -208,9 +209,34 @@ function applyPurchaseStock(invoice: PurchaseInvoice, direction: 1 | -1): void {
   }
 }
 
+/** حدود المبالغ والكميات: فاتورة بترليون جنيه أو كمية 1e15 كانت بتتحفظ وتخرب مستحقات الموردين. */
+function validatePurchaseInvoiceAmounts(
+  data: Pick<PurchaseInvoice, 'totalAmount' | 'paidAmount' | 'items'>,
+): void {
+  const total = Number(data.totalAmount);
+  if (!Number.isFinite(total) || total <= 0 || total > MAX_MONEY_AMOUNT) {
+    throw new Error(`إجمالي الفاتورة يجب أن يكون بين صفر و${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`);
+  }
+  const paid = Number(data.paidAmount);
+  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+    throw new Error('المبلغ المدفوع يجب أن يكون بين صفر وإجمالي الفاتورة');
+  }
+  for (const item of data.items ?? []) {
+    const quantity = Number(item.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isInteger(quantity) || quantity > MAX_ITEM_QUANTITY) {
+      throw new Error(`الكمية غير صالحة في البند "${item.productName}" — الحد الأقصى ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}`);
+    }
+    const unitPrice = Number(item.unitPrice);
+    if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > MAX_MONEY_AMOUNT) {
+      throw new Error(`سعر الوحدة غير صالح في البند "${item.productName}" — الحد الأقصى ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`);
+    }
+  }
+}
+
 export function addPurchaseInvoice(
   data: Omit<PurchaseInvoice, 'id' | 'invoiceNumber' | 'remaining' | 'status' | 'createdAt' | 'updatedAt'>,
 ): PurchaseInvoice {
+  validatePurchaseInvoiceAmounts(data);
   if (hasElectronIpc()) {
     const saved = callElectronSync<PurchaseInvoiceRow>('db-sync:purchase_invoices:add', data);
     const invoice = normalizeInvoice(saved ?? {
