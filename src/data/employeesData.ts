@@ -6,6 +6,18 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
+
+const MONEY_LIMIT_LABEL = MAX_MONEY_AMOUNT.toLocaleString('en-US');
+
+function assertSalaryAmount(value: number, label: string): void {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${label} لا يمكن أن يكون سالباً`);
+  }
+  if (value > MAX_MONEY_AMOUNT) {
+    throw new Error(`${label} يتجاوز الحد الأقصى ${MONEY_LIMIT_LABEL} ج.م`);
+  }
+}
 
 const EMP_KEY = STORAGE_KEYS.EMPLOYEES;
 const SAL_KEY = STORAGE_KEYS.SALARY_RECORDS;
@@ -391,6 +403,10 @@ export function saveEmployees(employees: Employee[]): void {
 }
 
 export function addEmployee(data: Omit<Employee, 'id'>): Employee {
+  if (!Number.isFinite(data.baseSalary) || data.baseSalary <= 0) {
+    throw new Error('أدخل الراتب الأساسي');
+  }
+  assertSalaryAmount(data.baseSalary, 'الراتب الأساسي');
   const employee = normalizeEmployee({ ...data, id: crypto.randomUUID() });
 
   if (hasElectronIpc()) {
@@ -406,6 +422,9 @@ export function addEmployee(data: Omit<Employee, 'id'>): Employee {
 }
 
 export function updateEmployee(id: string, data: Partial<Employee>): void {
+  if (data.baseSalary !== undefined) {
+    assertSalaryAmount(data.baseSalary, 'الراتب الأساسي');
+  }
   if (hasElectronIpc()) {
     const current = getEmployees().find((employee) => employee.id === id);
     const next = normalizeEmployee({ ...(current ?? { id, name: '', hireDate: new Date().toISOString().slice(0, 10) }), ...data });
@@ -492,7 +511,15 @@ export function paySalary(params: {
     notes,
   } = params;
 
+  assertSalaryAmount(employee.baseSalary, 'الراتب الأساسي');
+  assertSalaryAmount(bonus, 'المكافأة');
+  assertSalaryAmount(deduction, 'الخصم');
+  assertSalaryAmount(advanceDeducted, 'خصم السلفة');
+  if (hasBeenPaidThisMonth(employee.id, month)) {
+    throw new Error('تم صرف راتب هذا الموظف لهذا الشهر بالفعل');
+  }
   const netSalary = Math.max(0, roundCurrency(employee.baseSalary + bonus - deduction - advanceDeducted));
+  assertSalaryAmount(netSalary, 'صافي الراتب');
 
   const record = addSalaryRecord({
     employeeId: employee.id,
@@ -551,6 +578,10 @@ export function saveAdvances(advances: Advance[]): void {
 }
 
 export function addAdvance(data: Omit<Advance, 'id'>): Advance {
+  if (!Number.isFinite(data.amount) || data.amount <= 0) {
+    throw new Error('مبلغ السلفة يجب أن يكون أكبر من صفر');
+  }
+  assertSalaryAmount(data.amount, 'مبلغ السلفة');
   const advance = normalizeAdvance({ ...data, id: crypto.randomUUID() });
 
   if (hasElectronIpc()) {
