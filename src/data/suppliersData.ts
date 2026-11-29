@@ -5,9 +5,29 @@
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const SUP_KEY = STORAGE_KEYS.SUPPLIERS;
 const TXN_KEY = STORAGE_KEYS.SUPPLIER_TRANSACTIONS;
+const MONEY_LIMIT_LABEL = MAX_MONEY_AMOUNT.toLocaleString('en-US');
+
+/** Returns an Arabic message when a supplier balance is out of range, otherwise null. */
+export function supplierBalanceError(balance: number): string | null {
+  if (!Number.isFinite(balance) || balance < 0) {
+    return 'الرصيد لا يمكن أن يكون سالباً';
+  }
+  if (balance > MAX_MONEY_AMOUNT) {
+    return `الحد الأقصى للرصيد ${MONEY_LIMIT_LABEL} ج.م`;
+  }
+  return null;
+}
+
+function assertSupplierBalance(balance: number, name?: string): void {
+  const balanceError = supplierBalanceError(balance);
+  if (balanceError) {
+    throw new Error(name ? `${balanceError} (المورد «${name}»)` : balanceError);
+  }
+}
 
 export interface Supplier {
   id: string;
@@ -200,6 +220,7 @@ export function saveSuppliers(suppliers: Supplier[]): void {
 }
 
 export function addSupplier(data: Omit<Supplier, 'id' | 'createdAt' | 'updatedAt'>): Supplier {
+  assertSupplierBalance(Number(data.balance ?? 0), data.name);
   const supplier = normalizeSupplier({
     ...data,
     id: crypto.randomUUID(),
@@ -220,6 +241,9 @@ export function addSupplier(data: Omit<Supplier, 'id' | 'createdAt' | 'updatedAt
 }
 
 export function updateSupplier(id: string, data: Partial<Supplier>): void {
+  if (data.balance !== undefined) {
+    assertSupplierBalance(Number(data.balance), data.name);
+  }
   if (hasElectronIpc()) {
     const current = getSuppliers().find((supplier) => supplier.id === id);
     const next = normalizeSupplier({ ...(current ?? { id, name: '' }), ...data });
@@ -255,6 +279,18 @@ export function getSupplierTransactions(supplierId?: string): SupplierTransactio
 export function addSupplierTransaction(
   data: Omit<SupplierTransaction, 'id' | 'balanceBefore' | 'balanceAfter'>,
 ): SupplierTransaction {
+  if (!Number.isFinite(data.amount) || data.amount <= 0) {
+    throw new Error('مبلغ المعاملة يجب أن يكون أكبر من صفر');
+  }
+  if (data.amount > MAX_MONEY_AMOUNT) {
+    throw new Error(`الحد الأقصى للمبلغ ${MONEY_LIMIT_LABEL} ج.م`);
+  }
+  if (data.type === 'payment') {
+    const target = getSuppliers().find((item) => item.id === data.supplierId);
+    if (target && data.amount > target.balance + 0.01) {
+      throw new Error('المبلغ المدفوع أكبر من المستحق للمورد');
+    }
+  }
   if (hasElectronIpc()) {
     const saved = callElectronSync<SupplierTransactionRow>('db-sync:supplier_transactions:add', {
       supplierId: data.supplierId,
