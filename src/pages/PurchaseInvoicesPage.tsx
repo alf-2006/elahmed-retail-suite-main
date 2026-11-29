@@ -6,6 +6,7 @@ import {
     type PurchaseInvoice, type PurchaseInvoiceItem, type InvoiceStatus, type PaymentMethod,
 } from '@/data/purchaseInvoicesData';
 import { getSuppliers } from '@/data/suppliersData';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
@@ -52,6 +53,18 @@ export default function PurchaseInvoicesPage() {
         .sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate)),
         [invoices, search, statusFilter]);
 
+    const inventoryProducts = useMemo(
+        () => getAllInventoryProducts().sort((a, b) => a.name.localeCompare(b.name, 'ar')),
+        [],
+    );
+    const linkItemToProduct = (idx: number, productId: string) => {
+        const product = inventoryProducts.find(p => p.id === productId);
+        setWItems(items => items.map((it, i) => {
+            if (i !== idx) return it;
+            if (!product) return { ...it, productId: undefined };
+            return { ...it, productId: product.id, productName: product.name, unitPrice: product.costPrice > 0 ? product.costPrice : it.unitPrice, totalPrice: (product.costPrice > 0 ? product.costPrice : it.unitPrice) * it.quantity };
+        }));
+    };
     const updateItem = (idx: number, field: keyof PurchaseInvoiceItem, val: string | number) => {
         setWItems(items => items.map((it, i) => {
             if (i !== idx) return it;
@@ -288,7 +301,13 @@ export default function PurchaseInvoicesPage() {
                                         <tbody>
                                             {wItems.map((item, idx) => (
                                                 <tr key={item.id} className="border-t border-border/50">
-                                                    <td className="p-1"><input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} onChange={e => updateItem(idx, 'productName', e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" /></td>
+                                                    <td className="p-1">
+                                                        <input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} onChange={e => { updateItem(idx, 'productName', e.target.value); setWItems(items => items.map((it, i) => i === idx ? { ...it, productId: undefined } : it)); }} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" />
+                                                        <select aria-label={'ربط بند ' + (idx + 1) + ' بصنف مخزّن'} value={item.productId ?? ''} onChange={e => linkItemToProduct(idx, e.target.value)} className="mt-1 w-full rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-2 py-1 text-[10px] text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
+                                                            <option value="">🔗 ربط بمخزون (اختياري) — زيادة كمية الصنف</option>
+                                                            {inventoryProducts.map(p => <option key={p.id} value={p.id}>{p.name} (متاح {p.quantity})</option>)}
+                                                        </select>
+                                                    </td>
                                                     <td className="p-1 w-16"><input aria-label={'الكمية في البند ' + (idx + 1)} type="number" min={1} value={item.quantity} onChange={e => updateItem(idx, 'quantity', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
                                                     <td className="p-1 w-24"><input aria-label={'السعر في البند ' + (idx + 1)} type="number" min={0} value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
                                                     <td className="p-1 w-20 text-center font-semibold text-emerald-600">{fmt(item.totalPrice)}</td>
