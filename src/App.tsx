@@ -11,7 +11,7 @@ import { migrateUsedMerge } from "@/data/migrations/migrationUsedMerge";
 import { migrateBarcodes } from '@/data/migrations/barcodeCleanup';
 // Registers the machine-id provider consumed by domain audit entries.
 import '@/data/machineId';
-import { syncRepairsToLegacy } from "@/data/repairsData";
+import { migrateRepairTicketParts, syncRepairsToLegacy } from "@/data/repairsData";
 import { runAiNotificationsAnalysis } from '@/services/aiNotificationsService';
 // NEW: import storage migration
 import { runStorageMigrations } from '@/lib/storageMigration';
@@ -130,6 +130,7 @@ function DataMigrationRunner(): React.ReactElement | null {
 
     try { migrateLegacyDataToBatches(); } catch (e) { console.error(e); }
     try { migrateUsedMerge(); } catch (e) { console.error(e); }
+    try { migrateRepairTicketParts(); } catch (e) { console.error(e); }
     try { syncRepairsToLegacy(); } catch (e) { console.error(e); }
     try { migrateBarcodes(); } catch (e) { console.error(e); }
   }, [isAuthenticated]);

@@ -188,6 +188,7 @@ function getIpc() {
 const REPAIR_REVENUE_PREFIX = 'repair-revenue-';
 const REPAIRS_KEY = STORAGE_KEYS.REPAIRS;
 const REPAIR_PARTS_KEY = STORAGE_KEYS.REPAIR_PARTS;
+const REPAIR_TICKET_PARTS_KEY = STORAGE_KEYS.REPAIR_TICKET_PARTS;
 
 function getRepairRevenueId(ticketId: string): string {
     return `${REPAIR_REVENUE_PREFIX}${ticketId}`;
@@ -233,7 +234,31 @@ function normalizeRepairPart(part: Partial<RepairPart>): RepairPart {
 
 function loadLocalRepairParts(): RepairPart[] {
     const parts = getStorageItem<RepairPart[]>(REPAIR_PARTS_KEY, []);
-    return Array.isArray(parts) ? parts.map(normalizeRepairPart) : [];
+    // صفوف قطع التذاكر (فيها ticket_id) بتتخزن في مفتاح منفصل — لو لقيناها
+    // هنا (بيانات قديمة) بنستبعدها عشان متظهرش كقطع غيار فاضية الاسم.
+    return Array.isArray(parts)
+        ? parts.filter((part) => !('ticket_id' in part && part.ticket_id)).map(normalizeRepairPart)
+        : [];
+}
+
+/**
+ * يفصل قطع التذاكر اللي اتخزنت غلط في مفتاح قطع الغيار إلى مفتاحها الخاص.
+ * يرجع عدد الصفوف اللي اتنقلت.
+ */
+export function migrateRepairTicketParts(): number {
+    const rows = getStorageItem<Array<Record<string, unknown>>>(REPAIR_PARTS_KEY, []);
+    if (!Array.isArray(rows) || rows.length === 0) return 0;
+    const ticketRows = rows.filter((row) => row && typeof row === 'object' && 'ticket_id' in row && row.ticket_id);
+    if (ticketRows.length === 0) return 0;
+
+    const remaining = rows.filter((row) => !(row && typeof row === 'object' && 'ticket_id' in row && row.ticket_id));
+    const existing = getStorageItem<Array<Record<string, unknown>>>(REPAIR_TICKET_PARTS_KEY, []);
+    const existingIds = new Set((Array.isArray(existing) ? existing : []).map((row) => String(row?.id ?? '')));
+    const merged = [...(Array.isArray(existing) ? existing : []), ...ticketRows.filter((row) => !existingIds.has(String(row.id ?? '')))];
+
+    setStorageItem(REPAIR_TICKET_PARTS_KEY, merged);
+    setStorageItem(REPAIR_PARTS_KEY, remaining);
+    return ticketRows.length;
 }
 
 function saveLocalRepairParts(parts: RepairPart[]): void {
@@ -474,7 +499,7 @@ export async function updateRepairPart(id: string, updates: Partial<RepairPart>)
 export async function getTicketParts(ticketId: string): Promise<RepairTicketPart[]> {
     const ipc = getIpc();
     if (!ipc) {
-        return getStorageItem<RepairTicketPart[]>(REPAIR_PARTS_KEY, []).filter(p => p.ticket_id === ticketId);
+        return getStorageItem<RepairTicketPart[]>(REPAIR_TICKET_PARTS_KEY, []).filter(p => p.ticket_id === ticketId);
     }
     const result = await ipc.invoke('db:repairs:getTicketParts', ticketId);
     return (result || []) as RepairTicketPart[];
@@ -483,10 +508,10 @@ export async function getTicketParts(ticketId: string): Promise<RepairTicketPart
 export async function addTicketPart(ticketPart: Partial<RepairTicketPart>): Promise<RepairTicketPart> {
     const ipc = getIpc();
     if (!ipc) {
-        const parts = getStorageItem<RepairTicketPart[]>(REPAIR_PARTS_KEY, []);
+        const parts = getStorageItem<RepairTicketPart[]>(REPAIR_TICKET_PARTS_KEY, []);
         const newPart = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...ticketPart } as RepairTicketPart;
         parts.push(newPart);
-        setStorageItem(REPAIR_PARTS_KEY, parts);
+        setStorageItem(REPAIR_TICKET_PARTS_KEY, parts);
         return newPart;
     }
     const result = await ipc.invoke('db:repairs:addTicketPart', ticketPart);
@@ -497,9 +522,9 @@ export async function addTicketPart(ticketPart: Partial<RepairTicketPart>): Prom
 export async function removeTicketPart(id: string): Promise<boolean> {
     const ipc = getIpc();
     if (!ipc) {
-        let parts = getStorageItem<RepairTicketPart[]>(REPAIR_PARTS_KEY, []);
+        let parts = getStorageItem<RepairTicketPart[]>(REPAIR_TICKET_PARTS_KEY, []);
         parts = parts.filter(p => p.id !== id);
-        setStorageItem(REPAIR_PARTS_KEY, parts);
+        setStorageItem(REPAIR_TICKET_PARTS_KEY, parts);
         return true;
     }
     const result = await ipc.invoke('db:repairs:removeTicketPart', id);
