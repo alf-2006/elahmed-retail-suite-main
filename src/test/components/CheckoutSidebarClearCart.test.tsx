@@ -56,6 +56,7 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
 }));
 vi.mock('@/services/saleService', () => ({
+  isStockBlockEnabled: () => true,
   processSale: () => ({
     sale: fakeSale,
     stockMovements: [{ id: 'mv-1', productId: 'prod-1', quantityChange: -1 }],

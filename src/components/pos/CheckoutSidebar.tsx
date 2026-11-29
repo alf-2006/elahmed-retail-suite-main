@@ -8,7 +8,7 @@ import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Rec
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { CartItem } from '@/domain/types';
-import { processSale } from '@/services/saleService';
+import { isStockBlockEnabled, processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
@@ -149,7 +149,8 @@ export default function CheckoutSidebar({
             saveAuditEntries(result.auditEntries);
             
             // FIX: Atomic inventory updates prevent data races
-            result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange));
+            const allowOversell = !isStockBlockEnabled();
+            result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
 
             // The sale is persisted and the stock is updated, so the cart must be
             // emptied *now* — not when the success panel is dismissed. The cart is

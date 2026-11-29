@@ -47,9 +47,14 @@ export function createStockMovement(
   reason: string,
   userId: string,
   referenceId: string | null = null,
-  warehouseId?: string
+  warehouseId?: string,
+  allowNegative = false
 ): StockMovement {
-  const newQuantity = calculateNewQuantity(previousQuantity, quantityChange);
+  // When «منع البيع بدون مخزون» is disabled the shop accepts backorders, so the
+  // resulting quantity may legitimately go negative (it shows the shortage).
+  const newQuantity = allowNegative
+    ? previousQuantity + quantityChange
+    : calculateNewQuantity(previousQuantity, quantityChange);
 
   return {
     id: crypto.randomUUID(),
