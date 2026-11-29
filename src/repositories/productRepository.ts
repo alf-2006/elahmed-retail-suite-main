@@ -403,11 +403,14 @@ export function updateProductQuantity(productId: string, newQuantity: number): v
 }
 
 // FIX: Surgical atomic increment to prevent TOCTOU data corruption
-export function incrementProductQuantity(productId: string, qtyDelta: number): void {
+export function incrementProductQuantity(productId: string, qtyDelta: number, allowNegative = false): void {
+  // Backorders (sale without stock enabled) may push the quantity below zero;
+  // the negative number is the shortage the shop still owes the customer.
+  const clamp = (value: number) => (allowNegative ? value : Math.max(0, value));
   const storeProduct = getLegacyProductRows().find((r) => r.id === productId);
   if (storeProduct) {
     updateProductRow(LEGACY_SOURCE, LEGACY_STORAGE_KEY, productId, {
-      quantity: Math.max(0, storeProduct.quantity + qtyDelta),
+      quantity: clamp(storeProduct.quantity + qtyDelta),
       updatedAt: new Date().toISOString(),
     });
     return;
@@ -415,19 +418,19 @@ export function incrementProductQuantity(productId: string, qtyDelta: number): v
 
   const mobile = getMobiles().find((item) => item.id === productId);
   if (mobile) {
-    updateMobile(productId, { quantity: Math.max(0, mobile.quantity + qtyDelta) });
+    updateMobile(productId, { quantity: clamp(mobile.quantity + qtyDelta) });
     return;
   }
 
   const mobileAccessory = getMobileAccessories().find((item) => item.id === productId);
   if (mobileAccessory) {
-    updateMobileAccessory(productId, { quantity: Math.max(0, mobileAccessory.quantity + qtyDelta) });
+    updateMobileAccessory(productId, { quantity: clamp(mobileAccessory.quantity + qtyDelta) });
     return;
   }
 
   const mobileSparePart = getMobileSpareParts().find((item) => item.id === productId);
   if (mobileSparePart) {
-    updateMobileSparePart(productId, { quantity: Math.max(0, mobileSparePart.quantity + qtyDelta) });
+    updateMobileSparePart(productId, { quantity: clamp(mobileSparePart.quantity + qtyDelta) });
     return;
   }
 

@@ -142,6 +142,13 @@ describe('createStockMovement', () => {
     it('should throw StockError when change would make quantity negative', () => {
         expect(() => createStockMovement('prod-1', 'sale', -99, 5, 'oversell', 'user-1')).toThrow(StockError);
     });
+
+    it('allows a negative quantity when overselling is enabled', () => {
+        const movement = createStockMovement('prod-1', 'sale', -2, 0, 'backorder', 'user-1', 'sale-9', undefined, true);
+        expect(movement.previousQuantity).toBe(0);
+        expect(movement.quantityChange).toBe(-2);
+        expect(movement.newQuantity).toBe(-2);
+    });
 });
 
 // ─── applyStockMovement ───────────────────────────────────────

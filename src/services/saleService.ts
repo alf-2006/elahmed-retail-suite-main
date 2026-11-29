@@ -8,7 +8,7 @@ import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 /** «منع البيع بدون مخزون» setting — enabled by default. */
-function isStockBlockEnabled(): boolean {
+export function isStockBlockEnabled(): boolean {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
     const parsed = raw ? JSON.parse(raw) : {};
@@ -169,7 +169,8 @@ export function processSale(
       `Sale ${invoiceNumber}`,
       employeeId,
       sale.id,
-      item.product.warehouseId
+      item.product.warehouseId,
+      !isStockBlockEnabled()
     )
   );
 
