@@ -208,7 +208,15 @@ const SettingsPage = () => {
                     <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">اللغة</label>
                     <div className="grid grid-cols-2 gap-2">
                       <button onClick={() => setLanguage('ar')} className={cn('flex items-center gap-2 rounded-xl border-2 p-3 text-xs font-bold transition-all', language === 'ar' ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground hover:border-primary/50')}><Globe className="h-4 w-4" /> العربية</button>
-                      <button onClick={() => setLanguage('en')} className={cn('flex items-center gap-2 rounded-xl border-2 p-3 text-xs font-bold transition-all', language === 'en' ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground hover:border-primary/50')}><Globe className="h-4 w-4" /> English</button>
+                      <button
+                        onClick={() => {
+                          setLanguage('ar');
+                          toast({ title: 'الترجمة الإنجليزية قريبًا', description: 'واجهة البرنامج عربي بالكامل حاليًا، والتبديل للإنجليزية هيتاح في تحديث قادم.' });
+                        }}
+                        aria-disabled="true"
+                        title="الترجمة الإنجليزية قيد التطوير"
+                        className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border p-3 text-xs font-bold text-muted-foreground/60 cursor-not-allowed"
+                      ><Globe className="h-4 w-4" /> English <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-semibold">قريبًا</span></button>
                     </div>
                   </div>
                 </div>
