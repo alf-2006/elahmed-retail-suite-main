@@ -2,6 +2,13 @@ import { STORAGE_KEYS } from '@/config';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { WarehouseItem } from '@/domain/types';
+import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+
+function assertWarehouseItemAmounts(item: Pick<WarehouseItem, 'name' | 'category' | 'quantity' | 'costPrice'>): void {
+  const validationError = firstWarehouseError(validateWarehouseItem(item));
+  if (validationError) throw new Error(validationError);
+}
 
 const KEY = STORAGE_KEYS.WAREHOUSE;
 
@@ -37,8 +44,14 @@ function normalizeWarehouseItem(row: Partial<WarehouseItemRow> | Partial<Warehou
     id: String(row.id ?? crypto.randomUUID()),
     name: String(row.name ?? '').trim(),
     category: String((row as WarehouseItemRow).category ?? (row as WarehouseItem).category ?? 'general').trim(),
-    quantity: Math.max(0, Math.round(toNumber((row as WarehouseItemRow).quantity ?? (row as WarehouseItem).quantity))),
-    costPrice: toNumber((row as WarehouseItemRow).costPrice ?? (row as WarehouseItem).costPrice),
+    quantity: Math.min(
+      MAX_ITEM_QUANTITY,
+      Math.max(0, Math.round(toNumber((row as WarehouseItemRow).quantity ?? (row as WarehouseItem).quantity))),
+    ),
+    costPrice: Math.min(
+      MAX_MONEY_AMOUNT,
+      Math.max(0, toNumber((row as WarehouseItemRow).costPrice ?? (row as WarehouseItem).costPrice)),
+    ),
     notes: String((row as WarehouseItemRow).notes ?? (row as WarehouseItem).notes ?? ''),
     addedBy: String((row as WarehouseItemRow).addedBy ?? (row as WarehouseItem).addedBy ?? ''),
     createdAt,
@@ -121,6 +134,7 @@ export function saveWarehouseItems(items: WarehouseItem[]): void {
 }
 
 export function addWarehouseItem(item: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'>): WarehouseItem {
+  assertWarehouseItemAmounts(item);
   const nextItem = normalizeWarehouseItem({
     ...item,
     id: crypto.randomUUID(),
@@ -141,6 +155,10 @@ export function addWarehouseItem(item: Omit<WarehouseItem, 'id' | 'createdAt' | 
 }
 
 export function updateWarehouseItem(id: string, updates: Partial<WarehouseItem>): void {
+  const currentItem = getWarehouseItems().find((item) => item.id === id);
+  if (currentItem) {
+    assertWarehouseItemAmounts({ ...currentItem, ...updates });
+  }
   if (hasElectronIpc()) {
     const current = getWarehouseItems().find((item) => item.id === id);
     const next = normalizeWarehouseItem({ ...(current ?? { id, name: '', category: 'general' }), ...updates, updatedAt: new Date().toISOString() });

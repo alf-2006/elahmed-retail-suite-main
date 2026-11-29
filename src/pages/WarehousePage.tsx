@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',
@@ -162,11 +163,11 @@ export default function WarehousePage() {
                             <div className="grid grid-cols-3 gap-3">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">الكمية</label>
-                                    <input type="number" min={1} value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: +e.target.value }))} className={IC} />
+                                    <input type="number" min={1} max={MAX_ITEM_QUANTITY} value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: +e.target.value }))} className={IC} />
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">سعر التكلفة</label>
-                                    <input type="number" min={0} value={form.costPrice} onChange={e => setForm(f => ({ ...f, costPrice: +e.target.value }))} className={IC} />
+                                    <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.costPrice} onChange={e => setForm(f => ({ ...f, costPrice: +e.target.value }))} className={IC} />
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">الإجمالي</label>
