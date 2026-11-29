@@ -207,30 +207,55 @@ export interface ShiftCashMovements {
   cashIn: number;
 }
 
-const CASH_OUT_SUBTYPES = new Set(['expense', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void']);
-const CASH_IN_SUBTYPES = new Set(['expense_reversal', 'installment_payment', 'repair_deposit', 'repair_payment', 'other_revenue']);
+/** أنواع الحركات اللي بتزوّد/تنقّص النقد في الدرج، مع مراعاة العكس والإلغاء. */
+const CASH_OUT_SUBTYPES = new Set(['expense', 'expense_adjust', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void']);
+const CASH_IN_SUBTYPES = new Set(['installment_payment', 'installment_down_payment', 'repair_deposit', 'repair_payment', 'other_revenue']);
 
-/** حركات النقد الفعلية بعد آخر إقفال، مفصلة حسب النوع. */
-export function shiftCashMovements(since: string): ShiftCashMovements {
-  const result: ShiftCashMovements = { expenses: 0, refunds: 0, supplierPayments: 0, cashOut: 0, cashIn: 0 };
-  const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
-  if (!Array.isArray(rows)) return result;
+/**
+ * الحركات العكسية بتتخصم من نفس بندها بدل ما تتضاف لبند تاني:
+ * عكس مصروف بيتخصم من المصروفات، عكس سداد مورد من سداد الموردين، عكس إيراد
+ * وعكس عربون صيانة وحذف عقد أقساط بيتخصموا من التحصيلات. غير كده كان
+ * عكس مصروف بقيمة كبيرة بيظهر كـ«تحصيلات نقدية» ويلخبط رصيد الدرج.
+ */
+export function computeShiftCashMovements(
+  rows: Array<Pick<WalletTransaction, 'type' | 'subType' | 'amount' | 'date'>>,
+  since: string,
+): ShiftCashMovements {
+  let expenses = 0;
+  let refunds = 0;
+  let supplierPayments = 0;
+  let cashIn = 0;
   for (const row of rows) {
     if (!row || typeof row !== 'object') continue;
     if (String(row.date ?? '') < since) continue;
     const amount = toNumber(row.amount);
     const subType = String(row.subType ?? '');
     if (row.type === 'withdrawal' && CASH_OUT_SUBTYPES.has(subType)) {
-      result.cashOut += amount;
-      if (subType === 'sale_refund' || subType === 'sale_void') result.refunds += amount;
-      else if (subType === 'purchase_payment') result.supplierPayments += amount;
-      else result.expenses += amount;
+      if (subType === 'sale_refund' || subType === 'sale_void') refunds += amount;
+      else if (subType === 'purchase_payment') supplierPayments += amount;
+      else expenses += amount;
     } else if (row.type === 'deposit' && CASH_IN_SUBTYPES.has(subType)) {
-      result.cashIn += amount;
-      if (subType === 'expense_reversal') result.expenses -= amount;
+      cashIn += amount;
+    } else if (row.type === 'deposit' && subType === 'expense_reversal') {
+      expenses -= amount;
+    } else if (row.type === 'deposit' && subType === 'purchase_payment_reversal') {
+      supplierPayments -= amount;
+    } else if (row.type === 'withdrawal' && subType === 'other_revenue_reversal') {
+      cashIn -= amount;
+    } else if (row.type === 'withdrawal' && subType === 'repair_ticket_deleted') {
+      cashIn -= amount;
+    } else if (row.type === 'withdrawal' && subType === 'installment_contract_deleted') {
+      cashIn -= amount;
     }
   }
-  return result;
+  return { expenses, refunds, supplierPayments, cashIn, cashOut: expenses + refunds + supplierPayments };
+}
+
+/** حركات النقد الفعلية بعد آخر إقفال، مفصلة حسب النوع. */
+export function shiftCashMovements(since: string): ShiftCashMovements {
+  const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
+  if (!Array.isArray(rows)) return { expenses: 0, refunds: 0, supplierPayments: 0, cashIn: 0, cashOut: 0 };
+  return computeShiftCashMovements(rows, since);
 }
 
 /** صافي المصروفات النقدية (مصروفات + رواتب + سلف - عكس مصروف) بعد آخر إقفال. */
