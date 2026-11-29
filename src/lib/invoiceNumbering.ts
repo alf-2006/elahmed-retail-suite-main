@@ -140,6 +140,26 @@ export function getExistingInvoiceNumbers(type: InvoiceNumberingType): string[] 
 }
 
 /** الرقم التالي كما سيُطبَع، مع إمكانية معاينته قبل الحفظ (بادئة/عدد أرقام جديدة). */
+/**
+ * عدّاد تسلسلي محفوظ لكل نوع (المبيعات بتحفظ عدّادًا مستقلًا في
+ * gx_invoice_counter_sales حتى لو تغيّرت البادئة). المعاينة لازم تحسبه
+ * وإلا تظهر «التالي: SL0001» بينما الفاتورة الفعلية بتبقى SL0014.
+ */
+const INVOICE_COUNTER_KEYS: Partial<Record<InvoiceNumberingType, string>> = {
+  sales: 'gx_invoice_counter_sales',
+};
+
+export function storedInvoiceSequence(type: InvoiceNumberingType): number {
+  const key = INVOICE_COUNTER_KEYS[type];
+  if (!key) return 0;
+  try {
+    const value = Number(localStorage.getItem(key) || 0);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function previewInvoiceNumber(
   type: InvoiceNumberingType,
   numbering?: InvoiceNumbering,
@@ -147,7 +167,7 @@ export function previewInvoiceNumber(
   const effective = numbering ?? getInvoiceNumbering(type);
   const numbers = getExistingInvoiceNumbers(type);
   const used = new Set(numbers);
-  let sequence = maxInvoiceSequence(type, numbers, effective) + 1;
+  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, numbers, effective)) + 1;
   let candidate = formatInvoiceNumber(type, sequence, effective);
   let guard = 0;
   while (used.has(candidate) && guard < 10000) {
@@ -160,5 +180,5 @@ export function previewInvoiceNumber(
 
 /** آخر رقم تسلسلي مستخدم فعلاً لهذا النوع. */
 export function lastUsedInvoiceSequence(type: InvoiceNumberingType): number {
-  return maxInvoiceSequence(type, getExistingInvoiceNumbers(type));
+  return Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, getExistingInvoiceNumbers(type)));
 }
