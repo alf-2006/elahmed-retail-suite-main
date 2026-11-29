@@ -158,6 +158,13 @@ function isSupportedLanguage(value: string | null): value is Language {
 function getInitialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+    // English UI strings are not written yet: switching the direction only
+    // produced a half-Arabic LTR screen. Until the translation lands, any
+    // stored 'en' is reset to Arabic.
+    if (stored === 'en') {
+      localStorage.setItem(STORAGE_KEYS.LANGUAGE, 'ar');
+      return 'ar';
+    }
     if (isSupportedLanguage(stored)) {
       return stored;
     }
