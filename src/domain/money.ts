@@ -22,3 +22,17 @@ export function moneyAmountError(value: number): string | null {
   }
   return null;
 }
+
+/**
+ * Balances (partners, suppliers, customers) can be negative — the partner owes
+ * the shop — so only the absolute value is bounded. Still rejects NaN/Infinity.
+ */
+export function balanceAmountError(value: number): string | null {
+  if (!Number.isFinite(value)) {
+    return 'أدخل رصيداً صحيحاً';
+  }
+  if (Math.abs(value) > MAX_MONEY_AMOUNT) {
+    return `الحد الأقصى للرصيد ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م (موجب أو سالب)`;
+  }
+  return null;
+}

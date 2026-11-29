@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Users, Plus, Phone, Trash2, X, Save, Pencil } from 'lucide-react';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
+import { balanceAmountError, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 // ======================================================
 // GX GLEAMEX — Partners Page
@@ -68,6 +69,11 @@ export default function PartnersPage() {
     }
 
     const normalizedForm = { ...form, name: form.name.trim(), phone: form.phone.trim(), balance: Number.isFinite(form.balance) ? form.balance : 0 };
+    const balanceError = balanceAmountError(normalizedForm.balance);
+    if (balanceError) {
+      toast({ title: 'رصيد غير صحيح', description: balanceError, variant: 'destructive' });
+      return;
+    }
 
     if (editId) {
       const updated = partners.map(p => p.id === editId ? { ...p, ...normalizedForm } : p);
@@ -238,7 +244,7 @@ export default function PartnersPage() {
 
               <div>
                 <label className="block text-xs font-bold text-muted-foreground mb-1.5">{editId ? 'الرصيد الحالي (ج.م)' : 'الرصيد الافتتاحي (ج.م)'}</label>
-                <input type="number" value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} />
+                <input type="number" min={-MAX_MONEY_AMOUNT} max={MAX_MONEY_AMOUNT} step="0.01" value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} />
               </div>
 
               <div className="flex gap-2 pt-2">
