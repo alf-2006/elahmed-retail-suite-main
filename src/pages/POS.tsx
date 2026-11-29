@@ -474,12 +474,12 @@ export default function POS() {
           {/* Quick jump buttons */}
           {[
             { label: 'باركود', icon: Barcode, path: '/barcodes', color: 'text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-500/10 border-violet-200 dark:border-violet-500/20' },
-            { label: 'شراء', icon: Download, path: '/mobiles', color: 'text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 border-blue-200 dark:border-blue-500/20' },
+            { label: 'شراء', icon: Download, path: '/mobiles', state: { openAdd: true }, color: 'text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 border-blue-200 dark:border-blue-500/20' },
             { label: 'تحويل', icon: Send, path: undefined, tab: 'transfers' as TabId, color: 'text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-500/10 border-teal-200 dark:border-teal-500/20' },
           ].map(b => (
             <button
               key={b.label}
-              onClick={() => b.path ? navigate(b.path) : b.tab && setSelectedTab(b.tab)}
+              onClick={() => b.path ? navigate(b.path, { state: 'state' in b ? b.state : undefined }) : b.tab && setSelectedTab(b.tab)}
               aria-label={b.label}
               className={cn('flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', b.color)}
             >

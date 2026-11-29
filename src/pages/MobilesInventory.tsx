@@ -837,6 +837,16 @@ export default function MobilesInventory() {
         setPricingMode('sale');
     };
 
+    // Quick "شراء" من نقطة البيع بيوصل هنا بـ state.openAdd — بنفتح نموذج
+    // إضافة منتج على طول وبننضّف الـstate عشان الريفريش ميفتحوش تاني.
+    useEffect(() => {
+        const state = location.state as { openAdd?: boolean } | null;
+        if (!state?.openAdd) return;
+        openAdd();
+        navigate(location.pathname, { replace: true, state: null });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [location.state]);
+
     const handleDelete = async (item: InventoryViewItem) => {
         const ok = await confirm({
             title: 'حذف منتج',
