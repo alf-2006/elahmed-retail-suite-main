@@ -27,7 +27,7 @@ import { useInventoryData } from '@/hooks/useInventoryData';
 import { InventoryProductCard } from '@/components/InventoryProductCard';
 import { ImageUpload } from '@/components/ImageUpload';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
-import { loadCats, saveCats } from '@/data/categoriesData';
+import { loadCats, saveCats, getCategories } from '@/data/categoriesData';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
@@ -255,6 +255,12 @@ export default function MobilesInventory() {
     const { confirm } = useConfirm();
 
     const [categories, setCategories] = useState<string[]>(() => loadCats('mobiles_main_cats', ['موبايلات', 'تابلت', 'ساعات ذكية']));
+    const categoryLabel = (value?: string): string => {
+        if (!value) return '—';
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(value)) return value;
+        const found = getCategories().find((c) => c.id === value);
+        return found?.name ?? '—';
+    };
     const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
 
     useEffect(() => {
@@ -1198,7 +1204,7 @@ export default function MobilesInventory() {
                                                         </div>
                                                     </td>
                                                     <td className="px-3 py-2 text-[11px] text-muted-foreground">{details || '—'}</td>
-                                                    <td className="px-3 py-2 text-xs font-semibold text-primary">{item.category || '—'}</td>
+                                                    <td className="px-3 py-2 text-xs font-semibold text-primary">{categoryLabel(item.category)}</td>
                                                     <td className="px-3 py-2">
                                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${getProductConditionBadgeClass(item.condition)}`}>
                                                             {getProductConditionLabel(item.condition)}
