@@ -3,6 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { verifyRecoveryCode, changePassword, findUserByUsername, isOwnerSetupPending, markOwnerSetupDone, getOwnerUsername } from '@/data/usersData';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { APP_CONFIG } from '@/config';
 import {
   Loader2, Lock, AlertTriangle, Sparkles, User, KeyRound, ShieldCheck,
   RotateCcw, Eye, EyeOff, CheckCircle,
@@ -78,7 +79,7 @@ const GlassCard = ({ children }: { children: React.ReactNode }) => (
         {children}
       </div>
       <div className="mt-6 text-center">
-        <p className="text-xs text-white/30">© 2026 Eng Ahmed Eid • الأحمد سيستم V2.0</p>
+        <p className="text-xs text-white/30">© 2026 Eng Ahmed Eid • GLEAMEX v{APP_CONFIG.VERSION}</p>
       </div>
     </div>
   </div>
