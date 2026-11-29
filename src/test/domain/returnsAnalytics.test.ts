@@ -115,11 +115,12 @@ describe('shiftCashMovements', () => {
       tx({ subType: 'expense', amount: 9999, date: '2026-11-27T12:00:00.000Z' }),
     ]));
     const cash = shiftCashMovements('2026-11-28T00:00:00.000Z');
+    // عكس المصروف (100) بيتخصم من المصروفات ومش بيتحسب «تحصيلات نقدية»
     expect(cash.expenses).toBe(300 + 1000 - 100);
     expect(cash.refunds).toBe(6800);
     expect(cash.supplierPayments).toBe(400);
-    expect(cash.cashOut).toBe(300 + 1000 + 6800 + 400);
-    expect(cash.cashIn).toBe(2500 + 200 + 500 + 100);
+    expect(cash.cashOut).toBe(300 + 1000 - 100 + 6800 + 400);
+    expect(cash.cashIn).toBe(2500 + 200 + 500);
   });
 });
 
