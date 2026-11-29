@@ -15,6 +15,7 @@ import {
 } from '@/data/employeesData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const POSITIONS = ['كاشير', 'تقني', 'مدير', 'محاسب', 'مندوب مبيعات', 'موظف'];
@@ -39,6 +40,7 @@ function EmployeeModal({ emp, onClose, onDone }: { emp?: Employee; onClose: () =
         e.preventDefault();
         if (!form.name.trim()) { setError('الاسم مطلوب'); return; }
         if (!form.baseSalary || parseFloat(form.baseSalary) <= 0) { setError('أدخل الراتب الأساسي'); return; }
+        if (parseFloat(form.baseSalary) > MAX_MONEY_AMOUNT) { setError(`الراتب الأساسي يتجاوز الحد الأقصى ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`); return; }
         const data = { ...form, baseSalary: parseFloat(form.baseSalary) };
         if (isEdit && emp) updateEmployee(emp.id, data);
         else addEmployee(data);
@@ -80,7 +82,7 @@ function EmployeeModal({ emp, onClose, onDone }: { emp?: Employee; onClose: () =
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-bold text-muted-foreground mb-1.5">الراتب الأساسي *</label>
-                            <input value={form.baseSalary} onChange={e => setForm(p => ({ ...p, baseSalary: e.target.value }))} type="number" min="0" placeholder="0"
+                            <input value={form.baseSalary} onChange={e => setForm(p => ({ ...p, baseSalary: e.target.value }))} type="number" min="0" max={MAX_MONEY_AMOUNT} placeholder="0"
                                 className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                         </div>
                         <div>
@@ -112,12 +114,18 @@ function SalaryModal({ emp, onClose, onDone }: { emp: Employee; onClose: () => v
     const [bonus, setBonus] = useState('0');
     const [deduction, setDeduction] = useState('0');
     const [advDeducted, setAdvDeducted] = useState(pendingAdv.toString());
+    const [error, setError] = useState('');
 
     const net = Math.max(0, emp.baseSalary + (parseFloat(bonus) || 0) - (parseFloat(deduction) || 0) - (parseFloat(advDeducted) || 0));
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        paySalary({ employee: emp, month, bonus: parseFloat(bonus) || 0, deduction: parseFloat(deduction) || 0, advanceDeducted: parseFloat(advDeducted) || 0, notes: '' });
+        try {
+            paySalary({ employee: emp, month, bonus: parseFloat(bonus) || 0, deduction: parseFloat(deduction) || 0, advanceDeducted: parseFloat(advDeducted) || 0, notes: '' });
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'تعذر صرف الراتب');
+            return;
+        }
         onDone();
         onClose();
     };
@@ -130,6 +138,7 @@ function SalaryModal({ emp, onClose, onDone }: { emp: Employee; onClose: () => v
                     <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted text-muted-foreground"><X className="h-4 w-4" /></button>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div className="rounded-xl bg-muted/40 p-3 text-sm">
                         <div className="flex justify-between"><span className="text-muted-foreground">الراتب الأساسي</span><span className="font-bold">{fmt(emp.baseSalary)} ج.م</span></div>
                         {pendingAdv > 0 && <div className="flex justify-between mt-1.5"><span className="text-muted-foreground">سلف معلقة</span><span className="font-bold text-amber-600">{fmt(pendingAdv)} ج.م</span></div>}
@@ -142,7 +151,7 @@ function SalaryModal({ emp, onClose, onDone }: { emp: Employee; onClose: () => v
                         ].map(({ label, val, set }) => (
                             <div key={label}>
                                 <label className="block text-xs font-bold text-muted-foreground mb-1.5">{label}</label>
-                                <input value={val} onChange={e => set(e.target.value)} type="number" min="0"
+                                <input value={val} onChange={e => set(e.target.value)} type="number" min="0" max={MAX_MONEY_AMOUNT}
                                     className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                             </div>
                         ))}
@@ -196,7 +205,16 @@ export default function EmployeesPage() {
 
     const submitAdvance = () => {
         if (!advanceTarget || advanceAmount <= 0) return;
-        addAdvance({ employeeId: advanceTarget.id, employeeName: advanceTarget.name, amount: advanceAmount, date: new Date().toISOString(), notes: '' });
+        if (advanceAmount > MAX_MONEY_AMOUNT) {
+            toast({ title: 'خطأ', description: `مبلغ السلفة يتجاوز الحد الأقصى ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`, variant: 'destructive' });
+            return;
+        }
+        try {
+            addAdvance({ employeeId: advanceTarget.id, employeeName: advanceTarget.name, amount: advanceAmount, date: new Date().toISOString(), notes: '' });
+        } catch (err) {
+            toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'تعذر تسجيل السلفة', variant: 'destructive' });
+            return;
+        }
         toast({ title: '✅ تم تسجيل السلفة', description: `${advanceTarget.name} — ${fmt(advanceAmount)} ج.م` });
         setAdvanceTarget(null);
         setAdvanceAmount(0);
@@ -323,7 +341,7 @@ export default function EmployeesPage() {
                             <p className="text-sm text-muted-foreground">أدخل مبلغ السلفة للموظف <strong className="text-foreground">{advanceTarget.name}</strong></p>
                             <div>
                                 <label className="block text-xs font-semibold text-muted-foreground mb-1">المبلغ (ج.م)</label>
-                                <input type="number" min={1} autoFocus value={advanceAmount || ''} onChange={e => setAdvanceAmount(+e.target.value)}
+                                <input type="number" min={1} max={MAX_MONEY_AMOUNT} autoFocus value={advanceAmount || ''} onChange={e => setAdvanceAmount(+e.target.value)}
                                     className="w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                                     placeholder="مثال: 500"
                                     onKeyDown={e => { if (e.key === 'Enter' && advanceAmount > 0) submitAdvance(); }}
