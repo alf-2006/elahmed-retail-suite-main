@@ -37,6 +37,8 @@ interface SaleRow {
   cashAmount?: number | null;
   cardAmount?: number | null;
   employee?: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
   voidedAt?: string | null;
   voidReason?: string | null;
   voidedBy?: string | null;
@@ -79,6 +81,8 @@ function normalizeSale(row: SaleRow): Sale {
     cashAmount: row.cashAmount === undefined || row.cashAmount === null ? undefined : toNumber(row.cashAmount),
     cardAmount: row.cardAmount === undefined || row.cardAmount === null ? undefined : toNumber(row.cardAmount),
     employee: String(row.employee ?? 'system'),
+    customerId: row.customerId ? String(row.customerId) : undefined,
+    customerName: row.customerName ? String(row.customerName) : undefined,
     status: (row.status as Sale['status']) ?? 'active',
     voidedAt: row.voidedAt ? String(row.voidedAt) : null,
     voidReason: row.voidReason ? String(row.voidReason) : null,
