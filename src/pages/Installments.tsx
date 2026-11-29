@@ -1331,7 +1331,7 @@ export default function Installments() {
                             <p className="text-[11px] text-muted-foreground flex items-center gap-1"><Layers className="h-3 w-3"/> رقم العقد: <span className="font-mono">{deleteTarget.contractNumber}</span></p>
                             {deleteTarget.paidTotal > 0 && (
                                 <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mt-2">
-                                    سيتم عكس {money(deleteTarget.paidTotal)} ج.م المسجلة على العقد من الخزنة.
+                                    سيتم عكس {money(deleteTarget.paidTotal)} المسجلة على العقد من الخزنة.
                                 </p>
                             )}
                         </div>
