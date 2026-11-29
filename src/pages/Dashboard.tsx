@@ -38,6 +38,7 @@ import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
+import { useAuth } from '@/contexts/AuthContext';
 
 /* ══════════════════ HELPERS ══════════════════ */
 /* ══════════════════════════════════════════════
@@ -91,6 +92,21 @@ function BestSellerRow({
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 export default function Dashboard() {
+  const { hasPermission } = useAuth();
+  // Hide financial widgets the signed-in user has no permission to open.
+  const can = {
+    sales: hasPermission('sales'),
+    expenses: hasPermission('expenses'),
+    damaged: hasPermission('damaged'),
+    wallets: hasPermission('wallets'),
+    suppliers: hasPermission('suppliers'),
+    purchases: hasPermission('purchaseInvoices'),
+    reminders: hasPermission('reminders'),
+    otherRevenue: hasPermission('otherRevenue'),
+    installments: hasPermission('installments'),
+    maintenance: hasPermission('maintenance'),
+  };
+  const canSeeProfit = can.sales && can.expenses;
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -466,7 +482,9 @@ export default function Dashboard() {
       {/* ═══════ ZONE B2 — 4 Hero KPIs ═══════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <HeroKPI label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
-        <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
+        {canSeeProfit && (
+          <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
+        )}
         <HeroKPI label="مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
         <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${totalMobiles + totalComputers + totalDevices + cars.length} وحدة`} accent="amber" linkTo="/mobiles" />
       </div>
@@ -474,11 +492,11 @@ export default function Dashboard() {
       {/* ═══════ QUICK STAT CHIPS ROW ═══════ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <StatChip label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} accent="text-blue-500" />
-        <StatChip label="هامش الربح" value={`${profitMarginPct.toFixed(1)}%`} icon={Percent} accent="text-emerald-500" />
+        {canSeeProfit && <StatChip label="هامش الربح" value={`${profitMarginPct.toFixed(1)}%`} icon={Percent} accent="text-emerald-500" />}
         <StatChip label="أفضل يوم (7 أيام)" value={weeklyRevTotal > 0 ? `${bestDay.day}` : '—'} icon={Award} accent="text-amber-500" />
-        <StatChip label="أرباح الصيانة" value={`${fmt(maintProfit)} ج.م`} icon={Wrench} accent="text-indigo-500" />
-        <StatChip label="نسبة الإنجاز (صيانة)" value={`${maintCompletionRate.toFixed(0)}%`} icon={Target} accent="text-cyan-500" />
-        <StatChip label="ديون التقسيط المتبقية" value={`${fmt(totalRemainingDebt)} ج.م`} icon={CreditCard} accent="text-orange-500" />
+        {can.maintenance && <StatChip label="أرباح الصيانة" value={`${fmt(maintProfit)} ج.م`} icon={Wrench} accent="text-indigo-500" />}
+        {can.maintenance && <StatChip label="نسبة الإنجاز (صيانة)" value={`${maintCompletionRate.toFixed(0)}%`} icon={Target} accent="text-cyan-500" />}
+        {can.installments && <StatChip label="ديون التقسيط المتبقية" value={`${fmt(totalRemainingDebt)} ج.م`} icon={CreditCard} accent="text-orange-500" />}
       </div>
 
       {/* ═══════ MONTHLY COMPARISON STRIP ═══════ */}
@@ -675,6 +693,7 @@ export default function Dashboard() {
             link: '/wallets',
             status: walletTotalBalance > 0 ? '' : 'لا يوجد رصيد',
             statusColor: walletTotalBalance > 0 ? 'text-emerald-500' : 'text-muted-foreground',
+            visible: can.wallets,
           },
           {
             label: 'مستحقات الموردين',
@@ -684,6 +703,7 @@ export default function Dashboard() {
             link: '/suppliers',
             status: suppliersOwed > 0 ? 'مبالغ مستحقة' : 'لا يوجد ديون',
             statusColor: suppliersOwed > 0 ? 'text-orange-500' : 'text-emerald-500',
+            visible: can.suppliers,
           },
           {
             label: 'فواتير شراء غير مدفوعة',
@@ -693,6 +713,7 @@ export default function Dashboard() {
             link: '/purchase-invoices',
             status: unpaidPurchases > 0 ? 'تحتاج سداد' : 'كل الفواتير مسددة',
             statusColor: unpaidPurchases > 0 ? 'text-red-500' : 'text-emerald-500',
+            visible: can.purchases,
           },
           {
             label: 'تذكيرات متأخرة',
@@ -702,8 +723,9 @@ export default function Dashboard() {
             link: '/reminders',
             status: overdueReminders > 0 ? 'تحتاج متابعة' : 'لا يوجد تذكيرات',
             statusColor: overdueReminders > 0 ? 'text-amber-500' : 'text-emerald-500',
+            visible: can.reminders,
           },
-        ].map(card => (
+        ].filter(card => card.visible).map(card => (
           <Link key={card.label} to={card.link}
             className="rounded-2xl border border-border/50 bg-card p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all flex items-start gap-3">
             <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}>
@@ -788,10 +810,10 @@ export default function Dashboard() {
           <div>
             <SectionLabel title="مؤشرات التشغيل" />
             <div className="space-y-2">
-              <MetricPill icon={Wrench} label="طلبات الصيانة" value={`${currentMaint.length}`} sub={`${activeMaintCount} نشط الآن`} linkTo="/maintenance" />
-              <MetricPill icon={TrendingDown} label="إجمالي المصروفات" value={`${fmt(totalExpenses)} ج.م`} sub={`${currentExpenses.length} بند`} linkTo="/expenses" />
-              <MetricPill icon={DollarSign} label="إيرادات أخرى" value={`${fmt(totalOtherRev)} ج.م`} sub={`${currentOtherRev.length} عملية`} linkTo="/other-revenue" />
-              <MetricPill icon={AlertCircle} label="خسائر الهالك" value={`${fmt(totalDamaged)} ج.م`} sub={`${currentDamaged.length} عنصر • ${returnRate.toFixed(1)}% من المبيعات`} linkTo="/damaged" />
+              {can.maintenance && <MetricPill icon={Wrench} label="طلبات الصيانة" value={`${currentMaint.length}`} sub={`${activeMaintCount} نشط الآن`} linkTo="/maintenance" />}
+              {can.expenses && <MetricPill icon={TrendingDown} label="إجمالي المصروفات" value={`${fmt(totalExpenses)} ج.م`} sub={`${currentExpenses.length} بند`} linkTo="/expenses" />}
+              {can.otherRevenue && <MetricPill icon={DollarSign} label="إيرادات أخرى" value={`${fmt(totalOtherRev)} ج.م`} sub={`${currentOtherRev.length} عملية`} linkTo="/other-revenue" />}
+              {can.damaged && <MetricPill icon={AlertCircle} label="خسائر الهالك" value={`${fmt(totalDamaged)} ج.م`} sub={`${currentDamaged.length} عنصر • ${returnRate.toFixed(1)}% من المبيعات`} linkTo="/damaged" />}
             </div>
           </div>
         </div>
@@ -826,6 +848,7 @@ export default function Dashboard() {
           </div>
 
           {/* Expense Breakdown */}
+          {can.expenses && (
           <div>
             <SectionLabel
               title="المصروفات"
@@ -852,8 +875,10 @@ export default function Dashboard() {
               )}
             </div>
           </div>
+          )}
 
           {/* Profitability Breakdown */}
+          {canSeeProfit && (
           <div>
             <SectionLabel title="تحليل الربحية" />
             <div className="rounded-2xl border border-border/50 bg-card p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-1">
@@ -885,6 +910,7 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* ─── COL 3: Sales Activity + Best Sellers + Maintenance ─── */}
