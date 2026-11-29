@@ -8,6 +8,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
 import { addSupplierTransaction } from '@/data/suppliersData';
+import { incrementProductQuantity } from '@/repositories/productRepository';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
 
@@ -44,6 +45,8 @@ function syncSupplierBalance(
 
 export interface PurchaseInvoiceItem {
   id: string;
+  /** معرف المنتج في المخزون عند ربط البند بصنف مخزّن */
+  productId?: string;
   productName: string;
   category?: string;
   quantity: number;
@@ -75,6 +78,7 @@ export interface PurchaseInvoice {
 
 interface PurchaseInvoiceItemRow {
   id?: string;
+  productId?: string;
   productName?: string;
   category?: string | null;
   quantity?: number | null;
@@ -123,6 +127,7 @@ function sortInvoices(invoices: PurchaseInvoice[]): PurchaseInvoice[] {
 function normalizeItem(row: PurchaseInvoiceItemRow): PurchaseInvoiceItem {
   return {
     id: String(row.id ?? crypto.randomUUID()),
+    productId: row.productId ? String(row.productId) : undefined,
     productName: String(row.productName ?? '').trim(),
     category: row.category ? String(row.category) : undefined,
     quantity: Math.max(0, toNumber(row.quantity)),
@@ -192,6 +197,17 @@ function getNextInvoiceNumber(invoices: PurchaseInvoice[]): string {
   return nextInvoiceNumber('purchase', invoices.map((invoice) => invoice.invoiceNumber));
 }
 
+function applyPurchaseStock(invoice: PurchaseInvoice, direction: 1 | -1): void {
+  for (const item of invoice.items) {
+    if (!item.productId || item.quantity <= 0) continue;
+    try {
+      incrementProductQuantity(item.productId, direction * item.quantity);
+    } catch (error) {
+      console.error('Failed to update stock for purchase invoice item', item.productId, error);
+    }
+  }
+}
+
 export function addPurchaseInvoice(
   data: Omit<PurchaseInvoice, 'id' | 'invoiceNumber' | 'remaining' | 'status' | 'createdAt' | 'updatedAt'>,
 ): PurchaseInvoice {
@@ -213,6 +229,7 @@ export function addPurchaseInvoice(
     void postPurchaseInvoicePayment(invoice, data.paidAmount).catch((error) =>
       console.error('Failed to post purchase invoice payment to wallet', error),
     );
+    applyPurchaseStock(invoice, 1);
     return invoices.find((item) => item.id === invoice.id) ?? invoice;
   }
 
@@ -235,6 +252,7 @@ export function addPurchaseInvoice(
   void postPurchaseInvoicePayment(invoice, invoice.paidAmount).catch((error) =>
     console.error('Failed to post purchase invoice payment to wallet', error),
   );
+  applyPurchaseStock(invoice, 1);
   return invoice;
 }
 
@@ -293,6 +311,7 @@ export function deletePurchaseInvoice(id: string): void {
   }
   if (removed) {
     syncSupplierBalance(removed.supplierId, removed.supplierName, 'return', removed.remaining, removed.createdBy, `حذف فاتورة شراء ${removed.invoiceNumber}`);
+    applyPurchaseStock(removed, -1);
   }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:delete', id);
