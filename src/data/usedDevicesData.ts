@@ -7,6 +7,23 @@ import type { UsedDevice, UsedDeviceType } from '@/domain/types';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { addBatch } from './batchesData';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
+
+/** Used devices carry purchase/sale prices: never accept out-of-range money. */
+function priceError(value: number, label: string): string | null {
+  if (!Number.isFinite(value) || value < 0) return `أدخل ${label} صحيح`;
+  if (value > MAX_MONEY_AMOUNT) return `الحد الأقصى لـ${label} ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`;
+  return null;
+}
+
+export function usedDevicePriceError(item: Pick<UsedDevice, 'purchasePrice' | 'salePrice'>): string | null {
+  return priceError(item.purchasePrice, 'سعر الشراء') ?? priceError(item.salePrice, 'سعر البيع');
+}
+
+function assertUsedDevicePrices(item: Pick<UsedDevice, 'purchasePrice' | 'salePrice'>): void {
+  const error = usedDevicePriceError(item);
+  if (error) throw new Error(error);
+}
 
 const KEY = STORAGE_KEYS.USED_DEVICES;
 
@@ -157,6 +174,7 @@ export function saveUsedDevices(items: UsedDevice[]): void {
 }
 
 export function addUsedDevice(item: Omit<UsedDevice, 'id' | 'createdAt' | 'updatedAt'>): UsedDevice {
+  assertUsedDevicePrices(item);
   const newItem = normalizeUsedDevice({
     ...item,
     id: crypto.randomUUID(),
@@ -192,6 +210,14 @@ export function addUsedDevice(item: Omit<UsedDevice, 'id' | 'createdAt' | 'updat
 }
 
 export function updateUsedDevice(id: string, updates: Partial<UsedDevice>): void {
+  if (updates.purchasePrice !== undefined || updates.salePrice !== undefined) {
+    const current = getUsedDevices().find((item) => item.id === id);
+    const error = usedDevicePriceError({
+      purchasePrice: updates.purchasePrice ?? current?.purchasePrice ?? 0,
+      salePrice: updates.salePrice ?? current?.salePrice ?? 0,
+    });
+    if (error) throw new Error(error);
+  }
   if (hasElectronIpc()) {
     const current = getUsedDevices().find((item) => item.id === id);
     const next = normalizeUsedDevice({ ...(current ?? { id, name: '' }), ...updates, updatedAt: new Date().toISOString() });

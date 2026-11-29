@@ -4,7 +4,7 @@ import { Plus, Trash2, Pencil, X, Archive, Search, ImagePlus, ImageOff, Smartpho
 
 import { STORAGE_KEYS } from '@/config';
 import { UsedDevice, UsedDeviceType } from '@/domain/types';
-import { getUsedDevices, addUsedDevice, updateUsedDevice, deleteUsedDevice } from '@/data/usedDevicesData';
+import { getUsedDevices, addUsedDevice, updateUsedDevice, deleteUsedDevice, usedDevicePriceError } from '@/data/usedDevicesData';
 import { useToast } from '@/hooks/use-toast';
 import { useInventoryData } from '@/hooks/useInventoryData';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -77,8 +77,15 @@ export default function UsedInventory() {
 
     const handleSubmit = () => {
         if (!form.name.trim()) { toast({ title: 'خطأ', description: 'اسم الجهاز مطلوب', variant: 'destructive' }); return; }
-        if (editId) { updateUsedDevice(editId, form); toast({ title: '✅ تم التعديل', description: form.name }); }
-        else { addUsedDevice(form); toast({ title: '✅ تمت الإضافة', description: form.name }); }
+        const priceError = usedDevicePriceError(form);
+        if (priceError) { toast({ title: 'سعر غير صحيح', description: priceError, variant: 'destructive' }); return; }
+        try {
+            if (editId) { updateUsedDevice(editId, form); toast({ title: '✅ تم التعديل', description: form.name }); }
+            else { addUsedDevice(form); toast({ title: '✅ تمت الإضافة', description: form.name }); }
+        } catch (error) {
+            toast({ title: 'تعذر الحفظ', description: error instanceof Error ? error.message : 'حدث خطأ غير متوقع', variant: 'destructive' });
+            return;
+        }
         setForm(emptyForm); setEditId(null); setShowForm(false); refresh();
     };
 

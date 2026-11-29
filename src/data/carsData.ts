@@ -2,6 +2,23 @@ import { STORAGE_KEYS } from '@/config';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { CarItem } from '@/domain/types';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
+
+/** Cars are inventory money: never accept a price outside the allowed range. */
+function priceError(value: number, label: string): string | null {
+  if (!Number.isFinite(value) || value < 0) return `أدخل ${label} صحيح`;
+  if (value > MAX_MONEY_AMOUNT) return `الحد الأقصى لـ${label} ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`;
+  return null;
+}
+
+export function carPriceError(item: Pick<CarItem, 'purchasePrice' | 'salePrice'>): string | null {
+  return priceError(item.purchasePrice, 'سعر الشراء') ?? priceError(item.salePrice, 'سعر البيع');
+}
+
+function assertCarPrices(item: Pick<CarItem, 'purchasePrice' | 'salePrice'>): void {
+  const error = carPriceError(item);
+  if (error) throw new Error(error);
+}
 
 const KEY = STORAGE_KEYS.CARS;
 
@@ -140,6 +157,7 @@ export function saveCars(items: CarItem[]): void {
 }
 
 export function addCar(item: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'>): CarItem {
+  assertCarPrices(item);
   const car = normalizeCar({
     ...item,
     id: crypto.randomUUID(),
@@ -160,6 +178,14 @@ export function addCar(item: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'>): C
 }
 
 export function updateCar(id: string, updates: Partial<CarItem>): void {
+  if (updates.purchasePrice !== undefined || updates.salePrice !== undefined) {
+    const current = (carsCache ?? (hasElectronIpc() ? refreshElectronCars() : loadLocalCars())).find((car) => car.id === id);
+    const priceError = carPriceError({
+      purchasePrice: updates.purchasePrice ?? current?.purchasePrice ?? 0,
+      salePrice: updates.salePrice ?? current?.salePrice ?? 0,
+    });
+    if (priceError) throw new Error(priceError);
+  }
   if (hasElectronIpc()) {
     const current = (carsCache ?? refreshElectronCars()).find((car) => car.id === id);
     const next = normalizeCar({ ...(current ?? { id, name: '', model: '' }), ...updates, updatedAt: new Date().toISOString() });
