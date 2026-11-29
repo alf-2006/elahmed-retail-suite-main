@@ -13,6 +13,7 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { getErrorMessage } from '@/lib/errors';
 import { loadTransferSettings } from '@/data/transferSettingsData';
 import { computeTransferCommission } from '@/domain/transferCommission';
+import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -58,7 +59,8 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         const amt = parseFloat(amount);
-        if (!amt || amt <= 0) { setError('أدخل مبلغاً صحيحاً'); return; }
+        const amountError = moneyAmountError(amt);
+        if (amountError) { setError(amountError); return; }
         if (!reason.trim()) { setError('أدخل سبب العملية'); return; }
         if ((type === 'withdrawal' || type === 'transfer') && amt + commission > wallet.balance) {
             setError(commission > 0
@@ -96,7 +98,7 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">المبلغ (ج.م)</label>
-                        <input value={amount} onChange={e => setAmount(e.target.value)} type="number" min="0" step="0.01" placeholder="0.00"
+                        <input value={amount} onChange={e => setAmount(e.target.value)} type="number" min="0" max={MAX_MONEY_AMOUNT} step="0.01" placeholder="0.00"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-center text-xl font-black focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     {type === 'transfer' && (
@@ -181,7 +183,7 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">الرصيد الافتتاحي</label>
-                        <input value={balance} onChange={e => setBalance(e.target.value)} type="number" min="0"
+                        <input value={balance} onChange={e => setBalance(e.target.value)} type="number" min="0" max={MAX_MONEY_AMOUNT}
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <div>

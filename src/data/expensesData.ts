@@ -8,6 +8,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postExpenseMovement, reverseExpenseMovement } from '@/data/walletsData';
 import { postExpenseAdjustment } from '@/data/walletsData';
+import { moneyAmountError } from '@/domain/money';
 
 const KEY = STORAGE_KEYS.EXPENSES;
 
@@ -95,6 +96,10 @@ export function saveExpenses(expenses: Expense[]): void {
 }
 
 export function addExpense(expense: Omit<Expense, 'id' | 'createdAt'>): Expense {
+  const amountError = moneyAmountError(expense.amount);
+  if (amountError) {
+    throw new Error(amountError);
+  }
   const newExpense = normalizeExpense({
     ...expense,
     id: crypto.randomUUID(),
@@ -136,7 +141,7 @@ export function updateExpense(id: string, changes: Partial<Omit<Expense, 'id' | 
 
   const updated = normalizeExpense({ ...current, ...changes, id: current.id, createdAt: current.createdAt });
   if (updated.description.trim() === '') updated.description = current.description;
-  if (!Number.isFinite(updated.amount) || updated.amount <= 0) updated.amount = current.amount;
+  if (moneyAmountError(updated.amount)) updated.amount = current.amount;
 
   void postExpenseAdjustment(current, updated).catch((error) => console.error('Failed to adjust expense in wallet', error));
 

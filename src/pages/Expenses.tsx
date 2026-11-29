@@ -5,6 +5,7 @@ import { Expense, ExpenseCategory } from '@/domain/types';
 import { getExpenses, addExpense, updateExpense, deleteExpense, getExpenseCategoryLabel } from '@/data/expensesData';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 
 const emptyForm = {
     date: new Date().toISOString().split('T')[0],
@@ -48,8 +49,13 @@ export default function Expenses() {
     const refresh = () => setExpenses(getExpenses());
 
     const handleSubmit = () => {
-        if (!form.description.trim() || form.amount <= 0) {
+        if (!form.description.trim()) {
             toast({ title: 'خطأ', description: 'الوصف والمبلغ مطلوبان', variant: 'destructive' });
+            return;
+        }
+        const amountError = moneyAmountError(form.amount);
+        if (amountError) {
+            toast({ title: 'المبلغ غير صحيح', description: amountError, variant: 'destructive' });
             return;
         }
         if (editingId) {
@@ -149,7 +155,7 @@ export default function Expenses() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="mb-1 block text-xs font-medium text-muted-foreground">المبلغ (ج.م) *</label>
-                                    <input type="number" min={0} value={form.amount} onChange={e => setForm(f => ({ ...f, amount: +e.target.value }))} className={inputClass} />
+                                    <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.amount} onChange={e => setForm(f => ({ ...f, amount: +e.target.value }))} className={inputClass} />
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-medium text-muted-foreground">التاريخ</label>
