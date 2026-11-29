@@ -17,7 +17,10 @@ export function generateId(prefix: string = ''): string {
 export function generateBarcode(prefix: string = ''): string {
     const timestamp = Date.now().toString(36).toUpperCase();
     const randomPart = getSecureRandomHex(2); // 4 chars
-    return prefix ? `${prefix}-${timestamp}${randomPart}` : `${timestamp}${randomPart}`;
+    // Callers sometimes pass "MOB-" — strip trailing dashes so codes never
+    // end up with a double dash ("MOB--MX0...").
+    const cleanPrefix = prefix.replace(/-+$/g, '');
+    return cleanPrefix ? `${cleanPrefix}-${timestamp}${randomPart}` : `${timestamp}${randomPart}`;
 }
 
 export function generateSimpleId(): string {
