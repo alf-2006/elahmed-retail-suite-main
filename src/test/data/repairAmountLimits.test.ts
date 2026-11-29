@@ -6,7 +6,7 @@ const baseTicket = {
   customer_name: 'عميل تجربة',
   device_model: 'Device X',
   device_category: 'mobile',
-  status: 'received',
+  status: 'received' as const,
 };
 
 beforeEach(() => {
