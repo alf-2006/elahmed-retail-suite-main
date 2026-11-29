@@ -7,6 +7,28 @@ import { Upload, FileSpreadsheet, CheckCircle2, X, ArrowRight, AlertCircle } fro
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isValidCarYear, maxCarYear } from '@/domain/cars/carImport';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+
+const qtyText = MAX_ITEM_QUANTITY.toLocaleString('en-US');
+const moneyText = MAX_MONEY_AMOUNT.toLocaleString('en-US');
+
+/** Imported stock quantities must be whole numbers within the allowed range. */
+export const validateQuantity = (value: unknown): string | null => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0 || n > MAX_ITEM_QUANTITY) {
+        return `يجب أن تكون عددًا صحيحًا بين 0 و ${qtyText}`;
+    }
+    return null;
+};
+
+/** Imported prices must be within the allowed money range. */
+export const validateMoney = (value: unknown): string | null => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0 || n > MAX_MONEY_AMOUNT) {
+        return `يجب أن تكون بين 0 و ${moneyText}`;
+    }
+    return null;
+};
 
 // Field types that can be mapped
 type FieldType = 'text' | 'number' | 'date';
@@ -29,14 +51,14 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'deviceType', label: 'نوع الجهاز', type: 'text' },
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'condition', label: 'الحالة', type: 'text' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
         { key: 'storage', label: 'التخزين', type: 'text' },
         { key: 'ram', label: 'الرام', type: 'text' },
         { key: 'color', label: 'اللون', type: 'text' },
         { key: 'supplier', label: 'المورد', type: 'text' },
-        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number' },
-        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number', validate: validateMoney },
+        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'serialNumber', label: 'الرقم التسلسلي', type: 'text' },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
         { key: 'description', label: 'الوصف', type: 'text' },
@@ -49,11 +71,11 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'condition', label: 'الحالة', type: 'text' },
         { key: 'color', label: 'اللون', type: 'text' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
         { key: 'processor', label: 'المعالج', type: 'text' },
-        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number' },
-        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number', validate: validateMoney },
+        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
         { key: 'description', label: 'الوصف', type: 'text' },
     ],
@@ -64,10 +86,10 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'condition', label: 'الحالة', type: 'text' },
         { key: 'color', label: 'اللون', type: 'text' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
-        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number' },
-        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
+        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number', validate: validateMoney },
+        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
         { key: 'description', label: 'الوصف', type: 'text' },
     ],
@@ -80,8 +102,8 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'storage', label: 'التخزين', type: 'text' },
         { key: 'ram', label: 'الرام', type: 'text' },
         { key: 'condition', label: 'الحالة', type: 'text' },
-        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'description', label: 'الوصف', type: 'text' },
     ],
     car: [
@@ -95,15 +117,15 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'plateNumber', label: 'رقم اللوحة', type: 'text' },
         { key: 'licenseExpiry', label: 'تاريخ انتهاء الرخصة', type: 'date' },
         { key: 'condition', label: 'الحالة', type: 'text' },
-        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number', validate: (value) => (Number(value) >= 0 ? null : 'لا يمكن أن يكون سالبًا') },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: (value) => (Number(value) >= 0 ? null : 'لا يمكن أن يكون سالبًا') },
+        { key: 'purchasePrice', label: 'سعر الشراء', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
     ],
     warehouse: [
         { key: 'name', label: 'اسم المنتج', type: 'text', required: true },
         { key: 'category', label: 'الفئة', type: 'text' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
-        { key: 'costPrice', label: 'سعر التكلفة', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
+        { key: 'costPrice', label: 'سعر التكلفة', type: 'number', validate: validateMoney },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
     ],
     accessory: [
@@ -112,20 +134,20 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'barcode', label: 'الباركود', type: 'text' },
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'subcategory', label: 'الفئة الفرعية', type: 'text' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
         { key: 'color', label: 'اللون', type: 'text' },
-        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number' },
-        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number' },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+        { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number', validate: validateMoney },
+        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number', validate: validateMoney },
+        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
         { key: 'description', label: 'الوصف', type: 'text' },
     ],
     damaged: [
         { key: 'date', label: 'التاريخ', type: 'date' },
         { key: 'productName', label: 'اسم المنتج', type: 'text', required: true },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
-        { key: 'costPrice', label: 'سعر التكلفة', type: 'number' },
-        { key: 'totalLoss', label: 'إجمالي الخسارة', type: 'number' },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
+        { key: 'costPrice', label: 'سعر التكلفة', type: 'number', validate: validateMoney },
+        { key: 'totalLoss', label: 'إجمالي الخسارة', type: 'number', validate: validateMoney },
         { key: 'reason', label: 'السبب', type: 'text' },
         { key: 'category', label: 'الفئة', type: 'text' },
     ],
@@ -135,9 +157,9 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'barcode', label: 'الباركود', type: 'text' },
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'supplier', label: 'المورد', type: 'text' },
-        { key: 'costPrice', label: 'سعر التكلفة', type: 'number' },
-        { key: 'sellingPrice', label: 'سعر البيع', type: 'number' },
-        { key: 'quantity', label: 'الكمية', type: 'number' },
+        { key: 'costPrice', label: 'سعر التكلفة', type: 'number', validate: validateMoney },
+        { key: 'sellingPrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
+        { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
     ],
 };
 
