@@ -35,7 +35,6 @@ const PartnersPage = lazy(() => import("@/pages/PartnersPage"));
 // Lazy load all pages for code splitting
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const POS = lazy(() => import("@/pages/POS"));
-const Inventory = lazy(() => import("@/pages/Inventory"));
 const Sales = lazy(() => import("@/pages/Sales"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const ReturnsPage = lazy(() => import("@/pages/ReturnsPage"));
@@ -157,7 +156,7 @@ const AppRoutes = () => (
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route path="/" element={<PermGuard perm="dashboard"><Dashboard /></PermGuard>} />
         <Route path="/pos" element={<PermGuard perm="pos"><POS /></PermGuard>} />
-        <Route path="/inventory" element={<PermGuard perm="inventory"><Inventory /></PermGuard>} />
+        <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
         <Route path="/sales" element={<PermGuard perm="sales"><Sales /></PermGuard>} />
         <Route path="/returns" element={<PermGuard perm="returns"><ReturnsPage /></PermGuard>} />
         <Route path="/mobiles" element={<PermGuard perm="mobiles"><MobilesInventory /></PermGuard>} />
