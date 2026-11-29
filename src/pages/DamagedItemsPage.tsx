@@ -7,7 +7,8 @@ import { useState, useMemo, useCallback } from 'react';
 import { Plus, Trash2, Pencil, X, Check, AlertTriangle, Search, TrendingDown, Package, Download } from 'lucide-react';
 import { exportToExcel, DAMAGED_COLUMNS, prepareDamagedForExport } from '@/services/excelService';
 import { DamagedItem, DamagedItemCategory } from '@/domain/types';
-import { getDamagedItems, addDamagedItem, updateDamagedItem, deleteDamagedItem } from '@/data/damagedData';
+import { getDamagedItems, addDamagedItem, updateDamagedItem, deleteDamagedItem, damagedItemError } from '@/data/damagedData';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { createStockMovement, validateStock } from '@/domain/stock';
@@ -149,12 +150,9 @@ export default function DamagedItemsPage() {
             toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
             return;
         }
-        if (!Number.isFinite(form.quantity) || form.quantity < 1) {
-            toast({ title: 'الكمية غير صحيحة', description: 'الكمية لازم تكون 1 على الأقل', variant: 'destructive' });
-            return;
-        }
-        if (!Number.isFinite(form.costPrice) || form.costPrice < 0) {
-            toast({ title: 'سعر التكلفة غير صحيح', description: 'أدخل سعر تكلفة صحيح', variant: 'destructive' });
+        const amountError = damagedItemError(form);
+        if (amountError) {
+            toast({ title: 'تحقق من البيانات', description: amountError, variant: 'destructive' });
             return;
         }
 
@@ -216,7 +214,12 @@ export default function DamagedItemsPage() {
                 if (movements.length > 0) saveMovements(movements);
 
                 addDamagedItem(newItem);
-                toast({ title: '✅ تمت الإضافة', description: `${form.productName} — تم خصم ${form.quantity} قطعة من المخزون` });
+                toast({
+                    title: '✅ تمت الإضافة',
+                    description: form.productId
+                        ? `${form.productName} — تم خصم ${form.quantity} قطعة من المخزون`
+                        : `${form.productName} — تم تسجيل الهالك (بدون ربط بمخزون)`,
+                });
             }
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'حدث خطأ أثناء تسوية المخزون';
@@ -395,11 +398,11 @@ export default function DamagedItemsPage() {
                             <div className="grid grid-cols-3 gap-3">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">الكمية</label>
-                                    <input type="number" min={1} value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: +e.target.value }))} className={IC} />
+                                    <input type="number" min={1} max={MAX_ITEM_QUANTITY} value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: +e.target.value }))} className={IC} />
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">سعر التكلفة (ج.م)</label>
-                                    <input type="number" min={0} value={form.costPrice} onChange={e => setForm(f => ({ ...f, costPrice: +e.target.value }))} className={IC} />
+                                    <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.costPrice} onChange={e => setForm(f => ({ ...f, costPrice: +e.target.value }))} className={IC} />
                                 </div>
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold text-muted-foreground">إجمالي الخسارة</label>
