@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { PURCHASE_TEXT_LIMITS, purchaseInvoiceTextError } from '@/domain/purchaseInvoiceText';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -129,10 +130,24 @@ export default function PurchaseInvoicesPage() {
             return false;
         }
 
+        if (stepNumber === 1) {
+            const headerError = purchaseInvoiceTextError(wForm, []);
+            if (headerError) {
+                toast({ title: 'خطأ', description: headerError, variant: 'destructive' });
+                return false;
+            }
+        }
+
         if (stepNumber >= 2) {
             const itemValidation = validateItems();
             if (!itemValidation.ok) {
                 toast({ title: 'خطأ', description: itemValidation.message, variant: 'destructive' });
+                return false;
+            }
+
+            const textError = purchaseInvoiceTextError(wForm, wItems);
+            if (textError) {
+                toast({ title: 'خطأ', description: textError, variant: 'destructive' });
                 return false;
             }
 
@@ -292,11 +307,11 @@ export default function PurchaseInvoicesPage() {
                                             {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                         </select>
                                     ) : (
-                                        <input value={wForm.supplierName} onChange={e => setWForm(f => ({ ...f, supplierName: e.target.value }))} placeholder="اسم المورد" className={IC} />
+                                        <input value={wForm.supplierName} onChange={e => setWForm(f => ({ ...f, supplierName: e.target.value }))} placeholder="اسم المورد" maxLength={PURCHASE_TEXT_LIMITS.supplierName} className={IC} />
                                     )}
                                 </div>
                                 <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">التاريخ</label><input type="date" value={wForm.invoiceDate} onChange={e => setWForm(f => ({ ...f, invoiceDate: e.target.value }))} className={IC} /></div>
-                                <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><input value={wForm.notes} onChange={e => setWForm(f => ({ ...f, notes: e.target.value }))} className={IC} /></div>
+                                <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><input value={wForm.notes} onChange={e => setWForm(f => ({ ...f, notes: e.target.value }))} maxLength={PURCHASE_TEXT_LIMITS.invoiceNotes} className={IC} /></div>
                             </div>
                         )}
 
@@ -309,7 +324,7 @@ export default function PurchaseInvoicesPage() {
                                             {wItems.map((item, idx) => (
                                                 <tr key={item.id} className="border-t border-border/50">
                                                     <td className="p-1">
-                                                        <input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} onChange={e => { updateItem(idx, 'productName', e.target.value); setWItems(items => items.map((it, i) => i === idx ? { ...it, productId: undefined } : it)); }} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" />
+                                                        <input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} maxLength={PURCHASE_TEXT_LIMITS.productName} onChange={e => { updateItem(idx, 'productName', e.target.value); setWItems(items => items.map((it, i) => i === idx ? { ...it, productId: undefined } : it)); }} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" />
                                                         <select aria-label={'ربط بند ' + (idx + 1) + ' بصنف مخزّن'} value={item.productId ?? ''} onChange={e => linkItemToProduct(idx, e.target.value)} className="mt-1 w-full rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-2 py-1 text-[10px] text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
                                                             <option value="">🔗 ربط بمخزون (اختياري) — زيادة كمية الصنف</option>
                                                             {inventoryProducts.map(p => <option key={p.id} value={p.id}>{p.name} (متاح {p.quantity})</option>)}

@@ -4,6 +4,7 @@
 
 import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
+import { normalizePurchaseHeaderText, normalizePurchaseItemText } from '@/domain/purchaseInvoiceText';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
@@ -126,7 +127,7 @@ function sortInvoices(invoices: PurchaseInvoice[]): PurchaseInvoice[] {
 }
 
 function normalizeItem(row: PurchaseInvoiceItemRow): PurchaseInvoiceItem {
-  return {
+  return normalizePurchaseItemText({
     id: String(row.id ?? crypto.randomUUID()),
     productId: row.productId ? String(row.productId) : undefined,
     productName: String(row.productName ?? '').trim(),
@@ -135,13 +136,13 @@ function normalizeItem(row: PurchaseInvoiceItemRow): PurchaseInvoiceItem {
     unitPrice: toNumber(row.unitPrice),
     totalPrice: toNumber(row.totalPrice),
     notes: row.notes ? String(row.notes) : undefined,
-  };
+  });
 }
 
 function normalizeInvoice(row: PurchaseInvoiceRow): PurchaseInvoice {
   const totalAmount = toNumber(row.totalAmount);
   const paidAmount = Math.min(totalAmount, toNumber(row.paidAmount));
-  return {
+  return normalizePurchaseHeaderText({
     id: String(row.id ?? crypto.randomUUID()),
     invoiceNumber: String(row.invoiceNumber ?? ''),
     supplierId: row.supplierId ? String(row.supplierId) : undefined,
@@ -157,7 +158,7 @@ function normalizeInvoice(row: PurchaseInvoiceRow): PurchaseInvoice {
     createdBy: String(row.createdBy ?? 'system'),
     createdAt: String(row.createdAt ?? new Date().toISOString()),
     updatedAt: String(row.updatedAt ?? row.createdAt ?? new Date().toISOString()),
-  };
+  });
 }
 
 function setInvoicesState(invoices: PurchaseInvoice[]): void {
