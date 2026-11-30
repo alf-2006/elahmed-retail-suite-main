@@ -5,6 +5,7 @@
 // ============================================================
 
 import { useCallback, useRef } from 'react';
+import { isSoundEnabled } from '@/lib/notificationSettings';
 
 export type SoundType =
     | 'add' | 'success' | 'save'
@@ -35,8 +36,7 @@ const SOUND_CONFIGS: Record<SoundType, { freq: number; duration: number; type: O
 export function useSoundFX() {
     const ctxRef = useRef<AudioContext | null>(null);
 
-    const isEnabled = (): boolean =>
-        localStorage.getItem('app_sounds') !== 'off';
+    const isEnabled = (): boolean => isSoundEnabled();
 
     const getCtx = (): AudioContext => {
         if (!ctxRef.current) {

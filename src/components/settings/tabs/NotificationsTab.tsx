@@ -24,13 +24,21 @@ export default function NotificationsTab() {
     const { toast } = useToast();
 
     const [notifSettings, setNotifSettings] = useState<NotifSettings>(() => {
-        try { return { ...defaultNotifs, ...JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}') }; }
+        try {
+            const stored = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+            const parsed = { ...defaultNotifs, ...stored };
+            if (typeof stored.sounds !== 'boolean') {
+                parsed.sounds = localStorage.getItem('app_sounds') !== 'off';
+            }
+            return parsed;
+        }
         catch { return defaultNotifs; }
     });
 
     const saveNotifs = (s: NotifSettings) => {
         setNotifSettings(s);
         localStorage.setItem(NOTIF_KEY, JSON.stringify(s));
+        localStorage.setItem('app_sounds', s.sounds ? 'on' : 'off');
         toast({ title: '✅ تم حفظ إعدادات الإشعارات' });
     };
 

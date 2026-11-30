@@ -53,3 +53,20 @@ export function filterDraftsBySettings<T extends DraftLike>(
     return true;
   });
 }
+
+/**
+ * Sounds are controlled from Settings → Notifications. Older builds stored a
+ * separate app_sounds flag, so fall back to it when the new setting is absent.
+ */
+export function isSoundEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_SETTINGS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.sounds === 'boolean') return parsed.sounds;
+    }
+  } catch {
+    // Ignore malformed settings and fall back to the legacy flag.
+  }
+  return localStorage.getItem('app_sounds') !== 'off';
+}
