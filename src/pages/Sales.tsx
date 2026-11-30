@@ -9,7 +9,7 @@ import { getAllSales, saveSale } from '@/repositories/saleRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { updateProductQuantity, getAllInventoryProducts } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
-import { voidSale } from '@/services/saleService';
+import { deleteInvoice, voidSale } from '@/services/saleService';
 import { printInvoice } from '@/services/invoicePrinter';
 import { reverseSalePayment } from '@/data/walletsData';
 import { useAuth } from '@/contexts/AuthContext';
@@ -84,8 +84,13 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
         processedBy: user?.id || 'system',
         returnDate,
       });
+      if (result.fullyReturned) {
+        const { deletedSale, auditEntry } = deleteInvoice(sale, 'إرجاع كامل للفاتورة', user.id);
+        saveSale(deletedSale);
+        saveAuditEntries([auditEntry]);
+      }
       toast({
-        title: '✅ تم تسجيل المرتجع',
+        title: result.fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
         description: result.walletPosted
           ? `استرداد: ${result.totalRefund.toLocaleString()} ج.م — تم خصمه من الخزنة`
           : `استرداد: ${result.totalRefund.toLocaleString()} ج.م`,

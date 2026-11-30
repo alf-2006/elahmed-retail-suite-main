@@ -6,7 +6,7 @@
 // ============================================================
 import type { Sale, SaleItem } from '@/domain/types';
 import { addReturnRecord, getReturnsBySaleId, getReturnedQuantitiesBySaleId } from '@/data/returnsData';
-import { processReturn } from '@/domain/returns';
+import { calculateAlreadyReturnedQty, isFullReturn, processReturn } from '@/domain/returns';
 import { restoreBatchQty } from '@/data/batchesData';
 import { recordSaleRefund } from '@/data/walletsData';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -28,6 +28,8 @@ export interface QuickReturnResult {
   totalRefund: number;
   /** هل تم خصم الاسترداد من الخزنة فعلاً؟ */
   walletPosted: boolean;
+  /** هل رجعت كل كميات الفاتورة بعد هذا الإرجاع؟ */
+  fullyReturned: boolean;
 }
 
 /** كمية كل منتج يمكن إرجاعها فعلاً (المباع ناقص ما رُجع سابقًا). */
@@ -97,6 +99,13 @@ export async function registerQuickReturn(params: {
     reason,
     processedBy,
   });
+  // لو رجعت كل كميات الفاتورة، لازم تتعلّم كمرتجعة بالكامل زي صفحة المرتجعات،
+  // وإلا تفضل ظاهرة في المبيعات والوردية ولوحة التحكم كأنها فاتورة سليمة.
+  const fullyReturned = isFullReturn(
+    sale,
+    calculateAlreadyReturnedQty(sale.id, getReturnsBySaleId(sale.id)),
+    [],
+  );
 
   let walletPosted = false;
   try {
@@ -106,5 +115,5 @@ export async function registerQuickReturn(params: {
     console.error('Failed to post quick return refund to wallet', error);
   }
 
-  return { totalRefund: returnRecord.totalRefund, walletPosted };
+  return { totalRefund: returnRecord.totalRefund, walletPosted, fullyReturned };
 }
