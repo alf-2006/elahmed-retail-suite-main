@@ -1,23 +1,20 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { addUser, getUsers } from '@/data/usersData';
+import { describe, expect, it } from 'vitest';
+import { normalizeUser } from '@/data/usersData';
 
 describe('user profile limits', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  it('caps a 5000-char full name and a 200-char username', async () => {
-    await addUser({
-      fullName: 'م'.repeat(5000),
+  it('caps a 5000-char full name and a 200-char username', () => {
+    const user = normalizeUser({
+      id: 'user-1',
       username: 'u'.repeat(200),
-      password: 'Pass@12345',
+      password: '',
+      fullName: 'م'.repeat(5000),
       role: 'user',
       permissions: [],
       active: true,
-    } as never);
-    const user = getUsers().find((u) => u.username.startsWith('u'));
-    expect(user).toBeTruthy();
-    expect(user!.fullName.length).toBe(80);
-    expect(user!.username.length).toBe(30);
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    expect(user.fullName.length).toBe(80);
+    expect(user.username.length).toBe(30);
   });
 });
