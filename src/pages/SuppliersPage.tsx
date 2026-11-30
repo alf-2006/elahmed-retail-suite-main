@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { validateCustomerPhone } from '@/domain/customerContact';
+import { SUPPLIER_TEXT_LIMITS, supplierTextError } from '@/domain/supplierProfile';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
@@ -37,6 +38,8 @@ export default function SuppliersPage() {
         if (!form.name.trim()) { toast({ title: 'خطأ', description: 'اسم المورد مطلوب', variant: 'destructive' }); return; }
         const phoneError = validateCustomerPhone(form.phone);
         if (phoneError) { toast({ title: 'خطأ', description: phoneError, variant: 'destructive' }); return; }
+        const textError = supplierTextError(form);
+        if (textError) { toast({ title: 'خطأ', description: textError, variant: 'destructive' }); return; }
         const balanceError = supplierBalanceError(Number(form.balance));
         if (balanceError) { toast({ title: 'خطأ', description: balanceError, variant: 'destructive' }); return; }
         try {
@@ -187,11 +190,11 @@ export default function SuppliersPage() {
                             <button onClick={() => setShowForm(false)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المورد *</label><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={IC} /></div>
+                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المورد *</label><input value={form.name} maxLength={SUPPLIER_TEXT_LIMITS.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الهاتف</label><input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الرصيد المبدئي</label><input type="number" min={0} max={MAX_MONEY_AMOUNT} value={form.balance} onChange={e => setForm(f => ({ ...f, balance: +e.target.value }))} className={IC} /></div>
-                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان</label><input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} className={IC} /></div>
-                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={`${IC} resize-none`} /></div>
+                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان</label><input value={form.address} maxLength={SUPPLIER_TEXT_LIMITS.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} className={IC} /></div>
+                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><textarea rows={2} value={form.notes} maxLength={SUPPLIER_TEXT_LIMITS.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={`${IC} resize-none`} /></div>
                         </div>
                         <div className="flex gap-2">
                             <button onClick={handleSubmit} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
