@@ -9,7 +9,6 @@ import { getSuppliers } from '@/data/suppliersData';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { PURCHASE_TEXT_LIMITS, purchaseInvoiceTextError } from '@/domain/purchaseInvoiceText';
@@ -169,22 +168,15 @@ export default function PurchaseInvoicesPage() {
             return;
         }
 
-        const invoice = addPurchaseInvoice({
+        addPurchaseInvoice({
             ...wForm,
             paidAmount: Math.min(wForm.paidAmount, itemValidation.totalAmount),
             totalAmount: itemValidation.totalAmount,
             items: itemValidation.items,
             createdBy: user?.fullName ?? 'system',
         });
-        if (invoice && invoice.paidAmount > 0) {
-            recordDefaultWalletMovement(
-                'withdrawal',
-                invoice.paidAmount,
-                `دفعة فاتورة شراء ${invoice.invoiceNumber} — ${invoice.supplierName}`,
-                invoice.id,
-                'purchase_payment',
-            ).catch((err) => console.error('Failed to post purchase payment to wallet', err));
-        }
+        // ترحيل دفعة الفاتورة على الخزنة يتم داخل addPurchaseInvoice نفسها —
+        // استدعاؤه هنا كمان كان بيخصم المبلغ مرتين من الصندوق.
         toast({ title: '✅ تمت إضافة الفاتورة' });
         setStep(0);
         setWForm({ supplierName: '', supplierId: '', invoiceDate: new Date().toISOString().slice(0, 10), paymentMethod: 'cash', paidAmount: 0, notes: '' });
@@ -202,16 +194,9 @@ export default function PurchaseInvoicesPage() {
             toast({ title: 'خطأ', description: `المبلغ أكبر من المتبقي (${fmt(payDialog.remaining)} ج.م)`, variant: 'destructive' });
             return;
         }
-        const updated = applyPayment(payDialog.id, payAmount);
-        if (updated) {
-            recordDefaultWalletMovement(
-                'withdrawal',
-                payAmount,
-                `دفعة فاتورة شراء ${updated.invoiceNumber} — ${updated.supplierName}`,
-                updated.id,
-                'purchase_payment',
-            ).catch((err) => console.error('Failed to post purchase payment to wallet', err));
-        }
+        // applyPayment بترحّل الدفعة على الخزنة بنفسها — أي ترحيل إضافي هنا
+        // كان بيخصم مبلغ الدفعة مرتين من الصندوق.
+        applyPayment(payDialog.id, payAmount);
         toast({ title: '✅ تم تسجيل الدفعة', description: `${fmt(payAmount)} ج.م` });
         setPayDialog(null); setPayAmount(0); refresh();
     };
