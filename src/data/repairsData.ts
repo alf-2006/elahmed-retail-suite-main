@@ -1,5 +1,6 @@
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { itemPricesError } from '@/domain/itemPrices';
+import { repairTicketTextError } from '@/domain/repairTicketText';
 // ============================================================
 // Repairs & Maintenance — Data Layer (SQLite via IPC)
 // ============================================================
@@ -397,6 +398,8 @@ function assertRepairAmounts(ticket: Partial<RepairTicket>): void {
 
 export async function addRepairTicket(ticket: Partial<RepairTicket>): Promise<RepairTicket> {
     assertRepairAmounts(ticket);
+    const textError = repairTicketTextError(ticket as never);
+    if (textError) throw new Error(textError);
     const ipc = getIpc();
     if (!ipc) {
         const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
@@ -417,6 +420,8 @@ export async function addRepairTicket(ticket: Partial<RepairTicket>): Promise<Re
 
 export async function updateRepairTicket(id: string, updates: Partial<RepairTicket>): Promise<RepairTicket> {
     assertRepairAmounts(updates);
+    const textError = repairTicketTextError(updates as never);
+    if (textError) throw new Error(textError);
     const ipc = getIpc();
     if (!ipc) {
         const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
