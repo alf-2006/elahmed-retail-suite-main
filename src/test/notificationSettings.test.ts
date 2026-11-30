@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_NOTIFICATION_SETTINGS, filterDraftsBySettings, loadNotificationSettings } from '@/lib/notificationSettings';
+import { DEFAULT_NOTIFICATION_SETTINGS, filterDraftsBySettings, isSoundEnabled, loadNotificationSettings } from '@/lib/notificationSettings';
 import { STORAGE_KEYS } from '@/config';
 
 const drafts = [
@@ -37,5 +37,20 @@ describe('notification settings', () => {
     const settings = loadNotificationSettings();
     expect(settings.salesAlerts).toBe(false);
     expect(settings.inventoryAlerts).toBe(true);
+  });
+});
+
+describe('isSoundEnabled', () => {
+  it('follows the notifications settings toggle', () => {
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS_SETTINGS, JSON.stringify({ sounds: false }));
+    expect(isSoundEnabled()).toBe(false);
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS_SETTINGS, JSON.stringify({ sounds: true }));
+    expect(isSoundEnabled()).toBe(true);
+  });
+  it('falls back to the legacy app_sounds flag when the setting is missing', () => {
+    localStorage.clear();
+    expect(isSoundEnabled()).toBe(true);
+    localStorage.setItem('app_sounds', 'off');
+    expect(isSoundEnabled()).toBe(false);
   });
 });
