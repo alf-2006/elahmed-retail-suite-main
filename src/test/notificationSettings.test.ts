@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_NOTIFICATION_SETTINGS, filterDraftsBySettings, isSoundEnabled, loadNotificationSettings } from '@/lib/notificationSettings';
+import { DEFAULT_NOTIFICATION_SETTINGS, canViewAiNotifications, filterDraftsBySettings, isSoundEnabled, loadNotificationSettings } from '@/lib/notificationSettings';
 import { STORAGE_KEYS } from '@/config';
 
 const drafts = [
@@ -52,5 +52,17 @@ describe('isSoundEnabled', () => {
     expect(isSoundEnabled()).toBe(true);
     localStorage.setItem('app_sounds', 'off');
     expect(isSoundEnabled()).toBe(false);
+  });
+});
+
+describe('canViewAiNotifications', () => {
+  it('hides the bell for users without related permissions', () => {
+    expect(canViewAiNotifications(() => false)).toBe(false);
+  });
+  it('shows the bell for dashboard, sales, inventory or maintenance access', () => {
+    for (const perm of ['dashboard', 'sales', 'inventory', 'maintenance']) {
+      expect(canViewAiNotifications((p) => p === perm)).toBe(true);
+    }
+    expect(canViewAiNotifications((p) => p === 'pos')).toBe(false);
   });
 });

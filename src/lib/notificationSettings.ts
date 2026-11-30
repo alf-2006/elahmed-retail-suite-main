@@ -70,3 +70,11 @@ export function isSoundEnabled(): boolean {
   }
   return localStorage.getItem('app_sounds') !== 'off';
 }
+
+/** Which permission pages are allowed to see the smart notification bell. */
+export const AI_NOTIFICATION_PERMISSIONS = ['dashboard', 'sales', 'inventory', 'maintenance'] as const;
+
+/** The bell leaks stock/sales alerts, so only users with related pages may see it. */
+export function canViewAiNotifications(hasPermission: (perm: string) => boolean): boolean {
+  return AI_NOTIFICATION_PERMISSIONS.some((perm) => hasPermission(perm));
+}
