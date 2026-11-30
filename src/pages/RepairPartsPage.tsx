@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Plus, Pencil, Search, Package, AlertTriangle, CheckCircle2, Tag, Layers, MapPin, Hash, QrCode } from 'lucide-react';
 import { RepairPart, getRepairParts, addRepairPart, updateRepairPart } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
+import { getErrorMessage } from '@/lib/errors';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
 
@@ -92,7 +93,7 @@ export default function RepairPartsPage() {
             setShowForm(false);
             refresh();
         } catch (error) {
-            toast({ title: 'خطأ', description: 'فشل الحفظ', variant: 'destructive' });
+            toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل الحفظ', variant: 'destructive' });
         }
     };
 
