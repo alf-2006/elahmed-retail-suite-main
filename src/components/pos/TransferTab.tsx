@@ -13,6 +13,7 @@ import { getWallets, deposit, withdraw, type Wallet as WalletType } from '@/data
 import { cn } from '@/lib/utils';
 import { STORAGE_KEYS } from '@/config';
 import { getErrorMessage } from '@/lib/errors';
+import { transferBalanceError } from '@/domain/transferRules';
 
 // #08 FIX: Use STORAGE_KEYS.TRANSFERS unified key
 const TRANSFER_KEY = STORAGE_KEYS.TRANSFERS;
@@ -85,6 +86,23 @@ export default function TransferTab() {
                 const cashWallet = wallets.find(w => w.isDefault) ?? wallets.find(w => w.name.includes('الصندوق'));
                 if (!cashWallet) {
                     throw new Error('لا توجد خزنة نقدية معرفة لتسجيل حركة التحويل');
+                }
+                // التحقق من كفاية الرصيد على الجهتين *قبل* أي كتابة،
+                // عشان ما يحصلش تسجيل جزئي (إيداع اتحفظ والسحب فشل بعدها).
+                const liveWallets = await getWallets();
+                const liveWallet = liveWallets.find(w => w.id === walletId);
+                const liveCash = liveWallets.find(w => w.id === cashWallet.id);
+                if (!liveWallet || !liveCash) {
+                    throw new Error('تعذر العثور على المحفظة أو الخزنة النقدية');
+                }
+                const balanceError = transferBalanceError({
+                    mode: actionMode,
+                    amount: amt,
+                    walletBalance: liveWallet.balance,
+                    cashBalance: liveCash.balance,
+                });
+                if (balanceError) {
+                    throw new Error(balanceError);
                 }
                 if (actionMode === 'deposit') {
                     // إيداع: العميل يدفع كاش ونرسل المبلغ من محفظتنا
