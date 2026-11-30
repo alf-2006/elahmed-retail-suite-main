@@ -9,6 +9,8 @@ import { createPortal } from 'react-dom';
 import { UserCheck, Search, Plus, X, ChevronDown, User, Phone, Mail, MapPin, FileText, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCustomers, addCustomer, Customer } from '@/data/customersData';
+import { validateCustomerPhone } from '@/domain/customerContact';
+import { customerEmailError } from '@/domain/customerProfileText';
 
 import type { SelectedCustomer } from '@/domain/posCustomers';
 export type { SelectedCustomer };
@@ -48,6 +50,12 @@ function AddCustomerModal({ onClose, onSave }: AddCustomerModalProps) {
     const validate = () => {
         const e: Record<string, string> = {};
         if (!form.name.trim()) e.name = 'اسم العميل مطلوب';
+        // التحقق من الهاتف والإيميل هنا حتى تظهر رسالة عربية واضحة بدل ما
+        // addCustomer يرمي خطأ غير ملتقط أو المتصفح يعرض رسالة إنجليزية.
+        const phoneError = validateCustomerPhone(form.phone);
+        if (phoneError) e.phone = phoneError;
+        const emailError = customerEmailError(form.email);
+        if (emailError) e.email = emailError;
         return e;
     };
 
@@ -99,7 +107,7 @@ function AddCustomerModal({ onClose, onSave }: AddCustomerModalProps) {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="p-5 space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="p-5 space-y-4">
                     {/* Name */}
                     <div>
                         <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
@@ -122,12 +130,13 @@ function AddCustomerModal({ onClose, onSave }: AddCustomerModalProps) {
                         </label>
                         <input
                             value={form.phone}
-                            onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                            onChange={e => { setForm(f => ({ ...f, phone: e.target.value })); setErrors(er => ({ ...er, phone: '' })); }}
                             placeholder="01xxxxxxxxx"
                             type="tel"
                             dir="ltr"
-                            className={IC + " text-left"}
+                            className={cn(IC, "text-left", errors.phone && 'border-red-500 focus:ring-red-400/40')}
                         />
+                        {errors.phone && <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.phone}</p>}
                     </div>
 
                     {/* Email */}
@@ -137,12 +146,13 @@ function AddCustomerModal({ onClose, onSave }: AddCustomerModalProps) {
                         </label>
                         <input
                             value={form.email}
-                            onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                            onChange={e => { setForm(f => ({ ...f, email: e.target.value })); setErrors(er => ({ ...er, email: '' })); }}
                             placeholder="example@email.com"
                             type="email"
                             dir="ltr"
-                            className={IC + " text-left"}
+                            className={cn(IC, "text-left", errors.email && 'border-red-500 focus:ring-red-400/40')}
                         />
+                        {errors.email && <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.email}</p>}
                     </div>
 
                     {/* Address */}
