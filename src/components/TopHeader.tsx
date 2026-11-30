@@ -7,6 +7,9 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Moon, Sun, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
+import type { Permission } from '@/data/usersData';
+import { canViewAiNotifications } from '@/lib/notificationSettings';
 import { NotificationBell } from '@/components/NotificationBell';
 import { STORAGE_KEYS } from '@/config';
 import { getAiNotifications, getAiNotificationsMeta, markAiNotificationRead, markAllAiNotificationsRead } from '@/data/aiNotificationsData';
@@ -94,6 +97,7 @@ export default function TopHeader() {
     const location = useLocation();
     const navigate = useNavigate();
     const { theme, toggleTheme } = useTheme();
+    const { hasPermission } = useAuth();
     const now = useLiveClock();
     const [notifications, setNotifications] = useState(() => getAiNotifications());
     const [lastRunAt, setLastRunAt] = useState(() => getAiNotificationsMeta().lastRunAt);
@@ -174,6 +178,7 @@ export default function TopHeader() {
                 {/* Connection Status Indicator */}
                 <ConnectionIndicator />
 
+                {canViewAiNotifications((perm) => hasPermission(perm as Permission)) && (
                 <NotificationBell
                     notifications={notifications}
                     unreadCount={unreadCount}
@@ -187,6 +192,7 @@ export default function TopHeader() {
                         setNotifications(getAiNotifications());
                     }}
                 />
+                )}
 
                 {/* Back button */}
                 {!isRoot && (
