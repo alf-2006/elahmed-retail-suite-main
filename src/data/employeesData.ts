@@ -7,6 +7,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { employeeProfileError, EMPLOYEE_TEXT_LIMITS } from '@/domain/employeeProfile';
 
 const MONEY_LIMIT_LABEL = MAX_MONEY_AMOUNT.toLocaleString('en-US');
 
@@ -136,8 +137,8 @@ function sortAdvances(items: Advance[]): Advance[] {
 function normalizeEmployee(row: Partial<EmployeeRow>): Employee {
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    name: String(row.name ?? '').trim(),
-    phone: row.phone ? String(row.phone) : undefined,
+    name: String(row.name ?? '').trim().slice(0, EMPLOYEE_TEXT_LIMITS.name),
+    phone: row.phone ? String(row.phone).trim().slice(0, 25) : undefined,
     // Prefer current field names; fall back to legacy DB column names.
     position: String(row.position ?? row.role ?? ''),
     baseSalary: toNumber(row.baseSalary ?? row.salary),
@@ -403,6 +404,8 @@ export function saveEmployees(employees: Employee[]): void {
 }
 
 export function addEmployee(data: Omit<Employee, 'id'>): Employee {
+  const profileError = employeeProfileError(data);
+  if (profileError) throw new Error(profileError);
   if (!Number.isFinite(data.baseSalary) || data.baseSalary <= 0) {
     throw new Error('أدخل الراتب الأساسي');
   }
@@ -422,6 +425,8 @@ export function addEmployee(data: Omit<Employee, 'id'>): Employee {
 }
 
 export function updateEmployee(id: string, data: Partial<Employee>): void {
+  const profileError = employeeProfileError(data);
+  if (profileError) throw new Error(profileError);
   if (data.baseSalary !== undefined) {
     assertSalaryAmount(data.baseSalary, 'الراتب الأساسي');
   }

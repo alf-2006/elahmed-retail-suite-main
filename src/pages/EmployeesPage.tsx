@@ -16,6 +16,7 @@ import {
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { employeeProfileError, EMPLOYEE_TEXT_LIMITS } from '@/domain/employeeProfile';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const POSITIONS = ['كاشير', 'تقني', 'مدير', 'محاسب', 'مندوب مبيعات', 'موظف'];
@@ -38,7 +39,8 @@ function EmployeeModal({ emp, onClose, onDone }: { emp?: Employee; onClose: () =
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!form.name.trim()) { setError('الاسم مطلوب'); return; }
+        const profileError = employeeProfileError(form);
+        if (profileError) { setError(profileError); return; }
         if (!form.baseSalary || parseFloat(form.baseSalary) <= 0) { setError('أدخل الراتب الأساسي'); return; }
         if (parseFloat(form.baseSalary) > MAX_MONEY_AMOUNT) { setError(`الراتب الأساسي يتجاوز الحد الأقصى ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`); return; }
         const data = { ...form, baseSalary: parseFloat(form.baseSalary) };
@@ -60,14 +62,14 @@ function EmployeeModal({ emp, onClose, onDone }: { emp?: Employee; onClose: () =
 
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">الاسم *</label>
-                        <input data-validation="text-only" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="اسم الموظف"
+                        <input data-validation="text-only" maxLength={EMPLOYEE_TEXT_LIMITS.name} value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="اسم الموظف"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-bold text-muted-foreground mb-1.5">الهاتف</label>
-                            <input data-validation="phone" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="01xxxxxxxxx"
+                            <input data-validation="phone" maxLength={25} inputMode="tel" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="01xxxxxxxxx"
                                 className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                         </div>
                         <div>
