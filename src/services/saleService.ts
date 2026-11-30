@@ -3,6 +3,7 @@
 // Orchestrates sale flow: validation → stock → audit → record
 // ============================================================
 
+import { voidReasonError } from '@/domain/voidReason';
 import { restoreBatchQty } from '@/data/batchesData';
 import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
@@ -207,11 +208,12 @@ export function voidSale(
   stockMovements: StockMovement[];
 } {
   if (sale.voidedAt) {
-    throw new Error('Sale is already voided');
+    throw new Error('الفاتورة ملغاة بالفعل');
   }
   const trimmedReason = reason.trim();
-  if (!trimmedReason) {
-    throw new Error('Void reason is required');
+  const reasonError = voidReasonError(trimmedReason);
+  if (reasonError) {
+    throw new Error(reasonError);
   }
 
   // حماية من الاسترداد المزدوج: فاتورة عليها مرتجع لا يمكن إلغاؤها بالكامل،
@@ -230,7 +232,7 @@ export function voidSale(
   const validatedItems = sale.items.map((item) => {
     const currentProduct = currentProducts[item.productId];
     if (!currentProduct) {
-      throw new Error(`Cannot void sale because product "${item.name}" is no longer available in inventory`);
+      throw new Error(`لا يمكن إلغاء الفاتورة لأن الصنف "${item.name}" لم يعد موجودًا في المخزون`);
     }
 
     return { item, currentProduct };

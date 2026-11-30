@@ -3,6 +3,7 @@ import { Users, Plus, Phone, Trash2, X, Save, Pencil } from 'lucide-react';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { balanceAmountError, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { partnerProfileError, PARTNER_TEXT_LIMITS } from '@/domain/partnerProfile';
 
 // ======================================================
 // GX GLEAMEX — Partners Page
@@ -27,11 +28,11 @@ function getPartners(): Partner[] {
     // Legacy records may miss balance/type/phone — normalise so rendering never crashes.
     return stored.map((p: Partial<Partner>) => ({
       id: p.id ?? crypto.randomUUID(),
-      name: p.name ?? '',
-      phone: p.phone ?? '',
+      name: String(p.name ?? '').trim().slice(0, PARTNER_TEXT_LIMITS.name),
+      phone: String(p.phone ?? '').trim().slice(0, 25),
       type: p.type ?? 'supplier',
       balance: Number.isFinite(p.balance) ? (p.balance as number) : 0,
-      notes: p.notes ?? '',
+      notes: String(p.notes ?? '').slice(0, PARTNER_TEXT_LIMITS.notes),
       createdAt: p.createdAt ?? new Date().toISOString(),
     }));
   } catch { return []; }
@@ -63,8 +64,9 @@ export default function PartnersPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) {
-      toast({ title: 'اسم الشريك مطلوب', description: 'اكتب اسم الشريك قبل الحفظ', variant: 'destructive' });
+    const profileError = partnerProfileError(form);
+    if (profileError) {
+      toast({ title: 'بيانات الشريك غير صحيحة', description: profileError, variant: 'destructive' });
       return;
     }
 
@@ -221,16 +223,16 @@ export default function PartnersPage() {
               <button onClick={() => setShowForm(false)} className="p-1.5 hover:bg-muted rounded-lg transition-colors"><X className="h-5 w-5 text-muted-foreground"/></button>
             </div>
             
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-muted-foreground mb-1.5">الاسم الكامل *</label>
-                <input data-validation="text-only" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} autoFocus className={IC} placeholder="اسم الشريك المسجل" />
+                <input data-validation="text-only" value={form.name} maxLength={PARTNER_TEXT_LIMITS.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} autoFocus className={IC} placeholder="اسم الشريك المسجل" />
               </div>
               
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground mb-1.5">رقم الهاتف</label>
-                  <input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={IC} placeholder="01xxxxxxxxx" />
+                  <input value={form.phone} maxLength={25} inputMode="tel" onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={IC} placeholder="01xxxxxxxxx" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-muted-foreground mb-1.5">نوع الشراكة</label>

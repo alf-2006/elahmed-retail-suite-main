@@ -10,8 +10,9 @@ import {
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
-import { customerProfileError, normalizePhoneDigits } from '@/domain/customerContact';
+import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { CUSTOMER_PROFILE_LIMITS, customerEmailError, customerProfileTextError } from '@/domain/customerProfileText';
 
 // ─── Customer Form Modal ──────────────────────────────────────
 
@@ -38,8 +39,15 @@ function CustomerModal({
         e.preventDefault();
         const name = form.name.trim();
         const phone = form.phone.trim();
-        const profileError = customerProfileError(form);
-        if (profileError) { setError(profileError); return; }
+        if (!name) { setError('الاسم مطلوب'); return; }
+
+        const textError = customerProfileTextError({ name, address: form.address, email: form.email, notes: form.notes });
+        if (textError) { setError(textError); return; }
+        const emailError = customerEmailError(form.email);
+        if (emailError) { setError(emailError); return; }
+
+        const phoneError = validateCustomerPhone(phone);
+        if (phoneError) { setError(phoneError); return; }
 
         if (phone) {
             const duplicate = getCustomers().find((item) =>
@@ -79,7 +87,7 @@ function CustomerModal({
 
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">الاسم *</label>
-                        <input data-validation="text-only" value={form.name} onChange={f('name')} placeholder="اسم العميل"
+                        <input data-validation="text-only" maxLength={CUSTOMER_PROFILE_LIMITS.name.max} value={form.name} onChange={f('name')} placeholder="اسم العميل"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50" />
                     </div>
 
@@ -91,20 +99,20 @@ function CustomerModal({
                         </div>
                         <div>
                             <label className="block text-xs font-bold text-muted-foreground mb-1.5">البريد الإلكتروني</label>
-                            <input value={form.email} onChange={f('email')} placeholder="example@mail.com" type="email"
+                            <input maxLength={CUSTOMER_PROFILE_LIMITS.email.max} value={form.email} onChange={f('email')} placeholder="example@mail.com" type="email"
                                 className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50" />
                         </div>
                     </div>
 
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">العنوان</label>
-                        <input data-validation="text-only" value={form.address} onChange={f('address')} placeholder="عنوان العميل"
+                        <input data-validation="text-only" maxLength={CUSTOMER_PROFILE_LIMITS.address.max} value={form.address} onChange={f('address')} placeholder="عنوان العميل"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50" />
                     </div>
 
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">ملاحظات</label>
-                        <textarea value={form.notes} onChange={f('notes')} placeholder="أي ملاحظات..." rows={2}
+                        <textarea maxLength={CUSTOMER_PROFILE_LIMITS.notes.max} value={form.notes} onChange={f('notes')} placeholder="أي ملاحظات..." rows={2}
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 resize-none" />
                     </div>
 

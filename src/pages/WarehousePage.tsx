@@ -8,6 +8,7 @@ import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog'
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { WAREHOUSE_TEXT_LIMITS } from '@/domain/warehouseItem';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',
@@ -147,7 +148,7 @@ export default function WarehousePage() {
                         <div className="space-y-3">
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المنتج *</label>
-                                <input data-validation="text-only" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="اسم المنتج" className={IC} />
+                                <input data-validation="text-only" maxLength={WAREHOUSE_TEXT_LIMITS.name} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="اسم المنتج" className={IC} />
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">التصنيف</label>
@@ -156,7 +157,7 @@ export default function WarehousePage() {
                                         <option value="">اختر تصنيف</option>
                                         {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                                     </select>
-                                    <input data-validation="text-only" value={newCategory} onChange={e => setNewCategory(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNewCategory()} placeholder="تصنيف جديد" className={`${IC} w-32`} />
+                                    <input data-validation="text-only" maxLength={WAREHOUSE_TEXT_LIMITS.category} value={newCategory} onChange={e => setNewCategory(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNewCategory()} placeholder="تصنيف جديد" className={`${IC} w-32`} />
                                     <button type="button" onClick={addNewCategory} aria-label="إضافة التصنيف" title="إضافة التصنيف" className="rounded-xl border border-input px-3 text-lg font-bold text-primary hover:bg-primary/10">+</button>
                                 </div>
                             </div>
@@ -176,7 +177,7 @@ export default function WarehousePage() {
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label>
-                                <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} className={`${IC} resize-none`} />
+                                <textarea maxLength={WAREHOUSE_TEXT_LIMITS.notes} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} className={`${IC} resize-none`} />
                             </div>
                         </div>
                         <div className="flex gap-2 pt-1">

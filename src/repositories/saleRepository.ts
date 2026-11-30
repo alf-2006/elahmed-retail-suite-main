@@ -3,6 +3,7 @@
 // Data access for sales with SQLite bridge in Electron
 // ============================================================
 
+import { normalizeVoidReason } from '@/domain/voidReason';
 import { Sale, SaleItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -85,7 +86,7 @@ function normalizeSale(row: SaleRow): Sale {
     customerName: row.customerName ? String(row.customerName) : undefined,
     status: (row.status as Sale['status']) ?? 'active',
     voidedAt: row.voidedAt ? String(row.voidedAt) : null,
-    voidReason: row.voidReason ? String(row.voidReason) : null,
+    voidReason: row.voidReason ? normalizeVoidReason(String(row.voidReason)) ?? null : null,
     voidedBy: row.voidedBy ? String(row.voidedBy) : null,
   };
 }

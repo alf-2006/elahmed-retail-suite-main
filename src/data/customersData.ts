@@ -33,6 +33,7 @@ interface CustomerRow {
 }
 
 import { generateId as genId } from '@/lib/idGenerator';
+import { customerProfileTextError, normalizeCustomerProfileText } from '@/domain/customerProfileText';
 
 function generateId(): string {
   return genId('cust');
@@ -40,13 +41,19 @@ function generateId(): string {
 
 function normalizeCustomer(row: Partial<CustomerRow>): Customer {
   const createdAt = row.createdAt || new Date().toISOString();
+  const text = normalizeCustomerProfileText({
+    name: String(row.name ?? ''),
+    address: row.address ? String(row.address) : undefined,
+    email: row.email ? String(row.email) : undefined,
+    notes: row.notes ? String(row.notes) : undefined,
+  });
   return {
     id: String(row.id ?? generateId()),
-    name: String(row.name ?? '').trim().slice(0, 100),
-    phone: row.phone ? String(row.phone).slice(0, 20) : undefined,
-    address: row.address ? String(row.address).slice(0, 200) : undefined,
-    email: row.email ? String(row.email).slice(0, 120) : undefined,
-    notes: row.notes ? String(row.notes).slice(0, 500) : undefined,
+    name: text.name.trim(),
+    phone: row.phone ? String(row.phone) : undefined,
+    address: text.address || undefined,
+    email: text.email || undefined,
+    notes: text.notes || undefined,
     isArchived: Boolean(row.isArchived),
     deletedAt: row.deletedAt ? String(row.deletedAt) : null,
     createdAt,
@@ -115,6 +122,8 @@ export function saveCustomers(customers: Customer[]): void {
 }
 
 export function addCustomer(data: Omit<Customer, 'id' | 'createdAt'>): Customer {
+  const textError = customerProfileTextError(data);
+  if (textError) throw new Error(textError);
   const customer: Customer = normalizeCustomer({
     ...data,
     id: generateId(),
@@ -132,6 +141,8 @@ export function addCustomer(data: Omit<Customer, 'id' | 'createdAt'>): Customer 
 }
 
 export function updateCustomer(id: string, data: Partial<Customer>): void {
+  const textError = customerProfileTextError(data);
+  if (textError) throw new Error(textError);
   if (hasElectronIpc()) {
     callElectronSync('db-sync:customers:update', id, {
       name: data.name,

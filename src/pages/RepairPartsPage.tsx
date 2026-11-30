@@ -5,6 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { getErrorMessage } from '@/lib/errors';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
+import { itemQuantityError } from '@/domain/itemPrices';
+import { REPAIR_PART_TEXT_LIMITS, repairPartTextError } from '@/domain/repairPartText';
 
 const emptyPart: Partial<RepairPart> = {
     name: '',
@@ -72,6 +74,16 @@ export default function RepairPartsPage() {
             return;
         }
 
+        const quantityError = itemQuantityError(Number(form.qty ?? form.current_stock ?? 0));
+        if (quantityError) {
+            toast({ title: 'كمية غير صحيحة', description: quantityError, variant: 'destructive' });
+            return;
+        }
+        const textError = repairPartTextError(form);
+        if (textError) {
+            toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
+            return;
+        }
         try {
             // Handle legacy field mapping for consistency
             const submitData = {
@@ -208,7 +220,7 @@ export default function RepairPartsPage() {
                                 <div className="relative">
                                     <Tag className="absolute right-3 top-3 h-4 w-4 text-muted-foreground/40" />
                                     <input data-testid="repair-parts-name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} 
-                                        className={`${IC} pr-9 transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} placeholder="مثال: شاشة ايفون 13 اصلية" autoFocus />
+                                        className={`${IC} pr-9 transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} maxLength={REPAIR_PART_TEXT_LIMITS.name.max} placeholder="مثال: شاشة ايفون 13 اصلية" autoFocus />
                                 </div>
                             </div>
 
@@ -243,7 +255,7 @@ export default function RepairPartsPage() {
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">الموديلات المتوافقة</label>
                                     <input value={form.compatible_models} onChange={e => setForm({ ...form, compatible_models: e.target.value })} 
-                                        className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} placeholder="iPhone 11, 12, XR..." />
+                                        className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} maxLength={REPAIR_PART_TEXT_LIMITS.compatible_models.max} placeholder="iPhone 11, 12, XR..." />
                                 </div>
                             </div>
 
@@ -308,7 +320,7 @@ export default function RepairPartsPage() {
                             <div>
                                 <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">ملاحظات إضافية</label>
                                 <textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} 
-                                    className={`${IC} min-h-[100px] resize-none transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} placeholder="ملاحظات حول القطعة..." />
+                                    className={`${IC} min-h-[100px] resize-none transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} maxLength={REPAIR_PART_TEXT_LIMITS.notes.max} placeholder="ملاحظات حول القطعة..." />
                             </div>
                         </div>
 

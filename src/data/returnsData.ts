@@ -1,5 +1,6 @@
 import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
+import { RETURN_REASON_MAX, normalizeReturnReason } from '@/domain/returnReason';
 import { ReturnRecord } from '@/domain/types';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
@@ -27,11 +28,11 @@ function normalizeRecord(record: Partial<StoredReturnRecord>): StoredReturnRecor
         qty: Number(item.qty ?? 0),
         price: Number(item.price ?? 0),
         cost: item.cost !== undefined ? Number(item.cost) : undefined,
-        reason: String(item.reason ?? ''),
+        reason: String(item.reason ?? '').slice(0, RETURN_REASON_MAX),
       }))
       : [],
     totalRefund: Number(record.totalRefund ?? 0),
-    reason: record.reason ? String(record.reason) : undefined,
+    reason: normalizeReturnReason(record.reason ? String(record.reason) : undefined),
     processedBy: record.processedBy ? String(record.processedBy) : undefined,
     createdAt: String(record.createdAt ?? new Date().toISOString()),
   };

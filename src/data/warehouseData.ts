@@ -2,10 +2,10 @@ import { STORAGE_KEYS } from '@/config';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { WarehouseItem } from '@/domain/types';
-import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
+import { firstWarehouseError, validateWarehouseItem, WAREHOUSE_TEXT_LIMITS } from '@/domain/warehouseItem';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
-function assertWarehouseItemAmounts(item: Pick<WarehouseItem, 'name' | 'category' | 'quantity' | 'costPrice'>): void {
+function assertWarehouseItemAmounts(item: Pick<WarehouseItem, 'name' | 'category' | 'quantity' | 'costPrice'> & { notes?: string }): void {
   const validationError = firstWarehouseError(validateWarehouseItem(item));
   if (validationError) throw new Error(validationError);
 }
@@ -42,8 +42,8 @@ function normalizeWarehouseItem(row: Partial<WarehouseItemRow> | Partial<Warehou
   const createdAt = String((row as WarehouseItemRow).createdAt ?? (row as WarehouseItem).createdAt ?? new Date().toISOString());
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    name: String(row.name ?? '').trim(),
-    category: String((row as WarehouseItemRow).category ?? (row as WarehouseItem).category ?? 'general').trim(),
+    name: String(row.name ?? '').trim().slice(0, WAREHOUSE_TEXT_LIMITS.name),
+    category: String((row as WarehouseItemRow).category ?? (row as WarehouseItem).category ?? 'general').trim().slice(0, WAREHOUSE_TEXT_LIMITS.category),
     quantity: Math.min(
       MAX_ITEM_QUANTITY,
       Math.max(0, Math.round(toNumber((row as WarehouseItemRow).quantity ?? (row as WarehouseItem).quantity))),
@@ -52,7 +52,7 @@ function normalizeWarehouseItem(row: Partial<WarehouseItemRow> | Partial<Warehou
       MAX_MONEY_AMOUNT,
       Math.max(0, toNumber((row as WarehouseItemRow).costPrice ?? (row as WarehouseItem).costPrice)),
     ),
-    notes: String((row as WarehouseItemRow).notes ?? (row as WarehouseItem).notes ?? ''),
+    notes: String((row as WarehouseItemRow).notes ?? (row as WarehouseItem).notes ?? '').slice(0, WAREHOUSE_TEXT_LIMITS.notes),
     addedBy: String((row as WarehouseItemRow).addedBy ?? (row as WarehouseItem).addedBy ?? ''),
     createdAt,
     updatedAt: String((row as WarehouseItemRow).updatedAt ?? (row as WarehouseItem).updatedAt ?? createdAt),

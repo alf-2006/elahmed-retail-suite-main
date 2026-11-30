@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { normalizeSupplierText } from '@/domain/supplierProfile';
 
 const SUP_KEY = STORAGE_KEYS.SUPPLIERS;
 const TXN_KEY = STORAGE_KEYS.SUPPLIER_TRANSACTIONS;
@@ -101,7 +102,7 @@ function sortSupplierTransactions(items: SupplierTransaction[]): SupplierTransac
 
 function normalizeSupplier(row: Partial<SupplierRow>): Supplier {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
-  return {
+  return normalizeSupplierText({
     id: String(row.id ?? crypto.randomUUID()),
     name: String(row.name ?? '').trim(),
     phone: row.phone ? String(row.phone) : undefined,
@@ -112,7 +113,7 @@ function normalizeSupplier(row: Partial<SupplierRow>): Supplier {
     deletedAt: row.deletedAt ? String(row.deletedAt) : null,
     createdAt,
     updatedAt: String(row.updatedAt ?? createdAt),
-  };
+  });
 }
 
 function normalizeSupplierTransaction(row: Partial<SupplierTransactionRow>): SupplierTransaction {

@@ -8,6 +8,7 @@ import { getUsedDevices, addUsedDevice, updateUsedDevice, deleteUsedDevice, used
 import { useToast } from '@/hooks/use-toast';
 import { useInventoryData } from '@/hooks/useInventoryData';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { USED_DEVICE_TEXT_LIMITS } from '@/domain/usedDeviceText';
 
 const emptyForm: Omit<UsedDevice, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', deviceType: 'mobile', serialNumber: '', color: '', storage: '', ram: '',
@@ -144,7 +145,7 @@ export default function UsedInventory() {
 
                             <div>
                                 <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">اسم الجهاز <span className="text-destructive">*</span></label>
-                                <input data-testid="used-inventory-name" data-validation="text-only" value={form.name}
+                                <input data-testid="used-inventory-name" data-validation="text-only" maxLength={USED_DEVICE_TEXT_LIMITS.name} value={form.name}
                                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                                     placeholder="مثال: iPhone 13" 
                                     className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} autoFocus />
@@ -172,7 +173,7 @@ export default function UsedInventory() {
 
                             <div>
                                 <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">وصف الجهاز</label>
-                                <textarea value={form.description}
+                                <textarea maxLength={USED_DEVICE_TEXT_LIMITS.description} value={form.description}
                                     onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                                     rows={2} placeholder="وصف تفصيلي — مميزات الجهاز، ملاحظات البيع..."
                                     className={`${IC} resize-none transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
@@ -181,33 +182,33 @@ export default function UsedInventory() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">الموديل</label>
-                                    <input data-testid="used-inventory-model" value={form.model} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
+                                    <input data-testid="used-inventory-model" maxLength={USED_DEVICE_TEXT_LIMITS.model} value={form.model} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">السيريال</label>
-                                    <input value={form.serialNumber} onChange={e => setForm(f => ({ ...f, serialNumber: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
+                                    <input maxLength={USED_DEVICE_TEXT_LIMITS.serialNumber} value={form.serialNumber} onChange={e => setForm(f => ({ ...f, serialNumber: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">اللون</label>
-                                    <input data-validation="text-only" value={form.color} onChange={e => setForm(f => ({ ...f, color: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
+                                    <input data-validation="text-only" maxLength={USED_DEVICE_TEXT_LIMITS.color} value={form.color} onChange={e => setForm(f => ({ ...f, color: e.target.value }))} className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">التخزين</label>
-                                    <input value={form.storage} onChange={e => setForm(f => ({ ...f, storage: e.target.value }))} placeholder="128GB" className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
+                                    <input maxLength={USED_DEVICE_TEXT_LIMITS.storage} value={form.storage} onChange={e => setForm(f => ({ ...f, storage: e.target.value }))} placeholder="128GB" className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">الرام</label>
-                                    <input value={form.ram} onChange={e => setForm(f => ({ ...f, ram: e.target.value }))} placeholder="6GB" className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
+                                    <input maxLength={USED_DEVICE_TEXT_LIMITS.ram} value={form.ram} onChange={e => setForm(f => ({ ...f, ram: e.target.value }))} placeholder="6GB" className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>
                                 <div>
                                     <label className="mb-2 block text-[11px] font-bold text-muted-foreground text-right">الحالة (وصف حر)</label>
-                                    <input value={form.condition}
+                                    <input maxLength={USED_DEVICE_TEXT_LIMITS.condition} value={form.condition}
                                         onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}
                                         placeholder="مثال: حالة ممتازة — شاشة خالية من الشقوق — بطارية 89%" className={`${IC} transition-colors hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary`} />
                                 </div>

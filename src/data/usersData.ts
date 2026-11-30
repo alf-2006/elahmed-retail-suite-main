@@ -192,15 +192,15 @@ function parsePermissions(value: unknown, role: UserRole): Permission[] {
   return normalized.length > 0 ? normalized : fallback;
 }
 
-function normalizeUser(row: Partial<UserRow> | Partial<AppUser>): AppUser {
+export function normalizeUser(row: Partial<UserRow> | Partial<AppUser>): AppUser {
   const role = (String((row as UserRow).role ?? 'user') as UserRole);
   const createdAt = String((row as UserRow).createdAt ?? new Date().toISOString());
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    username: String(row.username ?? '').trim(),
+    username: String(row.username ?? '').trim().slice(0, 30),
     password: String((row as UserRow).passwordHash ?? (row as AppUser).password ?? ''),
     salt: (row as UserRow).salt ? String((row as UserRow).salt) : undefined,
-    fullName: String((row as UserRow).fullName ?? (row as AppUser).fullName ?? '').trim(),
+    fullName: String((row as UserRow).fullName ?? (row as AppUser).fullName ?? '').trim().slice(0, 80),
     role,
     permissions: parsePermissions((row as UserRow).permissions ?? (row as AppUser).permissions, role),
     active: Boolean((row as UserRow).active ?? (row as AppUser).active ?? true),

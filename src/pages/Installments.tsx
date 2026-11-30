@@ -10,6 +10,7 @@ import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
 import { moneyAmountError } from '@/domain/money';
 import { installmentDraftError, MAX_INSTALLMENT_MONTHS } from '@/domain/installments';
+import { installmentPartiesError, INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
@@ -320,8 +321,9 @@ export default function Installments() {
     };
 
     const handleSubmit = async () => {
-        if (!form.customerName.trim()) {
-            toast({ title: 'خطأ', description: 'اسم العميل مطلوب', variant: 'destructive' });
+        const partiesError = installmentPartiesError(form);
+        if (partiesError) {
+            toast({ title: 'خطأ', description: partiesError, variant: 'destructive' });
             return;
         }
         if (form.contractType !== 'transfer' && !form.productName.trim()) {
@@ -740,22 +742,22 @@ export default function Installments() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">اسم العميل <span className="text-destructive">*</span></label>
-                                        <input data-validation="text-only" value={form.customerName}
+                                        <input data-validation="text-only" maxLength={INSTALLMENT_TEXT_LIMITS.customerName} value={form.customerName}
                                             onChange={e => setForm(f => ({ ...f, customerName: e.target.value }))} className={IC} placeholder="الاسم الرباعي..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">موبايل العميل</label>
-                                        <input data-validation="phone" value={form.customerPhone}
+                                        <input data-validation="phone" maxLength={25} value={form.customerPhone}
                                             onChange={e => setForm(f => ({ ...f, customerPhone: e.target.value }))} className={IC} placeholder="01X..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">رقم البطاقة</label>
-                                        <input value={form.customerIdCard}
+                                        <input maxLength={20} value={form.customerIdCard}
                                             onChange={e => setForm(f => ({ ...f, customerIdCard: e.target.value }))} className={IC} placeholder="14 رقم..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">العنوان</label>
-                                        <input value={form.customerAddress}
+                                        <input maxLength={INSTALLMENT_TEXT_LIMITS.address} value={form.customerAddress}
                                             onChange={e => setForm(f => ({ ...f, customerAddress: e.target.value }))} className={IC} placeholder="المدينة، الحي..." />
                                     </div>
                                 </div>
@@ -767,22 +769,22 @@ export default function Installments() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">اسم الضامن</label>
-                                        <input data-validation="text-only" value={form.guarantorName}
+                                        <input data-validation="text-only" maxLength={INSTALLMENT_TEXT_LIMITS.guarantorName} value={form.guarantorName}
                                             onChange={e => setForm(f => ({ ...f, guarantorName: e.target.value }))} className={IC} placeholder="اسم الضامن..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">بطاقة الضامن</label>
-                                        <input value={form.guarantorIdCard}
+                                        <input maxLength={20} value={form.guarantorIdCard}
                                             onChange={e => setForm(f => ({ ...f, guarantorIdCard: e.target.value }))} className={IC} placeholder="14 رقم..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">هاتف الضامن</label>
-                                        <input value={form.guarantorPhone}
+                                        <input maxLength={25} value={form.guarantorPhone}
                                             onChange={e => setForm(f => ({ ...f, guarantorPhone: e.target.value }))} className={IC} placeholder="01X..." />
                                     </div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">عنوان الضامن</label>
-                                        <input value={form.guarantorAddress}
+                                        <input maxLength={INSTALLMENT_TEXT_LIMITS.address} value={form.guarantorAddress}
                                             onChange={e => setForm(f => ({ ...f, guarantorAddress: e.target.value }))} className={IC} placeholder="العنوان..." />
                                     </div>
                                 </div>
@@ -856,7 +858,7 @@ export default function Installments() {
                                                 </div>
                                             )}
                                             <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">اسم المنتج (يدوي بدون خصم من المخزون)</label>
-                                        <input value={form.productName}
+                                        <input maxLength={INSTALLMENT_TEXT_LIMITS.productName} value={form.productName}
                                             disabled={isInventoryLinkLocked}
                                             onChange={e => setForm(f => ({ ...f, productName: e.target.value, productId: '' }))}
                                             placeholder={form.contractType === 'car' ? 'مثال: تويوتا كورولا 2022' : 'اسم المنتج...'}

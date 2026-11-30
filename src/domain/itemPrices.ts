@@ -5,7 +5,7 @@
 // destroyed stock value, capital and profit reports. Every inventory data
 // layer asserts these bounds before writing.
 // ============================================================
-import { MAX_MONEY_AMOUNT } from './money';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from './money';
 
 export interface PriceLike {
   oldCostPrice?: number | null;
@@ -15,6 +15,7 @@ export interface PriceLike {
   sellingPrice?: number | null;
   price?: number | null;
   purchasePrice?: number | null;
+  quantity?: number | null;
 }
 
 const PRICE_LABELS: Array<[keyof PriceLike, string]> = [
@@ -38,7 +39,25 @@ export function priceFieldError(value: number, label = 'السعر'): string | n
   return null;
 }
 
+/** Returns an Arabic message when an item quantity is invalid or absurdly large. */
+export function itemQuantityError(value: number, label = 'الكمية'): string | null {
+  if (!Number.isFinite(value) || value < 0) {
+    return `${label} غير صحيحة — لازم تكون رقم موجب`;
+  }
+  if (!Number.isInteger(value)) {
+    return `${label} لازم تكون عدد صحيح`;
+  }
+  if (value > MAX_ITEM_QUANTITY) {
+    return `${label} لا يمكن أن تتجاوز ${MAX_ITEM_QUANTITY.toLocaleString('en-US')}`;
+  }
+  return null;
+}
+
 export function itemPricesError(item: PriceLike): string | null {
+  if (typeof item.quantity === 'number') {
+    const quantityError = itemQuantityError(item.quantity);
+    if (quantityError) return quantityError;
+  }
   for (const [field, label] of PRICE_LABELS) {
     const value = item[field];
     if (typeof value === 'number') {
