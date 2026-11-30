@@ -2,6 +2,7 @@
 // Damaged/Waste Items - Data Layer
 // ============================================================
 
+import { damagedTextError, normalizeDamagedText } from '@/domain/damagedText';
 import { DamagedItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -60,7 +61,7 @@ function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
   // سجلات قديمة كانت تخزن الخسارة صفر مع وجود تكلفة — نحسبها بدل عرض 0 ج.م.
   const totalLoss = rawLoss > 0 ? rawLoss : Math.max(0, costPrice * quantity);
 
-  return {
+  return normalizeDamagedText({
     id: String(row.id ?? crypto.randomUUID()),
     date: String(row.date ?? new Date().toISOString().slice(0, 10)),
     productName: String(row.productName ?? ''),
@@ -72,7 +73,7 @@ function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
     category: (row.category ?? row.inventoryType ?? 'other') as DamagedItem['category'],
     addedBy: row.addedBy ? String(row.addedBy) : (row.reportedBy ? String(row.reportedBy) : ''),
     createdAt: String(row.createdAt ?? new Date().toISOString()),
-  };
+  });
 }
 
 function toDamagedRow(item: DamagedItem): DamagedRow {
@@ -143,6 +144,8 @@ export function saveDamagedItems(items: DamagedItem[]): void {
 
 export function addDamagedItem(item: Omit<DamagedItem, 'id' | 'createdAt'>): DamagedItem {
   assertDamagedItem(item);
+  const textError = damagedTextError(item);
+  if (textError) throw new Error(textError);
   const newItem = normalizeDamagedItem({
     ...item,
     id: crypto.randomUUID(),
@@ -163,6 +166,11 @@ export function updateDamagedItem(id: string, updates: Partial<DamagedItem>): vo
   const current = loadLocalDamagedItems().find((item) => item.id === id);
   if (current) {
     assertDamagedItem({ quantity: updates.quantity ?? current.quantity, costPrice: updates.costPrice ?? current.costPrice });
+    const textError = damagedTextError({
+      productName: updates.productName ?? current.productName,
+      reason: updates.reason ?? current.reason,
+    });
+    if (textError) throw new Error(textError);
   }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:damaged_items:update', id, {
