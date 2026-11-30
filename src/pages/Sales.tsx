@@ -1,3 +1,4 @@
+import { VOID_REASON_MAX } from '@/domain/voidReason';
 import { Search, Ban, ChevronLeft, ChevronRight, Download, RotateCcw, ExternalLink, Printer } from 'lucide-react';
 import { exportToExcel, SALES_COLUMNS, prepareSalesForExport } from '@/services/excelService';
 import { useState, useMemo, useEffect, useDeferredValue } from 'react';
@@ -405,7 +406,7 @@ const Sales = () => {
             </div>
             <div className="mb-4">
               <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">سبب الإلغاء *</label>
-              <input value={voidReason} onChange={e => setVoidReason(e.target.value)} placeholder="أدخل سبب إلغاء الفاتورة..." autoFocus
+              <input value={voidReason} maxLength={VOID_REASON_MAX} onChange={e => setVoidReason(e.target.value)} placeholder="أدخل سبب إلغاء الفاتورة..." autoFocus
                 className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
             </div>
             <div className="flex gap-2">
