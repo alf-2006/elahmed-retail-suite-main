@@ -7,7 +7,7 @@ import {
 
 describe('customerProfileText', () => {
   it('accepts normal customer data', () => {
-    expect(customerProfileTextError({ name: 'محمد حسن', phone: '01012345678', notes: 'عميل دائم' })).toBeNull();
+    expect(customerProfileTextError({ name: 'محمد حسن', address: 'القاهرة', notes: 'عميل دائم' })).toBeNull();
   });
 
   it('rejects a very long customer name', () => {
