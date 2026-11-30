@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '@/config';
 import {
     DEFAULT_INVOICE_NUMBERING,
     lastUsedInvoiceSequence,
+    invoiceNumberingError,
     normalizeInvoiceNumbering,
     previewInvoiceNumber,
     type InvoiceNumberingType,
@@ -99,6 +100,9 @@ export default function InvoicesTab() {
                                         className={`${IC} text-center font-mono`} dir="ltr" />
                                 </div>
                             </div>
+                            {invoiceNumberingError(invoiceSettings[inv.key]) && (
+                                <p className="text-[11px] font-semibold text-destructive">{invoiceNumberingError(invoiceSettings[inv.key])}</p>
+                            )}
                             <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-left">
                                 <p className="text-[10px] text-muted-foreground">رقم الفاتورة التالي</p>
                                 <p className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono">
@@ -111,7 +115,9 @@ export default function InvoicesTab() {
                                     <RotateCcw className="h-3 w-3" /> إعادة تعيين
                                 </button>
                                 <button onClick={saveInvoiceSettings}
-                                    className="flex-1 flex items-center justify-center gap-1 rounded-xl bg-emerald-600 text-white py-2 text-xs font-bold hover:bg-emerald-700 transition-all">
+                                    disabled={INVOICE_ROWS.some(row => invoiceNumberingError(invoiceSettings[row.key]) !== null)}
+                                    title={INVOICE_ROWS.some(row => invoiceNumberingError(invoiceSettings[row.key]) !== null) ? 'صحّح البادئة وعدد الأرقام الأول' : undefined}
+                                    className="flex-1 flex items-center justify-center gap-1 rounded-xl bg-emerald-600 text-white py-2 text-xs font-bold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                                     <Save className="h-3 w-3" /> حفظ
                                 </button>
                             </div>
