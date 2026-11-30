@@ -24,6 +24,20 @@ describe('restoreBackupData safety', () => {
     expectSeedIntact();
   });
 
+  it('rejects a file with valid keys but non-JSON values without wiping data', () => {
+    expect(restoreBackupData(JSON.stringify({ [salesKey]: 'garbage' }))).toBe(false);
+    expectSeedIntact();
+    expect(restoreBackupData(JSON.stringify({ [STORAGE_KEYS.USERS]: 'not-json', [customersKey]: '[]' }))).toBe(false);
+    expectSeedIntact();
+  });
+  it('rejects core keys whose JSON value is not an array or object', () => {
+    expect(restoreBackupData(JSON.stringify({ [customersKey]: '123' }))).toBe(false);
+    expect(restoreBackupData(JSON.stringify({ [customersKey]: 'null' }))).toBe(false);
+    expectSeedIntact();
+  });
+  it('still accepts a partial native backup with valid values', () => {
+    expect(restoreBackupData(JSON.stringify({ [salesKey]: '[]' }))).toBe(true);
+  });
   it('rejects a manifest with an empty object without wiping data', () => {
     expect(restoreBackupData(JSON.stringify({ manifest: { version: '1.0.0' } }))).toBe(false);
     expectSeedIntact();

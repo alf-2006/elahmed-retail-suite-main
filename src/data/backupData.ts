@@ -46,6 +46,25 @@ interface PermissionCapableDirectoryHandle {
     requestPermission(options?: FileSystemPermissionOptions): Promise<PermissionState>;
 }
 
+/** مفاتيح البيانات الأساسية اللي لازم تكون قيمها JSON سليم (مصفوفة/كائن) عند الاستعادة */
+const CORE_DATA_STORAGE_KEYS: readonly string[] = [
+    STORAGE_KEYS.USERS, STORAGE_KEYS.MOBILES, STORAGE_KEYS.DEVICES, STORAGE_KEYS.COMPUTERS,
+    STORAGE_KEYS.CARS, STORAGE_KEYS.CAR_OILS, STORAGE_KEYS.CAR_SPARE_PARTS, STORAGE_KEYS.USED_DEVICES,
+    STORAGE_KEYS.CATEGORIES, STORAGE_KEYS.BATCHES, STORAGE_KEYS.WAREHOUSE,
+    STORAGE_KEYS.MOBILE_ACCESSORIES, STORAGE_KEYS.COMPUTER_ACCESSORIES, STORAGE_KEYS.DEVICE_ACCESSORIES,
+    STORAGE_KEYS.MOBILE_SPARE_PARTS, STORAGE_KEYS.COMPUTER_SPARE_PARTS, STORAGE_KEYS.DEVICE_SPARE_PARTS,
+    STORAGE_KEYS.PRODUCTS, STORAGE_KEYS.SALES, STORAGE_KEYS.SALES_LEGACY, STORAGE_KEYS.RETURNS,
+    STORAGE_KEYS.TRANSFERS, STORAGE_KEYS.HELD_INVOICES, STORAGE_KEYS.CURRENT_CART,
+    STORAGE_KEYS.EXPENSES, STORAGE_KEYS.OTHER_REVENUE, STORAGE_KEYS.DAMAGED,
+    STORAGE_KEYS.WALLETS, STORAGE_KEYS.WALLET_TRANSACTIONS, STORAGE_KEYS.MAINTENANCE,
+    STORAGE_KEYS.INSTALLMENTS, STORAGE_KEYS.REPAIRS, STORAGE_KEYS.REPAIR_TICKETS,
+    STORAGE_KEYS.REPAIR_PARTS, STORAGE_KEYS.REPAIR_TICKET_PARTS, STORAGE_KEYS.CUSTOMERS,
+    STORAGE_KEYS.SUPPLIERS, STORAGE_KEYS.SUPPLIER_TRANSACTIONS, STORAGE_KEYS.EMPLOYEES,
+    STORAGE_KEYS.SALARY_RECORDS, STORAGE_KEYS.ADVANCES, STORAGE_KEYS.PARTNERS,
+    STORAGE_KEYS.BLACKLIST, STORAGE_KEYS.REMINDERS, STORAGE_KEYS.SHIFT_CLOSINGS,
+    STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
+    STORAGE_KEYS.STOCKTAKE, STORAGE_KEYS.APP_SETTINGS,
+];
 export function restoreBackupData(jsonString: string): boolean {
     try {
         const parsed = JSON.parse(jsonString) as unknown;
@@ -72,6 +91,19 @@ export function restoreBackupData(jsonString: string): boolean {
                 && isRestorableKey(key)
             ) as Array<[string, string]>;
             if (entries.length === 0) return false;
+            // ملف فيه مفاتيح صحيحة لكن قيمها مش JSON سليم (مثلاً {"gx_users":"garbage"})
+            // ماينفعش يمسح البيانات الحالية ويقول نجحت الاستعادة.
+            const coreKeys = new Set<string>(CORE_DATA_STORAGE_KEYS);
+            for (const [key, value] of entries) {
+                if (!coreKeys.has(key)) continue;
+                let parsedValue: unknown;
+                try {
+                    parsedValue = JSON.parse(String(value));
+                } catch {
+                    return false;
+                }
+                if (parsedValue === null || typeof parsedValue !== 'object') return false;
+            }
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const key = localStorage.key(i);
                 if (key && isRestorableKey(key)) {
