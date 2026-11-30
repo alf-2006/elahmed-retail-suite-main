@@ -13,6 +13,10 @@ const baseMobile = {
   storage: '128',
   ram: '8',
   color: 'أسود',
+  oldCostPrice: 0,
+  supplier: '',
+  notes: '',
+  description: '',
 };
 
 describe('itemPrices guard', () => {
