@@ -22,8 +22,10 @@ export const DEFAULT_INVOICE_NUMBERING: Record<InvoiceNumberingType, InvoiceNumb
   purchase: { prefix: 'PI-', padding: 4 },
 };
 
+export const MAX_INVOICE_PREFIX_LENGTH = 10;
+
 function sanitizePrefix(prefix: unknown, fallback: string): string {
-  const value = typeof prefix === 'string' ? prefix.trim() : '';
+  const value = typeof prefix === 'string' ? prefix.trim().slice(0, MAX_INVOICE_PREFIX_LENGTH) : '';
   return value || fallback;
 }
 

@@ -11,6 +11,11 @@ describe('normalizeInvoiceNumbering', () => {
     expect(normalizeInvoiceNumbering('purchase', { prefix: 'PUR-', padding: 50 }).padding).toBe(12);
   });
 
+  it('caps a very long prefix so invoice numbers stay readable', () => {
+    const result = normalizeInvoiceNumbering('sales', { prefix: 'X'.repeat(300), padding: 6 });
+    expect(result.prefix.length).toBe(10);
+    expect(result.prefix).toBe('XXXXXXXXXX');
+  });
   it('trims the prefix and falls back when empty', () => {
     expect(normalizeInvoiceNumbering('expense', { prefix: '  ', padding: 4 }))
       .toEqual({ prefix: 'EXP-', padding: 4 });
