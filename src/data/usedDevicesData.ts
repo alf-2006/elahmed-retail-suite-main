@@ -8,6 +8,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { addBatch } from './batchesData';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { usedDeviceTextError, USED_DEVICE_TEXT_LIMITS } from '@/domain/usedDeviceText';
 
 /** Used devices carry purchase/sale prices: never accept out-of-range money. */
 function priceError(value: number, label: string): string | null {
@@ -72,17 +73,17 @@ function normalizeUsedDevice(row: Partial<UsedDeviceRow>): UsedDevice {
   const createdAt = String(row.createdAt ?? new Date().toISOString());
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    name: String(row.name ?? '').trim(),
-    model: String(row.model ?? ''),
+    name: String(row.name ?? '').trim().slice(0, USED_DEVICE_TEXT_LIMITS.name),
+    model: String(row.model ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.model),
     deviceType: normalizeDeviceType(row.deviceType ?? row.category),
-    serialNumber: String(row.serialNumber ?? ''),
-    color: String(row.color ?? ''),
-    storage: String(row.storage ?? ''),
-    ram: String(row.ram ?? ''),
-    condition: String(row.condition ?? ''),
+    serialNumber: String(row.serialNumber ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.serialNumber),
+    color: String(row.color ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.color),
+    storage: String(row.storage ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.storage),
+    ram: String(row.ram ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.ram),
+    condition: String(row.condition ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.condition),
     purchasePrice: toNumber(row.purchasePrice),
     salePrice: toNumber(row.salePrice ?? row.sellingPrice),
-    description: String(row.description ?? row.notes ?? ''),
+    description: String(row.description ?? row.notes ?? '').slice(0, USED_DEVICE_TEXT_LIMITS.description),
     image: row.image ? String(row.image) : undefined,
     warehouseId: row.warehouseId ? String(row.warehouseId) : undefined,
     isArchived: Boolean(row.isArchived),
@@ -175,6 +176,8 @@ export function saveUsedDevices(items: UsedDevice[]): void {
 
 export function addUsedDevice(item: Omit<UsedDevice, 'id' | 'createdAt' | 'updatedAt'>): UsedDevice {
   assertUsedDevicePrices(item);
+  const textError = usedDeviceTextError(item);
+  if (textError) throw new Error(textError);
   const newItem = normalizeUsedDevice({
     ...item,
     id: crypto.randomUUID(),
@@ -210,6 +213,8 @@ export function addUsedDevice(item: Omit<UsedDevice, 'id' | 'createdAt' | 'updat
 }
 
 export function updateUsedDevice(id: string, updates: Partial<UsedDevice>): void {
+  const textError = usedDeviceTextError(updates);
+  if (textError) throw new Error(textError);
   if (updates.purchasePrice !== undefined || updates.salePrice !== undefined) {
     const current = getUsedDevices().find((item) => item.id === id);
     const error = usedDevicePriceError({
