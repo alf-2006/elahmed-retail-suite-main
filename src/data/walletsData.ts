@@ -7,7 +7,7 @@ import type { Sale } from '@/domain/types';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 import { hasElectronIpc } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
-import { normalizeWalletName, normalizeWalletReason, walletNameError } from '@/domain/walletText';
+import { normalizeWalletName, normalizeWalletReason, walletDeleteError, walletNameError } from '@/domain/walletText';
 
 const WALLETS_KEY = STORAGE_KEYS.WALLETS;
 const TRANSACTIONS_KEY = STORAGE_KEYS.WALLET_TRANSACTIONS;
@@ -198,7 +198,8 @@ export async function getWallets(): Promise<Wallet[]> {
 }
 
 export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise<Wallet> {
-  const nameError = walletNameError(data.name);
+  const existingWallets = await getWalletMetadata();
+  const nameError = walletNameError(data.name, existingWallets.map((wallet) => wallet.name));
   if (nameError) throw new Error(nameError);
   const openingBalance = Math.max(0, toNumber(data.balance));
   const walletSeed = normalizeWallet({
@@ -227,7 +228,7 @@ export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise
     });
     wallet = normalizeWallet((saved as WalletRow | undefined) ?? walletSeed);
   } else {
-    saveLocalWallets([...(await getWalletMetadata()), walletSeed]);
+    saveLocalWallets([...existingWallets, walletSeed]);
   }
 
   if (openingBalance > 0) {
@@ -238,6 +239,14 @@ export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise
 }
 
 export async function updateWallet(id: string, data: Partial<Wallet>): Promise<void> {
+  if (typeof data.name === 'string') {
+    const wallets = await getWalletMetadata();
+    const nameError = walletNameError(
+      data.name,
+      wallets.filter((wallet) => wallet.id !== id).map((wallet) => wallet.name),
+    );
+    if (nameError) throw new Error(nameError);
+  }
   const electron = getElectronWalletBridge();
   if (electron) {
     await electron.ipcRenderer.invoke('db:wallets:update', id, {
@@ -256,6 +265,9 @@ export async function updateWallet(id: string, data: Partial<Wallet>): Promise<v
 }
 
 export async function deleteWallet(id: string): Promise<void> {
+  const currentBalance = (await getWallets()).find((wallet) => wallet.id === id)?.balance ?? 0;
+  const balanceError = walletDeleteError(currentBalance);
+  if (balanceError) throw new Error(balanceError);
   const electron = getElectronWalletBridge();
   if (electron) {
     const deleted = await electron.ipcRenderer.invoke('db:wallets:delete', id);

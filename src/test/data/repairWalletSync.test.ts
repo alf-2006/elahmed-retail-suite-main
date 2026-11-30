@@ -8,7 +8,7 @@ const ticket = { id: 'repair-1', ticketNumber: 'REP-000009', customerName: 'عم
 describe('repair ticket wallet sync', () => {
   beforeEach(async () => {
     localStorage.clear();
-    await addWallet({ name: 'الصندوق', balance: 0, icon: '💵', color: 'green', isDefault: true });
+    await addWallet({ name: 'درج الاختبار', balance: 0, icon: '💵', color: 'green', isDefault: true });
   });
 
   it('posts only the remainder when a ticket with a deposit is delivered', async () => {

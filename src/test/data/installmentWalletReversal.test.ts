@@ -6,7 +6,7 @@ import { addWallet, getTransactions, getWallets, recordDefaultWalletMovement, re
 describe('installment contract wallet reversal', () => {
   beforeEach(async () => {
     localStorage.clear();
-    await addWallet({ name: 'الصندوق', balance: 0, icon: '💵', color: 'green', isDefault: true });
+    await addWallet({ name: 'درج الاختبار', balance: 0, icon: '💵', color: 'green', isDefault: true });
   });
 
   it('reverses down payment and every payment of the deleted contract', async () => {

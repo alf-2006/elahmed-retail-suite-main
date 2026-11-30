@@ -11,6 +11,7 @@ import {
 } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { getErrorMessage } from '@/lib/errors';
+import { useToast } from '@/hooks/use-toast';
 import { loadTransferSettings } from '@/data/transferSettingsData';
 import { computeTransferCommission } from '@/domain/transferCommission';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
@@ -305,6 +306,7 @@ export default function WalletsPage() {
     const [showAdd, setShowAdd] = useState(false);
     const [opModal, setOpModal] = useState<{ wallet: WalletType; type: OpType } | null>(null);
     const { confirm } = useConfirm();
+    const { toast } = useToast();
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -350,11 +352,27 @@ export default function WalletsPage() {
     const defaultWallet = useMemo(() => wallets.find(w => w.isDefault) || wallets[0], [wallets]);
 
     const handleDeleteWallet = async (w: WalletType) => {
-        const balanceWarning = w.balance > 0 ? `\n⚠️ تحذير: هذه المحفظة تحتوي على رصيد ${fmt(w.balance)} ج.م!` : '';
-        const ok = await confirm({ title: 'حذف محفظة', message: `هل أنت متأكد من حذف محفظة "${w.name}"؟ سيتم حذف جميع العمليات المرتبطة.${balanceWarning}`, confirmLabel: 'حذف', danger: true });
+        if (w.isDefault) {
+            toast({ title: 'تنبيه', description: 'لا يمكن حذف المحفظة الافتراضية', variant: 'destructive' });
+            return;
+        }
+        if (w.balance !== 0) {
+            toast({
+                title: 'لا يمكن حذف المحفظة',
+                description: `المحفظة بها رصيد ${fmt(w.balance)} ج.م — حوّل الرصيد لمحفظة أخرى أو اسحبه أولًا حتى لا تضيع حركاتها من السجل`,
+                variant: 'destructive',
+            });
+            return;
+        }
+        const ok = await confirm({ title: 'حذف محفظة', message: `هل أنت متأكد من حذف محفظة "${w.name}"؟ سيتم حذف جميع العمليات المرتبطة.`, confirmLabel: 'حذف', danger: true });
         if (ok) {
-            await deleteWallet(w.id);
-            loadData();
+            try {
+                await deleteWallet(w.id);
+                toast({ title: 'تم حذف المحفظة', description: w.name });
+                loadData();
+            } catch (error) {
+                toast({ title: 'تعذر حذف المحفظة', description: getErrorMessage(error) || 'حاول مرة أخرى', variant: 'destructive' });
+            }
         }
     };
 

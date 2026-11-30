@@ -5,6 +5,7 @@ import { Wallet, Plus, Banknote, Save, Trash2, Settings, ExternalLink } from 'lu
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import { loadTransferSettings, saveTransferSettings } from '@/data/transferSettingsData';
 import { MAX_TRANSFER_COMMISSION, type CommissionMethod } from '@/domain/transferCommission';
 import {
@@ -31,6 +32,7 @@ const WALLET_COLORS = [
 
 export default function WalletsTab() {
     const { toast } = useToast();
+    const { confirm } = useConfirm();
     const [wallets, setWallets] = useState<WalletType[]>([]);
 
     // New wallet form
@@ -53,7 +55,10 @@ export default function WalletsTab() {
 
     const handleAddWallet = async () => {
         const walletName = newWalletName.trim();
-        if (!walletName) return;
+        if (!walletName) {
+            toast({ title: '⚠️ اسم المحفظة مطلوب', description: 'اكتب اسم المحفظة قبل الإضافة', variant: 'destructive' });
+            return;
+        }
 
         try {
             await addWallet({ name: walletName, icon: newWalletIcon, color: newWalletColor, balance: 0, isDefault: false });
@@ -62,20 +67,42 @@ export default function WalletsTab() {
             toast({ title: '✅ تمت إضافة المحفظة', description: walletName });
         } catch (error) {
             console.error('Failed to add wallet from settings', error);
-            toast({ title: 'تعذر إضافة المحفظة', description: 'حاول مرة أخرى', variant: 'destructive' });
+            toast({
+                title: 'تعذر إضافة المحفظة',
+                description: error instanceof Error && error.message ? error.message : 'حاول مرة أخرى',
+                variant: 'destructive',
+            });
         }
     };
 
     const handleDeleteWallet = async (w: WalletType) => {
         if (w.isDefault) { toast({ title: 'تنبيه', description: 'لا يمكن حذف المحفظة الافتراضية', variant: 'destructive' }); return; }
-
+        if (w.balance !== 0) {
+            toast({
+                title: 'لا يمكن حذف المحفظة',
+                description: `المحفظة بها رصيد ${w.balance.toLocaleString('ar-EG')} ج.م — حوّل الرصيد لمحفظة أخرى أو اسحبه أولًا`,
+                variant: 'destructive',
+            });
+            return;
+        }
+        const ok = await confirm({
+            title: 'حذف محفظة',
+            message: `هل أنت متأكد من حذف محفظة "${w.name}"؟ سيتم حذف جميع العمليات المرتبطة بها.`,
+            confirmLabel: 'حذف',
+            danger: true,
+        });
+        if (!ok) return;
         try {
             await deleteWallet(w.id);
             await refresh();
             toast({ title: 'تم الحذف', description: w.name });
         } catch (error) {
             console.error('Failed to delete wallet from settings', error);
-            toast({ title: 'تعذر حذف المحفظة', description: w.name, variant: 'destructive' });
+            toast({
+                title: 'تعذر حذف المحفظة',
+                description: error instanceof Error && error.message ? error.message : w.name,
+                variant: 'destructive',
+            });
         }
     };
 
