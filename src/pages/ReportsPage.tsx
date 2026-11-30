@@ -10,7 +10,7 @@ import {
 import {
     BarChart3, TrendingUp, TrendingDown, ShoppingCart, Wrench, CreditCard,
     Package, Car, Smartphone, Monitor, Tv, DollarSign, AlertTriangle,
-    FileText, Calendar, Users, Receipt, Percent,
+    FileText, Calendar, Users, Receipt, Percent, Printer,
 } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
@@ -497,20 +497,31 @@ export default function ReportsPage() {
                 </div>
                 {/* Date range filter */}
                 <div className="flex items-center gap-2 flex-wrap">
-                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0 no-print" />
                     {(Object.keys(DATE_LABELS) as DateRange[]).map(r => (
                         <button key={r} onClick={() => setDateRange(r)}
-                            className={cn('px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
+                            className={cn('no-print px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
                                 dateRange === r ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80')}>
                             {DATE_LABELS[r]}
                         </button>
                     ))}
+                    <button onClick={() => window.print()}
+                        className="no-print flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all">
+                        <Printer className="h-3.5 w-3.5" />
+                        طباعة التقرير
+                    </button>
                 </div>
             </div>
 
+            {/* Print-only report header */}
+            <div className="hidden print:block border-b-2 border-black pb-2 mb-4">
+                <p className="text-lg font-black">GLEAMEX — تقرير {TABS.find(t => t.id === activeTab)?.label ?? ''}</p>
+                <p className="text-xs">الفترة: {DATE_LABELS[dateRange]} — تاريخ الطباعة: {new Date().toLocaleString('ar-EG')}</p>
+            </div>
+
             {/* ── Tabs ── */}
-            <p className="sm:hidden text-[11px] text-muted-foreground">اسحب أفقياً لعرض بقية التبويبات.</p>
-            <div className="flex gap-1 bg-muted/40 rounded-xl p-1 overflow-x-auto hide-scrollbar">
+            <p className="no-print sm:hidden text-[11px] text-muted-foreground">اسحب أفقياً لعرض بقية التبويبات.</p>
+            <div className="no-print flex gap-1 bg-muted/40 rounded-xl p-1 overflow-x-auto hide-scrollbar">
                 {TABS.map(tab => {
                     const Icon = tab.icon;
                     return (

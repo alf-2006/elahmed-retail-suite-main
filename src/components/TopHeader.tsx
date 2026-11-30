@@ -137,7 +137,7 @@ export default function TopHeader() {
     });
 
     return (
-        <header className="hidden md:flex items-center gap-3 px-6 py-3 bg-background/80 backdrop-blur-md border border-border/40 shadow-sm shrink-0 z-10 rounded-b-2xl mx-4 mt-2">
+        <header className="no-print hidden md:flex items-center gap-3 px-6 py-3 bg-background/80 backdrop-blur-md border border-border/40 shadow-sm shrink-0 z-10 rounded-b-2xl mx-4 mt-2">
 
             {/* Breadcrumbs */}
             <nav className="flex items-center text-sm font-extrabold text-foreground tracking-tight flex-1 truncate" aria-label="Breadcrumb">

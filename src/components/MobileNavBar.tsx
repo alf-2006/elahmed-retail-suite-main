@@ -47,7 +47,7 @@ export default function MobileNavBar() {
     return (
         <>
             {/* Bottom Nav Bar */}
-            <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around bg-card border-t border-border/50 pb-safe pt-2 px-2 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+            <nav className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around bg-card border-t border-border/50 pb-safe pt-2 px-2 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
                 {bottomItems.map(item => {
                     const active = location.pathname === item.to || (item.to !== '/' && location.pathname.startsWith(item.to));
                     return (

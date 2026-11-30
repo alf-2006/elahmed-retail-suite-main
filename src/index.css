@@ -642,6 +642,20 @@ input[type="number"] {
     color: black;
     direction: rtl;
   }
+  .app-shell {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  main[data-testid="app-main"] {
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  /* Avoid splitting KPI cards / chart blocks across pages */
+  .grid > * {
+    break-inside: avoid;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════

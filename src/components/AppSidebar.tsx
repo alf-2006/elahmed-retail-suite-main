@@ -339,6 +339,7 @@ const AppSidebar = () => {
     <aside
       data-testid="app-sidebar"
       className={cn(
+        'no-print',
         "hidden md:flex h-screen flex-col bg-sidebar-background border-e border-sidebar-border/60 shrink-0 relative transition-all duration-300",
         isCollapsed ? "w-[56px]" : "w-[200px]"
       )}

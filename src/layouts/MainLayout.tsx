@@ -11,7 +11,7 @@ const MainLayout = () => {
   useGlobalShortcuts();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="app-shell flex h-screen overflow-hidden bg-background">
       <AppSidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {location.pathname !== '/pos' && <TopHeader />}
@@ -19,7 +19,7 @@ const MainLayout = () => {
         <main
           data-testid="app-main"
           className={cn(
-            "flex-1 overflow-y-auto relative w-full",
+            "flex-1 overflow-y-auto relative w-full print:overflow-visible print:h-auto",
             location.pathname === '/pos' ? "p-0" : "p-4 md:p-8 pb-20 md:pb-8"
           )}
         >
