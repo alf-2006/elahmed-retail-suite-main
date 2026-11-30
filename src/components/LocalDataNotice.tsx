@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { fullBackup } from '@/lib/backupRestore';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 const DISMISS_KEY = 'elahmed_local_notice_dismissed';
 
@@ -20,6 +21,10 @@ function isWebBuild(): boolean {
 
 export default function LocalDataNotice() {
     const { toast } = useToast();
+    // A full backup contains every record (sales, users, financials), so only
+    // owners / users allowed into Settings → Backup may download it.
+    const { hasPermission } = useAuth();
+    const canBackup = hasPermission('settings');
     const [visible, setVisible] = useState<boolean>(() => {
         if (!isWebBuild()) return false;
         try {
@@ -66,10 +71,16 @@ export default function LocalDataNotice() {
                 </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-                <Button size="sm" variant="outline" onClick={handleBackup}>
-                    <Download className="me-2 h-4 w-4" />
-                    تنزيل نسخة احتياطية
-                </Button>
+                {canBackup ? (
+                    <Button size="sm" variant="outline" onClick={handleBackup}>
+                        <Download className="me-2 h-4 w-4" />
+                        تنزيل نسخة احتياطية
+                    </Button>
+                ) : (
+                    <p className="text-xs text-muted-foreground">
+                        النسخة الاحتياطية متاحة لصاحب النظام فقط
+                    </p>
+                )}
                 <Button size="sm" variant="ghost" onClick={dismiss} aria-label="إخفاء التنبيه">
                     <X className="h-4 w-4" />
                 </Button>
