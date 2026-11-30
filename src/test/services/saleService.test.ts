@@ -238,7 +238,7 @@ describe('voidSale', () => {
     });
     it('should throw when trying to void an already voided sale', () => {
         const sale = makeSale({ voidedAt: '2024-01-16T00:00:00Z' });
-        expect(() => voidSale(sale, 'سبب', 'admin-1', {})).toThrow('already voided');
+        expect(() => voidSale(sale, 'سبب', 'admin-1', {})).toThrow('الفاتورة ملغاة بالفعل');
     });
 
     it('should not mutate original sale', () => {

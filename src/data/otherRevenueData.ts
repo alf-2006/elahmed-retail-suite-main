@@ -2,6 +2,7 @@
 // Other Revenue - Data Layer
 // ============================================================
 
+import { normalizeRevenueText, revenueTextError } from '@/domain/revenueText';
 import { OtherRevenue } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -32,7 +33,7 @@ export function normalizeRevenueDate(value: unknown, fallback?: unknown): string
 }
 
 function normalizeOtherRevenue(row: Partial<OtherRevenueRow>): OtherRevenue {
-  return {
+  return normalizeRevenueText({
     id: String(row.id ?? crypto.randomUUID()),
     date: normalizeRevenueDate(row.date, row.createdAt),
     description: String(row.description ?? ''),
@@ -40,7 +41,7 @@ function normalizeOtherRevenue(row: Partial<OtherRevenueRow>): OtherRevenue {
     category: String(row.category ?? row.source ?? ''),
     addedBy: row.addedBy ? String(row.addedBy) : '',
     createdAt: String(row.createdAt ?? new Date().toISOString()),
-  };
+  });
 }
 
 function toOtherRevenueRow(item: OtherRevenue): OtherRevenueRow {
@@ -104,6 +105,10 @@ export function saveOtherRevenues(items: OtherRevenue[]): void {
 }
 
 export function addOtherRevenue(item: Omit<OtherRevenue, 'id' | 'createdAt'>): OtherRevenue {
+  const textError = revenueTextError(item);
+  if (textError) {
+    throw new Error(textError);
+  }
   const newItem = normalizeOtherRevenue({
     ...item,
     id: crypto.randomUUID(),

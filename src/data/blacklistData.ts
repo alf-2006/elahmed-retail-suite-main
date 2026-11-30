@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getMobiles } from '@/data/mobilesData';
+import { normalizeBlacklistText } from '@/domain/blacklistEntry';
 
 const KEY = STORAGE_KEYS.BLACKLIST;
 
@@ -62,7 +63,7 @@ function normalizeStatus(value: unknown): BlacklistedDevice['status'] {
 
 function normalizeEntry(row: Partial<BlacklistRow>): BlacklistedDevice {
   const now = new Date().toISOString();
-  return {
+  return normalizeBlacklistText({
     id: String(row.id ?? crypto.randomUUID()),
     imei: normalizeImei(String(row.imei ?? row.nationalId ?? '')),
     deviceName: String(row.deviceName ?? row.name ?? '').trim(),
@@ -75,7 +76,7 @@ function normalizeEntry(row: Partial<BlacklistRow>): BlacklistedDevice {
     createdBy: String(row.createdBy ?? row.addedBy ?? 'system'),
     createdAt: String(row.createdAt ?? now),
     updatedAt: String(row.updatedAt ?? row.createdAt ?? now),
-  };
+  });
 }
 
 function toBlacklistRow(entry: BlacklistedDevice): BlacklistRow {

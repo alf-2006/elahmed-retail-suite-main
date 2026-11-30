@@ -1,3 +1,4 @@
+import { EXPENSE_DESCRIPTION_MAX, expenseDescriptionError } from '@/domain/expenseText';
 import { useState } from 'react';
 import { Plus, Trash2, X, Check, TrendingDown, Download, Pencil } from 'lucide-react';
 import { exportToExcel, EXPENSE_COLUMNS, prepareExpensesForExport } from '@/services/excelService';
@@ -51,6 +52,11 @@ export default function Expenses() {
     const handleSubmit = () => {
         if (!form.description.trim()) {
             toast({ title: 'خطأ', description: 'الوصف والمبلغ مطلوبان', variant: 'destructive' });
+            return;
+        }
+        const descriptionError = expenseDescriptionError(form.description);
+        if (descriptionError) {
+            toast({ title: 'خطأ', description: descriptionError, variant: 'destructive' });
             return;
         }
         const amountError = moneyAmountError(form.amount);
@@ -150,7 +156,7 @@ export default function Expenses() {
                         <div className="space-y-3">
                             <div>
                                 <label className="mb-1 block text-xs font-medium text-muted-foreground">الوصف *</label>
-                                <input data-validation="text-only" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="مثال: إيجار الشهر" className={inputClass} />
+                                <input data-validation="text-only" value={form.description} maxLength={EXPENSE_DESCRIPTION_MAX} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="مثال: إيجار الشهر" className={inputClass} />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>

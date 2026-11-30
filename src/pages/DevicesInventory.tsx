@@ -45,6 +45,7 @@ import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductCondit
 import { parseProductCondition } from '@/domain/productConditions';
 import { itemPricesError } from '@/domain/itemPrices';
 import { calculateMarginPercent, calculateProfitAmount, normalizeCostPrice } from '@/domain/pricing';
+import { inventoryTextError } from '@/domain/inventoryText';
 
 // Types
 type ViewMode = 'grid' | 'table' | 'compact';
@@ -508,6 +509,11 @@ export default function DevicesInventory() {
             toast({ title: 'خطأ', description: 'الاسم والفئة مطلوبة', variant: 'destructive' });
             return;
         }
+        const textError = inventoryTextError({ name: normalizedName, barcode: normalizedBarcode, model: normalizedModel, color: normalizedColor, brand: normalizedBrand, supplier: normalizedSupplier, source: normalizedSource, category: normalizedCategory, notes: normalizedNotes, description: normalizedDescription });
+        if (textError) {
+            toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
+            return;
+        }
 
         if ([form.quantity, form.newCostPrice, form.salePrice].some((value) => !Number.isFinite(value) || value < 0)) {
             toast({ title: 'خطأ', description: 'القيم الرقمية لا يمكن أن تكون سالبة', variant: 'destructive' });
@@ -544,7 +550,7 @@ export default function DevicesInventory() {
 
         const pricesError = itemPricesError(payload);
         if (pricesError) {
-            toast({ title: '⚠️ سعر غير صحيح', description: pricesError, variant: 'destructive' });
+            toast({ title: '⚠️ قيمة غير صحيحة', description: pricesError, variant: 'destructive' });
             return;
         }
         if (editingId) {

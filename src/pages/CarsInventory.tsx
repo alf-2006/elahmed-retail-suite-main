@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { partitionImportedCars } from '@/domain/cars/carImport';
+import { inventoryTextError } from '@/domain/inventoryText';
 
 const emptyForm: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', year: new Date().getFullYear(), color: '',
@@ -185,6 +186,11 @@ export default function CarsInventory() {
     const handleSubmit = () => {
         if (!form.name.trim()) {
             toast({ title: 'خطأ', description: 'اسم السيارة مطلوب', variant: 'destructive' });
+            return;
+        }
+        const textError = inventoryTextError({ name: form.name, model: form.model, color: form.color, plateNumber: form.plateNumber, category: form.category, notes: form.notes });
+        if (textError) {
+            toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
             return;
         }
         const currentYear = new Date().getFullYear();

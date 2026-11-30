@@ -183,6 +183,7 @@ import { STORAGE_KEYS } from '@/config';
 import { MaintenanceOrder } from '@/domain/types';
 import { deleteOtherRevenue, upsertOtherRevenue } from '@/data/otherRevenueData';
 import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
+import { normalizeRepairPartText, repairPartTextError } from '@/domain/repairPartText';
 
 function getIpc() {
   return window.electron?.ipcRenderer;
@@ -209,22 +210,32 @@ function normalizeRepairPart(part: Partial<RepairPart>): RepairPart {
     const minQty = Number(part.min_qty ?? part.min_stock ?? 0) || 0;
     const unitCost = Number(part.unit_cost ?? part.cost_price ?? 0) || 0;
     const sellingPrice = Number(part.selling_price ?? 0) || 0;
-
-    return {
-        id: String(part.id ?? crypto.randomUUID()),
-        name: String(part.name ?? '').trim(),
+    const text = normalizeRepairPartText({
+        name: String(part.name ?? ''),
         category: part.category ? String(part.category) : undefined,
         sku: part.sku ? String(part.sku) : undefined,
         brand: part.brand ? String(part.brand) : undefined,
         compatible_models: part.compatible_models ? String(part.compatible_models) : undefined,
-        unit_cost: unitCost,
-        selling_price: sellingPrice,
-        qty,
-        min_qty: minQty,
         barcode: part.barcode ? String(part.barcode) : undefined,
         color: part.color ? String(part.color) : undefined,
         location: part.location ? String(part.location) : undefined,
         notes: part.notes ? String(part.notes) : undefined,
+    });
+    return {
+        id: String(part.id ?? crypto.randomUUID()),
+        name: text.name.trim(),
+        category: text.category || undefined,
+        sku: text.sku || undefined,
+        brand: text.brand || undefined,
+        compatible_models: text.compatible_models || undefined,
+        unit_cost: unitCost,
+        selling_price: sellingPrice,
+        qty,
+        min_qty: minQty,
+        barcode: text.barcode || undefined,
+        color: text.color || undefined,
+        location: text.location || undefined,
+        notes: text.notes || undefined,
         active: part.active ?? true,
         createdAt,
         part_no: part.part_no,
@@ -234,7 +245,6 @@ function normalizeRepairPart(part: Partial<RepairPart>): RepairPart {
         created_at: createdAt,
     };
 }
-
 function loadLocalRepairParts(): RepairPart[] {
     const parts = getStorageItem<RepairPart[]>(REPAIR_PARTS_KEY, []);
     // صفوف قطع التذاكر (فيها ticket_id) بتتخزن في مفتاح منفصل — لو لقيناها
@@ -496,6 +506,8 @@ export function repairPartPricesError(part: Partial<RepairPart>): string | null 
 export async function addRepairPart(part: Partial<RepairPart>): Promise<RepairPart> {
     const priceError = repairPartPricesError(part);
     if (priceError) throw new Error(priceError);
+    const partTextError = repairPartTextError(part);
+    if (partTextError) throw new Error(partTextError);
     const ipc = getIpc();
     if (!ipc) {
         const newPart = normalizeRepairPart({
@@ -514,6 +526,8 @@ export async function addRepairPart(part: Partial<RepairPart>): Promise<RepairPa
 export async function updateRepairPart(id: string, updates: Partial<RepairPart>): Promise<RepairPart> {
     const priceError = repairPartPricesError(updates);
     if (priceError) throw new Error(priceError);
+    const partTextError = repairPartTextError(updates);
+    if (partTextError) throw new Error(partTextError);
     const ipc = getIpc();
     if (!ipc) {
         const parts = loadLocalRepairParts();

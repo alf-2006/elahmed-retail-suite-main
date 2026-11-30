@@ -1,3 +1,4 @@
+import { REVENUE_CATEGORY_MAX, REVENUE_DESCRIPTION_MAX, revenueTextError } from '@/domain/revenueText';
 import { useState } from 'react';
 import { Plus, Trash2, Pencil, X, Check, DollarSign, Search } from 'lucide-react';
 import { OtherRevenue } from '@/domain/types';
@@ -48,6 +49,11 @@ export default function OtherRevenuePage() {
         const amountError = moneyAmountError(form.amount);
         if (amountError) {
             toast({ title: 'المبلغ غير صحيح', description: amountError, variant: 'destructive' });
+            return;
+        }
+        const textError = revenueTextError(form);
+        if (textError) {
+            toast({ title: 'خطأ', description: textError, variant: 'destructive' });
             return;
         }
         if (editId) {
@@ -160,7 +166,7 @@ export default function OtherRevenuePage() {
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">الوصف *</label>
-                                <input data-validation="text-only" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="مثال: عمولة سامسونج شهر مارس" className={IC} />
+                                <input data-validation="text-only" value={form.description} maxLength={REVENUE_DESCRIPTION_MAX} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="مثال: عمولة سامسونج شهر مارس" className={IC} />
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">التصنيف</label>
@@ -169,7 +175,7 @@ export default function OtherRevenuePage() {
                                         <option value="">اختر تصنيف</option>
                                         {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                                     </select>
-                                    <input data-validation="text-only" value={newCategory} onChange={e => setNewCategory(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNewCategory()} placeholder="تصنيف جديد" className={`${IC} w-32`} />
+                                    <input data-validation="text-only" value={newCategory} maxLength={REVENUE_CATEGORY_MAX} onChange={e => setNewCategory(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNewCategory()} placeholder="تصنيف جديد" className={`${IC} w-32`} />
                                 </div>
                             </div>
                         </div>

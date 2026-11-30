@@ -88,3 +88,21 @@ describe('repair part price limits', () => {
     expect((await getRepairParts()).length).toBe(before);
   });
 });
+
+describe('item quantity limits', () => {
+  it('rejects absurd, negative and fractional quantities', async () => {
+    const { itemQuantityError } = await import('@/domain/itemPrices');
+    expect(itemQuantityError(5)).toBeNull();
+    expect(itemQuantityError(0)).toBeNull();
+    expect(itemQuantityError(1_000_000_000)).toContain('لا يمكن أن تتجاوز');
+    expect(itemQuantityError(-1)).not.toBeNull();
+    expect(itemQuantityError(1.5)).toContain('عدد صحيح');
+  });
+  it('addComputer throws for a billion-unit quantity', async () => {
+    localStorage.clear();
+    const { addComputer, getComputers } = await import('@/data/computersData');
+    const before = getComputers().length;
+    expect(() => addComputer({ name: 'كمية ضخمة', category: 'لابتوبات', quantity: 1_000_000_000, oldCostPrice: 10, newCostPrice: 10, salePrice: 20, profitMargin: 10, condition: 'new', deviceType: 'computer', model: '', color: '', notes: '', description: '', barcode: undefined } as never)).toThrow();
+    expect(getComputers().length).toBe(before);
+  });
+});

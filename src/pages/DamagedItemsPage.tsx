@@ -3,6 +3,7 @@
 // ✅ FIXES: refresh() wired correctly, stats strip, pagination, confirm before delete, category filter
 // ============================================================
 
+import { DAMAGED_TEXT_LIMITS, damagedTextError } from '@/domain/damagedText';
 import { useState, useMemo, useCallback } from 'react';
 import { Plus, Trash2, Pencil, X, Check, AlertTriangle, Search, TrendingDown, Package, Download } from 'lucide-react';
 import { exportToExcel, DAMAGED_COLUMNS, prepareDamagedForExport } from '@/services/excelService';
@@ -148,6 +149,11 @@ export default function DamagedItemsPage() {
     const handleSubmit = () => {
         if (!form.productName.trim()) {
             toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
+            return;
+        }
+        const textError = damagedTextError(form);
+        if (textError) {
+            toast({ title: 'تحقق من البيانات', description: textError, variant: 'destructive' });
             return;
         }
         const amountError = damagedItemError(form);
@@ -391,7 +397,7 @@ export default function DamagedItemsPage() {
 
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">أو أدخل اسم المنتج يدوياً</label>
-                                <input value={form.productName} onChange={e => setForm(f => ({ ...f, productName: e.target.value, productId: undefined }))}
+                                <input value={form.productName} maxLength={DAMAGED_TEXT_LIMITS.productName} onChange={e => setForm(f => ({ ...f, productName: e.target.value, productId: undefined }))}
                                     placeholder="اسم المنتج الهالك..." className={IC} />
                             </div>
 
@@ -414,7 +420,7 @@ export default function DamagedItemsPage() {
 
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">السبب والملاحظات</label>
-                                <textarea value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
+                                <textarea value={form.reason} maxLength={DAMAGED_TEXT_LIMITS.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
                                     rows={2} placeholder="سبب الهلاك أو التلف..." className={`${IC} resize-none`} />
                             </div>
                         </div>
