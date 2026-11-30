@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getErrorMessage } from '@/lib/errors';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
+import { itemQuantityError } from '@/domain/itemPrices';
 import { REPAIR_PART_TEXT_LIMITS, repairPartTextError } from '@/domain/repairPartText';
 
 const emptyPart: Partial<RepairPart> = {
@@ -73,6 +74,11 @@ export default function RepairPartsPage() {
             return;
         }
 
+        const quantityError = itemQuantityError(Number(form.qty ?? form.current_stock ?? 0));
+        if (quantityError) {
+            toast({ title: 'كمية غير صحيحة', description: quantityError, variant: 'destructive' });
+            return;
+        }
         const textError = repairPartTextError(form);
         if (textError) {
             toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
