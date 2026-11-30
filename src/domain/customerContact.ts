@@ -29,3 +29,30 @@ export function validateCustomerPhone(phone: string): string | null {
 
   return null;
 }
+
+export const CUSTOMER_TEXT_LIMITS = { name: 100, address: 200, notes: 500, email: 120 } as const;
+
+export interface CustomerProfileLike {
+  name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  notes?: string;
+}
+
+/** تحقق كامل لبيانات العميل/المورد: الاسم مطلوب ومحدود، والهاتف والإيميل والعنوان والملاحظات محدودة. */
+export function customerProfileError(data: CustomerProfileLike): string | null {
+  const name = String(data.name ?? '').trim();
+  if (!name) return 'الاسم مطلوب';
+  if (name.length > CUSTOMER_TEXT_LIMITS.name) return `الاسم أطول من اللازم (${CUSTOMER_TEXT_LIMITS.name} حرف كحد أقصى)`;
+  const phoneError = validateCustomerPhone(String(data.phone ?? ''));
+  if (phoneError) return phoneError;
+  const email = String(data.email ?? '').trim();
+  if (email) {
+    if (email.length > CUSTOMER_TEXT_LIMITS.email) return `البريد الإلكتروني أطول من اللازم (${CUSTOMER_TEXT_LIMITS.email} حرف كحد أقصى)`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'البريد الإلكتروني غير صالح';
+  }
+  if (String(data.address ?? '').trim().length > CUSTOMER_TEXT_LIMITS.address) return `العنوان أطول من اللازم (${CUSTOMER_TEXT_LIMITS.address} حرف كحد أقصى)`;
+  if (String(data.notes ?? '').trim().length > CUSTOMER_TEXT_LIMITS.notes) return `الملاحظات أطول من اللازم (${CUSTOMER_TEXT_LIMITS.notes} حرف كحد أقصى)`;
+  return null;
+}

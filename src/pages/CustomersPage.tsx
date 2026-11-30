@@ -10,7 +10,7 @@ import {
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
-import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
+import { customerProfileError, normalizePhoneDigits } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
 
 // ─── Customer Form Modal ──────────────────────────────────────
@@ -38,10 +38,8 @@ function CustomerModal({
         e.preventDefault();
         const name = form.name.trim();
         const phone = form.phone.trim();
-        if (!name) { setError('الاسم مطلوب'); return; }
-
-        const phoneError = validateCustomerPhone(phone);
-        if (phoneError) { setError(phoneError); return; }
+        const profileError = customerProfileError(form);
+        if (profileError) { setError(profileError); return; }
 
         if (phone) {
             const duplicate = getCustomers().find((item) =>

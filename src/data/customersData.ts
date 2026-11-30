@@ -42,11 +42,11 @@ function normalizeCustomer(row: Partial<CustomerRow>): Customer {
   const createdAt = row.createdAt || new Date().toISOString();
   return {
     id: String(row.id ?? generateId()),
-    name: String(row.name ?? '').trim(),
-    phone: row.phone ? String(row.phone) : undefined,
-    address: row.address ? String(row.address) : undefined,
-    email: row.email ? String(row.email) : undefined,
-    notes: row.notes ? String(row.notes) : undefined,
+    name: String(row.name ?? '').trim().slice(0, 100),
+    phone: row.phone ? String(row.phone).slice(0, 20) : undefined,
+    address: row.address ? String(row.address).slice(0, 200) : undefined,
+    email: row.email ? String(row.email).slice(0, 120) : undefined,
+    notes: row.notes ? String(row.notes).slice(0, 500) : undefined,
     isArchived: Boolean(row.isArchived),
     deletedAt: row.deletedAt ? String(row.deletedAt) : null,
     createdAt,

@@ -5,7 +5,7 @@ import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierT
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
-import { validateCustomerPhone } from '@/domain/customerContact';
+import { customerProfileError } from '@/domain/customerContact';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
@@ -34,9 +34,8 @@ export default function SuppliersPage() {
     const totalOwed = getTotalOwedToSuppliers();
 
     const handleSubmit = () => {
-        if (!form.name.trim()) { toast({ title: 'خطأ', description: 'اسم المورد مطلوب', variant: 'destructive' }); return; }
-        const phoneError = validateCustomerPhone(form.phone);
-        if (phoneError) { toast({ title: 'خطأ', description: phoneError, variant: 'destructive' }); return; }
+        const profileError = customerProfileError(form);
+        if (profileError) { toast({ title: 'خطأ', description: profileError, variant: 'destructive' }); return; }
         const balanceError = supplierBalanceError(Number(form.balance));
         if (balanceError) { toast({ title: 'خطأ', description: balanceError, variant: 'destructive' }); return; }
         try {
