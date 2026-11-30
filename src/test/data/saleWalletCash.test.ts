@@ -15,7 +15,7 @@ const saleBase = {
 describe('sale cash ledger', () => {
   beforeEach(async () => {
     localStorage.clear();
-    await addWallet({ name: 'الصندوق', balance: 0, icon: '💵', color: 'green', isDefault: true });
+    await addWallet({ name: 'درج الاختبار', balance: 0, icon: '💵', color: 'green', isDefault: true });
   });
 
   it('deposits only the cash part of a split sale', async () => {
