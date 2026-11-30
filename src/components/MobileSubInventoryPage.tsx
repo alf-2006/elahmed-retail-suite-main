@@ -51,6 +51,7 @@ import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
 import type { MobileAccessory, MobileSparePart } from '@/domain/types';
 import { inventoryTextError } from '@/domain/inventoryText';
+import { itemQuantityError } from '@/domain/itemPrices';
 
 type MobileSubInventoryRecord = MobileAccessory | MobileSparePart;
 type MobileSubSection = 'accessories' | 'spare-parts';
@@ -590,6 +591,11 @@ export default function MobileSubInventoryPage<T extends MobileSubInventoryRecor
     const textError = inventoryTextError({ name: form.name, barcode: form.barcode, category: form.category, subcategory: form.subcategory, model: form.model, color: form.color, brand: form.brand, supplier: form.supplier, source: form.source, boxNumber: form.boxNumber, notes: form.notes, description: form.description });
     if (textError) {
       toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
+      return;
+    }
+    const quantityError = itemQuantityError(form.quantity);
+    if (quantityError) {
+      toast({ title: 'كمية غير صحيحة', description: quantityError, variant: 'destructive' });
       return;
     }
     const costPrice = normalizeCostPrice(form.newCostPrice, form.oldCostPrice);

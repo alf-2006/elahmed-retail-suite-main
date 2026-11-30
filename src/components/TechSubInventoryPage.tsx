@@ -42,6 +42,7 @@ import { calculateMarginPercent, calculateProfitAmount } from '@/domain/pricing'
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
 import { inventoryTextError } from '@/domain/inventoryText';
+import { itemQuantityError } from '@/domain/itemPrices';
 
 export interface TechSubItem {
   id: string;
@@ -599,6 +600,11 @@ export default function TechSubInventoryPage({ config }: { config: TechSubInvent
       return;
     }
 
+    const quantityError = itemQuantityError(form.quantity);
+    if (quantityError) {
+      toast({ title: 'كمية غير صحيحة', description: quantityError, variant: 'destructive' });
+      return;
+    }
     const payload: Omit<TechSubItem, 'id' | 'createdAt' | 'updatedAt'> = {
       name: form.name.trim(),
       brand: form.brand.trim() || undefined,

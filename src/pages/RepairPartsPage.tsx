@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getErrorMessage } from '@/lib/errors';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
+import { itemQuantityError } from '@/domain/itemPrices';
 
 const emptyPart: Partial<RepairPart> = {
     name: '',
@@ -72,6 +73,11 @@ export default function RepairPartsPage() {
             return;
         }
 
+        const quantityError = itemQuantityError(Number(form.qty ?? form.current_stock ?? 0));
+        if (quantityError) {
+            toast({ title: 'كمية غير صحيحة', description: quantityError, variant: 'destructive' });
+            return;
+        }
         try {
             // Handle legacy field mapping for consistency
             const submitData = {

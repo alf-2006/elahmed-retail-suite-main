@@ -1,5 +1,6 @@
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { normalizeInventoryText } from '@/domain/inventoryText';
+import { MAX_ITEM_QUANTITY } from '@/domain/money';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 
 export interface InventoryProductRow {
@@ -112,6 +113,11 @@ function dedupeById<T extends { id: string }>(items: T[]): T[] {
   });
 }
 
+function clampQuantity(value: number): number {
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return Math.min(Math.floor(value), MAX_ITEM_QUANTITY);
+}
+
 export function normalizeInventoryProductRow(row: Partial<InventoryProductRow>, source?: string): InventoryProductRow {
   const createdAt = toStringValue(row.createdAt, new Date().toISOString());
   const newCostPrice = toNumberValue(row.newCostPrice ?? row.oldCostPrice);
@@ -130,12 +136,12 @@ export function normalizeInventoryProductRow(row: Partial<InventoryProductRow>, 
     description: toStringValue(row.description),
     boxNumber: toOptionalString(row.boxNumber),
     taxExcluded: toBooleanValue(row.taxExcluded),
-    quantity: toIntegerValue(row.quantity),
+    quantity: clampQuantity(toIntegerValue(row.quantity)),
     oldCostPrice: toNumberValue(row.oldCostPrice),
     newCostPrice,
     salePrice: toNumberValue(row.salePrice),
     profitMargin: toNumberValue(row.profitMargin ?? (toNumberValue(row.salePrice) - newCostPrice)),
-    minStock: toIntegerValue(row.minStock),
+    minStock: clampQuantity(toIntegerValue(row.minStock)),
     supplier: toOptionalString(row.supplier),
     source: toOptionalString(row.source ?? source),
     warehouseId: toOptionalString(row.warehouseId),

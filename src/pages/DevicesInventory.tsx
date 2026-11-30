@@ -550,7 +550,7 @@ export default function DevicesInventory() {
 
         const pricesError = itemPricesError(payload);
         if (pricesError) {
-            toast({ title: '⚠️ سعر غير صحيح', description: pricesError, variant: 'destructive' });
+            toast({ title: '⚠️ قيمة غير صحيحة', description: pricesError, variant: 'destructive' });
             return;
         }
         if (editingId) {

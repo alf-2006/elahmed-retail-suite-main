@@ -581,7 +581,7 @@ export default function ComputersInventory() {
     };
 
     const pricesError = itemPricesError(payload);
-    if (pricesError) { toast({ title: 'سعر غير صحيح', description: pricesError, variant: 'destructive' }); return; }
+    if (pricesError) { toast({ title: 'قيمة غير صحيحة', description: pricesError, variant: 'destructive' }); return; }
     if (editId) {
       updateComputer(editId, payload);
       toast({ title: 'تم تحديث الكمبيوتر', description: normalizedName });

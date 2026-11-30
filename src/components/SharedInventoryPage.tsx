@@ -375,7 +375,7 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
         if (config.extraDeviceField) payload[config.extraDeviceField.key] = f.extra;
         if (config.navSection === 'computers') { payload['ram'] = f.ram; payload['storage'] = f.storage; }
         const pricesError = itemPricesError(payload);
-        if (pricesError) { toast({ title: 'سعر غير صحيح', description: pricesError, variant: 'destructive' }); return; }
+        if (pricesError) { toast({ title: 'قيمة غير صحيحة', description: pricesError, variant: 'destructive' }); return; }
         if (editId) config.updateDevice(editId, payload);
         else config.addDevice(payload);
         
