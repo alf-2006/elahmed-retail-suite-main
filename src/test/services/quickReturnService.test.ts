@@ -75,6 +75,43 @@ describe('الإرجاع السريع من قائمة المبيعات', () => {
     const returns = JSON.parse(localStorage.getItem(STORAGE_KEYS.RETURNS) ?? '[]');
     expect(returns[0].originalInvoiceNumber).toBe('SAL-000050');
     expect(returns[0].totalRefund).toBe(10500);
+    expect(result.fullyReturned).toBe(false);
+  });
+
+  it('يعتبر الفاتورة مرتجعة بالكامل لو رجعت كل الكميات', async () => {
+    const { registerQuickReturn } = await import('@/services/quickReturnService');
+    const result = await registerQuickReturn({
+      sale: makeSale(),
+      lines: [
+        { productId: 'prod-1', name: 'iPhone 12', soldQty: 2, price: 10500, returnQty: 2, reason: '' },
+      ],
+      reason: 'إرجاع كامل',
+      processedBy: 'admin',
+    });
+    expect(result.totalRefund).toBe(21000);
+    expect(result.fullyReturned).toBe(true);
+  });
+
+  it('ما يعتبرش الفاتورة كاملة لو اتساب منها كمية', async () => {
+    const { registerQuickReturn } = await import('@/services/quickReturnService');
+    const sale = makeSale();
+    sale.items = [
+      { productId: 'prod-1', name: 'iPhone 12', qty: 2, price: 10500, cost: 8000, lineDiscount: 0 },
+      { productId: 'prod-2', name: 'جراب', qty: 1, price: 100, cost: 50, lineDiscount: 0 },
+    ];
+    sale.subtotal = 21100;
+    sale.total = 21100;
+    sale.totalCost = 16050;
+    const result = await registerQuickReturn({
+      sale,
+      lines: [
+        { productId: 'prod-1', name: 'iPhone 12', soldQty: 2, price: 10500, returnQty: 2, reason: '' },
+        { productId: 'prod-2', name: 'جراب', soldQty: 1, price: 100, returnQty: 0, reason: '' },
+      ],
+      reason: 'إرجاع جزئي',
+      processedBy: 'admin',
+    });
+    expect(result.fullyReturned).toBe(false);
   });
 
   it('يرفض الإرجاع بدون كمية محددة', async () => {
