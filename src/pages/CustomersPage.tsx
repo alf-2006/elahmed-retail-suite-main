@@ -82,7 +82,7 @@ function CustomerModal({
                         <X className="h-4 w-4" />
                     </button>
                 </div>
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
 
                     <div>
