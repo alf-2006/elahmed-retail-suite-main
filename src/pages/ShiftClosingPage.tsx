@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ClipboardCheck, Check, X, AlertTriangle, TrendingUp } from 'lucide-react';
-import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovements, validateShiftClose, type ShiftClosing } from '@/data/shiftData';
+import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovements, validateShiftClose, SHIFT_CLOSING_NOTES_MAX, type ShiftClosing } from '@/data/shiftData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -108,7 +108,7 @@ export default function ShiftClosingPage() {
 
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-rose-700">ملاحظات</label>
-                        <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="أي ملاحظات..." className={IC} />
+                        <input maxLength={SHIFT_CLOSING_NOTES_MAX} value={notes} onChange={e => setNotes(e.target.value)} placeholder="أي ملاحظات..." className={IC} />
                     </div>
 
                     <button onClick={handlePreview}
