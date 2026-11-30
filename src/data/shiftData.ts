@@ -76,7 +76,7 @@ function normalizeShiftClosing(row: ShiftClosingRow): ShiftClosing {
     expectedCash: toNumber(row.expectedCash),
     actualCash: toNumber(row.actualCash),
     cashDifference: toNumber(row.cashDifference),
-    notes: row.notes ? String(row.notes) : undefined,
+    notes: row.notes ? String(row.notes).slice(0, SHIFT_CLOSING_NOTES_MAX) : undefined,
     createdAt: String(row.createdAt ?? closedAt),
   };
 }
@@ -270,7 +270,11 @@ export function shiftCashExpenses(since: string): number {
  * إقفال وردية برصيد سالب (مستحيل فيزيائيًا) كان بيتقبل، وكمان عجز/زيادة
  * الصندوق كان بيتسجل بدون أي ملاحظة توضح السبب. بيرجع رسالة الخطأ أو null.
  */
+export const SHIFT_CLOSING_NOTES_MAX = 500;
 export function validateShiftClose(actualCash: number, cashDifference: number, notes?: string): string | null {
+  if (String(notes ?? '').length > SHIFT_CLOSING_NOTES_MAX) {
+    return `ملاحظات إقفال الوردية لا يمكن أن تتجاوز ${SHIFT_CLOSING_NOTES_MAX} حرف`;
+  }
   if (!Number.isFinite(actualCash) || actualCash < 0) {
     return 'الرصيد الفعلي في الصندوق لا يمكن أن يكون سالبًا';
   }
