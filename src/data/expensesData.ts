@@ -2,6 +2,7 @@
 // GX GLEAMEX - Expenses Data Layer
 // ============================================================
 
+import { expenseDescriptionError, normalizeExpenseDescription } from '@/domain/expenseText';
 import { Expense, ExpenseCategory } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -27,7 +28,7 @@ function normalizeExpense(row: Partial<ExpenseRow>): Expense {
   return {
     id: String(row.id ?? crypto.randomUUID()),
     date: String(row.date ?? new Date().toISOString().slice(0, 10)),
-    description: String(row.description ?? ''),
+    description: normalizeExpenseDescription(String(row.description ?? '')),
     amount: Number(row.amount ?? 0),
     category: (row.category ?? 'other') as ExpenseCategory,
     addedBy: row.addedBy ? String(row.addedBy) : (row.employee ? String(row.employee) : ''),
@@ -96,6 +97,10 @@ export function saveExpenses(expenses: Expense[]): void {
 }
 
 export function addExpense(expense: Omit<Expense, 'id' | 'createdAt'>): Expense {
+  const descriptionError = expenseDescriptionError(expense.description);
+  if (descriptionError) {
+    throw new Error(descriptionError);
+  }
   const amountError = moneyAmountError(expense.amount);
   if (amountError) {
     throw new Error(amountError);
