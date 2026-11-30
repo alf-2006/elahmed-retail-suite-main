@@ -4,6 +4,7 @@ import { getBlacklist, addToBlacklist, updateBlacklistEntry, removeFromBlacklist
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { BLACKLIST_TEXT_LIMITS, blacklistEntryTextError } from '@/domain/blacklistEntry';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -44,6 +45,11 @@ export default function BlacklistPage() {
         }
         if (!isValidImei(imei)) {
             toast({ title: 'رقم IMEI غير صحيح', description: 'IMEI لازم يكون 14 أو 15 رقم بالكامل بدون حروف', variant: 'destructive' });
+            return;
+        }
+        const textError = blacklistEntryTextError(form);
+        if (textError) {
+            toast({ title: 'خطأ', description: textError, variant: 'destructive' });
             return;
         }
         const existing = findBlacklistByImei(imei);
@@ -165,8 +171,8 @@ export default function BlacklistPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">رقم IMEI *</label><input value={form.imei} onChange={e => setForm(f => ({ ...f, imei: e.target.value }))} placeholder="15 رقم" className={IC} /></div>
-                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الجهاز *</label><input value={form.deviceName} onChange={e => setForm(f => ({ ...f, deviceName: e.target.value }))} className={IC} /></div>
-                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المالك</label><input value={form.ownerName} onChange={e => setForm(f => ({ ...f, ownerName: e.target.value }))} className={IC} /></div>
+                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الجهاز *</label><input value={form.deviceName} maxLength={BLACKLIST_TEXT_LIMITS.deviceName} onChange={e => setForm(f => ({ ...f, deviceName: e.target.value }))} className={IC} /></div>
+                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المالك</label><input value={form.ownerName} maxLength={BLACKLIST_TEXT_LIMITS.ownerName} onChange={e => setForm(f => ({ ...f, ownerName: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">هاتف المالك</label><input value={form.ownerPhone} onChange={e => setForm(f => ({ ...f, ownerPhone: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">السبب</label>
                                 <select value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value as BlacklistReason }))} className={IC}>
@@ -174,7 +180,7 @@ export default function BlacklistPage() {
                                 </select>
                             </div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">تاريخ البلاغ</label><input type="date" value={form.reportedDate} onChange={e => setForm(f => ({ ...f, reportedDate: e.target.value }))} className={IC} /></div>
-                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={`${IC} resize-none`} /></div>
+                            <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">ملاحظات</label><textarea rows={2} value={form.notes} maxLength={BLACKLIST_TEXT_LIMITS.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={`${IC} resize-none`} /></div>
                         </div>
                         <div className="flex gap-2">
                             <button onClick={handleSubmit} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
