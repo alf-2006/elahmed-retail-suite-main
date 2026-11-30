@@ -1,4 +1,5 @@
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import type {
   InstallmentContract,
   InstallmentCustomField,
@@ -240,9 +241,17 @@ export function normalizeContract(contract: InstallmentContract): InstallmentCon
 
   return {
     ...contract,
+    customerName: String(contract.customerName ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.customerName),
+    customerIdCard: String(contract.customerIdCard ?? '').trim().slice(0, 20),
+    customerPhone: String(contract.customerPhone ?? '').trim().slice(0, 25),
+    customerAddress: String(contract.customerAddress ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.address),
+    guarantorName: String(contract.guarantorName ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.guarantorName),
+    guarantorIdCard: String(contract.guarantorIdCard ?? '').trim().slice(0, 20),
+    guarantorPhone: String(contract.guarantorPhone ?? '').trim().slice(0, 25),
+    guarantorAddress: String(contract.guarantorAddress ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.address),
+    productName: String(contract.productName ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.productName),
+    notes: String(contract.notes ?? '').trim().slice(0, INSTALLMENT_TEXT_LIMITS.notes),
     contractType: contract.contractType || 'product',
-    guarantorPhone: contract.guarantorPhone || '',
-    guarantorAddress: contract.guarantorAddress || '',
     firstInstallmentDate: contract.firstInstallmentDate || schedule[0]?.dueDate || getDefaultFirstInstallmentDate(),
     schedule,
     payments: normalizedPayments,
