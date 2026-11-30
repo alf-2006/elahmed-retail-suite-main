@@ -4,6 +4,7 @@ import { Database, FileDown, FileUp, FolderOpen, HardDriveDownload, CalendarCloc
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
+import { useConfirm } from '@/components/confirm/confirmContext';
 import {
     getBackupSettings, saveBackupSettings, downloadManualBackup,
     restoreBackupData, saveDirHandle, getDirHandle
@@ -15,10 +16,13 @@ import {
     MonthlyArchiveEntry,
 } from '@/data/monthlyResetData';
 
+const isBackupDataKey = (key: string) => key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings';
+
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/60";
 
 export default function BackupTab() {
     const { toast } = useToast();
+    const { confirm } = useConfirm();
 
     // ─ Backup ─
     const [backupSettings, setBackupSettings] = useState(() => getBackupSettings());
@@ -53,13 +57,38 @@ export default function BackupTab() {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = async (ev) => {
             const text = ev.target?.result as string;
+            // نسخة ناقصة (فيها جزء من البيانات فقط) كانت تمسح كل ما ليس فيها بصمت —
+            // نطلب تأكيدًا صريحًا قبل المتابعة.
+            let parsed: unknown = null;
+            try { parsed = JSON.parse(text); } catch { parsed = null; }
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && !('manifest' in (parsed as Record<string, unknown>))) {
+                const fileKeys = Object.keys(parsed as Record<string, unknown>).filter(isBackupDataKey).length;
+                let currentKeys = 0;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && isBackupDataKey(key)) currentKeys += 1;
+                }
+                if (fileKeys < currentKeys) {
+                    const proceed = await confirm({
+                        title: 'ملف النسخة ناقص',
+                        message: `الملف يحتوي على ${fileKeys} مجموعة بيانات فقط بينما النظام الحالي به ${currentKeys}. الاستعادة ستمسح أي بيانات غير موجودة في الملف. هل تريد المتابعة؟`,
+                        confirmLabel: 'استعادة على أي حال',
+                        danger: true,
+                    });
+                    if (!proceed) {
+                        toast({ title: 'تم إلغاء الاستعادة', description: 'لم يتم تغيير أي بيانات' });
+                        e.target.value = '';
+                        return;
+                    }
+                }
+            }
             if (restoreBackupData(text)) {
                 toast({ title: '✅ تم استعادة النسخة بنجاح', description: 'سيتم إعادة تحميل الصفحة الآن...' });
                 setTimeout(() => window.location.reload(), 1500);
             } else {
-                toast({ title: 'خطأ', description: 'ملف النسخة الاحتياطية غير صالح أو تالف', variant: 'destructive' });
+                toast({ title: 'خطأ', description: 'ملف النسخة الاحتياطية غير صالح أو تالف — لم يتم تغيير أي بيانات', variant: 'destructive' });
             }
         };
         reader.readAsText(file);
