@@ -109,8 +109,18 @@ export default function UsersManagement() {
         if (!form.fullName.trim() || !form.username.trim() || (!editId && !form.password.trim())) {
             toast({ title: 'خطأ', description: 'الاسم واسم المستخدم وكلمة المرور مطلوبة', variant: 'destructive' }); return;
         }
+        if (form.fullName.trim().length > 80) {
+            toast({ title: 'خطأ', description: 'الاسم الكامل أطول من اللازم (80 حرف كحد أقصى)', variant: 'destructive' }); return;
+        }
+        const username = form.username.trim();
+        if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) {
+            toast({ title: 'خطأ', description: 'اسم المستخدم لازم يكون 3–30 حرف إنجليزي أو رقم أو . _ -', variant: 'destructive' }); return;
+        }
         if (form.password && form.password.length < 4) {
             toast({ title: 'خطأ', description: 'كلمة المرور 4 أحرف على الأقل', variant: 'destructive' }); return;
+        }
+        if (form.password && form.password.length > 100) {
+            toast({ title: 'خطأ', description: 'كلمة المرور أطول من اللازم (100 حرف كحد أقصى)', variant: 'destructive' }); return;
         }
         const existing = allUsers.find(u => u.username.toLowerCase() === form.username.toLowerCase());
         if (existing && existing.id !== editId) {
@@ -215,11 +225,11 @@ export default function UsersManagement() {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="col-span-2">
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">الاسم الكامل *</label>
-                                <input data-validation="text-only" value={form.fullName} onChange={e => setForm(f => ({ ...f, fullName: e.target.value }))} placeholder="مثال: أحمد محمد" className={inputClass} />
+                                <input data-validation="text-only" value={form.fullName} maxLength={80} onChange={e => setForm(f => ({ ...f, fullName: e.target.value }))} placeholder="مثال: أحمد محمد" className={inputClass} />
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المستخدم *</label>
-                                <input value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} placeholder="بالإنجليزية" className={inputClass} />
+                                <input value={form.username} maxLength={30} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} placeholder="بالإنجليزية" className={inputClass} />
                             </div>
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">كلمة المرور *</label>
