@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addPurchaseInvoice, applyPayment, getPurchaseInvoices } from '@/data/purchaseInvoicesData';
 import { getTransactions, getWallets } from '@/data/walletsData';
@@ -46,5 +47,10 @@ describe('دفعات فواتير الشراء تخصم من الصندوق', ()
     addPurchaseInvoice(invoiceData({ paidAmount: 1000, paymentMethod: 'credit' }));
     await waitForLedger();
     expect(await getTransactions()).toHaveLength(0);
+  });
+
+  it('صفحة فواتير الشراء لا ترحّل الدفعة على الخزنة مرة تانية (خصم مزدوج)', () => {
+    const pageSource = readFileSync('src/pages/PurchaseInvoicesPage.tsx', 'utf8');
+    expect(pageSource).not.toContain('recordDefaultWalletMovement');
   });
 });
