@@ -28,10 +28,13 @@ export const DEFAULT_TRANSFER_SETTINGS: TransferSettings = {
 
 const METHODS: CommissionMethod[] = ['per1000', 'percentage', 'fixed'];
 
+/** أعلى عمولة مسموحة لكل عملية تحويل (جنيه أو نسبة أو لكل 1000). */
+export const MAX_TRANSFER_COMMISSION = 100_000;
+
 function toNonNegative(value: unknown): number {
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) return 0;
-    return Math.round(n * 100) / 100;
+    return Math.min(MAX_TRANSFER_COMMISSION, Math.round(n * 100) / 100);
 }
 
 export function computeTransferCommission(amount: number, method: CommissionMethod, providerCommission: number): number {

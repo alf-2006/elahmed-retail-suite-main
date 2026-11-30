@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTransferCommission, normalizeTransferSettings } from '@/domain/transferCommission';
+import { computeTransferCommission, normalizeTransferSettings, MAX_TRANSFER_COMMISSION } from '@/domain/transferCommission';
 
 describe('computeTransferCommission', () => {
     it('charges per-1000 fees proportionally', () => {
@@ -36,5 +36,20 @@ describe('normalizeTransferSettings', () => {
         expect(s.method).toBe('per1000');
         expect(s.providers).toHaveLength(1);
         expect(s.providers[0].commission).toBe(3);
+    });
+});
+
+describe('transfer commission limits', () => {
+    it('caps an absurd commission instead of storing 1e15', () => {
+        const settings = normalizeTransferSettings({ method: 'fixed', providers: [{ id: 'a', name: 'فودافون', commission: 1e15 }] });
+        expect(settings.providers[0].commission).toBe(MAX_TRANSFER_COMMISSION);
+    });
+    it('rejects negative and NaN commissions', () => {
+        const settings = normalizeTransferSettings({ method: 'percentage', providers: [{ id: 'a', name: 'x', commission: -5 }, { id: 'b', name: 'y', commission: Number.NaN }] });
+        expect(settings.providers.map((p) => p.commission)).toEqual([0, 0]);
+    });
+    it('computes a capped fee', () => {
+        expect(computeTransferCommission(1000, 'fixed', 1e15)).toBe(MAX_TRANSFER_COMMISSION);
+        expect(computeTransferCommission(1000, 'percentage', 10)).toBe(100);
     });
 });

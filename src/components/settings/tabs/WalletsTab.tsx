@@ -6,7 +6,7 @@ import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
 import { loadTransferSettings, saveTransferSettings } from '@/data/transferSettingsData';
-import type { CommissionMethod } from '@/domain/transferCommission';
+import { MAX_TRANSFER_COMMISSION, type CommissionMethod } from '@/domain/transferCommission';
 import {
     getWallets, addWallet, deleteWallet,
     type Wallet as WalletType,
@@ -179,8 +179,15 @@ export default function WalletsTab() {
                                     onChange={v => setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, enabled: v } : x))}
                                     label="" />
                                 <span className="flex-1 text-sm font-bold text-foreground">{t.name}</span>
-                                <input type="number" min={0} step="0.01" value={t.commission}
-                                    onChange={e => setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, commission: Math.max(0, +e.target.value || 0) } : x))}
+                                <input type="number" min={0} max={MAX_TRANSFER_COMMISSION} step="0.01" value={t.commission}
+                                    onChange={e => {
+                                        const raw = +e.target.value || 0;
+                                        if (raw > MAX_TRANSFER_COMMISSION) {
+                                            toast({ title: 'عمولة غير صحيحة', description: `الحد الأقصى للعمولة ${MAX_TRANSFER_COMMISSION.toLocaleString('en-US')}`, variant: 'destructive' });
+                                        }
+                                        const commission = Math.min(MAX_TRANSFER_COMMISSION, Math.max(0, raw));
+                                        setTransfers(ts => ts.map(x => x.id === t.id ? { ...x, commission } : x));
+                                    }}
                                     className="w-20 text-center rounded-xl border border-input bg-background px-2 py-1.5 text-sm font-bold tabular-nums" />
                                 <button onClick={() => setTransfers(ts => ts.filter(x => x.id !== t.id))}
                                     className="rounded-lg p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
