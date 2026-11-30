@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validateMoney, validateQuantity } from '@/components/ExcelColumnMappingDialog';
+import { validateMappedRows, validateMoney, validateQuantity } from '@/components/ExcelColumnMappingDialog';
+import type { FieldDefinition } from '@/components/ExcelColumnMappingDialog';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 describe('Excel import amount validation', () => {
@@ -27,5 +28,36 @@ describe('Excel import amount validation', () => {
     expect(validateMoney(1_000_000_000_000_000)).not.toBeNull();
     expect(validateMoney(Number.NaN)).not.toBeNull();
     expect(validateMoney('xyz')).not.toBeNull();
+  });
+});
+
+describe('validateMappedRows', () => {
+  const fields: FieldDefinition[] = [
+    { key: 'name', label: 'اسم المنتج', type: 'text', required: true },
+    { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
+  ];
+
+  it('marks missing required fields and reports the real spreadsheet row', () => {
+    const result = validateMappedRows(
+      [{ name: 'شاحن', quantity: 5 }, { name: '', quantity: 3 }],
+      fields,
+      [2, 3],
+    );
+    expect(result.flags).toEqual([true, false]);
+    expect(result.validRows).toHaveLength(1);
+    expect(result.errors[0]).toContain('صف 3');
+    expect(result.errors[0]).toContain('اسم المنتج');
+  });
+
+  it('rejects rows failing per-field validation but keeps them flagged', () => {
+    const result = validateMappedRows([{ name: 'كابل', quantity: -2 }], fields, [2]);
+    expect(result.flags).toEqual([false]);
+    expect(result.validRows).toHaveLength(0);
+    expect(result.errors[0]).toContain('الكمية');
+  });
+
+  it('falls back to 1-based index when row numbers are not provided', () => {
+    const result = validateMappedRows([{ name: '', quantity: 1 }], fields);
+    expect(result.errors[0]).toContain('صف 1');
   });
 });

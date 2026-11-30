@@ -9,6 +9,52 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { isValidCarYear, maxCarYear } from '@/domain/cars/carImport';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
+export interface MappedRowValidation {
+    /** For each mapped row (same order) true when it can be imported. */
+    flags: boolean[];
+    errors: string[];
+    validRows: Record<string, unknown>[];
+}
+
+/**
+ * Validate mapped rows against required fields and per-field rules.
+ * `rowNumbers` lets the caller report the real spreadsheet row (header = row 1)
+ * instead of the 1-based index inside the data rows.
+ */
+export function validateMappedRows(
+    rows: Record<string, unknown>[],
+    fieldDefinitions: FieldDefinition[],
+    rowNumbers?: number[],
+): MappedRowValidation {
+    const requiredFields = fieldDefinitions.filter(f => f.required);
+    const flags: boolean[] = [];
+    const errors: string[] = [];
+    const validRows: Record<string, unknown>[] = [];
+
+    rows.forEach((row, index) => {
+        const rowLabel = `صف ${rowNumbers?.[index] ?? index + 1}`;
+        const missingFields = requiredFields.filter(f => !row[f.key] || row[f.key] === '');
+        if (missingFields.length > 0) {
+            flags.push(false);
+            errors.push(`${rowLabel}: مفقود حقول مطلوبة - ${missingFields.map(f => f.label).join(', ')}`);
+            return;
+        }
+        const invalidFields = fieldDefinitions.filter(f => {
+            if (!f.validate || row[f.key] === undefined || row[f.key] === null || row[f.key] === '') return false;
+            return f.validate(row[f.key], row) !== null;
+        });
+        if (invalidFields.length > 0) {
+            flags.push(false);
+            errors.push(`${rowLabel}: ${invalidFields.map(f => `${f.label} - ${f.validate?.(row[f.key], row)}`).join(', ')}`);
+            return;
+        }
+        flags.push(true);
+        validRows.push(row);
+    });
+
+    return { flags, errors, validRows };
+}
+
 const qtyText = MAX_ITEM_QUANTITY.toLocaleString('en-US');
 const moneyText = MAX_MONEY_AMOUNT.toLocaleString('en-US');
 
@@ -34,7 +80,7 @@ export const validateMoney = (value: unknown): string | null => {
 type FieldType = 'text' | 'number' | 'date';
 
 // Definition of fields available for mapping
-interface FieldDefinition {
+export interface FieldDefinition {
     key: string;
     label: string;
     type: FieldType;
@@ -276,13 +322,16 @@ export function ExcelColumnMappingDialog({
                         const fieldNormalized = field.key.toLowerCase();
                         const fieldLabelNormalized = field.label.toLowerCase();
 
-                        if (normalized === fieldNormalized ||
-                            normalized === fieldLabelNormalized ||
+                        const exactMatch = normalized === fieldNormalized || normalized === fieldLabelNormalized;
+                        // Fuzzy matching only for meaningful header names; a 1-2
+                        // character header would otherwise match almost every field.
+                        const fuzzyMatch = normalized.length >= 3 && (
                             normalized.includes(fieldNormalized) ||
                             fieldNormalized.includes(normalized) ||
-                            normalized === fieldLabelNormalized ||
                             normalized.includes(fieldLabelNormalized) ||
-                            fieldLabelNormalized.includes(normalized)) {
+                            fieldLabelNormalized.includes(normalized)
+                        );
+                        if (exactMatch || fuzzyMatch) {
                             autoMapping[header] = field.key;
                         }
                     });
@@ -345,33 +394,14 @@ export function ExcelColumnMappingDialog({
 
     const validateMappedData = useCallback(() => {
         const mappedData = getMappedData();
-        const errors: string[] = [];
-        let validCount = 0;
-        const validRows: Record<string, unknown>[] = [];
+        const { flags, errors, validRows } = validateMappedRows(
+            mappedData,
+            fieldDefinitions,
+            excelData.map(row => row._rowIndex),
+        );
 
-        mappedData.forEach((row, index) => {
-            // Check required fields
-            const requiredFields = fieldDefinitions.filter(f => f.required);
-            const missingFields = requiredFields.filter(f => !row[f.key] || row[f.key] === '');
-
-            if (missingFields.length > 0) {
-                errors.push(`صف ${index + 1}: مفقود حقول مطلوبة - ${missingFields.map(f => f.label).join(', ')}`);
-            } else {
-                const invalidFields = fieldDefinitions.filter(f => {
-                    if (!f.validate || row[f.key] === undefined || row[f.key] === null || row[f.key] === '') return false;
-                    return f.validate(row[f.key], row) !== null;
-                });
-                if (invalidFields.length > 0) {
-                    errors.push(`صف ${index + 1}: ${invalidFields.map(f => `${f.label} - ${f.validate?.(row[f.key], row)}`).join(', ')}`);
-                } else {
-                    validCount++;
-                    validRows.push(row);
-                }
-            }
-        });
-
-        return { validCount, errors, mappedData, validRows };
-    }, [getMappedData, fieldDefinitions]);
+        return { validCount: validRows.length, errors, mappedData, validRows, flags };
+    }, [getMappedData, fieldDefinitions, excelData]);
 
     const handleProceedToPreview = useCallback(() => {
         const { validCount, errors } = validateMappedData();
@@ -441,7 +471,10 @@ export function ExcelColumnMappingDialog({
 
     const mappedData = step === 'preview' ? getMappedData() : [];
     // Validate on every step so the preview keeps showing the real valid count
-    const { validCount, errors } = validateMappedData();
+    const { validCount, errors, flags } = validateMappedData();
+    const requiredFields = fieldDefinitions.filter(f => f.required);
+    const mappedFieldKeys = Object.values(columnMapping);
+    const unmappedRequired = requiredFields.filter(f => !mappedFieldKeys.includes(f.key));
 
     return (
         <Dialog open={open} onOpenChange={(v) => { if (!v) resetState(); onOpenChange(v); }}>
@@ -576,12 +609,17 @@ export function ExcelColumnMappingDialog({
                         <div className="flex justify-between items-center">
                             <p className="text-xs text-muted-foreground">
                                 {Object.keys(columnMapping).filter(k => columnMapping[k]).length} عمود تم تعيينه
+                                {unmappedRequired.length > 0 && (
+                                    <span className="block text-destructive font-medium">
+                                        لازم تعيّن: {unmappedRequired.map(f => f.label).join(', ')}
+                                    </span>
+                                )}
                             </p>
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={() => { resetState(); onOpenChange(false); }}>
                                     إلغاء
                                 </Button>
-                                <Button onClick={handleProceedToPreview}>
+                                <Button onClick={handleProceedToPreview} disabled={unmappedRequired.length > 0}>
                                     متابعة للمعاينة
                                 </Button>
                             </div>
@@ -601,6 +639,11 @@ export function ExcelColumnMappingDialog({
                                 <span className="rounded-full bg-chart-3/10 px-2.5 py-0.5 text-xs font-medium text-chart-3">
                                     {validCount} صالح
                                 </span>
+                                {mappedData.length - validCount > 0 && (
+                                    <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-medium text-destructive">
+                                        {mappedData.length - validCount} غير صالح (هيتخطى)
+                                    </span>
+                                )}
                             </div>
                             <Button variant="ghost" size="sm" onClick={() => setStep('mapping')}>
                                 <ArrowRight className="h-4 w-4 me-1" />
@@ -613,6 +656,7 @@ export function ExcelColumnMappingDialog({
                                 <thead>
                                     <tr className="border-b border-border bg-muted/50 sticky top-0">
                                         <th className="px-2 py-2 text-center font-medium text-muted-foreground w-8">#</th>
+                                        <th className="px-2 py-2 text-center font-medium text-muted-foreground w-10">الحالة</th>
                                         {fieldDefinitions.filter(f => mappedData[0]?.[f.key] !== undefined).slice(0, 6).map(field => (
                                             <th key={field.key} className="px-2 py-2 text-start font-medium text-muted-foreground">
                                                 {field.label}
@@ -622,8 +666,13 @@ export function ExcelColumnMappingDialog({
                                 </thead>
                                 <tbody>
                                     {mappedData.slice(0, 50).map((row, i) => (
-                                        <tr key={i} className="border-b border-border last:border-0">
-                                            <td className="px-2 py-2 text-center text-muted-foreground">{i + 1}</td>
+                                        <tr key={i} className={cn('border-b border-border last:border-0', !flags[i] && 'bg-destructive/5')}>
+                                            <td className="px-2 py-2 text-center text-muted-foreground">{excelData[i]?._rowIndex ?? i + 1}</td>
+                                            <td className="px-2 py-2 text-center">
+                                                {flags[i]
+                                                    ? <CheckCircle2 className="h-3.5 w-3.5 text-chart-3 inline" />
+                                                    : <AlertCircle className="h-3.5 w-3.5 text-destructive inline" />}
+                                            </td>
                                             {fieldDefinitions.filter(f => mappedData[0]?.[f.key] !== undefined).slice(0, 6).map(field => (
                                                 <td key={field.key} className="px-2 py-2 text-card-foreground">
                                                     {field.type === 'number'
@@ -667,7 +716,7 @@ export function ExcelColumnMappingDialog({
                             <p className="text-lg font-bold text-card-foreground">تم الاسترداد بنجاح!</p>
                             <p className="text-sm text-muted-foreground">
                                 {importResult.success} سجل تم استيراده
-                                {importResult.failed > 0 && ` · ${importResult.failed} فشل`}
+                                {importResult.failed > 0 && ` · تم تجاهل ${importResult.failed} صف`}
                             </p>
                         </div>
                         <Button onClick={() => { resetState(); onOpenChange(false); }}>
