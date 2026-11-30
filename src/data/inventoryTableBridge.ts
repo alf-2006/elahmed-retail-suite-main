@@ -1,4 +1,5 @@
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { normalizeInventoryText } from '@/domain/inventoryText';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 
 export interface InventoryProductRow {
@@ -114,7 +115,7 @@ function dedupeById<T extends { id: string }>(items: T[]): T[] {
 export function normalizeInventoryProductRow(row: Partial<InventoryProductRow>, source?: string): InventoryProductRow {
   const createdAt = toStringValue(row.createdAt, new Date().toISOString());
   const newCostPrice = toNumberValue(row.newCostPrice ?? row.oldCostPrice);
-  return {
+  return normalizeInventoryText({
     id: toStringValue(row.id, crypto.randomUUID()),
     name: toStringValue(row.name).trim(),
     model: toOptionalString(row.model),
@@ -147,13 +148,13 @@ export function normalizeInventoryProductRow(row: Partial<InventoryProductRow>, 
     createdAt,
     updatedAt: toStringValue(row.updatedAt, createdAt),
     deletedAt: row.deletedAt ? toStringValue(row.deletedAt) : null,
-  };
+  });
 }
 
 export function normalizeInventoryAccessoryRow(row: Partial<InventoryAccessoryRow>, inventoryType?: string): InventoryAccessoryRow {
   const createdAt = toStringValue(row.createdAt, new Date().toISOString());
   const newCostPrice = toNumberValue(row.newCostPrice ?? row.costPrice ?? row.oldCostPrice);
-  return {
+  return normalizeInventoryText({
     id: toStringValue(row.id, crypto.randomUUID()),
     warehouseId: toOptionalString(row.warehouseId),
     inventoryType: toStringValue(row.inventoryType ?? inventoryType).trim(),
@@ -183,7 +184,7 @@ export function normalizeInventoryAccessoryRow(row: Partial<InventoryAccessoryRo
     image: toOptionalString(row.image),
     createdAt,
     updatedAt: toStringValue(row.updatedAt, createdAt),
-  };
+  });
 }
 
 export function getProductRows(source: string, storageKey: string): InventoryProductRow[] {

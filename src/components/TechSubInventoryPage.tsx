@@ -41,6 +41,7 @@ import { parseProductCondition } from '@/domain/productConditions';
 import { calculateMarginPercent, calculateProfitAmount } from '@/domain/pricing';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
+import { inventoryTextError } from '@/domain/inventoryText';
 
 export interface TechSubItem {
   id: string;
@@ -586,6 +587,11 @@ export default function TechSubInventoryPage({ config }: { config: TechSubInvent
     }
     if (!form.category) {
       toast({ title: 'خطأ', description: 'التصنيف مطلوب', variant: 'destructive' });
+      return;
+    }
+    const textError = inventoryTextError({ name: form.name, brand: form.brand, category: form.category, model: form.model, color: form.color, barcode: form.barcode, supplier: form.supplier, source: form.source, notes: form.notes, description: form.description });
+    if (textError) {
+      toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
       return;
     }
     if (form.barcode && isBarcodeDuplicate(form.barcode, editId || undefined)) {
