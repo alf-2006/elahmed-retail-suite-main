@@ -50,6 +50,22 @@ export function getInvoiceNumbering(type: InvoiceNumberingType): InvoiceNumberin
 }
 
 /** يطبّع قيم البادئة/العدد قبل الحفظ حتى لا تُحفظ قيم مثل padding = 0 (SAL-5). */
+/**
+ * خطأ إدخال مرئي لإعدادات ترقيم الفاتورة (أو null لو القيم صالحة).
+ * الحفظ كان بيصلّح القيم الغلط بصمت (بادئة فاضية → البادئة الافتراضية،
+ * padding صفر → 6) فالمستخدم كان فاكر إن اللي كتبه اتطبق.
+ */
+export function invoiceNumberingError(numbering: Partial<InvoiceNumbering>): string | null {
+  const prefix = (numbering.prefix ?? '').trim();
+  if (!prefix) return 'البادئة مطلوبة';
+  if (/[\u0600-\u06FF]/.test(prefix)) return 'البادئة لازم تكون حروف/أرقام إنجليزية';
+  const padding = Number(numbering.padding);
+  if (!Number.isInteger(padding) || padding < 1 || padding > 10) {
+    return 'عدد الأرقام لازم يكون من 1 إلى 10';
+  }
+  return null;
+}
+
 export function normalizeInvoiceNumbering(
   type: InvoiceNumberingType,
   numbering?: Partial<InvoiceNumbering>,
