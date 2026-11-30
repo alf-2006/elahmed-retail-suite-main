@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeSettings, SETTINGS_TEXT_LIMITS } from '@/contexts/SettingsContext';
+
+describe('normalizeSettings', () => {
+  it('keeps normal values', () => {
+    const result = normalizeSettings({
+      companyName: '  GLEAMEX  ',
+      branchName: 'فرع وسط البلد',
+      shopPhone: '01000000000',
+      lowStockThreshold: 5,
+    });
+    expect(result.companyName).toBe('GLEAMEX');
+    expect(result.branchName).toBe('فرع وسط البلد');
+    expect(result.shopPhone).toBe('01000000000');
+    expect(result.lowStockThreshold).toBe(5);
+  });
+
+  it('caps a 5000-char store name', () => {
+    const result = normalizeSettings({ companyName: 'A'.repeat(5000) });
+    expect(result.companyName.length).toBe(SETTINGS_TEXT_LIMITS.companyName);
+  });
+
+  it('caps every text field', () => {
+    const result = normalizeSettings({
+      companyName: 'x'.repeat(100),
+      companySuffix: 'y'.repeat(100),
+      branchName: 'z'.repeat(100),
+      branchAddress: 'a'.repeat(1000),
+      shopPhone: '1'.repeat(100),
+      printerName: 'p'.repeat(100),
+    });
+    expect(result.companySuffix.length).toBe(30);
+    expect(result.branchName.length).toBe(60);
+    expect(result.branchAddress.length).toBe(200);
+    expect(result.shopPhone.length).toBe(25);
+    expect(result.printerName.length).toBe(60);
+  });
+
+  it('falls back to defaults for empty required fields', () => {
+    const result = normalizeSettings({ companyName: '   ', branchName: '' });
+    expect(result.companyName).toBeTruthy();
+    expect(result.branchName).toBeTruthy();
+  });
+
+  it('clamps the low stock threshold and rejects an oversized logo', () => {
+    expect(normalizeSettings({ lowStockThreshold: 1e9 }).lowStockThreshold).toBe(1000);
+    expect(normalizeSettings({ lowStockThreshold: -5 }).lowStockThreshold).toBe(1);
+    expect(normalizeSettings({ lowStockThreshold: Number.NaN }).lowStockThreshold).toBe(5);
+    expect(normalizeSettings({ logoUrl: 'x'.repeat(500_000) }).logoUrl).not.toBe('x'.repeat(500_000));
+  });
+});

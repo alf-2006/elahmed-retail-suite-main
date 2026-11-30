@@ -34,6 +34,35 @@ const defaultSettings: Settings = {
     blockSaleWithoutStock: true,
 };
 
+export const SETTINGS_TEXT_LIMITS = {
+    companyName: 60,
+    companySuffix: 30,
+    branchName: 60,
+    branchAddress: 200,
+    shopPhone: 25,
+    printerName: 60,
+} as const;
+
+/** Keeps stored settings within sane lengths so a 5000-char store name cannot break the layout or receipts. */
+export function normalizeSettings(raw: Partial<Settings> | null | undefined): Settings {
+    const merged = { ...defaultSettings, ...(raw ?? {}) };
+    const text = (value: unknown, limit: number) => String(value ?? '').trim().slice(0, limit);
+    const threshold = Math.round(Number(merged.lowStockThreshold));
+    const logo = typeof merged.logoUrl === 'string' && merged.logoUrl.length <= 400_000 ? merged.logoUrl : defaultSettings.logoUrl;
+    return {
+        ...merged,
+        companyName: text(merged.companyName, SETTINGS_TEXT_LIMITS.companyName) || defaultSettings.companyName,
+        companySuffix: text(merged.companySuffix, SETTINGS_TEXT_LIMITS.companySuffix),
+        branchName: text(merged.branchName, SETTINGS_TEXT_LIMITS.branchName) || defaultSettings.branchName,
+        branchAddress: text(merged.branchAddress, SETTINGS_TEXT_LIMITS.branchAddress),
+        shopPhone: text(merged.shopPhone, SETTINGS_TEXT_LIMITS.shopPhone),
+        printerName: text(merged.printerName, SETTINGS_TEXT_LIMITS.printerName),
+        logoUrl: logo,
+        lowStockThreshold: Number.isFinite(threshold) ? Math.min(1000, Math.max(1, threshold)) : defaultSettings.lowStockThreshold,
+        blockSaleWithoutStock: merged.blockSaleWithoutStock !== false,
+    };
+}
+
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -41,7 +70,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const saved = localStorage.getItem(SETTINGS_KEY);
         if (saved) {
             try {
-                return { ...defaultSettings, ...JSON.parse(saved) };
+                return normalizeSettings(JSON.parse(saved));
             } catch (e) {
                 console.error('Failed to parse settings', e);
             }
@@ -61,7 +90,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 if (saved) {
                     try {
                         const parsed = JSON.parse(saved);
-                        setSettings(prev => ({ ...prev, ...parsed }));
+                        setSettings(prev => normalizeSettings({ ...prev, ...parsed }));
                     } catch (err) {
                         console.error('Failed to sync settings from storage', err);
                     }
@@ -77,7 +106,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }, []);
 
     const updateSettings = (newSettings: Partial<Settings>) => {
-        setSettings((prev) => ({ ...prev, ...newSettings }));
+        setSettings((prev) => normalizeSettings({ ...prev, ...newSettings }));
     };
 
     return (
