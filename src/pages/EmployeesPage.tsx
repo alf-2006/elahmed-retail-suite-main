@@ -161,7 +161,7 @@ function SalaryModal({ emp, onClose, onDone }: { emp: Employee; onClose: () => v
 
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">خصم السلفة</label>
-                        <input value={advDeducted} onChange={e => setAdvDeducted(e.target.value)} type="number" min="0" max={pendingAdv}
+                        <input value={advDeducted} onChange={e => setAdvDeducted(e.target.value)} type="number" min="0" max={MAX_MONEY_AMOUNT}
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
 
