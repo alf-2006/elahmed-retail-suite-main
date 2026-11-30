@@ -192,7 +192,7 @@ function parsePermissions(value: unknown, role: UserRole): Permission[] {
   return normalized.length > 0 ? normalized : fallback;
 }
 
-function normalizeUser(row: Partial<UserRow> | Partial<AppUser>): AppUser {
+export function normalizeUser(row: Partial<UserRow> | Partial<AppUser>): AppUser {
   const role = (String((row as UserRow).role ?? 'user') as UserRole);
   const createdAt = String((row as UserRow).createdAt ?? new Date().toISOString());
   return {
