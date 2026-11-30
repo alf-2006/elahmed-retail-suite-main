@@ -18,6 +18,7 @@ import {
   updateProductRow,
 } from './inventoryTableBridge';
 import { addBatch } from './batchesData';
+import { assertItemPrices } from '@/domain/itemPrices';
 
 const MOBILES_KEY = STORAGE_KEYS.MOBILES;
 const ACCESSORIES_KEY = STORAGE_KEYS.MOBILE_ACCESSORIES;
@@ -301,6 +302,7 @@ export function saveMobiles(items: MobileItem[]): void {
 }
 
 export function addMobile(item: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>): MobileItem {
+  assertItemPrices(item);
   const nextItem = normalizeMobileItem({
     ...item,
     id: crypto.randomUUID(),
@@ -314,6 +316,7 @@ export function addMobile(item: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt
 }
 
 export function updateMobile(id: string, updates: Partial<MobileItem>): void {
+  assertItemPrices(updates);
   const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
@@ -340,6 +343,7 @@ export function saveMobileAccessories(items: MobileAccessory[]): void {
 }
 
 export function addMobileAccessory(item: Omit<MobileAccessory, 'id' | 'createdAt' | 'updatedAt'>): MobileAccessory {
+  assertItemPrices(item);
   const nextItem = normalizeMobileAccessory({
     ...item,
     id: crypto.randomUUID(),
@@ -353,6 +357,7 @@ export function addMobileAccessory(item: Omit<MobileAccessory, 'id' | 'createdAt
 }
 
 export function updateMobileAccessory(id: string, updates: Partial<MobileAccessory>): void {
+  assertItemPrices(updates);
   const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
@@ -379,6 +384,7 @@ export function saveMobileSpareParts(items: MobileSparePart[]): void {
 }
 
 export function addMobileSparePart(item: Omit<MobileSparePart, 'id' | 'createdAt' | 'updatedAt'>): MobileSparePart {
+  assertItemPrices(item);
   const nextItem = normalizeMobileSparePart({
     ...item,
     id: crypto.randomUUID(),
@@ -392,6 +398,7 @@ export function addMobileSparePart(item: Omit<MobileSparePart, 'id' | 'createdAt
 }
 
 export function updateMobileSparePart(id: string, updates: Partial<MobileSparePart>): void {
+  assertItemPrices(updates);
   const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;

@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,8 +24,8 @@ const productSchema = z.object({
   barcode: z.string().optional(),
   category: z.string().min(1, 'الفئة مطلوبة'),
   supplier: z.string().optional(),
-  costPrice: z.number().min(0, 'سعر التكلفة يجب أن يكون صفر أو أكثر'),
-  sellingPrice: z.number().min(0, 'سعر البيع يجب أن يكون صفر أو أكثر'),
+  costPrice: z.number().min(0, 'سعر التكلفة يجب أن يكون صفر أو أكثر').max(MAX_MONEY_AMOUNT, `سعر التكلفة لا يمكن أن يتجاوز ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`).refine(Number.isFinite, 'سعر التكلفة غير صحيح'),
+  sellingPrice: z.number().min(0, 'سعر البيع يجب أن يكون صفر أو أكثر').max(MAX_MONEY_AMOUNT, `سعر البيع لا يمكن أن يتجاوز ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`).refine(Number.isFinite, 'سعر البيع غير صحيح'),
   quantity: z.number().min(0, 'الكمية يجب أن تكون صفر أو أكثر'),
 }).refine((data) => data.sellingPrice >= data.costPrice, {
   message: 'سعر البيع لا يمكن أن يكون أقل من سعر التكلفة',
