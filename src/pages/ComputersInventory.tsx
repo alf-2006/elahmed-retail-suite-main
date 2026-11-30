@@ -52,6 +52,7 @@ import {
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
 import type { ComputerDeviceType, ComputerItem } from '@/domain/types';
+import { inventoryTextError } from '@/domain/inventoryText';
 
 type ConditionFilter = 'all' | ProductConditionValue;
 
@@ -539,6 +540,11 @@ export default function ComputersInventory() {
       toast({ title: 'خطأ', description: 'التصنيف مطلوب', variant: 'destructive' });
       return;
     }
+    const textError = inventoryTextError({ name: normalizedName, barcode: normalizedBarcode, model: normalizedModel, color: normalizedColor, brand: normalizedBrand, supplier: normalizedSupplier, source: normalizedSource, processor: normalizedProcessor, ram: normalizedRam, storage: normalizedStorage, category: normalizedCategory, notes: normalizedNotes, description: normalizedDescription });
+    if (textError) {
+      toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
+      return;
+    }
     if (normalizedBarcode && isBarcodeDuplicate(normalizedBarcode, editId || undefined)) {
       toast({ title: 'خطأ', description: 'الباركود مستخدم بالفعل', variant: 'destructive' });
       return;
@@ -957,7 +963,7 @@ export default function ComputersInventory() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-muted-foreground uppercase">اسم المنتج</label>
-                    <input data-testid="computers-name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className={IC} autoFocus />
+                    <input data-testid="computers-name" maxLength={200} value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className={IC} autoFocus />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-muted-foreground uppercase">الباركود</label>
@@ -1018,12 +1024,12 @@ export default function ComputersInventory() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-muted-foreground uppercase">الوصف</label>
-                  <textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} rows={2} className={cn(IC, 'resize-none')} />
+                  <textarea maxLength={2000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} rows={2} className={cn(IC, 'resize-none')} />
                 </div>
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-muted-foreground uppercase">ملاحظات</label>
-                  <textarea value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} rows={2} className={cn(IC, 'resize-none')} />
+                  <textarea maxLength={1000} value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} rows={2} className={cn(IC, 'resize-none')} />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

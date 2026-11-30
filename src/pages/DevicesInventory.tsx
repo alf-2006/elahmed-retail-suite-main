@@ -45,6 +45,7 @@ import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductCondit
 import { parseProductCondition } from '@/domain/productConditions';
 import { itemPricesError } from '@/domain/itemPrices';
 import { calculateMarginPercent, calculateProfitAmount, normalizeCostPrice } from '@/domain/pricing';
+import { inventoryTextError } from '@/domain/inventoryText';
 
 // Types
 type ViewMode = 'grid' | 'table' | 'compact';
@@ -506,6 +507,11 @@ export default function DevicesInventory() {
 
         if (!normalizedName || !normalizedCategory) {
             toast({ title: 'خطأ', description: 'الاسم والفئة مطلوبة', variant: 'destructive' });
+            return;
+        }
+        const textError = inventoryTextError({ name: normalizedName, barcode: normalizedBarcode, model: normalizedModel, color: normalizedColor, brand: normalizedBrand, supplier: normalizedSupplier, source: normalizedSource, category: normalizedCategory, notes: normalizedNotes, description: normalizedDescription });
+        if (textError) {
+            toast({ title: 'نص طويل', description: textError, variant: 'destructive' });
             return;
         }
 
