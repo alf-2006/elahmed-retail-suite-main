@@ -1,4 +1,5 @@
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { itemPricesError } from '@/domain/itemPrices';
 // ============================================================
 // Repairs & Maintenance — Data Layer (SQLite via IPC)
 // ============================================================
@@ -479,7 +480,17 @@ export async function getRepairPart(id: string): Promise<RepairPart | null> {
     return (result || null) as RepairPart | null;
 }
 
+/** يمنع حفظ قطعة غيار بسعر سالب أو ضخم (1e15) يكسر تقارير المخزون والأرباح. */
+export function repairPartPricesError(part: Partial<RepairPart>): string | null {
+    return itemPricesError({
+        costPrice: Number(part.unit_cost ?? part.cost_price ?? 0),
+        sellingPrice: Number(part.selling_price ?? 0),
+    });
+}
+
 export async function addRepairPart(part: Partial<RepairPart>): Promise<RepairPart> {
+    const priceError = repairPartPricesError(part);
+    if (priceError) throw new Error(priceError);
     const ipc = getIpc();
     if (!ipc) {
         const newPart = normalizeRepairPart({
@@ -496,6 +507,8 @@ export async function addRepairPart(part: Partial<RepairPart>): Promise<RepairPa
 }
 
 export async function updateRepairPart(id: string, updates: Partial<RepairPart>): Promise<RepairPart> {
+    const priceError = repairPartPricesError(updates);
+    if (priceError) throw new Error(priceError);
     const ipc = getIpc();
     if (!ipc) {
         const parts = loadLocalRepairParts();

@@ -71,3 +71,20 @@ describe('inventory data layers reject bad prices', () => {
     expect(getDevices().some((d) => d.name === 'جهاز')).toBe(false);
   });
 });
+
+describe('repair part price limits', () => {
+  it('rejects huge and negative repair part prices', async () => {
+    const { repairPartPricesError } = await import('@/data/repairsData');
+    expect(repairPartPricesError({ unit_cost: 800, selling_price: 1200 })).toBeNull();
+    expect(repairPartPricesError({ unit_cost: 1e15, selling_price: 2e15 })).toContain('لا يمكن أن يتجاوز');
+    expect(repairPartPricesError({ unit_cost: -1 })).not.toBeNull();
+  });
+
+  it('addRepairPart throws and saves nothing for 1e15', async () => {
+    localStorage.clear();
+    const { addRepairPart, getRepairParts } = await import('@/data/repairsData');
+    const before = (await getRepairParts()).length;
+    await expect(addRepairPart({ name: 'قطعة', unit_cost: 1e15, selling_price: 2e15 })).rejects.toThrow();
+    expect((await getRepairParts()).length).toBe(before);
+  });
+});
