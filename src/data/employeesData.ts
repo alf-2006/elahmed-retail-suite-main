@@ -87,6 +87,7 @@ interface SalaryRecordRow {
   baseSalary?: number | null;
   commission?: number | null;
   bonus?: number | null;
+  deduction?: number | null;
   deductions?: number | null;
   advanceDeducted?: number | null;
   netSalary?: number | null;
@@ -159,7 +160,7 @@ function normalizeSalaryRecord(row: Partial<SalaryRecordRow>): SalaryRecord {
     baseSalary: toNumber(row.baseSalary),
     commission: toNumber(row.commission),
     bonus: toNumber(row.bonus),
-    deduction: toNumber(row.deductions),
+    deduction: toNumber(row.deduction ?? row.deductions),
     advanceDeducted: toNumber(row.advanceDeducted),
     netSalary: toNumber(row.netSalary),
     paidAt: String(row.paidAt ?? new Date().toISOString()),
@@ -522,6 +523,13 @@ export function paySalary(params: {
   assertSalaryAmount(advanceDeducted, 'خصم السلفة');
   if (hasBeenPaidThisMonth(employee.id, month)) {
     throw new Error('تم صرف راتب هذا الموظف لهذا الشهر بالفعل');
+  }
+  if (deduction > employee.baseSalary + bonus) {
+    throw new Error('الخصم أكبر من الراتب والمكافأة');
+  }
+  const pendingAdvances = getPendingAdvancesTotal(employee.id);
+  if (advanceDeducted > pendingAdvances + 0.009) {
+    throw new Error('خصم السلفة أكبر من إجمالي السلف المتبقية');
   }
   const netSalary = Math.max(0, roundCurrency(employee.baseSalary + bonus - deduction - advanceDeducted));
   assertSalaryAmount(netSalary, 'صافي الراتب');
