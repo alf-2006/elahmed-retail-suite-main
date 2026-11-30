@@ -7,6 +7,7 @@ import type { Sale } from '@/domain/types';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 import { hasElectronIpc } from '@/lib/electronDataBridge';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { normalizeWalletName, normalizeWalletReason, walletNameError } from '@/domain/walletText';
 
 const WALLETS_KEY = STORAGE_KEYS.WALLETS;
 const TRANSACTIONS_KEY = STORAGE_KEYS.WALLET_TRANSACTIONS;
@@ -91,7 +92,7 @@ function normalizeWallet(row: Partial<WalletRow>): Wallet {
   const type = String(row.type ?? 'cash');
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    name: String(row.name ?? ''),
+    name: normalizeWalletName(String(row.name ?? '')),
     balance: toNumber(row.balance),
     icon: String(row.icon ?? defaultIconForType(type)),
     color: String(row.color ?? DEFAULT_WALLETS[0].color),
@@ -108,7 +109,7 @@ function normalizeTransaction(row: Partial<SafeTransactionRow>): WalletTransacti
     subType: row.subType ? String(row.subType) : undefined,
     amount: toNumber(row.amount),
     // Local rows already use the domain field names; DB rows use column names.
-    reason: String(row.reason ?? row.description ?? ''),
+    reason: normalizeWalletReason(String(row.reason ?? row.description ?? '')),
     date: String(row.date ?? row.createdAt ?? new Date().toISOString()),
     reference: row.reference ? String(row.reference) : (row.relatedId ? String(row.relatedId) : undefined),
     relatedWalletId: row.relatedWalletId ? String(row.relatedWalletId) : undefined,
@@ -197,6 +198,8 @@ export async function getWallets(): Promise<Wallet[]> {
 }
 
 export async function addWallet(data: Omit<Wallet, 'id' | 'createdAt'>): Promise<Wallet> {
+  const nameError = walletNameError(data.name);
+  if (nameError) throw new Error(nameError);
   const openingBalance = Math.max(0, toNumber(data.balance));
   const walletSeed = normalizeWallet({
     id: crypto.randomUUID(),

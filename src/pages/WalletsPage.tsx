@@ -14,6 +14,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { loadTransferSettings } from '@/data/transferSettingsData';
 import { computeTransferCommission } from '@/domain/transferCommission';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
+import { WALLET_NAME_MAX, WALLET_REASON_MAX, walletNameError, walletReasonError } from '@/domain/walletText';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -61,7 +62,8 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
         const amt = parseFloat(amount);
         const amountError = moneyAmountError(amt);
         if (amountError) { setError(amountError); return; }
-        if (!reason.trim()) { setError('أدخل سبب العملية'); return; }
+        const reasonError = walletReasonError(reason);
+        if (reasonError) { setError(reasonError); return; }
         if ((type === 'withdrawal' || type === 'transfer') && amt + commission > wallet.balance) {
             setError(commission > 0
                 ? `الرصيد غير كافٍ (المطلوب ${amt + commission} شامل عمولة ${commission})`
@@ -129,7 +131,7 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
                     )}
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">السبب / البيان</label>
-                        <input data-validation="text-only" value={reason} onChange={e => setReason(e.target.value)} placeholder="سبب العملية..."
+                        <input data-validation="text-only" maxLength={WALLET_REASON_MAX} value={reason} onChange={e => setReason(e.target.value)} placeholder="سبب العملية..."
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <div className="flex gap-2 pt-1">
@@ -151,11 +153,13 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
     const [icon, setIcon] = useState('💵');
     const [color, setColor] = useState(WALLET_COLORS[0].value);
     const [balance, setBalance] = useState('0');
+    const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!name.trim()) return;
+        const nameError = walletNameError(name);
+        if (nameError) { setError(nameError); return; }
         setLoading(true);
         try {
             await addWallet({ name, icon, color, balance: parseFloat(balance) || 0, isDefault: false });
@@ -176,9 +180,10 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
                     <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted text-muted-foreground"><X className="h-4 w-4" /></button>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">اسم المحفظة *</label>
-                        <input data-validation="text-only" value={name} onChange={e => setName(e.target.value)} placeholder="الصندوق / البنك / فودافون كاش"
+                        <input data-validation="text-only" maxLength={WALLET_NAME_MAX} value={name} onChange={e => setName(e.target.value)} placeholder="الصندوق / البنك / فودافون كاش"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <div>
