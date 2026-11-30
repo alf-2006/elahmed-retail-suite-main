@@ -691,14 +691,14 @@ export default function Maintenance() {
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div className="space-y-4">
                                     <h3 className="text-sm font-bold text-primary flex items-center gap-2 border-b border-border pb-2"><AlignLeft className="h-4 w-4" /> بيانات العميل</h3>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">اسم العميل *</label><input data-testid="maintenance-customer-name" value={form.customer_name || ''} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} className={IC} /></div>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">رقم الهاتف</label><input data-testid="maintenance-customer-phone" value={form.customer_phone || ''} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} className={IC} /></div>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">الملحقات المستلمة</label><input value={form.accessories_received ?? ''} onChange={(e) => setForm({ ...form, accessories_received: e.target.value })} className={IC} /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">اسم العميل *</label><input data-testid="maintenance-customer-name" maxLength={100} value={form.customer_name || ''} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} className={IC} /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">رقم الهاتف</label><input data-testid="maintenance-customer-phone" maxLength={25} inputMode="tel" value={form.customer_phone || ''} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} className={IC} /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">الملحقات المستلمة</label><input maxLength={200} value={form.accessories_received ?? ''} onChange={(e) => setForm({ ...form, accessories_received: e.target.value })} className={IC} /></div>
                                 </div>
 
                                 <div className="space-y-4">
                                     <h3 className="text-sm font-bold text-primary flex items-center gap-2 border-b border-border pb-2"><PenTool className="h-4 w-4" /> بيانات الجهاز</h3>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">موديل الجهاز *</label><input data-testid="maintenance-device-model" value={form.device_model ?? ''} onChange={(e) => setForm({ ...form, device_model: e.target.value })} className={IC} placeholder="مثال: iPhone 13 Pro Max" /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">موديل الجهاز *</label><input data-testid="maintenance-device-model" maxLength={100} value={form.device_model ?? ''} onChange={(e) => setForm({ ...form, device_model: e.target.value })} className={IC} placeholder="مثال: iPhone 13 Pro Max" /></div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">براند الجهاز</label><input data-testid="maintenance-device-brand" value={form.device_brand || ''} onChange={(e) => setForm({ ...form, device_brand: e.target.value })} className={IC} placeholder="مثال: Apple" /></div>
                                         <div>
@@ -708,7 +708,7 @@ export default function Maintenance() {
                                             </select>
                                         </div>
                                     </div>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">IMEI / SN</label><input data-testid="maintenance-imei" value={form.imei_or_serial ?? ''} onChange={(e) => setForm({ ...form, imei_or_serial: e.target.value })} className={IC} /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">IMEI / SN</label><input data-testid="maintenance-imei" maxLength={40} value={form.imei_or_serial ?? ''} onChange={(e) => setForm({ ...form, imei_or_serial: e.target.value })} className={IC} /></div>
                                     <div>
                                         <label className="mb-1.5 block text-xs font-bold text-muted-foreground">الحالة الحالية</label>
                                         <select data-testid="maintenance-status" value={form.status || 'received'} onChange={(e) => setForm({ ...form, status: e.target.value as RepairTicket['status'] })} className={IC}>
@@ -725,7 +725,7 @@ export default function Maintenance() {
                                         <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">عربون مستلم</label><input data-testid="maintenance-deposit" type="number" value={form.deposit_amount ?? ''} onChange={(e) => setForm({ ...form, deposit_amount: Number(e.target.value) || 0 })} className={IC} /></div>
                                     </div>
                                     <p className="text-[11px] text-muted-foreground">العربون والمتبقي عند التسليم يُسجَّلان تلقائياً في الخزنة.</p>
-                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">وصف العطل</label><textarea data-testid="maintenance-issue-description" value={form.issue_description ?? ''} onChange={(e) => setForm({ ...form, issue_description: e.target.value })} rows={3} className={`${IC} resize-none`} /></div>
+                                    <div><label className="mb-1.5 block text-xs font-bold text-muted-foreground">وصف العطل</label><textarea data-testid="maintenance-issue-description" maxLength={2000} value={form.issue_description ?? ''} onChange={(e) => setForm({ ...form, issue_description: e.target.value })} rows={3} className={`${IC} resize-none`} /></div>
                                     <div className="rounded-2xl border border-border bg-muted/20 p-4">
                                         <div className="text-xs font-bold text-muted-foreground mb-1">مبلغ الصيانة المسجل</div>
                                         <div className="text-lg font-black text-primary">{formatCurrency(Number(form.final_cost ?? form.package_price ?? 0))}</div>
