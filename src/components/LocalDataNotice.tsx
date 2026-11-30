@@ -57,7 +57,7 @@ export default function LocalDataNotice() {
     return (
         <div
             role="status"
-            className="mb-4 flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm md:flex-row md:items-center md:justify-between"
+            className="no-print mb-4 flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm md:flex-row md:items-center md:justify-between"
         >
             <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
