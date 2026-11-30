@@ -7,6 +7,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { getAllSales } from '@/repositories/saleRepository';
 import type { WalletTransaction } from '@/data/walletsData';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const KEY = STORAGE_KEYS.SHIFT_CLOSINGS;
 
@@ -112,6 +113,8 @@ export function getShiftClosings(): ShiftClosing[] {
 }
 
 export function addShiftClosing(data: Omit<ShiftClosing, 'id' | 'createdAt'>): ShiftClosing {
+  const closeError = validateShiftClose(data.actualCash, data.cashDifference, data.notes);
+  if (closeError) throw new Error(closeError);
   if (hasElectronIpc()) {
     const saved = callElectronSync<ShiftClosingRow>('db-sync:shift_closings:add', data);
     const closing = normalizeShiftClosing(saved ?? { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() });
@@ -270,6 +273,9 @@ export function shiftCashExpenses(since: string): number {
 export function validateShiftClose(actualCash: number, cashDifference: number, notes?: string): string | null {
   if (!Number.isFinite(actualCash) || actualCash < 0) {
     return 'الرصيد الفعلي في الصندوق لا يمكن أن يكون سالبًا';
+  }
+  if (actualCash > MAX_MONEY_AMOUNT) {
+    return `الرصيد الفعلي لا يمكن أن يتجاوز ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`;
   }
 
   if (Math.abs(cashDifference) > 0.01 && !String(notes ?? '').trim()) {

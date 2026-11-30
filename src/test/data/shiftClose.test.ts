@@ -16,6 +16,11 @@ describe('validateShiftClose', () => {
     expect(validateShiftClose(1500, -300, 'نقص 300 جنيه')).toBeNull();
   });
 
+  it('rejects a cash amount above the maximum', () => {
+    expect(validateShiftClose(1e15, 0, '')).toContain('لا يمكن أن يتجاوز');
+    expect(validateShiftClose(Number.POSITIVE_INFINITY, 0, '')).not.toBeNull();
+    expect(validateShiftClose(100_000_000, 0, '')).toBeNull();
+  });
   it('accepts a matching drawer without notes', () => {
     expect(validateShiftClose(2000, 0, '')).toBeNull();
     expect(validateShiftClose(0, 0, '')).toBeNull();

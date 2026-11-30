@@ -88,7 +88,7 @@ export default function InvoicesTab() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="mb-1 block text-[10px] font-semibold text-muted-foreground">Prefix (البادئة)</label>
-                                    <input value={invoiceSettings[inv.key].prefix}
+                                    <input value={invoiceSettings[inv.key].prefix} maxLength={10}
                                         onChange={e => setInvoiceSettings(s => ({ ...s, [inv.key]: { ...s[inv.key], prefix: e.target.value } }))}
                                         className={`${IC} text-center font-mono`} dir="ltr" />
                                 </div>
@@ -127,8 +127,8 @@ export default function InvoicesTab() {
                 <div className="space-y-4">
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-muted-foreground">رسالة نهاية الفاتورة</label>
-                        <input data-validation="text-only" value={invoiceSettings.footerMessage}
-                            onChange={e => setInvoiceSettings(s => ({ ...s, footerMessage: e.target.value }))}
+                        <input data-validation="text-only" value={invoiceSettings.footerMessage} maxLength={200}
+                            onChange={e => setInvoiceSettings(s => ({ ...s, footerMessage: e.target.value.slice(0, 200) }))}
                             placeholder="شكراً لتعاملكم معنا" className={IC} />
                         <p className="text-[9px] text-muted-foreground mt-1">نص يظهر أسفل كل فاتورة مطبوعة</p>
                     </div>
