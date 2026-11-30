@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Bell, Plus, X, Check, Trash2, Clock, AlertTriangle, Filter } from 'lucide-react';
 import {
     getReminders, addReminder, updateReminder, deleteReminder, markReminderDone,
+    REMINDER_TITLE_MAX, REMINDER_DESCRIPTION_MAX, reminderTextError,
     getOverdueReminders, CATEGORY_LABELS, PRIORITY_LABELS,
     type Reminder, type ReminderCategory, type ReminderPriority, type ReminderStatus,
 } from '@/data/remindersData';
@@ -50,6 +51,12 @@ export default function RemindersPage() {
         if (!form.title.trim()) {
             setFormError('عنوان التذكير مطلوب');
             toast({ title: 'عنوان التذكير مطلوب', description: 'اكتب عنوان للتذكير قبل الحفظ', variant: 'destructive' });
+            return;
+        }
+        const textError = reminderTextError(form.title, form.description);
+        if (textError) {
+            setFormError(textError);
+            toast({ title: 'تذكير غير صالح', description: textError, variant: 'destructive' });
             return;
         }
         if (!form.reminderDate) {
@@ -167,8 +174,8 @@ export default function RemindersPage() {
                         </div>
                         <div className="space-y-3">
                             {formError && <p className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400">{formError}</p>}
-                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان *</label><input value={form.title} onChange={e => { setForm(f => ({ ...f, title: e.target.value })); if (formError) setFormError(''); }} className={IC} /></div>
-                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الوصف</label><input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={IC} /></div>
+                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان *</label><input maxLength={REMINDER_TITLE_MAX} value={form.title} onChange={e => { setForm(f => ({ ...f, title: e.target.value })); if (formError) setFormError(''); }} className={IC} /></div>
+                            <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الوصف</label><input maxLength={REMINDER_DESCRIPTION_MAX} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className={IC} /></div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">التاريخ</label><input type="date" value={form.reminderDate} onChange={e => setForm(f => ({ ...f, reminderDate: e.target.value }))} className={IC} /></div>
                                 <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الوقت</label><input type="time" value={form.reminderTime} onChange={e => setForm(f => ({ ...f, reminderTime: e.target.value }))} className={IC} /></div>

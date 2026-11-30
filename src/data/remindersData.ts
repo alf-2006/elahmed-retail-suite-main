@@ -156,6 +156,18 @@ export function saveReminders(reminders: Reminder[]): void {
   setStorageItem(KEY, normalized);
 }
 
+/** UI limits: a reminder is a one-line note, not a document. */
+export const REMINDER_TITLE_MAX = 120;
+export const REMINDER_DESCRIPTION_MAX = 500;
+export function reminderTextError(title: string, description = ''): string | null {
+  if (title.trim().length > REMINDER_TITLE_MAX) {
+    return `عنوان التذكير أطول من المسموح (${REMINDER_TITLE_MAX} حرف كحد أقصى)`;
+  }
+  if (description.trim().length > REMINDER_DESCRIPTION_MAX) {
+    return `وصف التذكير أطول من المسموح (${REMINDER_DESCRIPTION_MAX} حرف كحد أقصى)`;
+  }
+  return null;
+}
 export function addReminder(data: Omit<Reminder, 'id' | 'createdAt'>): Reminder {
   const reminder = normalizeReminder({
     ...data,
