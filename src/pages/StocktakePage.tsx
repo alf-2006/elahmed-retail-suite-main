@@ -38,6 +38,8 @@ interface StocktakeSession {
 }
 
 const KEY = STORAGE_KEYS.STOCKTAKE;
+/** ملاحظات الجلسة كانت بتتحفظ بأي طول (5000 حرف) وتكبر ملف الجلسات. */
+export const STOCKTAKE_NOTES_MAX = 2000;
 const FIELD_CLASS = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
 function sortSessions(sessions: StocktakeSession[]): StocktakeSession[] {
@@ -50,7 +52,10 @@ function readSessions(): StocktakeSession[] {
 }
 
 function writeSessions(sessions: StocktakeSession[]): StocktakeSession[] {
-  const sorted = sortSessions(sessions);
+  const sorted = sortSessions(sessions).map((session) => ({
+    ...session,
+    notes: String(session.notes ?? '').slice(0, STOCKTAKE_NOTES_MAX),
+  }));
   setStorageItem(KEY, sorted);
   return sorted;
 }
@@ -226,7 +231,7 @@ export default function StocktakePage() {
   const updateNotes = (sessionId: string, notes: string) => {
     updateSession(sessionId, (session) => ({
       ...session,
-      notes,
+      notes: notes.slice(0, STOCKTAKE_NOTES_MAX),
     }));
   };
 
@@ -480,6 +485,7 @@ export default function StocktakePage() {
                 <div className="mt-4">
                   <label className="mb-2 block text-xs font-semibold text-muted-foreground">ملاحظات الجلسة</label>
                   <textarea
+                    maxLength={STOCKTAKE_NOTES_MAX}
                     value={currentSession.notes}
                     onChange={(event) => updateNotes(currentSession.id, event.target.value)}
                     disabled={currentSession.status === 'completed'}
