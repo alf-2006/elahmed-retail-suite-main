@@ -18,6 +18,7 @@ import {
   updateProductRow,
 } from './inventoryTableBridge';
 import { addBatch } from './batchesData';
+import { assertItemPrices } from '@/domain/itemPrices';
 
 const DEVICES_KEY = STORAGE_KEYS.DEVICES;
 const ACCESSORIES_KEY = STORAGE_KEYS.DEVICE_ACCESSORIES;
@@ -206,6 +207,7 @@ export function saveDevices(items: DeviceItem[]): void {
 }
 
 export function addDevice(item: Omit<DeviceItem, 'id' | 'createdAt' | 'updatedAt'>): DeviceItem {
+  assertItemPrices(item);
   const nextItem = normalizeDevice({
     ...item,
     id: crypto.randomUUID(),
@@ -219,6 +221,7 @@ export function addDevice(item: Omit<DeviceItem, 'id' | 'createdAt' | 'updatedAt
 }
 
 export function updateDevice(id: string, updates: Partial<DeviceItem>): void {
+  assertItemPrices(updates);
   const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;
@@ -245,6 +248,7 @@ export function saveDeviceAccessories(items: DeviceAccessory[]): void {
 }
 
 export function addDeviceAccessory(item: Omit<DeviceAccessory, 'id' | 'createdAt' | 'updatedAt'>): DeviceAccessory {
+  assertItemPrices(item);
   const nextItem = normalizeDeviceAccessory({
     ...item,
     id: crypto.randomUUID(),
@@ -258,6 +262,7 @@ export function addDeviceAccessory(item: Omit<DeviceAccessory, 'id' | 'createdAt
 }
 
 export function updateDeviceAccessory(id: string, updates: Partial<DeviceAccessory>): void {
+  assertItemPrices(updates);
   const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
   if ('costPrice' in updates && !('newCostPrice' in updates)) {
     payload.newCostPrice = updates.costPrice;

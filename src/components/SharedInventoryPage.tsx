@@ -12,6 +12,7 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { InventoryProductCard } from '@/components/InventoryProductCard';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { useToast } from '@/hooks/use-toast';
+import { itemPricesError } from '@/domain/itemPrices';
 import { useInventoryData } from '@/hooks/useInventoryData';
 import { getWeightedAvgCost } from '@/data/batchesData';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
@@ -373,6 +374,8 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
         };
         if (config.extraDeviceField) payload[config.extraDeviceField.key] = f.extra;
         if (config.navSection === 'computers') { payload['ram'] = f.ram; payload['storage'] = f.storage; }
+        const pricesError = itemPricesError(payload);
+        if (pricesError) { toast({ title: 'سعر غير صحيح', description: pricesError, variant: 'destructive' }); return; }
         if (editId) config.updateDevice(editId, payload);
         else config.addDevice(payload);
         

@@ -3,6 +3,7 @@
 // ============================================================
 
 import { STORAGE_KEYS } from '@/config';
+import { assertItemPrices } from '@/domain/itemPrices';
 import type { SubItem } from '@/domain/types';
 import type { InventoryProductRow } from '@/data/inventoryTableBridge';
 import {
@@ -117,6 +118,7 @@ export function createSubInventory(storageKey: string) {
   };
 
   const add = (item: Omit<SubItem, 'id' | 'createdAt' | 'updatedAt'>): SubItem => {
+    assertItemPrices(item);
     const nextItem = normalizeSubItem({
       ...item,
       id: crypto.randomUUID(),
@@ -127,6 +129,7 @@ export function createSubInventory(storageKey: string) {
   };
 
   const update = (id: string, updates: Partial<SubItem>): void => {
+    assertItemPrices(updates);
     const payload = { ...updates, updatedAt: new Date().toISOString() } as Partial<InventoryProductRow>;
     if ('costPrice' in updates) {
       payload.oldCostPrice = updates.costPrice;

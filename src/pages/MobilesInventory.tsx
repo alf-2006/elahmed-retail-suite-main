@@ -37,6 +37,7 @@ import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductCondit
 import { parseProductCondition } from '@/domain/productConditions';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { firstDuplicateBarcode, resolveUnitBarcodes } from '@/domain/mobileBarcode';
+import { itemPricesError } from '@/domain/itemPrices';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -683,6 +684,11 @@ export default function MobilesInventory() {
         if (!name) { toast({ title: '⚠️ أدخل اسم المنتج', variant: 'destructive' }); return; }
         if ([f.newCostPrice, f.salePrice, f.profitMargin, normalizedQuantity].some((value) => !Number.isFinite(value) || value < 0)) {
             toast({ title: '⚠️ القيم الرقمية لا يمكن أن تكون سالبة', variant: 'destructive' });
+            return;
+        }
+        const pricesError = itemPricesError({ oldCostPrice: f.oldCostPrice, newCostPrice: f.newCostPrice, salePrice: f.salePrice });
+        if (pricesError) {
+            toast({ title: `⚠️ ${pricesError}`, variant: 'destructive' });
             return;
         }
 
@@ -1504,7 +1510,9 @@ export default function MobilesInventory() {
                 inventoryType="mobile"
                 onSuccess={() => undefined}
                 onDataSave={(data) => {
+                    let skipped = 0;
                     data.forEach(row => {
+                      try {
                         const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
                         const mobile: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'> = {
                             name: r.name || '', barcode: r.barcode || '', deviceType: r.deviceType || 'mobile',
@@ -1517,7 +1525,9 @@ export default function MobilesInventory() {
                             notes: r.notes || '', description: r.description || '',
                         };
                         addMobile(mobile);
+                      } catch { skipped += 1; }
                     });
+                    if (skipped > 0) toast({ title: '⚠️ تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
                 }}
             />
         </div >

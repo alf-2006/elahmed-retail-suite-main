@@ -43,6 +43,7 @@ import {
   getProductConditionLabel,
 } from '@/domain/productConditions';
 import { parseProductCondition } from '@/domain/productConditions';
+import { itemPricesError } from '@/domain/itemPrices';
 import {
   calculateMarginPercent,
   calculateProfitAmount,
@@ -573,6 +574,8 @@ export default function ComputersInventory() {
       model: normalizedModel,
     };
 
+    const pricesError = itemPricesError(payload);
+    if (pricesError) { toast({ title: 'سعر غير صحيح', description: pricesError, variant: 'destructive' }); return; }
     if (editId) {
       updateComputer(editId, payload);
       toast({ title: 'تم تحديث الكمبيوتر', description: normalizedName });
@@ -1079,7 +1082,9 @@ export default function ComputersInventory() {
         inventoryType="computer"
         onSuccess={() => undefined}
         onDataSave={(rows) => {
+          let skipped = 0;
           rows.forEach((row) => {
+            try {
             const costPrice = normalizeCostPrice(Number(row.newCostPrice) || 0, Number(row.oldCostPrice) || 0);
             addComputer({
               name: (row.name as string) || '',
@@ -1105,7 +1110,9 @@ export default function ComputersInventory() {
               image: (row.image as string) || undefined,
               warehouseId: (row.warehouseId as string) || undefined,
             });
+            } catch { skipped += 1; }
           });
+          if (skipped > 0) toast({ title: 'تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
         }}
       />
     </div>

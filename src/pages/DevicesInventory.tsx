@@ -43,6 +43,7 @@ import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal } from '@/components/ProductDetailsModal';
 import { PRODUCT_CONDITION_OPTIONS, type ProductConditionValue, getProductConditionBadgeClass, getProductConditionLabel } from '@/domain/productConditions';
 import { parseProductCondition } from '@/domain/productConditions';
+import { itemPricesError } from '@/domain/itemPrices';
 import { calculateMarginPercent, calculateProfitAmount, normalizeCostPrice } from '@/domain/pricing';
 
 // Types
@@ -541,6 +542,11 @@ export default function DevicesInventory() {
             warehouseId: form.warehouseId || warehouses.find((warehouse) => warehouse.isDefault)?.id || '',
         };
 
+        const pricesError = itemPricesError(payload);
+        if (pricesError) {
+            toast({ title: '⚠️ سعر غير صحيح', description: pricesError, variant: 'destructive' });
+            return;
+        }
         if (editingId) {
             updateDevice(editingId, payload);
             toast({ title: '✅ تم التحديث', description: 'تم تعديل الجهاز بنجاح' });
@@ -1043,7 +1049,9 @@ export default function DevicesInventory() {
                     window.location.reload();
                 }}
                 onDataSave={(items: Record<string, unknown>[]) => {
+                    let skipped = 0;
                     items.forEach((row: Record<string, unknown>) => {
+                      try {
                         addDevice({
                             name: typeof row.name === 'string' ? row.name : '',
                             model: typeof row.model === 'string' ? row.model : '',
@@ -1062,7 +1070,9 @@ export default function DevicesInventory() {
                             notes: typeof row.notes === 'string' ? row.notes : '',
                             description: typeof row.description === 'string' ? row.description : '',
                         });
+                      } catch { skipped += 1; }
                     });
+                    if (skipped > 0) toast({ title: '⚠️ تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
                 }}
             />
 
