@@ -76,6 +76,17 @@ const SettingsPage = () => {
       toast({ title: 'تحقق من البيانات', description: 'اسم الفرع مطلوب', variant: 'destructive' });
       return;
     }
+    const tooLong = [
+      ['اسم الشركة', formData.companyName, 60],
+      ['اللاحقة القانونية', formData.companySuffix, 30],
+      ['اسم الفرع', formData.branchName, 60],
+      ['عنوان الفرع', formData.branchAddress, 200],
+      ['رقم الهاتف', formData.shopPhone, 25],
+    ].find(([, value, max]) => String(value ?? '').trim().length > Number(max));
+    if (tooLong) {
+      toast({ title: 'تحقق من البيانات', description: `${tooLong[0]} أطول من اللازم (${tooLong[2]} حرف كحد أقصى)`, variant: 'destructive' });
+      return;
+    }
     const threshold = Math.min(1000, Math.max(1, Math.round(Number(formData.lowStockThreshold) || 5)));
     const next = {
       ...formData,
@@ -172,10 +183,10 @@ const SettingsPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <SectionCard icon={<Building2 className="h-5 w-5" />} title="معلومات الشركة" desc="البيانات الأساسية للمحل" color="bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
                 <div className="space-y-3">
-                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الشركة</label><input data-validation="text-only" value={formData.companyName} onChange={e => setFormData(f => ({ ...f, companyName: e.target.value }))} className={IC} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اللاحقة القانونية</label><input data-validation="text-only" value={formData.companySuffix} onChange={e => setFormData(f => ({ ...f, companySuffix: e.target.value }))} placeholder="ش. ذ. م.م" className={IC} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الفرع</label><input data-validation="text-only" value={formData.branchName} onChange={e => setFormData(f => ({ ...f, branchName: e.target.value }))} className={IC} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">عنوان الفرع</label><textarea value={formData.branchAddress} onChange={e => setFormData(f => ({ ...f, branchAddress: e.target.value }))} rows={2} className={`${IC} resize-none`} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الشركة</label><input data-validation="text-only" value={formData.companyName} maxLength={60} onChange={e => setFormData(f => ({ ...f, companyName: e.target.value }))} className={IC} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اللاحقة القانونية</label><input data-validation="text-only" value={formData.companySuffix} maxLength={30} onChange={e => setFormData(f => ({ ...f, companySuffix: e.target.value }))} placeholder="ش. ذ. م.م" className={IC} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم الفرع</label><input data-validation="text-only" value={formData.branchName} maxLength={60} onChange={e => setFormData(f => ({ ...f, branchName: e.target.value }))} className={IC} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">عنوان الفرع</label><textarea value={formData.branchAddress} maxLength={200} onChange={e => setFormData(f => ({ ...f, branchAddress: e.target.value }))} rows={2} className={`${IC} resize-none`} /></div>
                 </div>
               </SectionCard>
 
@@ -240,7 +251,7 @@ const SettingsPage = () => {
                       <option value="58mm Thermal Printer">58mm (صغير)</option>
                     </select>
                   </div>
-                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">رقم الهاتف (يظهر على الفاتورة)</label><input data-validation="phone" value={formData.shopPhone} onChange={e => setFormData(f => ({ ...f, shopPhone: e.target.value }))} placeholder="01xxxxxxxxx" className={IC} dir="ltr" /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">رقم الهاتف (يظهر على الفاتورة)</label><input data-validation="phone" value={formData.shopPhone} maxLength={25} onChange={e => setFormData(f => ({ ...f, shopPhone: e.target.value }))} placeholder="01xxxxxxxxx" className={IC} dir="ltr" /></div>
                   <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان (يظهر على الفاتورة)</label><input value={formData.branchAddress} onChange={e => setFormData(f => ({ ...f, branchAddress: e.target.value }))} className={IC} /></div>
                 </div>
               </SectionCard>
