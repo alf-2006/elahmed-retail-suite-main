@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CUSTOMER_PROFILE_LIMITS,
+  customerEmailError,
   customerProfileTextError,
   normalizeCustomerProfileText,
 } from '@/domain/customerProfileText';
@@ -22,6 +23,13 @@ describe('customerProfileText', () => {
     expect(customerProfileTextError({ notes: 'N'.repeat(501) })).toContain('ملاحظات العميل');
   });
 
+  it('validates optional customer email format', () => {
+    expect(customerEmailError('')).toBeNull();
+    expect(customerEmailError('  ')).toBeNull();
+    expect(customerEmailError('user@example.com')).toBeNull();
+    expect(customerEmailError('not-an-email')).toBe('البريد الإلكتروني غير صالح');
+    expect(customerEmailError('user@domain')).toBe('البريد الإلكتروني غير صالح');
+  });
   it('truncates legacy oversized values', () => {
     const result = normalizeCustomerProfileText({ name: 'C'.repeat(3000), notes: 'N'.repeat(5000) });
     expect(result.name).toHaveLength(CUSTOMER_PROFILE_LIMITS.name.max);

@@ -12,7 +12,7 @@ import {
 import { getContracts } from '@/data/installmentsData';
 import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
-import { CUSTOMER_PROFILE_LIMITS, customerProfileTextError } from '@/domain/customerProfileText';
+import { CUSTOMER_PROFILE_LIMITS, customerEmailError, customerProfileTextError } from '@/domain/customerProfileText';
 
 // ─── Customer Form Modal ──────────────────────────────────────
 
@@ -43,6 +43,8 @@ function CustomerModal({
 
         const textError = customerProfileTextError({ name, address: form.address, email: form.email, notes: form.notes });
         if (textError) { setError(textError); return; }
+        const emailError = customerEmailError(form.email);
+        if (emailError) { setError(emailError); return; }
 
         const phoneError = validateCustomerPhone(phone);
         if (phoneError) { setError(phoneError); return; }

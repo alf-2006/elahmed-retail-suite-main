@@ -30,3 +30,13 @@ export function normalizeCustomerProfileText<T extends CustomerProfileText>(fiel
   }
   return result as T;
 }
+
+/** البريد اختياري، لكن لو اتكتب لازم يكون بصيغة صحيحة. */
+export function customerEmailError(email: string | null | undefined): string | null {
+  const value = String(email ?? '').trim();
+  if (!value) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    return 'البريد الإلكتروني غير صالح';
+  }
+  return null;
+}
