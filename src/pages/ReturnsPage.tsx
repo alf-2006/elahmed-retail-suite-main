@@ -16,6 +16,7 @@ import { recordSaleRefund } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { BatchSaleResult } from '@/domain/types';
 import { deleteInvoice } from '@/services/saleService';
+import { RETURN_REASON_MAX, returnReasonError } from '@/domain/returnReason';
 
 interface ReturnedItem {
   productId: string;
@@ -119,6 +120,11 @@ export default function ReturnsPage() {
     }
     if (!foundSale) {
       toast({ title: 'خطأ', description: 'لم يتم العثور على الفاتورة', variant: 'destructive' });
+      return;
+    }
+    const reasonError = returnReasonError(itemsToReturn);
+    if (reasonError) {
+      toast({ title: 'خطأ', description: reasonError, variant: 'destructive' });
       return;
     }
 
@@ -421,7 +427,7 @@ export default function ReturnsPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs text-muted-foreground">سبب الإرجاع</label>
-                    <input value={item.reason} onChange={e => updateItem(i, 'reason', e.target.value)} placeholder="مثال: عيب مصنعي" className={IC} />
+                    <input value={item.reason} maxLength={RETURN_REASON_MAX} onChange={e => updateItem(i, 'reason', e.target.value)} placeholder="مثال: عيب مصنعي" className={IC} />
                   </div>
                 </div>
               </div>
