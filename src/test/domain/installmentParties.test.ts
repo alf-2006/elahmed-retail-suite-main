@@ -14,6 +14,22 @@ describe('installmentPartiesError', () => {
     expect(installmentPartiesError({ customerName: 'عميل', guarantorPhone: 'abc' })).toContain('الهاتف');
   });
 
+  it('rejects a very long custom field label or value', () => {
+    expect(installmentPartiesError({
+      customerName: 'عميل',
+      customFields: [{ label: 'L'.repeat(61), value: 'x' }],
+    })).toContain('اسم الحقل الإضافي رقم 1');
+    expect(installmentPartiesError({
+      customerName: 'عميل',
+      customFields: [{ label: 'IMEI', value: 'V'.repeat(301) }],
+    })).toContain('قيمة الحقل الإضافي رقم 1');
+  });
+  it('accepts normal custom fields', () => {
+    expect(installmentPartiesError({
+      customerName: 'عميل',
+      customFields: [{ label: 'IMEI', value: '356789012345678' }],
+    })).toBeNull();
+  });
   it('accepts a normal contract and an empty national id', () => {
     expect(installmentPartiesError({
       customerName: 'محمود عبد الرحمن',

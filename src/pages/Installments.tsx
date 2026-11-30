@@ -321,7 +321,7 @@ export default function Installments() {
     };
 
     const handleSubmit = async () => {
-        const partiesError = installmentPartiesError(form);
+        const partiesError = installmentPartiesError({ ...form, customFields: form.customFields });
         if (partiesError) {
             toast({ title: 'خطأ', description: partiesError, variant: 'destructive' });
             return;
@@ -1004,10 +1004,10 @@ export default function Installments() {
                                     <div className="space-y-3">
                                         {form.customFields.map(field => (
                                             <div key={field.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3">
-                                                <input value={field.label}
+                                                <input maxLength={INSTALLMENT_TEXT_LIMITS.customFieldLabel} value={field.label}
                                                     onChange={e => updateCustomField(field.id, 'label', e.target.value)}
                                                     className={IC} placeholder="اسم الحقل" />
-                                                <input value={field.value}
+                                                <input maxLength={INSTALLMENT_TEXT_LIMITS.customFieldValue} value={field.value}
                                                     onChange={e => updateCustomField(field.id, 'value', e.target.value)}
                                                     className={IC} placeholder="القيمة" />
                                                 <button type="button" onClick={() => removeCustomField(field.id)}

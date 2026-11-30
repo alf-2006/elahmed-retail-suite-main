@@ -258,7 +258,11 @@ export function normalizeContract(contract: InstallmentContract): InstallmentCon
     paidTotal,
     remaining,
     monthlyInstallment,
-    customFields: contract.customFields || [],
+    customFields: (contract.customFields || []).map((field) => ({
+      ...field,
+      label: String(field.label ?? '').slice(0, INSTALLMENT_TEXT_LIMITS.customFieldLabel),
+      value: String(field.value ?? '').slice(0, INSTALLMENT_TEXT_LIMITS.customFieldValue),
+    })),
     status: remaining === 0 ? 'completed' : hasOverdue ? 'overdue' : 'active',
   };
 }
