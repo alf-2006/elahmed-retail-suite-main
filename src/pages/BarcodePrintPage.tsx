@@ -7,6 +7,7 @@ import { getDevices } from '@/data/devicesData';
 import { useSettings } from '@/contexts/SettingsContext';
 import { BarcodeSVG } from '@/components/BarcodeSVG';
 import { printHtml } from '@/lib/printHtml';
+import { useToast } from '@/hooks/use-toast';
 
 /* ─── Unified print item ─── */
 interface PrintItem {
@@ -128,6 +129,7 @@ export default function BarcodePrintPage() {
     const [showPrice, setShowPrice] = useState(true);
     const [sourceFilter, setSourceFilter] = useState('الكل');
     const printRef = useRef<HTMLDivElement>(null);
+    const { toast } = useToast();
 
     const filtered = useMemo(() =>
         allItems.filter(p =>
@@ -156,6 +158,14 @@ export default function BarcodePrintPage() {
     };
 
     const handlePrint = () => {
+        if (selected.size === 0) {
+            toast({
+                title: 'مفيش تسميات محددة',
+                description: 'اختار منتج واحد على الأقل (أو اضغط "تحديد الكل") قبل الطباعة',
+                variant: 'destructive',
+            });
+            return;
+        }
         const content = printRef.current;
         if (!content) return;
         
@@ -185,8 +195,7 @@ body { background: white; font-family: Arial, sans-serif; }
                 </div>
                 <button
                     onClick={handlePrint}
-                    disabled={selected.size === 0}
-                    className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
                 >
                     <Printer className="h-4 w-4" />
                     طباعة {totalLabels > 0 ? `(${totalLabels} تسمية)` : ''}
