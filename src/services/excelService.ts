@@ -345,6 +345,7 @@ export const SALES_COLUMNS: ExcelColumn[] = [
     { key: 'grossProfit', header: 'الربح', width: 15, format: 'currency' },
     { key: 'paymentMethod', header: 'طريقة الدفع', width: 14 },
     { key: 'employee', header: 'الموظف', width: 15 },
+    { key: 'status', header: 'الحالة', width: 12 },
 ];
 
 // ─── 16. Installments ───────────────────────────────────────
@@ -490,6 +491,9 @@ export function prepareSalesForExport(sales: Sale[]): Record<string, unknown>[] 
         ...sale,
         itemsSummary: sale.items?.map(i => `${i.name} ×${i.qty}`).join(' | ') || '',
         paymentMethod: (sale.paymentMethod && PAYMENT_METHOD_MAP[sale.paymentMethod]) || sale.paymentMethod,
+        // Cancelled invoices are exported too, so mark them explicitly to keep
+        // any totals computed from the file correct.
+        status: sale.voidedAt ? 'ملغاة' : 'مكتملة',
     }) as Record<string, unknown>);
 }
 
