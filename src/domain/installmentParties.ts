@@ -12,6 +12,8 @@ export const INSTALLMENT_TEXT_LIMITS = {
   address: 200,
   notes: 1000,
   nationalId: 14,
+  customFieldLabel: 60,
+  customFieldValue: 300,
 } as const;
 
 export interface InstallmentPartiesInput {
@@ -25,6 +27,7 @@ export interface InstallmentPartiesInput {
   guarantorAddress?: string;
   productName?: string;
   notes?: string;
+  customFields?: Array<{ label?: string; value?: string }>;
 }
 
 function nationalIdError(value: string, label: string): string | null {
@@ -58,6 +61,10 @@ export function installmentPartiesError(input: InstallmentPartiesInput): string 
     lengthError(input.guarantorAddress, INSTALLMENT_TEXT_LIMITS.address, 'عنوان الضامن'),
     lengthError(input.productName, INSTALLMENT_TEXT_LIMITS.productName, 'اسم المنتج'),
     lengthError(input.notes, INSTALLMENT_TEXT_LIMITS.notes, 'ملاحظات العقد'),
+    ...(input.customFields ?? []).flatMap((field, index) => [
+      lengthError(field.label, INSTALLMENT_TEXT_LIMITS.customFieldLabel, `اسم الحقل الإضافي رقم ${index + 1}`),
+      lengthError(field.value, INSTALLMENT_TEXT_LIMITS.customFieldValue, `قيمة الحقل الإضافي رقم ${index + 1}`),
+    ]),
   ];
 
   return checks.find((error): error is string => Boolean(error)) ?? null;
