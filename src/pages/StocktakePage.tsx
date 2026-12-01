@@ -12,6 +12,7 @@ import { saveMovements } from '@/repositories/stockRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { createStockMovement } from '@/domain/stock';
 import { createAuditEntry } from '@/domain/audit';
+import { adjustBatchesForStockChange } from '@/services/batchStockSync';
 
 type StocktakeStatus = 'draft' | 'completed';
 
@@ -309,8 +310,10 @@ export default function StocktakePage() {
         currentSession.id,
         product.warehouseId
       ));
-      targets.forEach(({ item, nextQty }) => {
+      targets.forEach(({ item, product, nextQty, appliedDelta }) => {
         updateProductQuantity(item.productId, nextQty);
+        // بدون مزامنة الدفعات، البيع التالي يحسب التكلفة من دفعة قديمة/غير موجودة
+        adjustBatchesForStockChange(product, appliedDelta, `تسوية جرد ${currentSession.title}`);
         applied += 1;
       });
       if (skipped.length > 0) {

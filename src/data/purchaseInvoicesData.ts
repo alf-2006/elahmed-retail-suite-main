@@ -10,7 +10,9 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
 import { addSupplierTransaction, getSuppliers } from '@/data/suppliersData';
 import { allocateSupplierPayment, roundMoney } from '@/domain/supplierPaymentAllocation';
-import { incrementProductQuantity } from '@/repositories/productRepository';
+import { getAllInventoryProducts, incrementProductQuantity } from '@/repositories/productRepository';
+import { addBatch, deleteBatch } from '@/data/batchesData';
+import { batchTypeForProduct } from '@/services/batchStockSync';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
@@ -74,6 +76,8 @@ export interface PurchaseInvoiceItem {
   unitPrice: number;
   totalPrice: number;
   notes?: string;
+  /** FIFO batches created from this line (deleted when the invoice is deleted). */
+  batchIds?: string[];
 }
 
 export type InvoiceStatus = 'draft' | 'confirmed' | 'partial' | 'paid';
@@ -106,6 +110,7 @@ interface PurchaseInvoiceItemRow {
   unitPrice?: number | null;
   totalPrice?: number | null;
   notes?: string | null;
+  batchIds?: string[] | null;
 }
 
 interface PurchaseInvoiceRow {
@@ -155,6 +160,7 @@ function normalizeItem(row: PurchaseInvoiceItemRow): PurchaseInvoiceItem {
     unitPrice: toNumber(row.unitPrice),
     totalPrice: toNumber(row.totalPrice),
     notes: row.notes ? String(row.notes) : undefined,
+    batchIds: Array.isArray(row.batchIds) ? row.batchIds.map(String).filter(Boolean) : undefined,
   });
 }
 
@@ -219,12 +225,62 @@ function getNextInvoiceNumber(invoices: PurchaseInvoice[]): string {
 }
 
 function applyPurchaseStock(invoice: PurchaseInvoice, direction: 1 | -1): void {
+  const products = direction === 1
+    ? new Map(getAllInventoryProducts().map((product) => [product.id, product]))
+    : new Map();
+  const createdBatches = new Map<string, string[]>();
+
   for (const item of invoice.items) {
     if (!item.productId || item.quantity <= 0) continue;
+
+    // حذف الفاتورة يسحب دفعاتها تحديداً (وليس أي دفعة أخرى لنفس المنتج)
+    if (direction === -1) {
+      for (const batchId of item.batchIds ?? []) {
+        try { deleteBatch(batchId); } catch (error) {
+          console.error('Failed to remove purchase batch', batchId, error);
+        }
+      }
+    }
+
     try {
       incrementProductQuantity(item.productId, direction * item.quantity);
     } catch (error) {
       console.error('Failed to update stock for purchase invoice item', item.productId, error);
+    }
+
+    // كل سطر شراء لازم يكون دفعة FIFO بتكلفته هو، وإلا البيع يحسب ربحاً وهمياً.
+    if (direction === 1) {
+      const product = products.get(item.productId);
+      try {
+        const batch = addBatch({
+          productId: item.productId,
+          inventoryType: batchTypeForProduct(product ?? { source: undefined }),
+          productName: item.productName || product?.name || item.productId,
+          costPrice: Math.max(0, Number(item.unitPrice) || 0),
+          salePrice: Math.max(0, Number(product?.sellingPrice) || 0),
+          quantity: item.quantity,
+          remainingQty: item.quantity,
+          purchaseDate: invoice.invoiceDate || new Date().toISOString(),
+          supplier: invoice.supplierName,
+          notes: `فاتورة شراء ${invoice.invoiceNumber}`,
+        });
+        createdBatches.set(item.id, [batch.id]);
+      } catch (error) {
+        console.error('Failed to create FIFO batch for purchase invoice item', item.productId, error);
+      }
+    }
+  }
+
+  if (direction === 1 && createdBatches.size > 0) {
+    try {
+      saveInvoices(getPurchaseInvoices().map((saved) => saved.id !== invoice.id ? saved : {
+        ...saved,
+        items: saved.items.map((item) => createdBatches.has(item.id)
+          ? { ...item, batchIds: [...(item.batchIds ?? []), ...(createdBatches.get(item.id) ?? [])] }
+          : item),
+      }));
+    } catch (error) {
+      console.error('Failed to save purchase batch ids', error);
     }
   }
 }
@@ -299,7 +355,7 @@ export function addPurchaseInvoice(
     console.error('Failed to post purchase invoice payment to wallet', error),
   );
   applyPurchaseStock(invoice, 1);
-  return invoice;
+  return getPurchaseInvoices().find((item) => item.id === invoice.id) ?? invoice;
 }
 
 export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>): void {
