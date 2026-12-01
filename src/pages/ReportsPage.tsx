@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
@@ -79,7 +80,8 @@ function getDateRange(range: DateRange): { from: string; to: string } {
 
 function inRange(dateStr: string | undefined, from: string, to: string) {
     if (!dateStr) return false;
-    const d = dateStr.slice(0, 10);
+    // اليوم المحلي وليس يوم UTC المقتطع من نص ISO
+    const d = toLocalDateKey(dateStr);
     return d >= from && d <= to;
 }
 
@@ -261,6 +263,7 @@ export default function ReportsPage() {
     const totalRevenue = salesSummary.totalRevenue - returnsImpact.refund;
     const totalProfit = grossProfit;
     const profitMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 1000) / 10 : 0;
+    const netMargin = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 1000) / 10 : 0;
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
@@ -268,7 +271,12 @@ export default function ReportsPage() {
     const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || c.newCostPrice), [computers]);
     const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || d.newCostPrice), [devices]);
     const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
-    const totalInvValue = mobileInvValue + computerInvValue + deviceInvValue + carsInvValue;
+    // قيمة المخزون من كل المصادر (إكسسوارات/قطع غيار/زيوت أيضاً) وليس الأجهزة فقط
+    const allInventory = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
+    const totalInvValue = useMemo(
+        () => allInventory.reduce((sum, p) => sum + (getWeightedAvgCost(p.id) || p.costPrice || 0) * Math.max(0, p.quantity), 0),
+        [allInventory],
+    );
     const salesByDay = useMemo(() => {
         const grouped = new Map<string, typeof sales>();
         activeSales.forEach((sale) => {
@@ -297,9 +305,8 @@ export default function ReportsPage() {
         const grouped = new Map<string, typeof allSales>();
         allSales.forEach((sale) => {
             if (sale.voidedAt) return;
-
-            const key = sale.date?.slice(0, 7);
-            if (!key) return;
+            if (!sale.date) return;
+            const key = toLocalMonthKey(sale.date);
 
             const current = grouped.get(key);
             if (current) current.push(sale);
@@ -394,9 +401,8 @@ export default function ReportsPage() {
 
     // ── Monthly for 12-month chart ────────────────────────────
     const monthlyData = useMemo(() => Array.from({ length: 12 }, (_, i) => {
-        const d = new Date(); d.setMonth(d.getMonth() - (11 - i));
-        const yy = d.getFullYear(); const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const prefix = `${yy}-${mm}`;
+        const d = shiftMonthsClamped(new Date(), -(11 - i));
+        const prefix = toLocalMonthKey(d);
         const mSales = salesByMonth.get(prefix) ?? [];
         const mMaint = maintenanceByMonth.get(prefix) ?? [];
         const mExp = expensesByMonth.get(prefix) ?? [];
@@ -555,9 +561,9 @@ export default function ReportsPage() {
                     {/* KPIs */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" trend={totalRevenue > 0 ? 'up' : null} />
-                        <KPICard label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMargin.toFixed(1)}%`} icon={TrendingUp} color={netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-500'} trend={netProfit >= 0 ? 'up' : 'down'} />
+                        <KPICard label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}%`} icon={TrendingUp} color={netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-500'} trend={netProfit >= 0 ? 'up' : 'down'} />
                         <KPICard label="إيراد الصيانة" value={`${fmt(maintRevenue)} ج.م`} sub={`${filteredMaint.length} طلب`} icon={Wrench} color="bg-violet-500" />
-                        <KPICard label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${mobiles.length + computers.length + devices.length + cars.length} صنف`} icon={Package} color="bg-amber-500" />
+                        <KPICard label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} icon={Package} color="bg-amber-500" />
                     </div>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <KPICard label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} color="bg-blue-500" />
@@ -639,7 +645,7 @@ export default function ReportsPage() {
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" />
-                        <KPICard label="إجمالي الربح" value={`${fmt(totalProfit)} ج.م`} sub={`${profitMargin.toFixed(1)}% هامش`} icon={TrendingUp} color="bg-emerald-500" />
+                        <KPICard label="إجمالي الربح" value={`${fmt(totalProfit)} ج.م`} sub={`${profitMargin.toFixed(1)}% هامش إجمالي`} icon={TrendingUp} color="bg-emerald-500" />
                         <KPICard label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} color="bg-blue-500" />
                         <KPICard label="فواتير اليوم" value={`${todaySalesCount}`} sub="مقارنة بالفترة المحددة" icon={Calendar} color="bg-amber-500" />
                     </div>
