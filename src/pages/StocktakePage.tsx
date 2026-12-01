@@ -198,6 +198,8 @@ export default function StocktakePage() {
     const nextSessions = [newSession, ...sessions];
     persistSessions(nextSessions);
     setSelectedId(newSession.id);
+    // خيار التطبيق يخص الجلسة الواحدة ولا يجب أن يورّث للجلسة التالية بصمت
+    setApplyToStock(false);
     setSearch('');
     toast({
       title: 'تم إنشاء جلسة جرد',
@@ -272,20 +274,37 @@ export default function StocktakePage() {
       // المقارنة لازم تكون بين الكمية المعدودة والمخزون الحالي (وليس snapshot
       // الجلسة): صنف difference بتاعه 0 وقت الإنشاء لكن حصل بيع بعده كان
       // بيتخطى تماماً وتتعلّم الجلسة مكتملة والمخزون غير مطابق.
+      // الكمية المعدودة تصحّح الفرق وقت العد فقط، ثم يُطبَّق هذا الفرق فوق
+      // المخزون الحالي. كتابة الكمية المطلقة كانت تمحو أي بيع/مرتجع/تالف حدث
+      // بعد بدء الجلسة (10 معدودة وبيع واحد أثناء الجلسة تعيد المخزون 10).
+      // السيارات/الوحدات الفريدة بلا كمية متتبعة تُستثنى من الجرد الكمي.
+      const skipped: string[] = [];
       const targets = currentSession.items.flatMap((item) => {
         const product = products.find((p) => p.id === item.productId);
-        if (!product) return [];
+        if (!product) {
+          skipped.push(item.name || item.productId);
+          return [];
+        }
+        if (product.source === 'car') {
+          skipped.push(`${item.name || product.name} (وحدة فريدة)`);
+          return [];
+        }
         const previousQty = Number(product.quantity ?? 0);
-        const nextQty = Math.max(0, Number(item.countedQty || 0));
-        if (previousQty === nextQty) return [];
-        return [{ item, product, previousQty, nextQty }];
+        const expectedQty = Number.isFinite(Number(item.expectedQty)) ? Number(item.expectedQty) : previousQty;
+        const countedQty = Math.max(0, Number(item.countedQty || 0));
+        const delta = countedQty - expectedQty;
+        if (delta === 0) return [];
+        const nextQty = Math.max(0, previousQty + delta);
+        const appliedDelta = nextQty - previousQty;
+        if (appliedDelta === 0) return [];
+        return [{ item, product, previousQty, nextQty, appliedDelta, countedQty, expectedQty }];
       });
-      const movements = targets.map(({ item, product, previousQty, nextQty }) => createStockMovement(
+      const movements = targets.map(({ item, product, previousQty, nextQty, appliedDelta, countedQty, expectedQty }) => createStockMovement(
         item.productId,
         'manual_adjustment',
-        nextQty - previousQty,
+        appliedDelta,
         previousQty,
-        `جرد ${currentSession.title}: ${nextQty} بدلاً من ${previousQty}`,
+        `جرد ${currentSession.title}: معدود ${countedQty} مقابل نظامي ${expectedQty} (المخزون الحالي ${previousQty} → ${nextQty})`,
         user?.id || 'system',
         currentSession.id,
         product.warehouseId
@@ -294,6 +313,12 @@ export default function StocktakePage() {
         updateProductQuantity(item.productId, nextQty);
         applied += 1;
       });
+      if (skipped.length > 0) {
+        toast({
+          title: 'أصناف لم تُطبَّق',
+          description: `تم تخطي ${skipped.length} صنف (غير موجود أو وحدة فريدة): ${skipped.slice(0, 3).join('، ')}${skipped.length > 3 ? '…' : ''}`,
+        });
+      }
       if (movements.length > 0) {
         saveMovements(movements);
         saveAuditEntries([
@@ -371,7 +396,7 @@ export default function StocktakePage() {
               <button
                 key={session.id}
                 type="button"
-                onClick={() => setSelectedId(session.id)}
+                onClick={() => { setSelectedId(session.id); setApplyToStock(false); }}
                 className={`w-full rounded-2xl border px-4 py-4 text-right transition-all ${
                   active
                     ? 'border-primary bg-primary/5 shadow-md'
