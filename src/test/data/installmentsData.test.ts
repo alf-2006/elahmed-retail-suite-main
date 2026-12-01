@@ -156,3 +156,27 @@ describe('installmentsData', () => {
     expect(payload?.[0].remaining).toBe(1000);
   });
 });
+
+describe('addPaymentToContract guards', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('rejects zero, negative, NaN and overpaid amounts instead of silently clipping', () => {
+    const contract = addContract(makeDraft());
+    expect(() => addPaymentToContract(contract.id, { amount: 0, date: '2026-01-05', note: '' })).toThrow();
+    expect(() => addPaymentToContract(contract.id, { amount: -50, date: '2026-01-05', note: '' })).toThrow();
+    expect(() => addPaymentToContract(contract.id, { amount: Number.NaN, date: '2026-01-05', note: '' })).toThrow();
+    expect(() =>
+      addPaymentToContract(contract.id, { amount: contract.remaining + 1, date: '2026-01-05', note: '' }),
+    ).toThrow();
+    expect(getContracts()[0].remaining).toBe(contract.remaining);
+    expect(getContracts()[0].payments).toHaveLength(0);
+  });
+
+  it('rounds accepted payments to two decimals', () => {
+    const contract = addContract(makeDraft());
+    const updated = addPaymentToContract(contract.id, { amount: 100.005, date: '2026-01-05', note: '' });
+    expect(updated?.payments[0].amount).toBe(100.01);
+  });
+});
