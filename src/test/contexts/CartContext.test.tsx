@@ -46,4 +46,41 @@ describe('CartContext getTotals', () => {
         expect(totals.total).toBe(4450);
         expect(totals.itemCount).toBe(3);
     });
+
+    it('re-clamps the line discount when the quantity is reduced (no POS crash)', () => {
+        const { result } = renderHook(() => useCart(), { wrapper });
+        const product = makeProduct();
+        act(() => {
+            result.current.addToCart(product, 3);
+            result.current.updateLineDiscount(product.id, 4500);
+        });
+        expect(result.current.cart[0].lineDiscount).toBe(4500);
+        act(() => {
+            result.current.updateCartItemQty(product.id, 1);
+        });
+        // 4500 كان أكبر من قيمة السطر بعد تقليل الكمية (1500) → يتقيّد
+        expect(result.current.cart[0].lineDiscount).toBe(1500);
+        expect(() => result.current.getTotals()).not.toThrow();
+        expect(result.current.getTotals().total).toBe(0);
+    });
+
+    it('clamps the invoice discount to subtotal - cost when the cart changes', () => {
+        const { result } = renderHook(() => useCart(), { wrapper });
+        const expensive = makeProduct();
+        const cheap = makeProduct({ id: 'prod-2', sellingPrice: 100, costPrice: 90 });
+        act(() => {
+            result.current.addToCart(expensive, 1);
+            result.current.addToCart(cheap, 1);
+            result.current.applyInvoiceDiscount(500);
+        });
+        // السقف = (1500 + 100) - (1000 + 90) = 510
+        expect(result.current.getTotals().discount).toBe(500);
+
+        act(() => {
+            result.current.removeFromCart(expensive.id);
+        });
+        // السقف الجديد 10 فقط، خصم 500 لازم يتقيّد
+        expect(result.current.getTotals().discount).toBe(10);
+        expect(result.current.getTotals().total).toBe(90);
+    });
 });
