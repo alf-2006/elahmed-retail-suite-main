@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import fs from 'fs';
 import path from 'path';
 import { app } from 'electron';
 
@@ -922,4 +923,53 @@ export function initializeDatabase() {
   ensureSchemaIndexes(db);
 
   return db;
+}
+
+/**
+ * استعادة نسخة احتياطية بأمان على اتصال SQLite المفتوح.
+ *
+ * الطريقة القديمة (copyFileSync فوق ملف قاعدة البيانات وهو مفتوح بوضع WAL)
+ * كانت بتسبب ملف تالف/قديم لأن WAL ما زال فيه صفحات مش مكتوبة.
+ * هنا بنفتح النسخة كقاعدة مرفقة وننسخ صفوف كل جدول جوه معاملة واحدة،
+ * مع تجاهل أي عمود مش موجود في النسخة الأقدم.
+ */
+export function restoreDatabaseFromFile(db: Database.Database, sourcePath: string): void {
+  const header = fs.readFileSync(sourcePath).subarray(0, 16).toString('binary');
+  if (header !== 'SQLite format 3\u0000') {
+    throw new Error('الملف المختار ليس قاعدة بيانات SQLite صالحة');
+  }
+
+  const mainTables = db.prepare("SELECT name FROM main.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as Array<{ name: string }>;
+  db.exec('PRAGMA foreign_keys = OFF');
+  db.prepare('ATTACH DATABASE ? AS restored').run(sourcePath);
+  try {
+    const restoredTables = new Set(
+      (db.prepare("SELECT name FROM restored.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as Array<{ name: string }>)
+        .map((row) => row.name),
+    );
+    const columnsOf = (schema: string, table: string): string[] => (
+      db.prepare(`PRAGMA ${schema}.table_info("${table.replace(/"/g, '""')}")`).all() as Array<{ name: string }>
+    ).map((column) => column.name);
+
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const { name } of mainTables) {
+        if (!restoredTables.has(name)) continue;
+        const mainColumns = columnsOf('main', name);
+        const restoredColumns = new Set(columnsOf('restored', name));
+        const columns = mainColumns.filter((column) => restoredColumns.has(column));
+        if (columns.length === 0) continue;
+        const columnList = columns.map((column) => `"${column.replace(/"/g, '""')}"`).join(', ');
+        db.exec(`DELETE FROM main."${name.replace(/"/g, '""')}"`);
+        db.exec(`INSERT INTO main."${name.replace(/"/g, '""')}" (${columnList}) SELECT ${columnList} FROM restored."${name.replace(/"/g, '""')}"`);
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  } finally {
+    db.exec('DETACH DATABASE restored');
+    db.exec('PRAGMA foreign_keys = ON');
+  }
 }

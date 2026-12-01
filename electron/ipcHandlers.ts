@@ -344,6 +344,31 @@ function buildShiftSummary(db: DB, closedBy: string, actualCash: number, notes?:
   const salesTransfer = Number(summary.salesTransfer ?? 0);
   const salesTotal = Number(summary.salesTotal ?? (salesCash + salesCard + salesTransfer));
 
+  // نفس منطق shiftCashMovements في الواجهة: مصروفات/رواتب/سلف/سداد موردين/
+  // مرتجعات بتخرج من الدرج، وتحصيلات الأقساط والعربون والصيانة بتدخل،
+  // وعكس المصروفات بيتخصم من المصروفات مش بيتضاف كتحصيل.
+  const cashRow = db.prepare(`
+    SELECT
+      COALESCE(SUM(CASE WHEN type = 'withdrawal' AND subType IN
+        ('expense', 'expense_adjust', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void', 'repair_adjustment')
+        THEN amount ELSE 0 END), 0) AS cashOut,
+      COALESCE(SUM(CASE WHEN type = 'deposit' AND subType IN
+        ('installment_payment', 'installment_down_payment', 'repair_deposit', 'repair_payment', 'other_revenue', 'transfer_commission')
+        THEN amount ELSE 0 END), 0) AS cashIn,
+      COALESCE(SUM(CASE WHEN type = 'deposit' AND subType IN ('expense_reversal', 'expense_adjust', 'purchase_payment_reversal')
+        THEN amount ELSE 0 END), 0) AS cashBack,
+      COALESCE(SUM(CASE WHEN type = 'withdrawal' AND subType IN ('other_revenue_reversal', 'other_revenue_adjust', 'repair_ticket_deleted', 'installment_contract_deleted')
+        THEN amount ELSE 0 END), 0) AS cashInReversed
+    FROM safe_transactions
+    WHERE createdAt >= ?
+  `).get(fromTimestamp) as Record<string, unknown>;
+
+  const expectedCash = salesCash
+    + Number(cashRow.cashIn ?? 0)
+    - Number(cashRow.cashOut ?? 0)
+    + Number(cashRow.cashBack ?? 0)
+    - Number(cashRow.cashInReversed ?? 0);
+
   return {
     shiftDate: now.toISOString().slice(0, 10),
     closedAt: now.toISOString(),
@@ -353,9 +378,9 @@ function buildShiftSummary(db: DB, closedBy: string, actualCash: number, notes?:
     salesCard,
     salesTransfer,
     salesTotal,
-    expectedCash: salesCash,
+    expectedCash,
     actualCash,
-    cashDifference: actualCash - salesCash,
+    cashDifference: actualCash - expectedCash,
     notes,
   };
 }

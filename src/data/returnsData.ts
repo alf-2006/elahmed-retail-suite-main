@@ -68,6 +68,23 @@ function getNextReturnNumber(records: StoredReturnRecord[]): string {
   return nextInvoiceNumber('return_', records.map((record) => record.returnNumber));
 }
 
+/**
+ * كاش المرتجعات في Electron ما كانش بيتصفّر لو بيانات المرتجعات اتغيرت من
+ * نافذة تانية أو مسار تاني، فالصفحات بتفضل تعرض قايمة قديمة لحد إعادة التشغيل.
+ */
+export function invalidateReturnsCache(): void {
+  returnsCache = null;
+}
+
+if (typeof window !== 'undefined') {
+  const handleExternalReturnChange = (event: Event) => {
+    const key = (event as CustomEvent).detail?.key ?? (event as StorageEvent).key;
+    if (key === STORAGE_KEY) returnsCache = null;
+  };
+  window.addEventListener('local-storage', handleExternalReturnChange);
+  window.addEventListener('storage', handleExternalReturnChange);
+}
+
 export function getReturnRecords(): StoredReturnRecord[] {
   if (hasElectronIpc()) {
     if (returnsCache) return returnsCache;
