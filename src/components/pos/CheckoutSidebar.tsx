@@ -37,7 +37,8 @@ interface SuccessData {
 
 interface CheckoutSidebarProps {
     cart: CartItem[];
-    onUpdateQty: (productId: string, delta: number) => void;
+    /** الكمية الجديدة المطلقة للسطر (وليست فرقًا) */
+    onUpdateQty: (productId: string, qty: number) => void;
     onRemove: (productId: string) => void;
     onLineDiscount: (productId: string, discount: number) => void;
     onClearCart: () => void;
