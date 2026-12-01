@@ -356,3 +356,7 @@ export function useAuth() {
   }
   return context;
 }
+/** مثل useAuth لكن لا يرمي خطأ خارج AuthProvider (للصفحات المختبرة بمعزل). */
+export function useOptionalAuth() {
+  return useContext(AuthContext);
+}
