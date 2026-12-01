@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
-import { CartProvider, useCart } from '@/contexts/CartContext';
+import { CartProvider, useCart, type HeldInvoice } from '@/contexts/CartContext';
 
 const makeProduct = (overrides = {}) => ({
     id: 'prod-1',
@@ -82,5 +82,35 @@ describe('CartContext getTotals', () => {
         // السقف الجديد 10 فقط، خصم 500 لازم يتقيّد
         expect(result.current.getTotals().discount).toBe(10);
         expect(result.current.getTotals().total).toBe(90);
+    });
+});
+
+describe('CartContext held invoices', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+    it('restoring a held invoice keeps the current cart as another held invoice', () => {
+        const { result } = renderHook(() => useCart(), { wrapper });
+        const product = makeProduct();
+        act(() => {
+            result.current.addToCart(product, 2);
+            result.current.holdInvoice('cust-1', undefined, undefined, 'أحمد');
+        });
+        expect(result.current.cart).toHaveLength(0);
+        const heldId = result.current.heldInvoices[0].id;
+
+        act(() => {
+            result.current.addToCart(product, 1);
+        });
+        let restored: HeldInvoice | undefined;
+        act(() => {
+            restored = result.current.restoreInvoice(heldId) ?? undefined;
+        });
+        console.log('DBG', JSON.stringify(restored), JSON.stringify(result.current.cart), JSON.stringify(result.current.heldInvoices));
+        expect(restored?.customer).toBe('cust-1');
+        expect(restored?.customerName).toBe('أحمد');
+        expect(result.current.cart[0].qty).toBe(2);
+        expect(result.current.heldInvoices).toHaveLength(1);
+        expect(result.current.heldInvoices[0].cart[0].qty).toBe(1);
     });
 });
