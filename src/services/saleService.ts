@@ -291,6 +291,38 @@ export function deleteInvoice(
   return { deletedSale, auditEntry };
 }
 
+/**
+ * Mark an invoice as fully returned WITHOUT deleting it.
+ *
+ * Deleting the invoice used to erase the sale from every past period, so a
+ * return in December silently rewrote January's sales and profit. Keeping the
+ * invoice as `returned` lets reports show the sale and its refund in their
+ * real periods (net zero overall) and keeps the invoice searchable.
+ */
+export function markInvoiceReturned(
+  sale: Sale,
+  returnRecordId: string,
+  userId: string
+): {
+  returnedSale: Sale;
+  auditEntry: ReturnType<typeof createAuditEntry>;
+} {
+  if (sale.status === 'deleted') {
+    throw new Error('لا يمكن تسجيل مرتجع على فاتورة محذوفة');
+  }
+  const returnedSale: Sale = {
+    ...sale,
+    status: 'returned',
+    returnedAt: new Date().toISOString(),
+    returnRecordId,
+  };
+  const auditEntry = createAuditEntry(userId, 'sale_returned', 'sale', sale.id, null, {
+    invoiceNumber: sale.invoiceNumber,
+    returnRecordId,
+  });
+  return { returnedSale, auditEntry };
+}
+
 /** Get cart totals — delegates to pure domain function */
 export function getCartTotals(cart: CartItem[], invoiceDiscount: number) {
   return calcCartTotals(cart, invoiceDiscount);

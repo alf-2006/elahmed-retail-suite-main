@@ -9,7 +9,7 @@ import { getAllSales, saveSale } from '@/repositories/saleRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { updateProductQuantity, getAllInventoryProducts } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
-import { deleteInvoice, voidSale } from '@/services/saleService';
+import { markInvoiceReturned, voidSale } from '@/services/saleService';
 import { printInvoice } from '@/services/invoicePrinter';
 import { reverseSalePayment } from '@/data/walletsData';
 import { useAuth } from '@/contexts/AuthContext';
@@ -85,8 +85,10 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
         returnDate,
       });
       if (result.fullyReturned) {
-        const { deletedSale, auditEntry } = deleteInvoice(sale, 'إرجاع كامل للفاتورة', user.id);
-        saveSale(deletedSale);
+        // تبقى الفاتورة في السجل كمرتجعة بدل حذفها حتى لا تتغير تقارير الفترات
+        // السابقة، ويظل بإمكان المحاسب مراجعتها وطباعتها.
+        const { returnedSale, auditEntry } = markInvoiceReturned(sale, result.returnRecordId, user.id);
+        saveSale(returnedSale);
         saveAuditEntries([auditEntry]);
       }
       toast({
@@ -310,6 +312,7 @@ const Sales = () => {
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">
                     {sale.invoiceNumber}
                     {sale.voidedAt && <span className="ms-2 text-[10px] text-destructive font-bold no-underline">(ملغية)</span>}
+                    {!sale.voidedAt && sale.status === 'returned' && <span className="ms-2 text-[10px] text-rose-600 font-bold no-underline">(مرتجعة بالكامل)</span>}
                     {sale.customerName && <p className="mt-0.5 font-sans text-[10px] font-normal text-muted-foreground">{sale.customerName}</p>}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{new Date(sale.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
@@ -332,7 +335,7 @@ const Sales = () => {
                   <td className="px-4 py-3 text-muted-foreground">{sale.employee}</td>
                   {isOwner() && (
                     <td className="px-4 py-3 text-center">
-                      {!sale.voidedAt && (
+                      {!sale.voidedAt && sale.status !== 'returned' && (
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => {

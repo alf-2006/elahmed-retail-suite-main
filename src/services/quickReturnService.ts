@@ -35,6 +35,8 @@ export interface QuickReturnResult {
   walletPosted: boolean;
   /** هل رجعت كل كميات الفاتورة بعد هذا الإرجاع؟ */
   fullyReturned: boolean;
+  /** معرف سجل المرتجع المحفوظ (لتسجيله على الفاتورة كمرتجعة بالكامل). */
+  returnRecordId: string;
 }
 
 /** كمية كل منتج يمكن إرجاعها فعلاً (المباع ناقص ما رُجع سابقًا). */
@@ -74,6 +76,16 @@ export async function registerQuickReturn(params: {
     existingReturns,
   );
 
+  // الاسترداد أولاً: لو فشل تسجيله في الخزنة نوقف العملية بالكامل قبل ما نرجّع
+  // البضاعة ونكتب سجل مرتجع بدون فلوس خارجة من الدرج.
+  let walletPosted = false;
+  try {
+    walletPosted = await recordSaleRefund(sale, returnRecord.totalRefund);
+  } catch (error) {
+    console.error('Failed to post quick return refund to wallet', error);
+    throw new Error('تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء');
+  }
+
   toReturn.forEach((line) => {
     if (line.batches && line.batches.length > 0) {
       // الكمية المرتجعة سابقًا لنفس المنتج: بها نعرف أي وحدات من الدفعات
@@ -87,7 +99,7 @@ export async function registerQuickReturn(params: {
   saveMovements(stockMovements);
   saveAuditEntries(auditEntries);
   stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-  addReturnRecord({
+  const savedReturn = addReturnRecord({
     originalInvoiceNumber: sale.invoiceNumber,
     originalSaleId: sale.id,
     date: returnDate,
@@ -110,13 +122,10 @@ export async function registerQuickReturn(params: {
     [],
   );
 
-  let walletPosted = false;
-  try {
-    await recordSaleRefund(sale, returnRecord.totalRefund);
-    walletPosted = returnRecord.totalRefund > 0;
-  } catch (error) {
-    console.error('Failed to post quick return refund to wallet', error);
-  }
-
-  return { totalRefund: returnRecord.totalRefund, walletPosted, fullyReturned };
+  return {
+    totalRefund: returnRecord.totalRefund,
+    walletPosted,
+    fullyReturned,
+    returnRecordId: savedReturn.id,
+  };
 }

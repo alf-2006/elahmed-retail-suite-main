@@ -92,7 +92,11 @@ export interface Sale {
   employee: string;
   customerId?: string;
   customerName?: string;
-  status?: 'active' | 'deleted';
+  status?: 'active' | 'deleted' | 'returned';
+  /** Full return only: when the whole invoice was refunded (invoice is kept, not deleted). */
+  returnedAt?: string;
+  /** Full return only: id of the return record that closed the invoice. */
+  returnRecordId?: string;
   voidedAt: string | null;
   voidReason: string | null;
   voidedBy: string | null;
@@ -121,6 +125,7 @@ export type AuditAction =
   | 'price_changed'
   | 'sale_completed'
   | 'sale_voided'
+  | 'sale_returned'
   | 'stock_adjusted'
   | 'return_processed'
   | 'discount_applied'
