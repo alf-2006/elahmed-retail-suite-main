@@ -837,9 +837,6 @@ export async function postOtherRevenueAdjustment(
   if (!(await hasWalletMovement(after.id, 'other_revenue'))) return;
   const diff = Math.round((after.amount - before.amount) * 100) / 100;
   if (!Number.isFinite(diff) || diff === 0) return;
-  // تعديل مصروف لم يُسجَّل في الخزنة أصلًا (انقطع التسجيل) لا يصح أن يسحب
-  // فرقًا وهميًا من الخزنة.
-  if (!(await hasWalletMovement(before.id, 'expense'))) return;
   if (diff > 0) {
     await recordDefaultWalletMovement(
       'deposit',
