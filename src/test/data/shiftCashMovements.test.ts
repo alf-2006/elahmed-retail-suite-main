@@ -52,6 +52,40 @@ describe('computeShiftCashMovements', () => {
     expect(result.cashIn).toBe(7500);
   });
 
+  it('nets expense adjustments instead of counting them as fresh cash', () => {
+    const result = computeShiftCashMovements([
+      { type: 'withdrawal', subType: 'expense', amount: 1000, date: at(1) },
+      { type: 'deposit', subType: 'expense_adjust', amount: 400, date: at(2) },
+      { type: 'withdrawal', subType: 'expense_adjust', amount: 100, date: at(3) },
+    ], since);
+    expect(result.expenses).toBe(700);
+    expect(result.cashIn).toBe(0);
+    expect(result.cashOut).toBe(700);
+  });
+
+  it('applies other revenue adjustments to collected cash', () => {
+    const result = computeShiftCashMovements([
+      { type: 'deposit', subType: 'other_revenue', amount: 500, date: at(1) },
+      { type: 'withdrawal', subType: 'other_revenue_adjust', amount: 200, date: at(2) },
+      { type: 'deposit', subType: 'other_revenue_adjust', amount: 50, date: at(3) },
+    ], since);
+    expect(result.cashIn).toBe(350);
+  });
+
+  it('counts transfers out of and into the cash drawer only', () => {
+    const rows = [
+      { type: 'transfer_out' as const, subType: 'transfer', amount: 300, date: at(1), walletId: 'cash' },
+      { type: 'transfer_in' as const, subType: 'transfer', amount: 120, date: at(2), walletId: 'cash' },
+      { type: 'transfer_out' as const, subType: 'transfer', amount: 999, date: at(3), walletId: 'network' },
+      { type: 'transfer_in' as const, subType: 'transfer', amount: 777, date: at(4), walletId: 'network' },
+    ];
+    const result = computeShiftCashMovements(rows, since, { cashWalletId: 'cash' });
+    expect(result.transfersOut).toBe(300);
+    expect(result.transfersIn).toBe(120);
+    expect(result.cashOut).toBe(300);
+    expect(result.cashIn).toBe(120);
+  });
+
   it('ignores movements before the last closing and unrelated wallet types', () => {
     const result = computeShiftCashMovements([
       { type: 'withdrawal', subType: 'expense', amount: 999, date: '2026-11-28T10:00:00.000Z' },
