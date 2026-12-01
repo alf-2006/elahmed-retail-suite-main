@@ -1,10 +1,9 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { expectHealthyPage, loginAsOwner, seedApp } from './support/app';
 
 const routes = [
   '/',
   '/pos',
-  '/inventory',
   '/sales',
   '/returns',
   '/mobiles',
@@ -53,3 +52,12 @@ for (const route of routes) {
     await expectHealthyPage(page, route);
   });
 }
+
+// /inventory مسار قديم بيوجّه لصفحة الموبايلات — منفصل عن باقي الصفحات
+// لأنه redirect مقصود وليس صفحة مستقلة.
+test('redirects the legacy /inventory route to /mobiles', async ({ page }) => {
+  await page.goto('/inventory');
+  await expect(page).toHaveURL(/\/mobiles$/);
+  await expect(page.getByTestId('app-main')).toBeVisible();
+  await expect(page.getByTestId('error-boundary')).toHaveCount(0);
+});
