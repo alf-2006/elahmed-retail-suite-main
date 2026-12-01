@@ -271,6 +271,12 @@ export async function deleteWallet(id: string): Promise<void> {
   const currentBalance = (await getWallets()).find((wallet) => wallet.id === id)?.balance ?? 0;
   const balanceError = walletDeleteError(currentBalance);
   if (balanceError) throw new Error(balanceError);
+  // حذف محفظة رصيدها صفر كان يمسح كل سجل حركاتها، فتتغير تقارير الشهر
+  // بأثر رجعي. نمنع الحذف إن وُجد سجل حركات.
+  const walletTransactions = (await getTransactions()).filter((transaction) => transaction.walletId === id);
+  if (walletTransactions.length > 0) {
+    throw new Error('لا يمكن حذف محفظة لها حركات مسجلة — حفاظًا على سجل التقارير. انقل رصيدها واتركها.');
+  }
   const electron = getElectronWalletBridge();
   if (electron) {
     const deleted = await electron.ipcRenderer.invoke('db:wallets:delete', id);
@@ -601,7 +607,8 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
   const fromWallet = wallets.find((wallet) => wallet.id === fromId);
   const toWallet = wallets.find((wallet) => wallet.id === toId);
 
-  if (!fromWallet || !toWallet) return;
+  if (!fromWallet) throw new Error('المحفظة المحول منها غير موجودة');
+  if (!toWallet) throw new Error('المحفظة المحول إليها غير موجودة');
   if (fromId === toId) {
     throw new Error('لا يمكن التحويل إلى نفس المحفظة');
   }
@@ -617,25 +624,52 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
       : 'رصيد المحفظة المحول منها غير كافٍ');
   }
 
-  await addTransaction({
-    walletId: fromId,
-    type: 'transfer_out',
-    subType: 'transfer',
-    amount,
-    reason: `${reason} (تحويل إلى ${toWallet.name})`,
-    relatedWalletId: toId,
-    relatedWalletName: toWallet.name,
-  });
+  // مرجع موحّد لكل أرجل التحويل: بدون مرجع كان تقفيل الوردية يتعامل مع
+  // كل حركة منفصلة ولا يمكن ربط أو عكس تحويل ناقص.
+  const transferReference = `transfer:${crypto.randomUUID()}`;
+  const posted: Array<{ walletId: string; type: TransactionType; amount: number; reason: string }> = [];
+  try {
+    await addTransaction({
+      walletId: fromId,
+      type: 'transfer_out',
+      subType: 'transfer',
+      amount,
+      reason: `${reason} (تحويل إلى ${toWallet.name})`,
+      relatedWalletId: toId,
+      relatedWalletName: toWallet.name,
+      reference: transferReference,
+    });
+    posted.push({ walletId: fromId, type: 'transfer_out', amount, reason: `إلغاء تحويل غير مكتمل: ${reason}` });
 
-  await addTransaction({
-    walletId: toId,
-    type: 'transfer_in',
-    subType: 'transfer',
-    amount,
-    reason: `${reason} (تحويل من ${fromWallet.name})`,
-    relatedWalletId: fromId,
-    relatedWalletName: fromWallet.name,
-  });
+    await addTransaction({
+      walletId: toId,
+      type: 'transfer_in',
+      subType: 'transfer',
+      amount,
+      reason: `${reason} (تحويل من ${fromWallet.name})`,
+      relatedWalletId: fromId,
+      relatedWalletName: fromWallet.name,
+      reference: transferReference,
+    });
+  } catch (error) {
+    // التحويل كان غير ذري: لو فشلت الرجل الثانية يبقى الخصم بلا إضافة.
+    // نعكس ما تم تسجيله ثم نرمي الخطأ.
+    for (const leg of posted) {
+      try {
+        await addTransaction({
+          walletId: leg.walletId,
+          type: leg.type === 'transfer_out' ? 'transfer_in' : 'transfer_out',
+          subType: 'transfer_reversal',
+          amount: leg.amount,
+          reason: leg.reason,
+          reference: transferReference,
+        });
+      } catch (rollbackError) {
+        console.error('Failed to roll back transfer leg', rollbackError);
+      }
+    }
+    throw error;
+  }
 
   if (commission > 0) {
     await addTransaction({
@@ -646,6 +680,7 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
       reason: `عمولة تحويل${options.providerName ? ` ${options.providerName}` : ''} (${reason})`,
       relatedWalletId: toId,
       relatedWalletName: toWallet.name,
+      reference: transferReference,
     });
     // Bug: العمولة كانت بتتخصم من المحفظة المصدر بس ومفيش أي حركة مقابلة،
     // فكانت تختفي من إجمالي الأرصدة. لازم تتضاف للمحفظة الهدف زي عمولة
@@ -658,6 +693,7 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
       reason: `عمولة تحويل${options.providerName ? ` ${options.providerName}` : ''} (${reason})`,
       relatedWalletId: fromId,
       relatedWalletName: fromWallet.name,
+      reference: transferReference,
     });
   }
 }
@@ -751,6 +787,9 @@ export async function postExpenseAdjustment(
 ): Promise<void> {
   const diff = Math.round((after.amount - before.amount) * 100) / 100;
   if (!Number.isFinite(diff) || diff === 0) return;
+  // تعديل مصروف لم يُسجَّل في الخزنة أصلًا (انقطع التسجيل) لا يصح أن يسحب
+  // فرقًا وهميًا من الخزنة.
+  if (!(await hasWalletMovement(before.id, 'expense'))) return;
   if (diff > 0) {
     await recordDefaultWalletMovement(
       'withdrawal',
