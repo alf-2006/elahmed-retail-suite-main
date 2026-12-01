@@ -68,9 +68,15 @@ export function isFullReturn(
   for (const item of currentReturn) {
     current.set(item.productId, (current.get(item.productId) ?? 0) + item.qty);
   }
-  return sale.items.every((line) => {
-    const returned = (alreadyReturned.get(line.productId) ?? 0) + (current.get(line.productId) ?? 0);
-    return returned >= line.qty;
+  // نفس المنتج ممكن يكون في أكتر من سطر (مثلاً اتنين بضمان وواحد من غير)،
+  // والمقارنة بسطر واحد كانت بتعتبر إرجاع قطعة واحدة إرجاع كامل للفاتورة.
+  const soldByProduct = new Map<string, number>();
+  for (const line of sale.items) {
+    soldByProduct.set(line.productId, (soldByProduct.get(line.productId) ?? 0) + line.qty);
+  }
+  return Array.from(soldByProduct.entries()).every(([productId, sold]) => {
+    const returned = (alreadyReturned.get(productId) ?? 0) + (current.get(productId) ?? 0);
+    return returned >= sold;
   });
 }
 
@@ -80,6 +86,34 @@ export function isFullReturn(
  * (خصم إجمالي أو خصم سطر) كان العميل يسترد أكثر مما دفعه فعلاً.
  * نوزّع خصم الفاتورة على السطور بنسبة صافي كل سطر.
  */
+/**
+ * سعر الوحدة الصافي على مستوى المنتج (مش السطر): لو نفس المنتج موجود في
+ * أكتر من سطر بأسعار مختلفة، استخدام أول سطر كان بيحسب استرداد غلط.
+ */
+export function calculateNetUnitPriceForProduct(
+  sale: Pick<Sale, 'items' | 'discount'>,
+  productId: string
+): number {
+  const lines = sale.items.filter((item) => item.productId === productId);
+  if (lines.length === 0) return 0;
+  const totalQty = lines.reduce((sum, item) => sum + Math.max(0, item.qty), 0);
+  if (totalQty <= 0) return 0;
+  const lineNetCents = (item: Sale['items'][number]) => {
+    const gross = Math.round(item.price * 100) * Math.max(0, item.qty);
+    const disc = Math.min(gross, Math.round((item.lineDiscount ?? 0) * 100));
+    return gross - disc;
+  };
+  const productNetCents = lines.reduce((sum, item) => sum + lineNetCents(item), 0);
+  const netSubtotalCents = sale.items.reduce((sum, item) => sum + lineNetCents(item), 0);
+  const invoiceDiscountCents = Math.max(0, Math.round((sale.discount ?? 0) * 100));
+  const allocatedDiscountCents =
+    netSubtotalCents > 0
+      ? Math.round((invoiceDiscountCents * productNetCents) / netSubtotalCents)
+      : 0;
+  const netCents = Math.max(0, productNetCents - allocatedDiscountCents);
+  return netCents / 100 / totalQty;
+}
+
 export function calculateNetUnitPrice(
   sale: Pick<Sale, 'items' | 'discount'>,
   saleItem: Pick<Sale['items'][number], 'price' | 'qty' | 'lineDiscount'>
@@ -157,7 +191,11 @@ export function processReturn(
       throw new ReturnError(`كمية "${saleItem.name}" يجب أن تكون عددًا صحيحًا — لا يمكن إرجاع ${ri.qty} قطعة`);
     }
     const previouslyReturned = alreadyReturned.get(ri.productId) ?? 0;
-    const maxReturnable = saleItem.qty - previouslyReturned;
+    // إجمالي المباع من المنتج في كل السطور، مش كمية أول سطر فقط
+    const soldTotal = sale.items
+      .filter((line) => line.productId === ri.productId)
+      .reduce((sum, line) => sum + line.qty, 0);
+    const maxReturnable = soldTotal - previouslyReturned;
 
     if (maxReturnable <= 0) {
       throw new ReturnError(
@@ -168,7 +206,7 @@ export function processReturn(
       throw new ReturnError(
         `لا يمكن إرجاع ${ri.qty} من "${saleItem.name}". ` +
         `الحد الأقصى المتاح للإرجاع: ${maxReturnable} ` +
-        `(المُباع: ${saleItem.qty}، المُرجَع سابقاً: ${previouslyReturned})`
+        `(المُباع: ${soldTotal}، المُرجَع سابقاً: ${previouslyReturned})`
       );
     }
 
@@ -197,8 +235,7 @@ export function processReturn(
 
   // الاسترداد بالصافي بعد الخصومات (وإلا يرجع للعميل أكثر مما دفع)
   const totalRefundCents = items.reduce((sum, i) => {
-    const saleItem = sale.items.find((si) => si.productId === i.productId)!;
-    const netUnitCents = Math.round(calculateNetUnitPrice(sale, saleItem) * 100);
+    const netUnitCents = Math.round(calculateNetUnitPriceForProduct(sale, i.productId) * 100);
     return sum + netUnitCents * i.qty;
   }, 0);
   let totalRefund = totalRefundCents / 100;

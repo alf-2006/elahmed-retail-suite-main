@@ -4,7 +4,7 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest';
-import { processReturn, ReturnError, calculateAlreadyReturnedQty, planBatchRestoration } from '@/domain/returns';
+import { processReturn, ReturnError, calculateAlreadyReturnedQty, planBatchRestoration, isFullReturn, calculateNetUnitPriceForProduct } from '@/domain/returns';
 import type { Sale } from '@/domain/types';
 
 // Mock audit to prevent localStorage.getItem in getMachineId()
@@ -477,5 +477,106 @@ describe('full return refund rounding', () => {
             [{ originalSaleId: sale.id, items: [{ productId: 'prod-1', qty: 1 }], totalRefund: first.returnRecord.totalRefund }],
         );
         expect(Math.round((first.returnRecord.totalRefund + second.returnRecord.totalRefund) * 100)).toBe(9899);
+    });
+});
+
+describe('processReturn with duplicate product lines', () => {
+    const makeDupSale = (overrides: Partial<Sale> = {}): Sale => ({
+        id: 'sale-dup',
+        invoiceNumber: 'INV-DUP',
+        date: '2024-02-01T10:00:00Z',
+        items: [
+            { productId: 'prod-1', name: 'iPhone 15', qty: 1, price: 1500, cost: 1000, lineDiscount: 0 },
+            { productId: 'prod-2', name: 'Case', qty: 2, price: 100, cost: 50, lineDiscount: 0 },
+            { productId: 'prod-1', name: 'iPhone 15', qty: 2, price: 1400, cost: 1000, lineDiscount: 0 },
+        ],
+        subtotal: 4500,
+        discount: 0,
+        total: 4500,
+        totalCost: 4000,
+        grossProfit: 700,
+        marginPct: 14.9,
+        paymentMethod: 'cash',
+        employee: 'Ahmed',
+        voidedAt: null,
+        voidReason: null,
+        voidedBy: null,
+        ...overrides,
+    });
+
+    it('allows returning all units sold across duplicate lines', () => {
+        const sale = makeDupSale();
+        expect(() => processReturn(sale, [{ productId: 'prod-1', qty: 3 }], 'عيب', 'u1', currentQtys, []))
+            .not.toThrow();
+    });
+
+    it('rejects returning more than the aggregated sold qty', () => {
+        const sale = makeDupSale();
+        expect(() => processReturn(sale, [{ productId: 'prod-1', qty: 4 }], 'عيب', 'u1', currentQtys, []))
+            .toThrow();
+    });
+
+    it('detects a full return when duplicates are fully returned', () => {
+        const sale = makeDupSale();
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 3 }, { productId: 'prod-2', qty: 2 }],
+            'إرجاع كامل', 'u1', currentQtys, []
+        );
+        expect(
+            isFullReturn(
+                sale,
+                new Map(),
+                [{ productId: 'prod-1', qty: 3 }, { productId: 'prod-2', qty: 2 }]
+            )
+        ).toBe(true);
+        expect(returnRecord.totalRefund).toBe(sale.total);
+    });
+
+    it('uses weighted net unit price across duplicate lines', () => {
+        const sale = makeDupSale();
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1 }], 'عيب', 'u1', currentQtys, []
+        );
+        // (1500 + 2*1400) / 3 = 1433.33 -> rounded to 2 decimals
+        expect(returnRecord.totalRefund).toBeCloseTo(1433.33, 2);
+    });
+
+    it('allocates invoice discount across duplicate lines when computing net unit price', () => {
+        const sale = makeDupSale({ discount: 450, total: 4050 });
+        const { returnRecord } = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1 }], 'عيب', 'u1', currentQtys, []
+        );
+        // product net = 4300 * (4050/4500) = 3870 ; unit = 1290
+        expect(returnRecord.totalRefund).toBeCloseTo(1290, 2);
+    });
+});
+
+describe('calculateNetUnitPriceForProduct', () => {
+    it('returns 0 for a product not on the invoice', () => {
+        const sale = { items: [{ productId: 'a', qty: 1, price: 10 }], discount: 0 } as unknown as Sale;
+        expect(calculateNetUnitPriceForProduct(sale, 'missing')).toBe(0);
+    });
+    it('returns the plain unit price when there is no discount', () => {
+        const sale = {
+            items: [
+                { productId: 'a', qty: 1, price: 100 },
+                { productId: 'a', qty: 3, price: 100 },
+            ],
+            discount: 0,
+        } as unknown as Sale;
+        expect(calculateNetUnitPriceForProduct(sale, 'a')).toBe(100);
+    });
+    it('does not count a single-line return as a full return when duplicates exist', () => {
+        const sale = makeSale({
+            items: [
+                { productId: 'prod-1', name: 'iPhone 15', qty: 1, price: 1500, cost: 1000, lineDiscount: 0 },
+                { productId: 'prod-1', name: 'iPhone 15', qty: 2, price: 1500, cost: 1000, lineDiscount: 0 },
+            ],
+        });
+        expect(isFullReturn(sale, new Map(), [{ productId: 'prod-1', qty: 1 }])).toBe(false);
+        expect(isFullReturn(sale, new Map([['prod-1', 1]]), [{ productId: 'prod-1', qty: 2 }])).toBe(true);
     });
 });

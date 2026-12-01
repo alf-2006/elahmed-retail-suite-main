@@ -5,7 +5,7 @@ import { Sale } from '@/domain/types';
 import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
 import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
-import { calculateAlreadyReturnedQty, calculateNetUnitPrice, isFullReturn, planBatchRestoration, processReturn } from '@/domain/returns';
+import { calculateAlreadyReturnedQty, calculateNetUnitPriceForProduct, isFullReturn, planBatchRestoration, processReturn } from '@/domain/returns';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { getActiveSales, saveSale } from '@/repositories/saleRepository';
@@ -69,20 +69,34 @@ export default function ReturnsPage() {
     );
     if (sale) {
       const returnedQuantities = getReturnedQuantitiesBySaleId(sale.id);
-      const mappedItems = sale.items.map(item => {
+      // نفس المنتج ممكن يبقى في أكتر من سطر (سعر مختلف/ضمان مختلف): بنجمّع
+      // السطور في صف واحد وإلا الكمية المباعة تتحسب من أول سطر بس وتقل المتاحة.
+      const grouped = new Map<string, ReturnedItem>();
+      for (const item of sale.items) {
         const alreadyReturned = returnedQuantities[item.productId] ?? 0;
-        return {
+        const existing = grouped.get(item.productId);
+        const batches = [
+          ...(existing?.batches ?? []),
+          ...(item.batches ?? []),
+        ].reduce<NonNullable<ReturnedItem['batches']>>((acc, batch) => {
+          const same = acc.find((b) => b.batchId === batch.batchId);
+          if (same) same.qtyFromBatch += batch.qtyFromBatch;
+          else acc.push({ ...batch });
+          return acc;
+        }, []);
+        grouped.set(item.productId, {
           productId: item.productId,
           name: item.name,
-          soldQty: item.qty,
-          availableQty: Math.max(0, item.qty - alreadyReturned),
+          soldQty: (existing?.soldQty ?? 0) + item.qty,
+          availableQty: Math.max(0, (existing?.soldQty ?? 0) + item.qty - alreadyReturned),
           // السعر الصافي بعد خصومات الفاتورة — الاسترداد لا يكون أكبر مما دفع العميل
-          price: calculateNetUnitPrice(sale, item),
+          price: calculateNetUnitPriceForProduct(sale, item.productId),
           returnQty: 0,
           reason: '',
-          batches: item.batches,
-        };
-      });
+          batches,
+        });
+      }
+      const mappedItems = Array.from(grouped.values());
       setFoundSale(sale);
       setReturnItems(mappedItems);
       if (mappedItems.every((item) => item.availableQty === 0)) {
@@ -143,7 +157,10 @@ export default function ReturnsPage() {
         toast({ title: 'خطأ', description: `كمية "${item.name}" يجب أن تكون عددًا صحيحًا`, variant: 'destructive' });
         return;
       }
-      const soldQty = foundSale.items.find((saleItem) => saleItem.productId === item.productId)?.qty ?? 0;
+      // إجمالي المباع من المنتج في كل السطور، مش كمية أول سطر فقط
+      const soldQty = foundSale.items
+        .filter((saleItem) => saleItem.productId === item.productId)
+        .reduce((sum, saleItem) => sum + saleItem.qty, 0);
       const remainingQty = Math.max(0, soldQty - (returnedQuantities[item.productId] ?? 0));
       if (item.returnQty > remainingQty) {
         toast({ title: 'خطأ', description: `كمية ${item.name} المتاحة للإرجاع هي ${remainingQty} فقط`, variant: 'destructive' });
