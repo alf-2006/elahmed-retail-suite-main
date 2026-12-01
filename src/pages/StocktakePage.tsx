@@ -269,29 +269,30 @@ export default function StocktakePage() {
     if (applyToStock) {
       // تسجيل حركة مخزون + قيد مراجعة لكل صنف تعدّل (كان التعديل يتم بصمت)
       const products = getAllInventoryProducts();
-      const movements = currentSession.items
-        .filter((item) => Number(item.difference || 0) !== 0)
-        .flatMap((item) => {
-          const product = products.find((p) => p.id === item.productId);
-          const previousQty = Number(product?.quantity ?? item.expectedQty ?? 0);
-          const nextQty = Math.max(0, Number(item.countedQty || 0));
-          if (previousQty === nextQty) return [];
-          return [createStockMovement(
-            item.productId,
-            'manual_adjustment',
-            nextQty - previousQty,
-            previousQty,
-            `جرد ${currentSession.title}: ${nextQty} بدلاً من ${previousQty}`,
-            user?.id || 'system',
-            currentSession.id,
-            product?.warehouseId
-          )];
-        });
-      currentSession.items.forEach((item) => {
-        if (Number(item.difference || 0) !== 0) {
-          updateProductQuantity(item.productId, Math.max(0, Number(item.countedQty || 0)));
-          applied += 1;
-        }
+      // المقارنة لازم تكون بين الكمية المعدودة والمخزون الحالي (وليس snapshot
+      // الجلسة): صنف difference بتاعه 0 وقت الإنشاء لكن حصل بيع بعده كان
+      // بيتخطى تماماً وتتعلّم الجلسة مكتملة والمخزون غير مطابق.
+      const targets = currentSession.items.flatMap((item) => {
+        const product = products.find((p) => p.id === item.productId);
+        if (!product) return [];
+        const previousQty = Number(product.quantity ?? 0);
+        const nextQty = Math.max(0, Number(item.countedQty || 0));
+        if (previousQty === nextQty) return [];
+        return [{ item, product, previousQty, nextQty }];
+      });
+      const movements = targets.map(({ item, product, previousQty, nextQty }) => createStockMovement(
+        item.productId,
+        'manual_adjustment',
+        nextQty - previousQty,
+        previousQty,
+        `جرد ${currentSession.title}: ${nextQty} بدلاً من ${previousQty}`,
+        user?.id || 'system',
+        currentSession.id,
+        product.warehouseId
+      ));
+      targets.forEach(({ item, nextQty }) => {
+        updateProductQuantity(item.productId, nextQty);
+        applied += 1;
       });
       if (movements.length > 0) {
         saveMovements(movements);
@@ -530,11 +531,16 @@ export default function StocktakePage() {
                               min={0}
                               value={item.countedQty}
                               disabled={currentSession.status === 'completed'}
-                              onChange={(event) => updateCountedQty(
-                                currentSession.id,
-                                item.productId,
-                                Math.max(0, Number(event.target.value || 0)),
-                              )}
+                              onChange={(event) => {
+                                const raw = event.target.value;
+                                // لا نحوّل السالب إلى صفر بصمت: updateCountedQty
+                                // يرفضه ويعرض رسالة بدل شطب كامل للمخزون.
+                                updateCountedQty(
+                                  currentSession.id,
+                                  item.productId,
+                                  raw === '' ? 0 : Number(raw),
+                                );
+                              }}
                               className={`${FIELD_CLASS} w-24 text-center mx-auto block`}
                             />
                           </td>
