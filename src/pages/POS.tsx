@@ -86,6 +86,7 @@ export default function POS() {
   // Stable refs for keyboard handler
   const filteredProductsRef = useRef<Product[]>([]);
   const grandTotalRef       = useRef<number>(0);
+  const netSubtotalRef      = useRef<number>(0);
   const searchTermRef       = useRef(searchTerm);
 
   const handleCheckoutReady = useCallback((trigger: () => void) => {
@@ -194,15 +195,15 @@ export default function POS() {
           break;
         case 'F7':
           e.preventDefault();
-          if (grandTotalRef.current > 0) {
-            applyInvoiceDiscount(Math.round(grandTotalRef.current * 0.05 * 2) / 2);
+          if (netSubtotalRef.current > 0) {
+            applyInvoiceDiscount(Math.round(netSubtotalRef.current * 0.05 * 2) / 2);
             toast({ title: '💰 تم تطبيق خصم 5%' });
           }
           break;
         case 'F8':
           e.preventDefault();
-          if (grandTotalRef.current > 0) {
-            applyInvoiceDiscount(Math.round(grandTotalRef.current * 0.10 * 2) / 2);
+          if (netSubtotalRef.current > 0) {
+            applyInvoiceDiscount(Math.round(netSubtotalRef.current * 0.10 * 2) / 2);
             toast({ title: '💰 تم تطبيق خصم 10%' });
           }
           break;
@@ -412,6 +413,7 @@ export default function POS() {
   // Keep refs in sync
   useEffect(() => { filteredProductsRef.current = filteredProducts; }, [filteredProducts]);
   useEffect(() => { grandTotalRef.current = grandTotal; }, [grandTotal]);
+  useEffect(() => { netSubtotalRef.current = netSubtotal; }, [netSubtotal]);
   useEffect(() => { searchTermRef.current = searchTerm; }, [searchTerm]);
 
   // Count metrics
@@ -591,12 +593,12 @@ export default function POS() {
                   <button
                     key={disc.key || disc.label}
                     onClick={() => {
-                      if (grandTotal > 0) {
-                        applyInvoiceDiscount(Math.round(grandTotal * disc.value / 100 * 2) / 2);
+                      if (netSubtotal > 0) {
+                        applyInvoiceDiscount(Math.round(netSubtotal * disc.value / 100 * 2) / 2);
                         toast({ title: `💰 تم تطبيق خصم ${disc.label}` });
                       }
                     }}
-                    disabled={grandTotal <= 0}
+                    disabled={netSubtotal <= 0}
                     aria-label={`تطبيق خصم ${disc.label}`}
                     className="rounded-lg border border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
