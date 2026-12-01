@@ -19,6 +19,7 @@ import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { addDays, buildChartBuckets, parseDateKey, toDateKey } from '@/domain/chartBuckets';
+import { grossMarginPct, netMarginPct } from '@/domain/margins';
 import { shiftMonthsClamped, toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import type { ReturnRecord } from '@/domain/types';
@@ -265,8 +266,11 @@ export default function ReportsPage() {
     const netProfit = grossProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
     const totalRevenue = salesSummary.totalRevenue - returnsImpact.refund;
     const totalProfit = grossProfit;
-    const profitMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 1000) / 10 : 0;
-    const netMargin = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 1000) / 10 : 0;
+    // الهامش الإجمالي على إيراد المبيعات، والصافي على كل الإيرادات (مبيعات +
+    // صيانة + أخرى) لأن ربحهم داخل صافي الربح — غير كده الهامش يطلع مضخّم.
+    const totalIncomeRevenue = totalRevenue + maintRevenue + totalOtherRev;
+    const profitMargin = grossMarginPct(totalProfit, totalRevenue);
+    const netMargin = netMarginPct(netProfit, [totalRevenue, maintRevenue, totalOtherRev]);
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
@@ -605,7 +609,7 @@ export default function ReportsPage() {
                     {/* KPIs */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" trend={totalRevenue > 0 ? 'up' : null} />
-                        <KPICard label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}%`} icon={TrendingUp} color={netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-500'} trend={netProfit >= 0 ? 'up' : 'down'} />
+                        <KPICard label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}% من ${fmt(totalIncomeRevenue)} ج.م`} icon={TrendingUp} color={netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-500'} trend={netProfit >= 0 ? 'up' : 'down'} />
                         <KPICard label="إيراد الصيانة" value={`${fmt(maintRevenue)} ج.م`} sub={`${filteredMaint.length} طلب`} icon={Wrench} color="bg-violet-500" />
                         <KPICard label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} icon={Package} color="bg-amber-500" />
                     </div>
@@ -689,7 +693,7 @@ export default function ReportsPage() {
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" />
-                        <KPICard label="إجمالي الربح" value={`${fmt(totalProfit)} ج.م`} sub={`${profitMargin.toFixed(1)}% هامش إجمالي`} icon={TrendingUp} color="bg-emerald-500" />
+                        <KPICard label="إجمالي الربح" value={`${fmt(totalProfit)} ج.م`} sub={`${profitMargin.toFixed(1)}% هامش إجمالي (مبيعات)`} icon={TrendingUp} color="bg-emerald-500" />
                         <KPICard label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} color="bg-blue-500" />
                         <KPICard label="فواتير اليوم" value={`${todaySalesCount}`} sub="مقارنة بالفترة المحددة" icon={Calendar} color="bg-amber-500" />
                     </div>
