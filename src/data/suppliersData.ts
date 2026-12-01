@@ -206,7 +206,17 @@ export function getSuppliers(): Supplier[] {
 }
 
 export function saveSuppliers(suppliers: Supplier[]): void {
-  const normalized = sortSuppliers(suppliers.map(normalizeSupplier));
+  // getSuppliers() يستبعد المؤرشفين، فكتابة النتيجة كما هي كانت تمسح كل مورد
+  // مؤرشف (ورصيده) نهائياً من التخزين بمجرد أي إضافة/تعديل لاحقة.
+  const current = hasElectronIpc()
+    ? (suppliersCache ?? refreshElectronSuppliers())
+    : loadLocalSuppliers();
+  const archived = current.filter((supplier) => supplier.isArchived || supplier.deletedAt);
+  const merged = [
+    ...suppliers.map(normalizeSupplier),
+    ...archived.filter((row) => !suppliers.some((supplier) => supplier.id === row.id)),
+  ];
+  const normalized = sortSuppliers(merged.map(normalizeSupplier));
 
   if (hasElectronIpc()) {
     persistElectronSuppliers(normalized);
@@ -262,6 +272,14 @@ export function updateSupplier(id: string, data: Partial<Supplier>): void {
 }
 
 export function deleteSupplier(id: string): void {
+  const supplier = getSuppliers().find((item) => item.id === id);
+  // حذف مورد عليه مستحقات كان يمسح الدين من كل التقارير (وتبقى فواتيره
+  // معلقة بلا مورد). لازم تسوية الرصيد أولاً.
+  if (supplier && Number(supplier.balance) > 0.01) {
+    throw new Error(
+      `لا يمكن حذف المورد "${supplier.name}" وعليه ${supplier.balance.toLocaleString('en-US')} ج.م مستحقة. سوّ الرصيد أولاً.`
+    );
+  }
   updateSupplier(id, {
     isArchived: true,
     deletedAt: new Date().toISOString(),
