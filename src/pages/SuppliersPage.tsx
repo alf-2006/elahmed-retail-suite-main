@@ -246,7 +246,16 @@ export default function SuppliersPage() {
                             <p className="text-xs text-red-600 font-semibold mb-3">⚠️ هذا المورد عليه {fmt(deleteTarget.balance)} ج.م مستحقة!</p>
                         )}
                         <div className="flex gap-2 mt-4">
-                            <button onClick={() => { deleteSupplier(deleteTarget.id); toast({ title: '🗑️ تم الحذف', description: deleteTarget.name }); setDeleteTarget(null); refresh(); }}
+                            <button onClick={() => {
+                                try {
+                                    deleteSupplier(deleteTarget.id);
+                                    toast({ title: '🗑️ تم الحذف', description: deleteTarget.name });
+                                    setDeleteTarget(null);
+                                    refresh();
+                                } catch (err) {
+                                    toast({ title: '❌ لا يمكن الحذف', description: err instanceof Error ? err.message : 'حدث خطأ', variant: 'destructive' });
+                                }
+                            }}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 py-2.5 text-sm font-bold text-white transition-all">
                                 <Trash2 className="h-4 w-4" /> نعم، احذف
                             </button>
