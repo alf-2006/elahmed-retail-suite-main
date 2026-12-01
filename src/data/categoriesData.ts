@@ -270,3 +270,13 @@ export function saveCats(key: string, cats: string[]): void {
   setStringListState(key, normalized);
   emitDataChange(key);
 }
+
+// إبطال ذاكرة التصنيفات عند تغييرها من تبويب آخر
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === DYNAMIC_CATEGORIES_KEY || event.key === LEGACY_CATEGORIES_KEY) {
+      categoriesCache = null;
+      stringListsCache.clear();
+    }
+  });
+}

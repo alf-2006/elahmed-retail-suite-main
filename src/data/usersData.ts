@@ -495,3 +495,12 @@ export async function migratePasswordsToHashed() {
   localStorage.setItem(migrationKey, 'done');
   console.log('✅ تم تشفير جميع كلمات المرور');
 }
+
+// التخزين المشترك بين التبويبات: تبويب آخر قد يعدّل المستخدمين، فلا نبقى
+// على نسخة قديمة (كان مستخدمًا معطّلًا يستطيع الدخول من تبويب آخر).
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === STORAGE_KEY) usersCache = null;
+    if (event.key === null || event.key === RECOVERY_CODE_KEY) recoveryCodeCache = null;
+  });
+}
