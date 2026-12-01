@@ -38,7 +38,8 @@ import { getTodayPartsCost, getTodayMaintenanceNetProfit } from '@/data/maintena
 import { normalizeRepairStatus } from '@/data/repairsData';
 import { getErrorMessage } from '@/lib/errors';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
-import { recordDefaultWalletMovement, reverseRepairTicketPayments, syncRepairTicketPayment } from '@/data/walletsData';
+import { reverseRepairTicketPayments } from '@/data/walletsData';
+import { repairTicketPrice, settleRepairTicketWallet } from '@/data/repairPayments';
 
 const statusLabels: Record<string, string> = {
     received: 'استلام',
@@ -326,32 +327,41 @@ export default function Maintenance() {
                 const saved = await updateRepairTicket(editId, submitData);
                 const wasFinished = normalizeRepairStatus(previous?.status) === 'delivered';
                 const isFinished = normalizeRepairStatus(saved?.status) === 'delivered';
-                if (isFinished) {
-                    // عند التسليم أو تعديل سعر تذكرة مسلَّمة: نزامن الخزنة مع السعر النهائي
-                    // حتى لا يزيد/يقل سعر الصيانة بدون أثر نقدي.
-                    const price = Math.max(0, Number(saved.final_cost ?? 0) || Number(saved.package_price ?? saved.expected_cost ?? 0));
-                    await syncRepairTicketPayment(
-                        { id: saved.id, ticketNumber: saved.ticket_no, customerName: saved.customer_name },
-                        price,
-                    ).catch((err) => console.error('Failed to sync repair payment to wallet', err));
-                } else if (wasFinished) {
-                    toast({
-                        title: 'تنبيه',
-                        description: 'تم إرجاع التذكرة لحالة غير مسلَّمة — راجع فلوس الصيانة المسجلة على الخزنة يدويًا.',
+                if (isFinished || wasFinished) {
+                    // عند التسليم أو تعديل سعر تذكرة مسلَّمة: نزامن الخزنة مع السعر النهائي.
+                    // وعند إرجاع تذكرة مسلَّمة لحالة مفتوحة: نرد المحصَّل من الخزنة.
+                    const result = await settleRepairTicketWallet({
+                        ticket: { id: saved.id, ticketNumber: saved.ticket_no, customerName: saved.customer_name },
+                        status: saved.status,
+                        price: repairTicketPrice(saved),
+                        isNew: false,
+                        wasDelivered: wasFinished,
+                    }).catch((err) => {
+                        console.error('Failed to sync repair payment to wallet', err);
+                        return null;
                     });
+                    if (result?.reopened) {
+                        toast({
+                            title: 'تم إرجاع التذكرة لحالة غير مسلَّمة',
+                            description: result.walletDelta < 0
+                                ? `تم رد ${formatCurrency(Math.abs(result.walletDelta))} من الخزنة.`
+                                : 'لا توجد فلوس مسجلة على هذه التذكرة.',
+                        });
+                    }
                 }
                 toast({ title: 'تم التحديث', description: 'تم حفظ تعديلات أمر الصيانة' });
             } else {
                 const saved = await addRepairTicket(submitData);
-                if (deposit > 0) {
-                    await recordDefaultWalletMovement(
-                        'deposit',
-                        deposit,
-                        `عربون صيانة ${saved.ticket_no} — ${saved.customer_name}`,
-                        saved.id,
-                        'repair_deposit',
-                    ).catch((err) => console.error('Failed to post repair deposit to wallet', err));
-                }
+                // تذكرة تُنشأ وهي "تم التسليم" كانت بتتحفظ من غير أي أثر في الخزنة،
+                // فبنزامن السعر الكامل مع الخزنة بدل تسجيل العربون فقط.
+                await settleRepairTicketWallet({
+                    ticket: { id: saved.id, ticketNumber: saved.ticket_no, customerName: saved.customer_name },
+                    status: submitData.status,
+                    price: repairTicketPrice(submitData),
+                    deposit,
+                    isNew: true,
+                    wasDelivered: false,
+                }).catch((err) => console.error('Failed to settle repair ticket wallet', err));
                 toast({ title: 'تم الإنشاء', description: submitData.device_model || 'طلب صيانة جديد' });
             }
             closeForm();
