@@ -99,6 +99,7 @@ export default function CheckoutSidebar({
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
         if (isProcessing) return;
         setIsProcessing(true);
+        let salePersisted = false;
         try {
             const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
             const liveCart = cart.map((item) => {
@@ -149,12 +150,28 @@ export default function CheckoutSidebar({
                 result.sale.cardAmount = Math.max(0, result.sale.total - cash);
             }
             saveSale(result.sale);
-            saveMovements(result.stockMovements);
-            saveAuditEntries(result.auditEntries);
-            
-            // FIX: Atomic inventory updates prevent data races
-            const allowOversell = !isStockBlockEnabled();
-            result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
+            salePersisted = true;
+            try {
+                saveMovements(result.stockMovements);
+                saveAuditEntries(result.auditEntries);
+
+                // FIX: Atomic inventory updates prevent data races
+                const allowOversell = !isStockBlockEnabled();
+                result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
+            } catch (stockError) {
+                // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
+                // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
+                console.error('Sale saved but stock/audit persistence failed', stockError);
+                onClearCart();
+                onCustomerReset?.();
+                setMode('cart');
+                toast({
+                    title: 'تم حفظ الفاتورة مع ملاحظة',
+                    description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
+                    variant: 'destructive',
+                });
+                return;
+            }
 
             // The sale is persisted and the stock is updated, so the cart must be
             // emptied *now* — not when the success panel is dismissed. The cart is
@@ -200,7 +217,14 @@ export default function CheckoutSidebar({
             }
         } catch (e: unknown) {
             const message = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
-            toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
+            if (salePersisted) {
+                // لا نعيد الفاتورة المحفوظة إلى السلة أبدًا
+                onClearCart();
+                onCustomerReset?.();
+                toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
+            } else {
+                toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
+            }
             setMode('cart');
         } finally {
             setIsProcessing(false);
