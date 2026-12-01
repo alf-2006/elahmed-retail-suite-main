@@ -11,6 +11,7 @@
 import { Sale, StockMovement, ReturnRecord, ReturnItem } from './types';
 import { createStockMovement } from './stock';
 import { createAuditEntry } from './audit';
+import { toLocalDateKey } from './dateKeys';
 
 export class ReturnError extends Error {
   constructor(message: string) {
@@ -219,7 +220,7 @@ export function processReturn(
     returnNumber: '',                         // assigned by addReturnRecord
     originalSaleId: sale.id,
     originalInvoiceNumber: sale.invoiceNumber,
-    date: new Date().toISOString().slice(0, 10),
+    date: toLocalDateKey(new Date()),
     items,
     totalRefund,
     createdAt: new Date().toISOString(),

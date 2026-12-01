@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 /** Returns an Arabic message when a damaged record is out of range, otherwise null. */
 export function damagedItemError(item: Pick<DamagedItem, 'quantity' | 'costPrice'>): string | null {
@@ -63,7 +64,7 @@ function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
 
   return normalizeDamagedText({
     id: String(row.id ?? crypto.randomUUID()),
-    date: String(row.date ?? new Date().toISOString().slice(0, 10)),
+    date: String(row.date ?? toLocalDateKey(new Date())),
     productName: String(row.productName ?? ''),
     productId: row.productId ? String(row.productId) : undefined,
     quantity,

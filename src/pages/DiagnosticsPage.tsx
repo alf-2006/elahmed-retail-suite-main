@@ -17,6 +17,7 @@ import { getSuppliers } from '@/data/suppliersData';
 import { getCustomers } from '@/data/customersData';
 import { getBlacklist } from '@/data/blacklistData';
 import { getEmployees } from '@/data/employeesData';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 type Severity = 'error' | 'warning' | 'info' | 'ok';
 
@@ -127,7 +128,7 @@ export default function DiagnosticsPage() {
 
     const issues = useMemo((): DiagnosticIssue[] => {
         const result: DiagnosticIssue[] = [];
-        const today = new Date().toISOString().slice(0, 10);
+        const today = toLocalDateKey(new Date());
 
         // ── 1. Sales with negative profit ──
         const allSales = getAllSales().filter(s => !s.voidedAt);

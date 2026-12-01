@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { PURCHASE_TEXT_LIMITS, purchaseInvoiceTextError } from '@/domain/purchaseInvoiceText';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -41,7 +42,7 @@ export default function PurchaseInvoicesPage() {
 
     const suppliers = getSuppliers();
     const [wForm, setWForm] = useState({
-        supplierName: '', supplierId: '', invoiceDate: new Date().toISOString().slice(0, 10),
+        supplierName: '', supplierId: '', invoiceDate: toLocalDateKey(new Date()),
         paymentMethod: 'cash' as PaymentMethod, paidAmount: 0, notes: '',
     });
     const [wItems, setWItems] = useState<PurchaseInvoiceItem[]>([emptyItem()]);
@@ -179,7 +180,7 @@ export default function PurchaseInvoicesPage() {
         // استدعاؤه هنا كمان كان بيخصم المبلغ مرتين من الصندوق.
         toast({ title: '✅ تمت إضافة الفاتورة' });
         setStep(0);
-        setWForm({ supplierName: '', supplierId: '', invoiceDate: new Date().toISOString().slice(0, 10), paymentMethod: 'cash', paidAmount: 0, notes: '' });
+        setWForm({ supplierName: '', supplierId: '', invoiceDate: toLocalDateKey(new Date()), paymentMethod: 'cash', paidAmount: 0, notes: '' });
         setWItems([emptyItem()]);
         refresh();
     };

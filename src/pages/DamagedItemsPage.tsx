@@ -19,11 +19,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePagination } from '@/hooks/usePagination';
 import { PaginationBar } from '@/components/PaginationBar';
 import { cn } from '@/lib/utils';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 // ── Constants ────────────────────────────────────────────────
 
 const emptyForm: Omit<DamagedItem, 'id' | 'createdAt'> = {
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDateKey(new Date()),
     productName: '',
     productId: undefined,
     quantity: 1,

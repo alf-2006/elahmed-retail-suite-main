@@ -7,9 +7,10 @@ import { getExpenses, addExpense, updateExpense, deleteExpense, getExpenseCatego
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const emptyForm = {
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDateKey(new Date()),
     description: '',
     amount: 0,
     category: 'other' as ExpenseCategory,

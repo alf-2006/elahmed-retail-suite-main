@@ -8,9 +8,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { fmtDate } from '@/lib/format';
 import { moneyAmountError } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const emptyForm: Omit<OtherRevenue, 'id' | 'createdAt'> = {
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDateKey(new Date()),
     description: '',
     amount: 0,
     category: '',

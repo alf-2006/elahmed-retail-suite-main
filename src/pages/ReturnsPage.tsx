@@ -17,6 +17,7 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { BatchSaleResult } from '@/domain/types';
 import { markInvoiceReturned } from '@/services/saleService';
 import { RETURN_REASON_MAX, returnReasonError } from '@/domain/returnReason';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 interface ReturnedItem {
   productId: string;
@@ -39,7 +40,7 @@ export default function ReturnsPage() {
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [foundSale, setFoundSale] = useState<Sale | null>(null);
   const [returnItems, setReturnItems] = useState<ReturnedItem[]>([]);
-  const [returnDate, setReturnDate] = useState(new Date().toISOString().slice(0, 10));
+  const [returnDate, setReturnDate] = useState(toLocalDateKey(new Date()));
   const [notFound, setNotFound] = useState(false);
 
   // NEW: history state
@@ -309,21 +310,21 @@ export default function ReturnsPage() {
   // NEW: filter history by date
   const filteredHistory = returnHistory.filter(r => {
     if (historyFilter === 'all') return true;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toLocalDateKey(new Date());
     if (historyFilter === 'today') return (r.date ?? r.createdAt ?? '').startsWith(today);
     if (historyFilter === 'week') {
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const weekAgo = toLocalDateKey(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000));
       return (r.date ?? r.createdAt ?? '') >= weekAgo;
     }
     return true;
   });
 
   const todayTotal = returnHistory
-    .filter(r => (r.date ?? r.createdAt ?? '').startsWith(new Date().toISOString().slice(0, 10)))
+    .filter(r => (r.date ?? r.createdAt ?? '').startsWith(toLocalDateKey(new Date())))
     .reduce((sum, r) => sum + (r.totalRefund ?? 0), 0);
 
   const todayCount = returnHistory.filter(r =>
-    (r.date ?? r.createdAt ?? '').startsWith(new Date().toISOString().slice(0, 10))
+    (r.date ?? r.createdAt ?? '').startsWith(toLocalDateKey(new Date()))
   ).length;
 
   return (

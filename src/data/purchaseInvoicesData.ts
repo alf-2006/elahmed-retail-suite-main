@@ -14,6 +14,7 @@ import { getAllInventoryProducts, incrementProductQuantity } from '@/repositorie
 import { addBatch, deleteBatch } from '@/data/batchesData';
 import { batchTypeForProduct } from '@/services/batchStockSync';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
 
@@ -172,7 +173,7 @@ function normalizeInvoice(row: PurchaseInvoiceRow): PurchaseInvoice {
     invoiceNumber: String(row.invoiceNumber ?? ''),
     supplierId: row.supplierId ? String(row.supplierId) : undefined,
     supplierName: String(row.supplierName ?? '').trim(),
-    invoiceDate: String(row.invoiceDate ?? new Date().toISOString().slice(0, 10)),
+    invoiceDate: String(row.invoiceDate ?? toLocalDateKey(new Date())),
     totalAmount,
     paidAmount,
     remaining: Math.max(0, toNumber(row.remaining) || (totalAmount - paidAmount)),

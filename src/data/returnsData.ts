@@ -4,6 +4,7 @@ import { RETURN_REASON_MAX, normalizeReturnReason } from '@/domain/returnReason'
 import { ReturnRecord } from '@/domain/types';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 export interface StoredReturnRecord extends ReturnRecord {
   reason?: string;
@@ -20,7 +21,7 @@ function normalizeRecord(record: Partial<StoredReturnRecord>): StoredReturnRecor
     returnNumber: String(record.returnNumber ?? ''),
     originalInvoiceNumber: String(record.originalInvoiceNumber ?? ''),
     originalSaleId: String(record.originalSaleId ?? ''),
-    date: String(record.date ?? new Date().toISOString().slice(0, 10)),
+    date: String(record.date ?? toLocalDateKey(new Date())),
     items: Array.isArray(record.items)
       ? record.items.map((item) => ({
         productId: String(item.productId ?? ''),
