@@ -9,6 +9,7 @@ import {
 
 import { getMobiles, getMobileAccessories } from '@/data/mobilesData';
 import { stockQty, totalStockQty, inventoryValue } from '@/domain/inventoryQty';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { getDevices, getDeviceAccessories } from '@/data/devicesData';
 import { getComputers, getComputerAccessories } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
@@ -230,7 +231,12 @@ export default function Dashboard() {
   const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || (c as { newCostPrice?: number }).newCostPrice || 0), [computers]);
   const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || (d as { newCostPrice?: number }).newCostPrice || 0), [devices]);
   const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
-  const totalInvValue = mobileInvValue + computerInvValue + deviceInvValue + carsInvValue;
+  // كل المخزون (إكسسوارات/قطع غيار/زيوت) وليس الأجهزة فقط
+  const allInventory = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
+  const totalInvValue = useMemo(
+    () => allInventory.reduce((sum, p) => sum + (getWeightedAvgCost(p.id) || p.costPrice || 0) * Math.max(0, p.quantity), 0),
+    [allInventory],
+  );
 
   // ── Low Stock Alert (qty <= 2) ────────────────────────────
   const lowStockItems = useMemo(() => [
@@ -486,7 +492,7 @@ export default function Dashboard() {
           <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         )}
         <HeroKPI label="مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
-        <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${totalMobiles + totalComputers + totalDevices + cars.length} وحدة`} accent="amber" linkTo="/mobiles" />
+        <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} accent="amber" linkTo="/mobiles" />
       </div>
 
       {/* ═══════ QUICK STAT CHIPS ROW ═══════ */}
