@@ -151,8 +151,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const applyInvoiceDiscount = useCallback((discount: number) => {
-        setInvoiceDiscount(clampInvoiceDiscount(discount, cart));
-    }, [cart]);
+        // التقييد الفعلي بيحصل في useEffect أعلاه بعد ما السلة تستقر،
+        // لأن الـ cart هنا قد يكون نسخة قديمة لو الخصم اتطبق في نفس
+        // الدورة مع إضافة/تعديل صنف.
+        setInvoiceDiscount(Number.isFinite(discount) ? Math.max(0, discount) : 0);
+    }, []);
 
     const getTotals = useCallback((): CartTotals => {
         const totals = getCartTotals(cart, invoiceDiscount);
