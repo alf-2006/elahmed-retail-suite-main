@@ -8,6 +8,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { Plus, Trash2, Pencil, X, Check, AlertTriangle, Search, TrendingDown, Package, Download } from 'lucide-react';
 import { exportToExcel, DAMAGED_COLUMNS, prepareDamagedForExport } from '@/services/excelService';
 import { DamagedItem, DamagedItemCategory } from '@/domain/types';
+import { resolveDamagedProductId } from '@/domain/damagedProductLink';
 import { getDamagedItems, addDamagedItem, updateDamagedItem, deleteDamagedItem, damagedItemError } from '@/data/damagedData';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
@@ -163,8 +164,11 @@ export default function DamagedItemsPage() {
             return;
         }
 
-        const totalLoss = form.quantity * form.costPrice;
-        const movementReason = form.reason || 'بدون سبب';
+        // ربط تلقائي بالمخزون لو الاسم مطابق لصنف واحد (بدل التسجيل بدون خصم)
+        const linkedProductId = form.productId ?? resolveDamagedProductId(form.productName, inventory);
+        const effectiveForm = linkedProductId ? { ...form, productId: linkedProductId } : form;
+        const totalLoss = effectiveForm.quantity * effectiveForm.costPrice;
+        const movementReason = effectiveForm.reason || 'بدون سبب';
 
         try {
             if (editId) {
@@ -176,8 +180,8 @@ export default function DamagedItemsPage() {
 
                 const stockChanges: Array<{ productId: string; quantityChange: number; reason: string }> = [];
 
-                if (previousItem.productId && previousItem.productId === form.productId) {
-                    const delta = previousItem.quantity - form.quantity;
+                if (previousItem.productId && previousItem.productId === effectiveForm.productId) {
+                    const delta = previousItem.quantity - effectiveForm.quantity;
                     if (delta !== 0) {
                         stockChanges.push({
                             productId: previousItem.productId,
@@ -194,10 +198,10 @@ export default function DamagedItemsPage() {
                         });
                     }
 
-                    if (form.productId) {
+                    if (effectiveForm.productId) {
                         stockChanges.push({
-                            productId: form.productId,
-                            quantityChange: -form.quantity,
+                            productId: effectiveForm.productId,
+                            quantityChange: -effectiveForm.quantity,
                             reason: `تعديل سجل هالك: ${movementReason}`,
                         });
                     }
@@ -218,9 +222,9 @@ export default function DamagedItemsPage() {
                 toast({ title: '✅ تم التعديل' });
             } else {
                 const newItem = { ...form, totalLoss, addedBy: user?.fullName || 'غير معروف' };
-                const movements = planInventoryAdjustments(form.productId ? [{
-                    productId: form.productId,
-                    quantityChange: -form.quantity,
+                const movements = planInventoryAdjustments(effectiveForm.productId ? [{
+                    productId: effectiveForm.productId,
+                    quantityChange: -effectiveForm.quantity,
                     reason: `تسجيل هالك: ${movementReason}`,
                 }] : []);
 
@@ -230,9 +234,9 @@ export default function DamagedItemsPage() {
                 addDamagedItem(newItem);
                 toast({
                     title: '✅ تمت الإضافة',
-                    description: form.productId
-                        ? `${form.productName} — تم خصم ${form.quantity} قطعة من المخزون`
-                        : `${form.productName} — تم تسجيل الهالك (بدون ربط بمخزون)`,
+                    description: effectiveForm.productId
+                        ? `${effectiveForm.productName} — تم خصم ${effectiveForm.quantity} قطعة من المخزون`
+                        : `${effectiveForm.productName} — تم تسجيل الهالك (بدون ربط بمخزون)`,
                 });
             }
         } catch (err: unknown) {
