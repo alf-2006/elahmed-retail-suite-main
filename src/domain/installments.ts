@@ -64,7 +64,7 @@ function formatLocalDate(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
-function addMonths(date: string, offset: number): string {
+export function addMonths(date: string, offset: number): string {
   const parts = parseDateParts(date);
   // تاريخ فارغ أو غير صالح كان يخلي toISOString يرمي RangeError
   // فينهار كامل صفحة التقسيط.

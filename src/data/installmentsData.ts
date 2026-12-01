@@ -147,7 +147,14 @@ export function addPaymentToContract(contractId: string, payment: Omit<Installme
   const current = all.find((item) => item.id === contractId);
   if (!current) return null;
 
-  const allocation = applyPaymentToSchedule(current.schedule, payment.amount);
+  // نقرأ العقد من التخزين ونفحص المتبقي الحقيقي: نافذة أخرى قد تكون سددت
+  // بالفعل. القصّ الصامت كان يسجل دفعة كاملة في الخزنة مع متبقي صفر.
+  const amount = Math.round(Number(payment.amount) * 100) / 100;
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('أدخل مبلغًا أكبر من صفر');
+  if (amount > current.remaining + 0.005) {
+    throw new Error(`المبلغ أكبر من المتبقي على العقد (${current.remaining.toLocaleString('en-US')} ج.م)`);
+  }
+  const allocation = applyPaymentToSchedule(current.schedule, amount);
   
   // FIX: Ensure audit notes perfectly match the mathematical FIFO allocation of the payment
   const paidMonths = allocation.allocations
@@ -159,7 +166,7 @@ export function addPaymentToContract(contractId: string, payment: Omit<Installme
 
   const nextPayment: InstallmentPayment = {
     id: crypto.randomUUID(),
-    amount: payment.amount,
+    amount,
     date: payment.date,
     note: actualNote,
     allocations: allocation.allocations,

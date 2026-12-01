@@ -12,7 +12,8 @@ import { moneyAmountError } from '@/domain/money';
 import { installmentDraftError, MAX_INSTALLMENT_MONTHS } from '@/domain/installments';
 import { installmentPartiesError, INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
-import { buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
+import { addMonths, buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
+import { toLocalDateKey } from '@/domain/dateKeys';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { validateStock } from '@/domain/stock';
@@ -115,7 +116,7 @@ const formFromContract = (contract: InstallmentContract): ContractFormState => (
 
 const getContractStatus = (contract: InstallmentContract): InstallmentContract['status'] => {
     if (contract.remaining <= 0) return 'completed';
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toLocalDateKey(new Date());
     return contract.schedule.some(item => !item.paid && item.dueDate < today) ? 'overdue' : 'active';
 };
 
@@ -135,7 +136,7 @@ export default function Installments() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [scheduleEdited, setScheduleEdited] = useState(false);
     const [form, setForm] = useState<ContractFormState>(() => emptyForm(initialType));
-    const [payment, setPayment] = useState({ amount: 0, date: new Date().toISOString().slice(0, 10), note: '' });
+    const [payment, setPayment] = useState({ amount: 0, date: toLocalDateKey(new Date()), note: '' });
     const [search, setSearch] = useState('');
     const [productCategory, setProductCategory] = useState<InventoryFilter>('all');
     const [deleteTarget, setDeleteTarget] = useState<InstallmentContract | null>(null); // confirm delete
@@ -247,15 +248,14 @@ export default function Installments() {
         setScheduleEdited(true);
         setForm(current => {
             const lastDueDate = current.schedule[current.schedule.length - 1]?.dueDate || current.firstInstallmentDate;
-            const baseDate = new Date(lastDueDate);
-            const hasValidDate = !Number.isNaN(baseDate.getTime());
-            if (hasValidDate) baseDate.setMonth(baseDate.getMonth() + 1);
+            // addMonths يثبت آخر يوم في الشهر: 31 يناير + شهر = 28 فبراير لا 3 مارس
+            const nextDueDate = addMonths(lastDueDate, 1);
             const schedule = [
                 ...current.schedule,
                 {
                     id: crypto.randomUUID(),
                     month: current.schedule.length + 1,
-                    dueDate: hasValidDate ? baseDate.toISOString().slice(0, 10) : '',
+                    dueDate: nextDueDate,
                     amount: 0,
                     paidAmount: 0,
                     penalty: 0,
@@ -473,8 +473,20 @@ export default function Installments() {
             return;
         }
 
-        const updated = addPaymentToContract(contractId, payment);
-        const paymentId = updated?.payments?.[updated.payments.length - 1]?.id;
+        let updated: ReturnType<typeof addPaymentToContract> = null;
+        try {
+            updated = addPaymentToContract(contractId, payment);
+        } catch (err: unknown) {
+            toast({ title: 'تعذر تسجيل الدفعة', description: err instanceof Error ? err.message : 'خطأ غير متوقع', variant: 'destructive' });
+            refresh();
+            return;
+        }
+        if (!updated) {
+            toast({ title: 'تعذر العثور على العقد', description: 'حدّث الصفحة وحاول مرة أخرى', variant: 'destructive' });
+            refresh();
+            return;
+        }
+        const paymentId = updated.payments?.[updated.payments.length - 1]?.id;
         recordDefaultWalletMovement(
             'deposit',
             payment.amount,
@@ -484,12 +496,12 @@ export default function Installments() {
         ).catch((err) => console.error('Failed to post installment payment to wallet', err));
         toast({ title: '✅ تم تسجيل الدفعة', description: `${payment.amount.toLocaleString()} ج.م` });
         setShowPayment(null);
-        setPayment({ amount: 0, date: new Date().toISOString().slice(0, 10), note: '' });
+        setPayment({ amount: 0, date: toLocalDateKey(new Date()), note: '' });
         refresh();
     };
 
     const buildScheduleTimeline = (contract: InstallmentContract) =>
-        buildContractScheduleTimeline(contract, new Date().toISOString().slice(0, 10));
+        buildContractScheduleTimeline(contract, toLocalDateKey(new Date()));
 
     // ─── Print ────────────────────────────────────────────────
     const printContract = (c: InstallmentContract) => {
@@ -1169,7 +1181,7 @@ export default function Installments() {
                                                         const nextInstallment = showSchedule.schedule.find(item => !item.paid);
                                                         setPayment({
                                                             amount: nextInstallment ? Math.max(0, (nextInstallment.amount + (nextInstallment.penalty || 0)) - (nextInstallment.paidAmount || 0)) : showSchedule.remaining,
-                                                            date: new Date().toISOString().slice(0, 10),
+                                                            date: toLocalDateKey(new Date()),
                                                             note: nextInstallment ? `دفعة القسط رقم ${nextInstallment.month}` : '',
                                                         });
                                                         setShowPayment(showSchedule.id);
@@ -1290,7 +1302,7 @@ export default function Installments() {
                                         const nextInstallment = c.schedule.find(item => !item.paid);
                                         setPayment({
                                             amount: nextInstallment ? Math.max(0, (nextInstallment.amount + (nextInstallment.penalty || 0)) - (nextInstallment.paidAmount || 0)) : c.remaining,
-                                            date: new Date().toISOString().slice(0, 10),
+                                            date: toLocalDateKey(new Date()),
                                             note: nextInstallment ? `دفعة القسط رقم ${nextInstallment.month}` : '',
                                         });
                                         setShowPayment(c.id);
