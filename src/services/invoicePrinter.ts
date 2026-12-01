@@ -90,12 +90,22 @@ export function buildInvoiceHtml(sale: Sale): string {
 
   const template = getInvoiceTemplateSettings();
   // Paper width follows the «عرض الورقة» setting (80mm / 58mm).
-  const paperMm = String(settings.printerName || '').includes('58') ? 58 : 80;
+  // نقرأ الإعداد الصريح أولاً ثم اسم الطابعة كتوافق مع الإعدادات القديمة.
+  const paperMm = Number(settings.paperWidth) === 58
+    || (settings.paperWidth === undefined && String(settings.printerName || '').includes('58'))
+    ? 58
+    : 80;
   const paddingMm = paperMm === 58 ? 3 : 5;
   const fontPt = paperMm === 58 ? 8.5 : 10;
   const splitDetail =
     sale.paymentMethod === 'split' && (sale.cashAmount || sale.cardAmount)
       ? ` (نقدي ${fmtMoney(sale.cashAmount || 0).toFixed(2)} / بطاقة ${fmtMoney(sale.cardAmount || 0).toFixed(2)})`
+      : '';
+  const lineDiscountTotal = fmtMoney(sale.items.reduce((sum, item) => sum + (item.lineDiscount || 0), 0));
+  const statusBanner = sale.status === 'returned'
+    ? '<div class="status-badge">فاتورة مرتجعة بالكامل</div>'
+    : sale.voidedAt
+      ? '<div class="status-badge">فاتورة ملغاة</div>'
       : '';
 
   const html = `
@@ -167,10 +177,21 @@ export function buildInvoiceHtml(sale: Sale): string {
           padding-top: 5mm;
           font-size: 9pt;
         }
-        @media print { body { width: 80mm; } }
+        @media print { body { width: ${paperMm}mm; } }
+        .item-discount { font-size: 8pt; color: #b91c1c; }
+        .status-badge {
+          text-align: center;
+          border: 2px solid #b91c1c;
+          color: #b91c1c;
+          font-weight: bold;
+          padding: 2mm;
+          margin-bottom: 4mm;
+          font-size: 12pt;
+        }
       </style>
     </head>
     <body>
+      ${statusBanner}
       <div class="header">
         <div class="logo">${escapeHtml(shopInfo.nameAr)}</div>
         <div class="shop-name-en">${escapeHtml(shopInfo.nameEn)}</div>
@@ -203,7 +224,7 @@ export function buildInvoiceHtml(sale: Sale): string {
         <tbody>
           ${sale.items.map(item => `
             <tr>
-              <td>${escapeHtml(item.name)}</td>
+              <td>${escapeHtml(item.name)}${item.lineDiscount > 0 ? `<br><span class="item-discount">خصم: -${fmtMoney(item.lineDiscount).toFixed(2)}</span>` : ''}</td>
               <td>${item.qty}</td>
               <td>${fmtMoney(item.price).toFixed(2)}</td>
               <td>${fmtMoney(item.price * item.qty - item.lineDiscount).toFixed(2)}</td>
@@ -217,6 +238,12 @@ export function buildInvoiceHtml(sale: Sale): string {
           <span>المجموع الفرعي:</span>
           <span>${fmtMoney(sale.subtotal).toFixed(2)}</span>
         </div>
+        ${lineDiscountTotal > 0 ? `
+          <div class="total-row">
+            <span>منها خصومات أصناف:</span>
+            <span>${lineDiscountTotal.toFixed(2)}</span>
+          </div>
+        ` : ''}
         ${sale.discount > 0 ? `
           <div class="total-row">
             <span>الخصم:</span>
