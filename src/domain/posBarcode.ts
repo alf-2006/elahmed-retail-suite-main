@@ -18,6 +18,29 @@ export type PosEnterResult<T extends PosScanItem> =
     | { action: 'ambiguous'; count: number }
     | { action: 'not_found' };
 
+/**
+ * مقارنة باركود بتتجاهل الأصفار البادئة: بعض الملفات المستوردة أو قواعد
+ * البيانات القديمة بتخزّن "0012345" كرقم فيصبح "12345"، والباركود المطبوع
+ * يفضل بالأصفار فالمسح ما بيلاقيش الصنف.
+ */
+export function barcodeDigitsKey(value: string | null | undefined): string {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    if (!digits) return '';
+    const trimmed = digits.replace(/^0+/, '');
+    return trimmed || '0';
+}
+
+export function barcodeMatches(query: string, stored: string | null | undefined): boolean {
+    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedStored = String(stored ?? '').trim().toLowerCase();
+    if (!normalizedQuery) return false;
+    if (normalizedStored === normalizedQuery) return true;
+    // المقارنة الرقمية فقط لو الباركود الممسوح أرقام؛ ما نخلطش GX-M-1234 مع 1234.
+    if (!/^\d+$/.test(normalizedQuery)) return false;
+    const queryKey = barcodeDigitsKey(normalizedQuery);
+    return queryKey !== '' && queryKey === barcodeDigitsKey(normalizedStored);
+}
+
 export function resolvePosEnter<T extends PosScanItem>(
     term: string,
     allProducts: T[],
@@ -29,11 +52,11 @@ export function resolvePosEnter<T extends PosScanItem>(
     // Duplicate barcodes exist in imported/legacy data (the same phone added
     // twice, or a used unit next to a new one). Prefer an in-stock row so a scan
     // never reports «out of stock» while an identical item is available.
-    const barcodeMatches = allProducts.filter((p) => (p.barcode ?? '').trim().toLowerCase() === query);
-    if (barcodeMatches.length > 0) {
-        const inStock = barcodeMatches.find((p) => p.quantity > 0);
+    const barcodeHits = allProducts.filter((p) => barcodeMatches(query, p.barcode));
+    if (barcodeHits.length > 0) {
+        const inStock = barcodeHits.find((p) => p.quantity > 0);
         if (inStock) return { action: 'add', product: inStock, via: 'barcode' };
-        return { action: 'out_of_stock', product: barcodeMatches[0] };
+        return { action: 'out_of_stock', product: barcodeHits[0] };
     }
 
     const candidates = visibleProducts.filter(
