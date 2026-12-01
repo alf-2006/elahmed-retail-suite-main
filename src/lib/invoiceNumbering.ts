@@ -109,6 +109,18 @@ export function maxInvoiceSequence(
  * يولّد الرقم التالي مع التأكد أنه غير مستخدم فعلاً.
  * يحافظ على أرقام قديمة بصيغة أخرى (مثل INV-...) ولا يعيد استخدام أرقامها.
  */
+/** أكبر تسلسل مبيعات في قاعدة بيانات Electron (المصدر الحقيقي في التطبيق). */
+function electronSalesMaxSequence(): number {
+  try {
+    const ipc = (window as typeof window & { electron?: { ipcRenderer?: { sendSync?: (channel: string) => unknown } } }).electron?.ipcRenderer;
+    if (!ipc?.sendSync) return 0;
+    const value = Number(ipc.sendSync('db-sync:sales:maxInvoiceSequence'));
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function nextInvoiceNumber(
   type: InvoiceNumberingType,
   existingNumbers: Array<string | undefined | null>,
@@ -116,7 +128,8 @@ export function nextInvoiceNumber(
   const used = new Set(existingNumbers.filter((value): value is string => Boolean(value)));
   // العدّاد المحفوظ يمنع إعادة استخدام رقم فاتورة اتحذفت (كان PI-0003 يرجع PI-0003
   // بعد حذف آخر فاتورة لأن الترقيم كان يعتمد على الأرقام الموجودة فقط).
-  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, existingNumbers)) + 1;
+  const dbSequence = type === 'sales' ? electronSalesMaxSequence() : 0;
+  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, existingNumbers), dbSequence) + 1;
   let candidate = formatInvoiceNumber(type, sequence);
   let guard = 0;
   while (used.has(candidate) && guard < 10000) {
@@ -202,7 +215,8 @@ export function previewInvoiceNumber(
   const effective = numbering ?? getInvoiceNumbering(type);
   const numbers = getExistingInvoiceNumbers(type);
   const used = new Set(numbers);
-  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, numbers, effective)) + 1;
+  const dbSequence = type === 'sales' ? electronSalesMaxSequence() : 0;
+  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, numbers, effective), dbSequence) + 1;
   let candidate = formatInvoiceNumber(type, sequence, effective);
   let guard = 0;
   while (used.has(candidate) && guard < 10000) {

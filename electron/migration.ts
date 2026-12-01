@@ -691,6 +691,13 @@ function repairProductBatchesSchema(db: DB): void {
 
 function repairOperationalSchemas(db: DB): void {
   if (tableExists(db, 'repair_tickets')) {
+    // أعمدة البيع المفقودة: الدفع المختلط والعميل وحالة الفاتورة كانت تُحفظ
+    // في الويب فقط، فتقارير Electron تفقدها بعد المزامنة.
+    ensureColumn(db, 'sales', 'cashAmount', 'REAL');
+    ensureColumn(db, 'sales', 'cardAmount', 'REAL');
+    ensureColumn(db, 'sales', 'customerId', 'TEXT');
+    ensureColumn(db, 'sales', 'customerName', 'TEXT');
+    ensureColumn(db, 'sales', 'status', "TEXT DEFAULT 'completed'");
     ensureColumn(db, 'repair_tickets', 'final_cost', 'REAL DEFAULT 0');
   }
 
