@@ -781,6 +781,38 @@ export async function postOtherRevenueMovement(
   );
 }
 
+/**
+ * Keeps the cash drawer in sync when an existing "other revenue" is edited:
+ * a larger amount posts an extra deposit, a smaller one posts a withdrawal
+ * for the difference (subType `other_revenue_adjust`). Skipped when no
+ * deposit was ever posted for this revenue (e.g. auto repair revenue, which
+ * is settled by the repair sync).
+ */
+export async function postOtherRevenueAdjustment(
+  before: { id: string; description: string; amount: number },
+  after: { id: string; description: string; amount: number },
+): Promise<void> {
+  if (!(await hasWalletMovement(after.id, 'other_revenue'))) return;
+  const diff = Math.round((after.amount - before.amount) * 100) / 100;
+  if (!Number.isFinite(diff) || diff === 0) return;
+  if (diff > 0) {
+    await recordDefaultWalletMovement(
+      'deposit',
+      diff,
+      `تعديل إيراد آخر: ${after.description} (+${diff.toLocaleString()} ج.م)`,
+      after.id,
+      'other_revenue_adjust',
+    );
+    return;
+  }
+  await recordDefaultWalletMovement(
+    'withdrawal',
+    Math.abs(diff),
+    `تعديل إيراد آخر: ${after.description} (-${Math.abs(diff).toLocaleString()} ج.م)`,
+    after.id,
+    'other_revenue_adjust',
+  );
+}
 /** Reverses the wallet effect of an "other revenue" when it is deleted. */
 export async function reverseOtherRevenueMovement(
   revenue: { id: string; description: string; amount: number },
