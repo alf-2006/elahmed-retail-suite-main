@@ -202,11 +202,18 @@ export default function DamagedItemsPage() {
                     }
                 }
 
-                const movements = planInventoryAdjustments(stockChanges);
+                // المنتجات التي اختفت من المخزون لا يمكن تعديل كميتها: نتخطاها مع تنبيه
+                const existingIds = new Set(inventory.map((p) => p.id));
+                const applicable = stockChanges.filter((change) => existingIds.has(change.productId));
+                const skipped = stockChanges.length - applicable.length;
+                const movements = planInventoryAdjustments(applicable);
                 movements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
                 if (movements.length > 0) saveMovements(movements);
 
                 updateDamagedItem(editId, { ...form, totalLoss });
+                if (skipped > 0) {
+                    toast({ title: 'ملاحظة', description: 'منتج واحد أو أكثر لم يعد موجودًا في المخزون؛ لم تُعدَّل كميته.' });
+                }
                 toast({ title: '✅ تم التعديل' });
             } else {
                 const newItem = { ...form, totalLoss, addedBy: user?.fullName || 'غير معروف' };
@@ -254,8 +261,9 @@ export default function DamagedItemsPage() {
         if (!deleteTarget) return;
 
         try {
-            const movements = planInventoryAdjustments(deleteTarget.productId ? [{
-                productId: deleteTarget.productId,
+            const productStillExists = !!deleteTarget.productId && inventory.some((p) => p.id === deleteTarget.productId);
+            const movements = planInventoryAdjustments(productStillExists ? [{
+                productId: deleteTarget.productId as string,
                 quantityChange: deleteTarget.quantity,
                 reason: `حذف سجل هالك: ${deleteTarget.reason || 'بدون سبب'}`,
             }] : []);
@@ -264,7 +272,12 @@ export default function DamagedItemsPage() {
             if (movements.length > 0) saveMovements(movements);
 
             deleteDamagedItem(deleteTarget.id);
-            toast({ title: '🗑️ تم الحذف', description: deleteTarget.productName });
+            toast({
+                title: '🗑️ تم الحذف',
+                description: productStillExists
+                    ? deleteTarget.productName
+                    : `${deleteTarget.productName} — المنتج لم يعد في المخزون فلم تُرجع له كمية`,
+            });
             setDeleteTarget(null);
             refresh();
         } catch (err: unknown) {
@@ -396,9 +409,21 @@ export default function DamagedItemsPage() {
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-muted-foreground">أو أدخل اسم المنتج يدوياً</label>
-                                <input value={form.productName} maxLength={DAMAGED_TEXT_LIMITS.productName} onChange={e => setForm(f => ({ ...f, productName: e.target.value, productId: undefined }))}
+                                <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+                                    {form.productId ? 'اسم المنتج (مرتبط بالمخزون — تعديل الاسم لا يلغي الربط)' : 'أو أدخل اسم المنتج يدوياً'}
+                                </label>
+                                <input value={form.productName} maxLength={DAMAGED_TEXT_LIMITS.productName}
+                                    onChange={e => setForm(f => ({ ...f, productName: e.target.value }))}
                                     placeholder="اسم المنتج الهالك..." className={IC} />
+                                {form.productId && (
+                                    <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                                        <span className="text-emerald-600 dark:text-emerald-400">سيتم خصم الكمية من مخزون: {form.productName}</span>
+                                        <button type="button" onClick={() => setForm(f => ({ ...f, productId: undefined }))}
+                                            className="shrink-0 rounded-lg border border-amber-300 px-2 py-0.5 font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-400 dark:hover:bg-amber-500/10">
+                                            فك الربط بالمخزون
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="grid grid-cols-3 gap-3">
