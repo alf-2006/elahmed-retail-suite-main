@@ -8,6 +8,11 @@ import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { maxSellableQty } from '@/domain/posStock';
+import {
+    clampLineDiscount,
+    clampInvoiceDiscount,
+    maxInvoiceDiscountForCart,
+} from '@/domain/cartDiscount';
 
 interface CartTotals {
     subtotal: number;
@@ -54,6 +59,15 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Persist cart to localStorage
     useEffect(() => {
         setStorageItem(CART_KEY, cart);
+    }, [cart]);
+
+    // أي تغيير في السلة (حذف صنف، تقليل كمية، استرجاع فاتورة معلقة) لازم
+    // يعيد تقييد خصم الفاتورة حتى لا يُسجَّل بيع بأقل من التكلفة أو بصفر.
+    useEffect(() => {
+        setInvoiceDiscount(prev => {
+            const max = maxInvoiceDiscountForCart(cart);
+            return prev > max ? max : prev;
+        });
     }, [cart]);
 
     // Persist held invoices
@@ -103,7 +117,16 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setCart(prev =>
                 prev.map(item =>
                     item.product.id === productId
-                        ? { ...item, qty: Math.min(qty, availableQty(item.product)) }
+                        ? {
+                            ...item,
+                            qty: Math.min(qty, availableQty(item.product)),
+                            // تقليل الكمية قد يجعل خصم السطر أكبر من قيمة السطر
+                            // → calcLineTotal كان يرمي استثناء ويسقط الصفحة.
+                            lineDiscount: clampLineDiscount(item.lineDiscount || 0, {
+                                product: item.product,
+                                qty: Math.min(qty, availableQty(item.product)),
+                            }),
+                        }
                         : item
                 )
             );
@@ -115,8 +138,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             prev.map(item => {
                 if (item.product.id === productId) {
                     // Prevent UI crash by clamping discount to the maximum possible line total (Domain constraint)
-                    const maxDiscount = item.product.sellingPrice * item.qty;
-                    return { ...item, lineDiscount: Math.min(Math.max(0, discount), maxDiscount) };
+                    return { ...item, lineDiscount: clampLineDiscount(discount, item) };
                 }
                 return item;
             })
@@ -129,8 +151,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const applyInvoiceDiscount = useCallback((discount: number) => {
-        setInvoiceDiscount(Math.max(0, discount));
-    }, []);
+        setInvoiceDiscount(clampInvoiceDiscount(discount, cart));
+    }, [cart]);
 
     const getTotals = useCallback((): CartTotals => {
         const totals = getCartTotals(cart, invoiceDiscount);
@@ -164,7 +186,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const invoice = heldInvoices.find(h => h.id === invoiceId);
         if (invoice) {
             setCart(invoice.cart);
-            setInvoiceDiscount(invoice.discount);
+            // فاتورة معلقة قديمة قد تحتوي خصماً أكبر من قيمة السلة الحالية
+            setInvoiceDiscount(clampInvoiceDiscount(invoice.discount, invoice.cart));
             setHeldInvoices(prev => prev.filter(h => h.id !== invoiceId));
         }
     }, [heldInvoices]);
