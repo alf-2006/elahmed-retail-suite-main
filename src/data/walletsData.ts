@@ -432,9 +432,11 @@ export async function reverseSalePayment(sale: Pick<Sale, 'id' | 'invoiceNumber'
 export async function recordSaleRefund(
   sale: Pick<Sale, 'id' | 'invoiceNumber'> & Partial<SaleCashInfo>,
   amount: number,
-): Promise<void> {
+): Promise<boolean> {
   const cashAmount = sale.paymentMethod ? cashShareOfSale(sale as SaleCashInfo, amount) : amount;
-  if (cashAmount <= 0) return;
+  if (cashAmount <= 0) return false;
+  const wallet = await getDefaultWallet();
+  if (!wallet) return false;
   await recordDefaultWalletMovement(
     'withdrawal',
     cashAmount,
@@ -442,6 +444,7 @@ export async function recordSaleRefund(
     sale.id,
     'sale_refund',
   );
+  return true;
 }
 
 const REPAIR_PAYMENT_SUBTYPES = new Set(['repair_deposit', 'repair_payment']);

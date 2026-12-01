@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { recordSaleRefund } from '@/data/walletsData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { BatchSaleResult } from '@/domain/types';
-import { deleteInvoice } from '@/services/saleService';
+import { markInvoiceReturned } from '@/services/saleService';
 import { RETURN_REASON_MAX, returnReasonError } from '@/domain/returnReason';
 
 interface ReturnedItem {
@@ -169,6 +169,16 @@ export default function ReturnsPage() {
       existingReturns
     );
 
+    // الاسترداد يُسجَّل في الخزنة قبل أي تعديل على المخزون أو الفاتورة: لو فشل
+    // تسجيله نوقف العملية بالكامل بدل ما نرجّع بضاعة ونحذف فاتورة بدون فلوس.
+    try {
+      await recordSaleRefund(foundSale, returnRecord.totalRefund);
+    } catch (err) {
+      console.error('Failed to post return refund to wallet', err);
+      toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
+      return;
+    }
+
     // توزيع الاسترجاع على الدفعات مع خصم ما رُجع سابقًا (وإلا تضخم آخر دفعة)
     const alreadyReturnedMap = calculateAlreadyReturnedQty(foundSale.id, existingReturns);
     itemsToReturn.forEach(item => {
@@ -182,7 +192,7 @@ export default function ReturnsPage() {
     saveAuditEntries(auditEntries);
     stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
 
-    addReturnRecord({
+    const savedReturn = addReturnRecord({
       originalInvoiceNumber: foundSale.invoiceNumber,
       originalSaleId: foundSale.id,
       date: returnDate,
@@ -192,24 +202,19 @@ export default function ReturnsPage() {
       processedBy: user?.id || 'system',
     });
 
-    // إرجاع كل الكميات من النموذج الجزئي = إرجاع كامل: تُحذف الفاتورة من القوائم
+    // إرجاع كل الكميات من النموذج الجزئي = إرجاع كامل: الفاتورة تُعلَّم كمرتجعة
+    // وتبقى في السجل بدل حذفها حتى لا تتغير تقارير الفترات السابقة.
     const fullyReturned = isFullReturn(
       foundSale,
       calculateAlreadyReturnedQty(foundSale.id, existingReturns),
       itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
     );
     if (fullyReturned) {
-      const { deletedSale, auditEntry: deleteAudit } = deleteInvoice(foundSale, 'إرجاع كامل للفاتورة', user?.id || 'system');
-      saveSale(deletedSale);
+      const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(foundSale, savedReturn.id, user?.id || 'system');
+      saveSale(returnedSale);
       saveAuditEntries([deleteAudit]);
     }
 
-    try {
-      await recordSaleRefund(foundSale, returnRecord.totalRefund);
-    } catch (err) {
-      console.error('Failed to post return refund to wallet', err);
-      toast({ title: 'ملاحظة', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة.' });
-    }
     toast({
       title: fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
       description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م`,
@@ -225,7 +230,7 @@ export default function ReturnsPage() {
     if (!foundSale) return;
     const ok = await confirm({
       title: 'إرجاع الفاتورة بالكامل',
-      message: 'هل أنت متأكد من رغبتك في إرجاع الفاتورة كاملة؟ سيتم إرجاع جميع القطع للمخزون وحذف الفاتورة.',
+      message: 'هل أنت متأكد من رغبتك في إرجاع الفاتورة كاملة؟ سيتم إرجاع جميع القطع للمخزون وتسجيل الفاتورة كمرتجعة (تبقى في السجل ولا تُحذف).',
       confirmLabel: 'تأكيد الإرجاع الكامل',
       danger: true
     });
@@ -257,6 +262,14 @@ export default function ReturnsPage() {
         existingReturnsForFull
       );
 
+      try {
+        await recordSaleRefund(foundSale, returnRecord.totalRefund);
+      } catch (err) {
+        console.error('Failed to post return refund to wallet', err);
+        toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
+        return;
+      }
+
       const alreadyReturnedFull = calculateAlreadyReturnedQty(foundSale.id, existingReturnsForFull);
       fullyReturnedItems.forEach(item => {
         if (item.batches && item.batches.length > 0) {
@@ -265,13 +278,7 @@ export default function ReturnsPage() {
         }
       });
 
-      const { deletedSale, auditEntry: deleteAudit } = deleteInvoice(foundSale, 'إرجاع كامل للفاتورة', user?.id || 'system');
-      saveSale(deletedSale);
-      saveMovements(stockMovements);
-      saveAuditEntries([...returnAuditEntries, deleteAudit]);
-      stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-
-      addReturnRecord({
+      const savedFullReturn = addReturnRecord({
         originalInvoiceNumber: foundSale.invoiceNumber,
         originalSaleId: foundSale.id,
         date: returnDate,
@@ -281,14 +288,13 @@ export default function ReturnsPage() {
         processedBy: user?.id || 'system',
       });
 
+      const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(foundSale, savedFullReturn.id, user?.id || 'system');
+      saveSale(returnedSale);
+      saveMovements(stockMovements);
+      saveAuditEntries([...returnAuditEntries, deleteAudit]);
+      stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
 
-    try {
-      await recordSaleRefund(foundSale, returnRecord.totalRefund);
-    } catch (err) {
-      console.error('Failed to post return refund to wallet', err);
-      toast({ title: 'ملاحظة', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة.' });
-    }
-      toast({ title: '✅ تم الإرجاع بالكامل', description: 'تم إرجاع المخزون وحذف الفاتورة بنجاح.' });
+      toast({ title: '✅ تم الإرجاع بالكامل', description: 'تم إرجاع المخزون وتسجيل الفاتورة كمرتجعة بنجاح.' });
       setFoundSale(null);
       setReturnItems([]);
       setInvoiceSearch('');
