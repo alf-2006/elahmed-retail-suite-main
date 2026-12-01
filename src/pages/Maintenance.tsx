@@ -200,6 +200,8 @@ export default function Maintenance() {
     const [ticketParts, setTicketParts] = useState<RepairTicketPart[]>([]);
     const [inventoryParts, setInventoryParts] = useState<AccessoryRepairPart[]>([]);
     const [newPart, setNewPart] = useState({ name: '', salePrice: 0, quantity: 1, part_id: '' });
+    // منع الضغط المزدوج: إضافة نفس القطعة مرتين كانت تخصم من المخزون مرتين
+    const [partsBusy, setPartsBusy] = useState(false);
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState<'all' | string>('all');
     const [statusFilter, setStatusFilter] = useState<'all' | string>('all');
@@ -373,6 +375,7 @@ export default function Maintenance() {
     };
 
     const handleAddPart = async () => {
+        if (partsBusy) return;
         if (!editId) {
             toast({ title: 'تنبيه', description: 'احفظ أمر الصيانة أولاً ثم أضف قطع الغيار', variant: 'default' });
             return;
@@ -397,6 +400,7 @@ export default function Maintenance() {
             return;
         }
 
+        setPartsBusy(true);
         try {
             await addTicketPart({
                 ticket_id: editId,
@@ -424,7 +428,9 @@ export default function Maintenance() {
     };
 
     const handleRemovePart = async (partId: string) => {
+        if (partsBusy) return;
         const removed = ticketParts.find((part) => part.id === partId);
+        setPartsBusy(true);
         try {
             await removeTicketPart(partId);
             if (removed?.part_id && !removed.part_id.startsWith('custom-')) {
@@ -435,6 +441,8 @@ export default function Maintenance() {
             }
         } catch (error) {
             toast({ title: 'خطأ', description: getErrorMessage(error) || 'فشل إزالة قطعة الغيار', variant: 'destructive' });
+        } finally {
+            setPartsBusy(false);
         }
     };
 

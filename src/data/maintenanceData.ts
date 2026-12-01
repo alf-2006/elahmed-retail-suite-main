@@ -51,7 +51,7 @@ export function getMaintenanceOrders(): MaintenanceOrder[] {
         .filter(t => t.status !== 'cancelled')
         .map(repairTicketToOrder);
     const seen = new Set(tickets.map(o => o.id));
-    return [...tickets, ...legacy.filter(o => !seen.has(o.id))];
+    return [...tickets, ...legacy.filter(o => !seen.has(o.id) && String(o.status) !== 'cancelled')];
 }
 
 export function saveMaintenanceOrders(orders: MaintenanceOrder[]): void {

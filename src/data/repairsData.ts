@@ -308,6 +308,8 @@ function syncRepairRevenue(ticket: RepairTicket | null): void {
  * for compatibility with Dashboard/Reports 
  */
 function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrder {
+    const bucket = getRepairStatusBucket(t.status);
+    const finished = bucket === 'done' || bucket === 'delivered';
     // Use actual cost from inventory join (partCostPrice) for profit calculation
     const totalCost = computeRepairPartsCost(parts);
     const totalSale = getRepairRevenueAmount(t);
@@ -330,8 +332,10 @@ function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrd
         })),
         description: t.issue_description ?? t.problem_desc ?? '',
         totalCost: totalCost,
-        totalSale: totalSale,
-        netProfit: totalSale - totalCost,
+        // تذكرة مفتوحة ليست إيرادًا: التقارير تقرأ أوامر الصيانة القديمة في
+        // وضع Electron، فكانت التذاكر المفتوحة/الملغاة تتضخم كأرباح.
+        totalSale: finished ? totalSale : 0,
+        netProfit: finished ? totalSale - totalCost : 0,
         // MaintenanceOrder requires strings; the legacy snake_case columns are optional.
         createdAt: t.createdAt || t.created_at || '',
         updatedAt: t.updatedAt || t.updated_at || ''
@@ -350,6 +354,7 @@ export async function syncRepairsToLegacy(): Promise<void> {
         const legacyOrders: MaintenanceOrder[] = [];
         
         for (const t of tickets) {
+            if (t.status === 'cancelled') continue;
             const parts = await getTicketParts(t.id);
             legacyOrders.push(mapToLegacy(t, parts));
         }
@@ -555,6 +560,28 @@ export async function getTicketParts(ticketId: string): Promise<RepairTicketPart
     return (result || []) as RepairTicketPart[];
 }
 
+/**
+ * إضافة/حذف قطعة غيار كانت لا تحدّث partsCost على التذكرة إلا بعد الضغط على
+ * "حفظ"؛ فلو أضاف الفني قطعة ثم أغلق الصفحة، ربح الصيانة يبقى محسوبًا بسعر
+ * البيع بدل التكلفة. نعيد حساب التكلفة مباشرة في وضع الويب.
+ */
+function refreshLocalTicketPartsCost(ticketId: string): void {
+    if (!ticketId) return;
+    const tickets = getStorageItem<RepairTicket[]>(REPAIRS_KEY, []);
+    const index = tickets.findIndex((ticket) => ticket.id === ticketId);
+    if (index < 0) return;
+    const parts = getStorageItem<RepairTicketPart[]>(REPAIR_TICKET_PARTS_KEY, [])
+        .filter((part) => part.ticket_id === ticketId);
+    const updated: RepairTicket = {
+        ...tickets[index],
+        partsCost: computeRepairPartsCost(parts),
+        updatedAt: new Date().toISOString(),
+    };
+    tickets[index] = updated;
+    setStorageItem(REPAIRS_KEY, tickets);
+    syncRepairRevenue(updated);
+}
+
 export async function addTicketPart(ticketPart: Partial<RepairTicketPart>): Promise<RepairTicketPart> {
     const ipc = getIpc();
     if (!ipc) {
@@ -562,6 +589,7 @@ export async function addTicketPart(ticketPart: Partial<RepairTicketPart>): Prom
         const newPart = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...ticketPart } as RepairTicketPart;
         parts.push(newPart);
         setStorageItem(REPAIR_TICKET_PARTS_KEY, parts);
+        refreshLocalTicketPartsCost(newPart.ticket_id);
         return newPart;
     }
     const result = await ipc.invoke('db:repairs:addTicketPart', ticketPart);
@@ -573,8 +601,10 @@ export async function removeTicketPart(id: string): Promise<boolean> {
     const ipc = getIpc();
     if (!ipc) {
         let parts = getStorageItem<RepairTicketPart[]>(REPAIR_TICKET_PARTS_KEY, []);
+        const removed = parts.find(p => p.id === id);
         parts = parts.filter(p => p.id !== id);
         setStorageItem(REPAIR_TICKET_PARTS_KEY, parts);
+        if (removed) refreshLocalTicketPartsCost(removed.ticket_id);
         return true;
     }
     const result = await ipc.invoke('db:repairs:removeTicketPart', id);
