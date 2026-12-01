@@ -158,7 +158,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const getTotals = useCallback((): CartTotals => {
-        const totals = getCartTotals(cart, invoiceDiscount);
+        // القيمة المكتوبة قد تتجاوز الحد لدورة عرض واحدة قبل أن يطبّق
+        // useEffect التقييد؛ calcCartTotals الآن يرفض ذلك صراحةً، فنقيّد هنا
+        // حتى لا تسقط شاشة الكاشير أثناء الكتابة.
+        const safeDiscount = Math.min(Math.max(invoiceDiscount, 0), maxInvoiceDiscountForCart(cart));
+        const totals = getCartTotals(cart, Number.isFinite(safeDiscount) ? safeDiscount : 0);
         const lineDiscountTotal = cart.reduce((sum, item) => sum + (item.lineDiscount || 0), 0);
         return {
             subtotal: totals.subtotal,
