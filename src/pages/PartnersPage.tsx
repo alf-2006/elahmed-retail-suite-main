@@ -9,7 +9,7 @@ import {
   partnerDeletionError,
   partnerDuplicateError,
 } from '@/domain/partnerGuards';
-import { useAuth } from '@/contexts/AuthContext';
+import { useOptionalAuth } from '@/contexts/AuthContext';
 import { createAuditEntry } from '@/domain/audit';
 import { saveAuditEntry } from '@/repositories/auditRepository';
 
@@ -53,7 +53,8 @@ function savePartners(partners: Partner[]): void {
 export default function PartnersPage() {
   const { confirm } = useConfirm();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const auth = useOptionalAuth();
+  const user = auth?.user;
   const [partners, setPartners] = useState<Partner[]>([]);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
