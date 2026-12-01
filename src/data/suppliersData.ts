@@ -365,3 +365,12 @@ export function addSupplierTransaction(
 export function getTotalOwedToSuppliers(): number {
   return getSuppliers().reduce((sum, supplier) => sum + Math.max(0, supplier.balance), 0);
 }
+
+// مزامنة بين التبويبات: بدونها كان دفع المورد من تبويب قديم يستخدم أرصدة
+// قديمة ويسجل دفعة مزدوجة.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === SUP_KEY) suppliersCache = null;
+    if (event.key === null || event.key === TXN_KEY) supplierTransactionsCache = null;
+  });
+}
