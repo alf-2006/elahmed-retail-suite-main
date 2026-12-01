@@ -58,11 +58,18 @@ export default function TransferTab() {
     const [commission, setCommission] = useState('');
     const [walletId, setWalletId] = useState('');
     const [actionMode, setActionMode] = useState<ActionMode>('withdraw');
+    // منع الضغط المزدوج: التسجيل بينفذ 4 حركات محافظ، فلو الضغطة اتكررت
+    // قبل انتهاء الحفظ تتسجل نفس التحويل مرتين ويخرج كاش مضاعف.
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         getWallets().then(ws => {
             setWallets(ws);
-            if (ws.length > 0) setWalletId(ws[0].id);
+            // افتراضياً أول محفظة شبكة (مش الخزنة النقدية) عشان ما يتسجلش
+            // تحويل صفري من الصندوق لنفسه
+            const cash = ws.find(w => w.isDefault) ?? ws.find(w => w.name.includes('الصندوق'));
+            const firstNetwork = ws.find(w => w.id !== cash?.id);
+            if (firstNetwork ?? ws[0]) setWalletId((firstNetwork ?? ws[0]).id);
         });
 
         const all = getStorageItem<PosTransfer[]>(TRANSFER_KEY, []);
@@ -74,6 +81,7 @@ export default function TransferTab() {
     const selectedWallet = wallets.find(w => w.id === walletId);
 
     const handleRegister = async () => {
+        if (isSubmitting) return;
         const amt = Number(amount);
         const com = Number(commission);
         if (actionMode === 'deferred') {
@@ -83,12 +91,18 @@ export default function TransferTab() {
         if (amt <= 0) { toast({ title: '⚠️ أدخل مبلغ التحويل', variant: 'destructive' }); return; }
         if (!walletId) { toast({ title: '⚠️ اختر المحفظة', variant: 'destructive' }); return; }
 
+        setIsSubmitting(true);
         try {
             const customerLabel = customer || 'عميل';
             // حركة مبلغ التحويل نفسه: من/إلى الخزنة النقدية مقابل محفظة الشبكة
             const cashWallet = wallets.find(w => w.isDefault) ?? wallets.find(w => w.name.includes('الصندوق'));
             if (!cashWallet) {
                 throw new Error('لا توجد خزنة نقدية معرفة لتسجيل حركة التحويل');
+            }
+            // اختيار الخزنة نفسها كمحفظة شبكة كان ينتج تحويلاً صفرياً: إيداع
+            // وسحب على نفس المحفظة، العميل ياخد الكاش والدفاتر ما بتتأثرش.
+            if (walletId === cashWallet.id) {
+                throw new Error('اختر محفظة شبكة مختلفة عن الخزنة النقدية');
             }
             // التحقق من كفاية الرصيد على الجهتين *قبل* أي كتابة،
             // عشان ما يحصلش تسجيل جزئي (إيداع اتحفظ والسحب فشل بعدها).
@@ -139,6 +153,8 @@ export default function TransferTab() {
         });
         } catch (err) {
             toast({ title: '❌ خطأ', description: getErrorMessage(err), variant: 'destructive' });
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -250,8 +266,8 @@ export default function TransferTab() {
             )}
 
             {/* Register button */}
-            <button onClick={handleRegister}
-                className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 py-4 text-base font-bold text-white transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md">
+            <button onClick={handleRegister} disabled={isSubmitting}
+                className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 py-4 text-base font-bold text-white transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
                 <CheckCircle className="h-5 w-5" /> تسجيل التحويل
             </button>
 
