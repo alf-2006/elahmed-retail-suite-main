@@ -523,27 +523,38 @@ export async function reverseRepairTicketPayments(ticketId: string, ticketNumber
  * المرجع يكون معرف العقد نفسه للمقدم و`contractId:paymentId` لكل دفعة.
  */
 export async function reverseInstallmentContractPayments(contractId: string, contractNumber: string): Promise<number> {
-  const wallet = await getDefaultWallet();
-  if (!wallet) return 0;
-  const existing = await getTransactions(wallet.id);
-  const posted = existing
+  // الفلوس اتسجلت على الخزنة الافتراضية وقت الدفع، والافتراضي ممكن يكون
+  // اتغير بعدها؛ العكس لازم يرجع من نفس الخزنة اللي استلمت مش من الافتراضي الحالي.
+  const allTransactions = await getTransactions();
+  const alreadyReversed = allTransactions.some((transaction) => transaction.reference === contractId && transaction.subType === 'installment_contract_deleted');
+  if (alreadyReversed) return 0;
+
+  const perWallet = new Map<string, number>();
+  allTransactions
     .filter((transaction) => {
       if (transaction.type !== 'deposit') return false;
       const ref = transaction.reference || '';
       return ref === contractId || ref.startsWith(`${contractId}:`);
     })
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const alreadyReversed = existing.some((transaction) => transaction.reference === contractId && transaction.subType === 'installment_contract_deleted');
-  if (posted <= 0 || alreadyReversed) return 0;
-  await addTransaction({
-    walletId: wallet.id,
-    type: 'withdrawal',
-    subType: 'installment_contract_deleted',
-    amount: Math.round(posted * 100) / 100,
-    reason: `حذف عقد تقسيط ${contractNumber}`,
-    reference: contractId,
-  });
-  return Math.round(posted * 100) / 100;
+    .forEach((transaction) => {
+      perWallet.set(transaction.walletId, (perWallet.get(transaction.walletId) ?? 0) + transaction.amount);
+    });
+
+  let reversed = 0;
+  for (const [walletId, amount] of perWallet.entries()) {
+    const safeAmount = Math.round(amount * 100) / 100;
+    if (safeAmount <= 0) continue;
+    await addTransaction({
+      walletId,
+      type: 'withdrawal',
+      subType: 'installment_contract_deleted',
+      amount: safeAmount,
+      reason: `حذف عقد تقسيط ${contractNumber}`,
+      reference: contractId,
+    });
+    reversed += safeAmount;
+  }
+  return Math.round(reversed * 100) / 100;
 }
 /**
  * Posts a movement on the default wallet. Silently ignores non-positive amounts

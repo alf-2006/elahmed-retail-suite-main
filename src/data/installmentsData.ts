@@ -5,6 +5,7 @@
 import type { InstallmentContract, InstallmentPayment } from '@/domain/types';
 import { buildPaymentNote } from '@/domain/installmentNotes';
 import {
+    applySettlementDiscountToSchedule,
   applyPaymentToSchedule,
   buildContractFromDraft,
   getDefaultFirstInstallmentDate,
@@ -216,12 +217,16 @@ export function settleContractEarly(contractId: string, discount: number): Insta
   const current = all.find((item) => item.id === contractId);
   if (!current) return null;
 
-  const finalAmount = Math.max(0, current.remaining - Math.max(0, discount));
+  // الخصم لا يتجاوز المتبقي، والجدول لازم يتخفض بقيمته قبل تسجيل الدفعة
+  // وإلا العقد يتقفل و"المتبقي" يفضل مساوي للخصم (دين وهمي على العميل).
+  const safeDiscount = Math.round(Math.min(Math.max(0, Number(discount) || 0), current.remaining) * 100) / 100;
+  const finalAmount = Math.round((current.remaining - safeDiscount) * 100) / 100;
+  const discountedSchedule = applySettlementDiscountToSchedule(current.schedule, safeDiscount);
   const updated = finalAmount > 0
     ? addPaymentToContract(contractId, {
         amount: finalAmount,
         date: new Date().toISOString().slice(0, 10),
-        note: `سداد مبكر بخصم ${discount}`,
+        note: `سداد مبكر بخصم ${safeDiscount}`,
       })
     : current;
 
@@ -229,8 +234,9 @@ export function settleContractEarly(contractId: string, discount: number): Insta
 
   const settled = normalizeContract({
     ...updated,
+    schedule: discountedSchedule,
     settledEarly: true,
-    settlementDiscount: discount,
+    settlementDiscount: safeDiscount,
     status: 'completed',
     updatedAt: new Date().toISOString(),
   });

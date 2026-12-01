@@ -177,6 +177,36 @@ export function buildContractScheduleTimeline(
   });
 }
 
+/**
+ * يخصم مبلغ التسوية المبكرة من الأقساط المستحقة (الغرامات الأول ثم قيمة القسط).
+ * لازم يطبق على الجدول قبل تسجيل الدفعة النهائية، وإلا المتبقي هيفضل مساوي
+ * للخصم نفسه لأن المتبقي بيتحسب من مجموع الجدول ناقص المدفوعات.
+ */
+export function applySettlementDiscountToSchedule(
+  schedule: InstallmentScheduleItem[],
+  discount: number,
+): InstallmentScheduleItem[] {
+  let remaining = toCurrency(Math.max(0, discount));
+  if (remaining <= 0) return schedule;
+  return schedule.map((item) => {
+    if (remaining <= 0) return item;
+    const penalty = toCurrency(item.penalty || 0);
+    const amount = toCurrency(item.amount);
+    const paidAmount = toCurrency(item.paidAmount || 0);
+    const outstanding = toCurrency(amount + penalty - paidAmount);
+    if (outstanding <= 0) return item;
+    const cut = toCurrency(Math.min(outstanding, remaining));
+    remaining = toCurrency(remaining - cut);
+    const penaltyCut = toCurrency(Math.min(penalty, cut));
+    const amountCut = toCurrency(cut - penaltyCut);
+    return {
+      ...item,
+      penalty: toCurrency(penalty - penaltyCut),
+      amount: toCurrency(Math.max(0, amount - amountCut)),
+    };
+  });
+}
+
 export function getScheduleTotal(schedule: InstallmentScheduleItem[]): number {
   return toCurrency(schedule.reduce((sum, item) => sum + item.amount + (item.penalty || 0), 0));
 }

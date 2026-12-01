@@ -457,6 +457,23 @@ export default function Installments() {
                 console.error('Failed to post installment down payment to wallet', err);
             }
         }
+        // تعديل المقدم بعد إنشاء العقد كان بيغيّر أرقام العقد من غير ما يلمس الخزنة.
+        if (editingContract) {
+            const diff = Math.round((savedContract.downPayment - editingContract.downPayment) * 100) / 100;
+            if (Math.abs(diff) >= 0.01) {
+                try {
+                    await recordDefaultWalletMovement(
+                        diff > 0 ? 'deposit' : 'withdrawal',
+                        Math.abs(diff),
+                        `${diff > 0 ? 'زيادة' : 'تخفيض'} مقدم عقد ${savedContract.contractNumber} — ${savedContract.customerName}`,
+                        `${savedContract.id}:downpayment:${crypto.randomUUID()}`,
+                        'installment_down_payment_adjustment',
+                    );
+                } catch (err) {
+                    console.error('Failed to post installment down payment adjustment to wallet', err);
+                }
+            }
+        }
 
         toast({
             title: editingId ? '✅ تم تحديث العقد' : `✅ تم إنشاء عقد ${TYPE_LABELS[form.contractType]} بالأجل`,
