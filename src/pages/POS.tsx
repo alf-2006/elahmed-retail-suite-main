@@ -145,6 +145,10 @@ export default function POS() {
         return;
       }
 
+      // لو التركيز داخل سطر في السلة، سطر السلة نفسه يتولى +/-/Delete
+      // (وإلا كانا يعملان معاً على السطر المركّز وأول سطر في السلة).
+      const inFocusedCartRow = (): boolean =>
+        Boolean((document.activeElement as HTMLElement | null)?.closest?.('[data-cart-row]'));
       // Block non-F-key shortcuts inside inputs
       if (inInput && !isFKey && !isNavKey) {
         if (!['+', '-', 'Delete', 'Backspace'].includes(e.key)) return;
@@ -228,7 +232,7 @@ export default function POS() {
           break;
         case '+':
         case '=':
-          if (cart.length > 0 && !inInput) {
+          if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
             updateCartItemQty(first.product.id, first.qty + 1);
@@ -236,7 +240,7 @@ export default function POS() {
           break;
         case '-':
         case '_':
-          if (cart.length > 0 && !inInput) {
+          if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
             updateCartItemQty(first.product.id, first.qty - 1);
@@ -244,7 +248,7 @@ export default function POS() {
           break;
         case 'Delete':
         case 'Backspace':
-          if (cart.length > 0 && !inInput) {
+          if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
             removeFromCart(first.product.id);
