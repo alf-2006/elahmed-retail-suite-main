@@ -539,6 +539,8 @@ export interface InstallmentContract {
   // Contract type: product sale on installment, transfer, or car
   contractType?: 'product' | 'transfer' | 'car';
   customerName: string;
+  /** Linked CRM customer (matched by phone at creation) — keeps history attached. */
+  customerId?: string;
   customerIdCard: string;
   guarantorName: string;
   guarantorIdCard: string;

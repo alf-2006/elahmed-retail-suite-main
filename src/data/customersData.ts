@@ -34,6 +34,9 @@ interface CustomerRow {
 
 import { generateId as genId } from '@/lib/idGenerator';
 import { customerProfileTextError, normalizeCustomerProfileText } from '@/domain/customerProfileText';
+import { normalizeCustomerPhone, sameCustomerPhone } from '@/domain/customerContact';
+import { getAllSales } from '@/repositories/saleRepository';
+import { getContracts } from '@/data/installmentsData';
 
 function generateId(): string {
   return genId('cust');
@@ -50,7 +53,7 @@ function normalizeCustomer(row: Partial<CustomerRow>): Customer {
   return {
     id: String(row.id ?? generateId()),
     name: text.name.trim(),
-    phone: row.phone ? String(row.phone) : undefined,
+    phone: normalizeCustomerPhone(row.phone ? String(row.phone) : undefined),
     address: text.address || undefined,
     email: text.email || undefined,
     notes: text.notes || undefined,
@@ -124,8 +127,11 @@ export function saveCustomers(customers: Customer[]): void {
 export function addCustomer(data: Omit<Customer, 'id' | 'createdAt'>): Customer {
   const textError = customerProfileTextError(data);
   if (textError) throw new Error(textError);
+  const phone = normalizeCustomerPhone(data.phone);
+  assertPhoneAvailable(phone, null);
   const customer: Customer = normalizeCustomer({
     ...data,
+    phone,
     id: generateId(),
     createdAt: new Date().toISOString(),
   });
@@ -143,10 +149,12 @@ export function addCustomer(data: Omit<Customer, 'id' | 'createdAt'>): Customer 
 export function updateCustomer(id: string, data: Partial<Customer>): void {
   const textError = customerProfileTextError(data);
   if (textError) throw new Error(textError);
+  const phone = normalizeCustomerPhone(data.phone ?? loadLocalCustomers().find((c) => c.id === id)?.phone);
+  assertPhoneAvailable(phone, id);
   if (hasElectronIpc()) {
     callElectronSync('db-sync:customers:update', id, {
       name: data.name,
-      phone: data.phone ?? null,
+      phone: phone ?? null,
       address: data.address ?? null,
       email: data.email ?? null,
       notes: data.notes ?? null,
@@ -160,11 +168,14 @@ export function updateCustomer(id: string, data: Partial<Customer>): void {
 }
 
 export function deleteCustomer(id: string): void {
+  const customer = loadLocalCustomers().find((item) => item.id === id) ?? getCustomers().find((item) => item.id === id);
+  if (!customer) return;
+  const referenceError = customerReferenceError(customer);
+  if (referenceError) throw new Error(referenceError);
+
   if (hasElectronIpc()) {
-    const current = getCustomers().find((customer) => customer.id === id);
-    if (!current) return;
     callElectronSync('db-sync:customers:update', id, toCustomerRow({
-      ...current,
+      ...customer,
       isArchived: true,
       deletedAt: new Date().toISOString(),
     }));
@@ -183,4 +194,35 @@ export function deleteCustomer(id: string): void {
 
 export function findCustomer(id: string): Customer | undefined {
   return getCustomers().find((customer) => customer.id === id);
+}
+
+/** رقم الهاتف المكرر بيخلق عميلين لنفس الشخص وتضيع سجلاته — نرفضه. */
+function assertPhoneAvailable(phone: string | undefined, exceptId: string | null): void {
+  if (!phone) return;
+  const duplicate = loadLocalCustomers().find((customer) =>
+    customer.id !== exceptId
+    && !customer.deletedAt
+    && !customer.isArchived
+    && sameCustomerPhone(customer.phone, phone));
+  if (duplicate) {
+    throw new Error(`رقم الهاتف ${phone} مسجل بالفعل للعميل "${duplicate.name}" — استخدم سجله بدل إنشاء عميل مكرر`);
+  }
+}
+
+/** الفواتير وعقود التقسيط بتحتفظ بمعرف/اسم/هاتف العميل؛ حذفه يترك سجلات يتيمة. */
+function customerReferenceError(customer: Customer): string | null {
+  const name = customer.name.trim();
+  const salesCount = getAllSales().filter((sale) =>
+    sale.customerId === customer.id
+    || (name.length > 0 && (sale.customerName ?? '').trim() === name)).length;
+  const contractsCount = getContracts().filter((contract) =>
+    contract.customerId === customer.id
+    || (name.length > 0 && contract.customerName.trim() === name)
+    || sameCustomerPhone(contract.customerPhone, customer.phone)).length;
+
+  if (salesCount === 0 && contractsCount === 0) return null;
+  const parts: string[] = [];
+  if (salesCount > 0) parts.push(`${salesCount} فاتورة بيع`);
+  if (contractsCount > 0) parts.push(`${contractsCount} عقد تقسيط`);
+  return `لا يمكن حذف العميل "${customer.name}" لوجود ${parts.join(' و ')} مرتبطة به — راجع السجلات أو انقلها لعميل آخر أولاً`;
 }
