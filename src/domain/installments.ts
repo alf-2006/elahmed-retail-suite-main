@@ -42,7 +42,11 @@ function toCurrency(value: number): number {
 
 function addMonths(date: string, offset: number): string {
   const source = new Date(date);
+  // تاريخ فارغ أو غير صالح كان يخلي toISOString يرمي RangeError
+  // فينهار كامل صفحة التقسيط.
+  if (Number.isNaN(source.getTime())) return '';
   const next = new Date(source.getFullYear(), source.getMonth() + offset, source.getDate());
+  if (Number.isNaN(next.getTime())) return '';
   return next.toISOString().slice(0, 10);
 }
 
@@ -60,6 +64,7 @@ export function generateInstallmentSchedule(total: number, months: number, first
   const financed = toCurrency(Math.min(total, MAX_MONEY_AMOUNT));
   const safeMonths = Math.floor(months);
   if (!Number.isFinite(safeMonths) || safeMonths <= 0 || financed <= 0) return [];
+  if (!firstInstallmentDate || Number.isNaN(new Date(firstInstallmentDate).getTime())) return [];
   months = Math.min(MAX_INSTALLMENT_MONTHS, safeMonths);
 
   const totalPiasters = Math.round(financed * 100);
