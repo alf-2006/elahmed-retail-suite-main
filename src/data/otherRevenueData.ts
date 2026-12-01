@@ -7,7 +7,7 @@ import { OtherRevenue } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
-import { postOtherRevenueMovement, reverseOtherRevenueMovement } from '@/data/walletsData';
+import { postOtherRevenueAdjustment, postOtherRevenueMovement, reverseOtherRevenueMovement } from '@/data/walletsData';
 
 const KEY = STORAGE_KEYS.OTHER_REVENUE;
 
@@ -154,6 +154,13 @@ export function upsertOtherRevenue(item: Omit<OtherRevenue, 'createdAt'>): Other
 }
 
 export function updateOtherRevenue(id: string, updates: Partial<OtherRevenue>): void {
+  const before = getOtherRevenues().find((revenue) => revenue.id === id);
+  if (before && updates.amount !== undefined && Number(updates.amount) !== before.amount) {
+    // بدون قيد الفرق، تعديل مبلغ إيراد كان بيسيب الدرج على المبلغ القديم
+    // ثم حذفه كان يعكس المبلغ الجديد → فرق نقدي دائم غير قابل للتصحيح.
+    void postOtherRevenueAdjustment(before, { ...before, ...updates, amount: Number(updates.amount) })
+      .catch((error) => console.error('Failed to post other revenue adjustment', error));
+  }
   if (hasElectronIpc()) {
     callElectronSync('db-sync:other_revenue:update', id, {
       date: updates.date,
