@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import LicenseGate from "@/components/license/LicenseGate";
 import { useEffect, lazy, Suspense } from 'react';
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { executeAutoBackupIfDue } from '@/data/backupData';
@@ -228,7 +229,9 @@ const App = () => (
                       <DataMigrationRunner />
                       <AiNotificationsRunner />
                       <LocalStorageSizeMonitor />
-                      <AppRoutes />
+                      <LicenseGate>
+                        <AppRoutes />
+                      </LicenseGate>
                     </AppRouter>
                   </TooltipProvider>
                 </ConfirmProvider>
