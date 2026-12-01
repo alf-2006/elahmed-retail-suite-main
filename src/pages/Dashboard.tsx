@@ -36,6 +36,7 @@ import {
 import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
@@ -188,13 +189,13 @@ export default function Dashboard() {
   const returnRate = salesSummary.totalRevenue > 0 ? (totalDamaged / salesSummary.totalRevenue) * 100 : 0;
 
   // ── Today ─────────────────────────────────────────────────
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = toLocalDateKey(new Date());
   const todaySales = useMemo(() => validSales.filter(s => s.date?.startsWith(todayStr)), [validSales, todayStr]);
   const todayRev = useMemo(() => todaySales.reduce((s, x) => s + (x.total ?? 0), 0), [todaySales]);
 
   // ── Yesterday comparison ──────────────────────────────────
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-  const yStr = yesterday.toISOString().slice(0, 10);
+  const yStr = toLocalDateKey(yesterday);
   const yesterdayRev = useMemo(() => validSales.filter(s => s.date?.startsWith(yStr)).reduce((s, x) => s + (x.total ?? 0), 0), [validSales, yStr]);
   const todayVsYesterdayPct = yesterdayRev > 0 ? ((todayRev - yesterdayRev) / yesterdayRev) * 100 : null;
 
@@ -202,7 +203,7 @@ export default function Dashboard() {
   const weeklyData = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(); d.setDate(d.getDate() - (6 - i));
-      const ds = d.toISOString().slice(0, 10);
+      const ds = toLocalDateKey(d);
       const daySales = validSales.filter(s => s.date?.startsWith(ds));
       return {
         day: DAY_SHORT[d.getDay()],
@@ -346,9 +347,9 @@ export default function Dashboard() {
   ], [mobiles, computers, devices]);
 
   // ── This month vs last month ──────────────────────────────
-  const thisMonthStr = new Date().toISOString().slice(0, 7);
+  const thisMonthStr = toLocalMonthKey(new Date());
   const lastMonthDate = new Date(); lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
-  const lastMonthStr = lastMonthDate.toISOString().slice(0, 7);
+  const lastMonthStr = toLocalMonthKey(lastMonthDate);
   const thisMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(thisMonthStr)).reduce((s, x) => s + x.total, 0), [allSales, thisMonthStr]);
   const lastMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(lastMonthStr)).reduce((s, x) => s + x.total, 0), [allSales, lastMonthStr]);
   const monthGrowthPct = lastMonthRev > 0 ? ((thisMonthRev - lastMonthRev) / lastMonthRev) * 100 : null;

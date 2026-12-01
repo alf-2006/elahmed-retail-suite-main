@@ -8,6 +8,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { getAllSales } from '@/repositories/saleRepository';
 import type { WalletTransaction } from '@/data/walletsData';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.SHIFT_CLOSINGS;
 
@@ -21,6 +22,8 @@ export interface ShiftClosing {
   salesCard: number;
   salesTransfer: number;
   salesTotal: number;
+  /** رصيد الدرج عند بداية الوردية (فكة/عهدة). */
+  openingCash?: number;
   expectedCash: number;
   actualCash: number;
   cashDifference: number;
@@ -47,6 +50,7 @@ interface ShiftClosingRow {
   salesCard?: number | null;
   salesTransfer?: number | null;
   salesTotal?: number | null;
+  openingCash?: number | null;
   expectedCash?: number | null;
   actualCash?: number | null;
   cashDifference?: number | null;
@@ -73,6 +77,7 @@ function normalizeShiftClosing(row: ShiftClosingRow): ShiftClosing {
     salesCard: toNumber(row.salesCard),
     salesTransfer: toNumber(row.salesTransfer),
     salesTotal: toNumber(row.salesTotal),
+    openingCash: toNumber(row.openingCash),
     expectedCash: toNumber(row.expectedCash),
     actualCash: toNumber(row.actualCash),
     cashDifference: toNumber(row.cashDifference),
@@ -140,7 +145,8 @@ export function getLastShiftClosing(): ShiftClosing | null {
   return all.length > 0 ? all[0] : null;
 }
 
-export function buildShiftSummary(closedBy: string, actualCash: number, notes?: string): Omit<ShiftClosing, 'id' | 'createdAt'> {
+export function buildShiftSummary(closedBy: string, actualCash: number, notes?: string, openingCash = 0): Omit<ShiftClosing, 'id' | 'createdAt'> {
+  const safeOpeningCash = Number.isFinite(Number(openingCash)) ? Math.max(0, Number(openingCash)) : 0;
   if (hasElectronIpc()) {
     const summary = callElectronSync<Omit<ShiftClosing, 'id' | 'createdAt'>>(
       'db-sync:shift_closings:buildSummary',
@@ -148,10 +154,19 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
       actualCash,
       notes,
     );
-    if (summary) return summary;
+    if (summary) {
+      // ملخص Electron لا يعرف عهدة البداية؛ نضيفها هنا حتى يطابق رصيد الدرج.
+      const expectedCash = Number(summary.expectedCash || 0) + safeOpeningCash;
+      return {
+        ...summary,
+        openingCash: safeOpeningCash,
+        expectedCash,
+        cashDifference: actualCash - expectedCash,
+      };
+    }
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateKey(new Date());
   const lastClose = getLastShiftClosing();
   const lastClosedAt = lastClose?.closedAt ?? new Date(`${today}T00:00:00`).toISOString();
   const currentSales = getAllSales().filter((sale) => !sale.voidedAt && sale.status !== 'deleted' && sale.date >= lastClosedAt);
@@ -179,7 +194,9 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   // collected outside the POS (installments, repair deposits/payments, other
   // revenue) must be added back.
   const cash = shiftCashMovements(lastClosedAt);
-  const expectedCash = salesCash - cash.cashOut + cash.cashIn;
+  // فلوس بداية الوردية موجودة في الدرج أصلاً؛ بدون إضافتها العجز يظهر
+  // دائماً بقيمة العهدة حتى لو الحساب مضبوط.
+  const expectedCash = safeOpeningCash + salesCash - cash.cashOut + cash.cashIn;
 
   return {
     shiftDate: today,
@@ -190,6 +207,7 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
     salesCard,
     salesTransfer,
     salesTotal,
+    openingCash: safeOpeningCash,
     expectedCash,
     actualCash,
     cashDifference: actualCash - expectedCash,
