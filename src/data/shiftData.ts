@@ -215,8 +215,8 @@ export interface ShiftCashMovements {
 }
 
 /** أنواع الحركات اللي بتزوّد/تنقّص النقد في الدرج، مع مراعاة العكس والإلغاء. */
-const CASH_OUT_SUBTYPES = new Set(['expense', 'expense_adjust', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void']);
-const CASH_IN_SUBTYPES = new Set(['installment_payment', 'installment_down_payment', 'repair_deposit', 'repair_payment', 'other_revenue']);
+const CASH_OUT_SUBTYPES = new Set(['expense', 'expense_adjust', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void', 'repair_adjustment']);
+const CASH_IN_SUBTYPES = new Set(['installment_payment', 'installment_down_payment', 'repair_deposit', 'repair_payment', 'other_revenue', 'transfer_commission']);
 
 /**
  * الحركات العكسية بتتخصم من نفس بندها بدل ما تتضاف لبند تاني:
@@ -246,8 +246,14 @@ export function computeShiftCashMovements(
     if (String(row.date ?? '') < since) continue;
     const amount = toNumber(row.amount);
     const subType = String(row.subType ?? '');
-    if (row.type === 'withdrawal' && CASH_OUT_SUBTYPES.has(subType)) {
-      if (subType === 'sale_refund' || subType === 'sale_void') refunds += amount;
+    // سحب/إيداع يدوي على محفظة الدرج نفسها (بدون نوع فرعي) لازم يظهر في الوردية
+    const onCashWallet = !!cashWalletId && row.walletId === cashWalletId;
+    if (row.type === 'withdrawal' && (subType === '' || subType === 'withdrawal') && onCashWallet) {
+      expenses += amount;
+    } else if (row.type === 'deposit' && (subType === '' || subType === 'deposit') && onCashWallet) {
+      cashIn += amount;
+    } else if (row.type === 'withdrawal' && CASH_OUT_SUBTYPES.has(subType)) {
+      if (subType === 'sale_refund' || subType === 'sale_void' || subType === 'repair_adjustment') refunds += amount;
       else if (subType === 'purchase_payment') supplierPayments += amount;
       else expenses += amount;
     } else if (row.type === 'deposit' && CASH_IN_SUBTYPES.has(subType)) {
@@ -272,9 +278,15 @@ export function computeShiftCashMovements(
       cashIn -= amount;
     } else if (row.type === 'withdrawal' && subType === 'installment_contract_deleted') {
       cashIn -= amount;
-    } else if (cashWalletId && row.type === 'transfer_out' && row.walletId === cashWalletId) {
+    } else if (
+      cashWalletId && row.walletId === cashWalletId &&
+      ((row.type === 'withdrawal' && subType === 'transfer_out') || row.type === 'transfer_out')
+    ) {
       transfersOut += amount;
-    } else if (cashWalletId && row.type === 'transfer_in' && row.walletId === cashWalletId) {
+    } else if (
+      cashWalletId && row.walletId === cashWalletId &&
+      ((row.type === 'deposit' && subType === 'transfer_in') || row.type === 'transfer_in')
+    ) {
       transfersIn += amount;
     }
   }

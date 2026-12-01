@@ -181,19 +181,22 @@ async function getWalletMetadata(): Promise<Wallet[]> {
 
 export async function getWallets(): Promise<Wallet[]> {
   const [wallets, transactions] = await Promise.all([getWalletMetadata(), getTransactions()]);
+  // نجمع بالقرش كأعداد صحيحة حتى لا يتحول 0.70 + 0.10 إلى 0.7999999999999999
+  // فتُرفض عملية سحب لكامل الرصيد المعروض.
   const balances = new Map<string, number>();
 
   for (const transaction of transactions) {
     const current = balances.get(transaction.walletId) ?? 0;
+    const amountCents = Math.round(Number(transaction.amount) * 100);
     const delta = transaction.type === 'deposit' || transaction.type === 'transfer_in'
-      ? transaction.amount
-      : -transaction.amount;
+      ? amountCents
+      : -amountCents;
     balances.set(transaction.walletId, current + delta);
   }
 
   return wallets.map((wallet) => ({
     ...wallet,
-    balance: balances.get(wallet.id) ?? 0,
+    balance: (balances.get(wallet.id) ?? 0) / 100,
   }));
 }
 

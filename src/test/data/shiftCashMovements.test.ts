@@ -96,3 +96,52 @@ describe('computeShiftCashMovements', () => {
     expect(result.cashIn).toBe(0);
   });
 });
+
+describe('shift cash movements — transfers & manual drawer ops', () => {
+    const cash = 'wallet_cash';
+    const opts = { cashWalletId: cash };
+    const row = (type: string, subType: string, amount: number, walletId = cash) => ({
+        type: type as 'deposit' | 'withdrawal' | 'transfer_in' | 'transfer_out',
+        subType,
+        amount,
+        walletId,
+        date: '2026-12-01T10:00:00.000Z',
+    });
+
+    it('counts a POS transfer out of the drawer as transfersOut', () => {
+        const m = computeShiftCashMovements([row('withdrawal', 'transfer_out', 300)], '2026-12-01', opts);
+        expect(m.transfersOut).toBe(300);
+        expect(m.cashOut).toBe(300);
+    });
+
+    it('counts a POS transfer into the drawer as cashIn', () => {
+        const m = computeShiftCashMovements([row('deposit', 'transfer_in', 250)], '2026-12-01', opts);
+        expect(m.transfersIn).toBe(250);
+        expect(m.cashIn).toBe(250);
+    });
+
+    it('counts the transfer commission paid in cash', () => {
+        const m = computeShiftCashMovements([row('deposit', 'transfer_commission', 10)], '2026-12-01', opts);
+        expect(m.cashIn).toBe(10);
+    });
+
+    it('counts manual withdraw/deposit on the cash wallet', () => {
+        const m = computeShiftCashMovements([
+            row('withdrawal', '', 500),
+            row('deposit', '', 120),
+        ], '2026-12-01', opts);
+        expect(m.expenses).toBe(500);
+        expect(m.cashIn).toBe(120);
+    });
+
+    it('ignores manual movements on other wallets', () => {
+        const m = computeShiftCashMovements([row('withdrawal', '', 500, 'wallet_vodafone')], '2026-12-01', opts);
+        expect(m.cashOut).toBe(0);
+        expect(m.cashIn).toBe(0);
+    });
+
+    it('counts a repair price adjustment refund as a refund', () => {
+        const m = computeShiftCashMovements([row('withdrawal', 'repair_adjustment', 150)], '2026-12-01', opts);
+        expect(m.refunds).toBe(150);
+    });
+});
