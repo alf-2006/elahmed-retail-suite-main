@@ -1,6 +1,6 @@
 // ── Backup Tab ────────────────────────────────────────────────
 import { useState, useEffect } from 'react';
-import { Database, FileDown, FileUp, FolderOpen, HardDriveDownload, CalendarClock, RotateCcw, Archive } from 'lucide-react';
+import { Database, FileDown, FileUp, FolderOpen, HardDriveDownload, CalendarClock, RotateCcw, Archive, ShieldCheck, Loader2 } from 'lucide-react';
 import SectionCard from '@/components/settings/SectionCard';
 import ToggleRow from '@/components/settings/ToggleRow';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +16,10 @@ import {
     buildPeriodSnapshot,
     MonthlyArchiveEntry,
 } from '@/data/monthlyResetData';
+import {
+    isElectronBackupsAvailable, listElectronBackups, createElectronBackup,
+    restoreElectronBackup, formatBackupSize, type ElectronBackupEntry,
+} from '@/lib/electronBackups';
 
 const isBackupDataKey = (key: string) => key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings';
 
@@ -128,6 +132,49 @@ export default function BackupTab() {
         e.target.value = '';
     };
 
+    // ─ Full SQLite backups (Electron desktop only) ─
+    const electronBackups = isElectronBackupsAvailable();
+    const [dbBackups, setDbBackups] = useState<ElectronBackupEntry[]>([]);
+    const [backupBusy, setBackupBusy] = useState(false);
+
+    const refreshDbBackups = async () => {
+        if (!electronBackups) return;
+        setDbBackups(await listElectronBackups());
+    };
+
+    useEffect(() => {
+        refreshDbBackups();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const handleCreateDbBackup = async () => {
+        setBackupBusy(true);
+        const result = await createElectronBackup();
+        setBackupBusy(false);
+        if (result.success) {
+            toast({ title: '✅ تم إنشاء نسخة قاعدة البيانات الكاملة' });
+            refreshDbBackups();
+        } else {
+            toast({ title: 'فشل إنشاء النسخة', description: result.error || 'حاول مرة أخرى', variant: 'destructive' });
+        }
+    };
+
+    const handleRestoreDbBackup = async (entry: ElectronBackupEntry) => {
+        const proceed = await confirm({
+            title: 'استعادة قاعدة البيانات الكاملة',
+            message: `سيتم استبدال كل البيانات الحالية بمحتوى النسخة بتاريخ ${new Date(entry.createdAt).toLocaleString('ar-EG')}. البرنامج هيعمل إعادة تحميل بعد الاستعادة. هل تريد المتابعة؟`,
+            confirmLabel: 'استعادة النسخة',
+            danger: true,
+        });
+        if (!proceed) return;
+        setBackupBusy(true);
+        const result = await restoreElectronBackup(entry.filename);
+        setBackupBusy(false);
+        if (!result.success) {
+            toast({ title: 'فشل الاستعادة', description: result.error || 'لم يتم تغيير أي بيانات', variant: 'destructive' });
+        }
+    };
+
     // ─ Monthly Reset ─
     const [resetSettings, setResetSettings] = useState(() => getMonthlyResetSettings());
     const [archive, setArchive] = useState<MonthlyArchiveEntry[]>(() => getMonthlyArchive());
@@ -200,6 +247,39 @@ export default function BackupTab() {
                     )}
                 </div>
             </SectionCard>
+
+            {/* Full SQLite Backup Card — Electron only */}
+            {electronBackups && (
+                <SectionCard icon={<ShieldCheck className="h-5 w-5" />} title="نسخة قاعدة البيانات الكاملة"
+                    desc="نسخة من ملف قاعدة البيانات كامل — تشمل كل الجداول وليس بيانات المتصفح فقط"
+                    color="bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400">
+                    <div className="space-y-3">
+                        <button onClick={handleCreateDbBackup} disabled={backupBusy}
+                            className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-3 text-sm font-bold hover:bg-indigo-700 transition-all shadow-md disabled:opacity-60">
+                            {backupBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <HardDriveDownload className="h-4 w-4" />}
+                            إنشاء نسخة كاملة الآن
+                        </button>
+                        {dbBackups.length === 0 ? (
+                            <p className="text-xs text-muted-foreground text-center py-2">لا توجد نسخ محفوظة بعد — النسخ التلقائي بيحفظ نسخة كل الفاصل الزمني المختار أعلاه.</p>
+                        ) : (
+                            <div className="max-h-52 overflow-y-auto space-y-1.5 pr-1">
+                                {dbBackups.map(entry => (
+                                    <div key={entry.filename} className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-bold text-foreground truncate">{new Date(entry.createdAt).toLocaleString('ar-EG')}</p>
+                                            <p className="text-[10px] text-muted-foreground tabular-nums">{formatBackupSize(entry.sizeBytes)}</p>
+                                        </div>
+                                        <button onClick={() => handleRestoreDbBackup(entry)} disabled={backupBusy}
+                                            className="shrink-0 flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-bold hover:bg-muted disabled:opacity-50">
+                                            <RotateCcw className="h-3.5 w-3.5 text-blue-500" /> استعادة
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </SectionCard>
+            )}
 
             {/* Monthly Reset Card */}
             <SectionCard icon={<CalendarClock className="h-5 w-5" />} title="التصفير الشهري"
