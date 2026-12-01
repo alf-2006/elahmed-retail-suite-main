@@ -23,6 +23,7 @@ import { calculateNetUnitPrice } from '@/domain/returns';
 import { Check, X } from 'lucide-react';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 import { getErrorMessage } from '@/lib/errors';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const PAGE_SIZE = 20;
 
@@ -59,7 +60,7 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
       };
     })
   );
-  const [returnDate] = useState(new Date().toISOString().slice(0, 10));
+  const [returnDate] = useState(toLocalDateKey(new Date()));
 
   const updateItem = (idx: number, key: 'returnQty' | 'reason', value: string | number) => {
     setItems(prev => prev.map((it, i) => i === idx ? { ...it, [key]: value } : it));

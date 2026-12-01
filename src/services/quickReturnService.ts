@@ -17,6 +17,7 @@ import { recordSaleRefund } from '@/data/walletsData';
 import { saveMovements } from '@/repositories/stockRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { updateProductQuantity, getAllInventoryProducts } from '@/repositories/productRepository';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 export interface QuickReturnLine {
   productId: string;
@@ -56,7 +57,7 @@ export async function registerQuickReturn(params: {
   returnDate?: string;
 }): Promise<QuickReturnResult> {
   const { sale, lines, reason, processedBy } = params;
-  const returnDate = params.returnDate ?? new Date().toISOString().slice(0, 10);
+  const returnDate = params.returnDate ?? toLocalDateKey(new Date());
   const toReturn = lines.filter((line) => line.returnQty > 0);
   if (toReturn.length === 0) {
     throw new Error('حدد كمية مرتجعة لمنتج واحد على الأقل');

@@ -16,6 +16,7 @@ import {
 } from '@/domain/installments';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { STORAGE_KEYS } from '@/config';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.INSTALLMENTS;
 const SEQUENCE_KEY = `${KEY}_sequence`;
@@ -193,7 +194,7 @@ export function deleteContract(id: string): void {
 export function payInstallment(contractId: string, month: number, paymentAmount: number): InstallmentContract | null {
   return addPaymentToContract(contractId, {
     amount: paymentAmount,
-    date: new Date().toISOString().slice(0, 10),
+    date: toLocalDateKey(new Date()),
     note: `دفعة للقسط رقم ${month}`,
   });
 }
@@ -225,7 +226,7 @@ export function settleContractEarly(contractId: string, discount: number): Insta
   const updated = finalAmount > 0
     ? addPaymentToContract(contractId, {
         amount: finalAmount,
-        date: new Date().toISOString().slice(0, 10),
+        date: toLocalDateKey(new Date()),
         note: `سداد مبكر بخصم ${safeDiscount}`,
       })
     : current;

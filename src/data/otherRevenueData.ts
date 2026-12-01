@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postOtherRevenueAdjustment, postOtherRevenueMovement, reverseOtherRevenueMovement } from '@/data/walletsData';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.OTHER_REVENUE;
 
@@ -29,7 +30,7 @@ export function normalizeRevenueDate(value: unknown, fallback?: unknown): string
     const d = new Date(String(v));
     return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
   };
-  return toIso(value) ?? toIso(fallback) ?? new Date().toISOString().slice(0, 10);
+  return toIso(value) ?? toIso(fallback) ?? toLocalDateKey(new Date());
 }
 
 function normalizeOtherRevenue(row: Partial<OtherRevenueRow>): OtherRevenue {

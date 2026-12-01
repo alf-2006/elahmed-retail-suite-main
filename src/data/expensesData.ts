@@ -10,6 +10,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { postExpenseMovement, reverseExpenseMovement } from '@/data/walletsData';
 import { postExpenseAdjustment } from '@/data/walletsData';
 import { moneyAmountError } from '@/domain/money';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.EXPENSES;
 
@@ -27,7 +28,7 @@ interface ExpenseRow {
 function normalizeExpense(row: Partial<ExpenseRow>): Expense {
   return {
     id: String(row.id ?? crypto.randomUUID()),
-    date: String(row.date ?? new Date().toISOString().slice(0, 10)),
+    date: String(row.date ?? toLocalDateKey(new Date())),
     description: normalizeExpenseDescription(String(row.description ?? '')),
     amount: Number(row.amount ?? 0),
     category: (row.category ?? 'other') as ExpenseCategory,

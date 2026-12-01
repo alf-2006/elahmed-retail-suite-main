@@ -8,10 +8,11 @@ import {
 } from '@/data/remindersData';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
-const today = new Date().toISOString().slice(0, 10);
-const thisWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+const today = toLocalDateKey(new Date());
+const thisWeek = toLocalDateKey(new Date(Date.now() + 7 * 86400000));
 
 const PRIORITY_COLORS: Record<ReminderPriority, string> = {
     high: 'bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400',

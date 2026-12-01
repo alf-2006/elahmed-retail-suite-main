@@ -17,6 +17,7 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { employeeProfileError, EMPLOYEE_TEXT_LIMITS } from '@/domain/employeeProfile';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const POSITIONS = ['كاشير', 'تقني', 'مدير', 'محاسب', 'مندوب مبيعات', 'موظف'];
@@ -31,7 +32,7 @@ function EmployeeModal({ emp, onClose, onDone }: { emp?: Employee; onClose: () =
         phone: emp?.phone ?? '',
         position: emp?.position ?? POSITIONS[0],
         baseSalary: emp?.baseSalary?.toString() ?? '',
-        hireDate: emp?.hireDate ?? new Date().toISOString().slice(0, 10),
+        hireDate: emp?.hireDate ?? toLocalDateKey(new Date()),
         isActive: emp?.isActive ?? true,
         notes: emp?.notes ?? '',
     });

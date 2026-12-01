@@ -5,10 +5,11 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { BLACKLIST_TEXT_LIMITS, blacklistEntryTextError } from '@/domain/blacklistEntry';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
-const emptyForm = { imei: '', deviceName: '', ownerName: '', ownerPhone: '', reason: 'stolen' as BlacklistReason, reportedDate: new Date().toISOString().slice(0, 10), status: 'active' as const, notes: '' };
+const emptyForm = { imei: '', deviceName: '', ownerName: '', ownerPhone: '', reason: 'stolen' as BlacklistReason, reportedDate: toLocalDateKey(new Date()), status: 'active' as const, notes: '' };
 
 export default function BlacklistPage() {
     const { toast } = useToast();

@@ -8,6 +8,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { employeeProfileError, EMPLOYEE_TEXT_LIMITS } from '@/domain/employeeProfile';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const MONEY_LIMIT_LABEL = MAX_MONEY_AMOUNT.toLocaleString('en-US');
 
@@ -143,7 +144,7 @@ function normalizeEmployee(row: Partial<EmployeeRow>): Employee {
     // Prefer current field names; fall back to legacy DB column names.
     position: String(row.position ?? row.role ?? ''),
     baseSalary: toNumber(row.baseSalary ?? row.salary),
-    hireDate: String(row.hireDate ?? new Date().toISOString().slice(0, 10)),
+    hireDate: String(row.hireDate ?? toLocalDateKey(new Date())),
     isActive: Boolean(row.isActive ?? row.active ?? true),
     isArchived: Boolean(row.isArchived),
     deletedAt: row.deletedAt ? String(row.deletedAt) : null,
@@ -433,7 +434,7 @@ export function updateEmployee(id: string, data: Partial<Employee>): void {
   }
   if (hasElectronIpc()) {
     const current = getEmployees().find((employee) => employee.id === id);
-    const next = normalizeEmployee({ ...(current ?? { id, name: '', hireDate: new Date().toISOString().slice(0, 10) }), ...data });
+    const next = normalizeEmployee({ ...(current ?? { id, name: '', hireDate: toLocalDateKey(new Date()) }), ...data });
     callElectronSync('db-sync:employees:update', id, toEmployeeRow(next));
     setEmployeesState(getEmployees().map((employee) => (employee.id === id ? next : employee)));
     emitDataChange(EMP_KEY);

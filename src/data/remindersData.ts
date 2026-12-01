@@ -5,6 +5,7 @@
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const KEY = STORAGE_KEYS.REMINDERS;
 
@@ -79,7 +80,7 @@ function normalizeReminder(row: Partial<ReminderRow>): Reminder {
     title: String(row.title ?? ''),
     description: row.description ? String(row.description) : undefined,
     // Prefer current field name; fall back to legacy DB column name.
-    reminderDate: String(row.reminderDate ?? row.dueDate ?? new Date().toISOString().slice(0, 10)),
+    reminderDate: String(row.reminderDate ?? row.dueDate ?? toLocalDateKey(new Date())),
     reminderTime: row.reminderTime ? String(row.reminderTime) : undefined,
     category: normalizeCategory(row.category),
     priority: normalizePriority(row.priority),
@@ -215,16 +216,16 @@ export function markReminderDone(id: string): void {
 }
 
 export function getTodayReminders(): Reminder[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateKey(new Date());
   return getReminders().filter((reminder) => reminder.reminderDate === today && reminder.status === 'pending');
 }
 
 export function getPendingRemindersCount(): number {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateKey(new Date());
   return getReminders().filter((reminder) => reminder.status === 'pending' && reminder.reminderDate <= today).length;
 }
 
 export function getOverdueReminders(): Reminder[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateKey(new Date());
   return getReminders().filter((reminder) => reminder.status === 'pending' && reminder.reminderDate < today);
 }

@@ -16,6 +16,7 @@ import { loadTransferSettings } from '@/data/transferSettingsData';
 import { computeTransferCommission } from '@/domain/transferCommission';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 import { WALLET_NAME_MAX, WALLET_REASON_MAX, walletNameError, walletReasonError } from '@/domain/walletText';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -341,7 +342,7 @@ export default function WalletsPage() {
     }, [allTxns]);
 
     // Compute today's totals
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toLocalDateKey(new Date());
     const { todayIn, todayOut } = useMemo(() => {
         let todayIn = 0, todayOut = 0;
         allTxns.forEach(t => {

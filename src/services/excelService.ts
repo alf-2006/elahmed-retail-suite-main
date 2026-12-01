@@ -10,6 +10,7 @@ import type {
 import type { Employee } from '@/data/employeesData';
 import type { Supplier } from '@/data/suppliersData';
 import type { Customer } from '@/data/customersData';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ export function formatExcelDate(value: unknown): unknown {
     if (!value) return value;
     const date = value instanceof Date ? value : new Date(value as string | number);
     if (Number.isNaN(date.getTime())) return value;
-    return date.toISOString().slice(0, 10);
+    return toLocalDateKey(date);
 }
 
 // ─── Export Function ────────────────────────────────────────
@@ -78,7 +79,7 @@ export function exportToExcel({ data, columns, fileName, sheetName = 'البيا
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
 
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = toLocalDateKey(new Date());
     XLSX.writeFile(wb, `${fileName}_${dateStr}.xlsx`);
 }
 
@@ -132,7 +133,7 @@ export function exportMultiSheetExcel(
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
 
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = toLocalDateKey(new Date());
     XLSX.writeFile(wb, `${fileName}_${dateStr}.xlsx`);
 }
 
