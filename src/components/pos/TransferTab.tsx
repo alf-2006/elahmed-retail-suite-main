@@ -76,43 +76,45 @@ export default function TransferTab() {
     const handleRegister = async () => {
         const amt = Number(amount);
         const com = Number(commission);
+        if (actionMode === 'deferred') {
+            toast({ title: '⚠️ التحويل الآجل بيتسجل من صفحة التقسيط', description: 'استخدم رابط إنشاء عقد أجل للعميل', variant: 'destructive' });
+            return;
+        }
         if (amt <= 0) { toast({ title: '⚠️ أدخل مبلغ التحويل', variant: 'destructive' }); return; }
         if (!walletId) { toast({ title: '⚠️ اختر المحفظة', variant: 'destructive' }); return; }
 
         try {
             const customerLabel = customer || 'عميل';
             // حركة مبلغ التحويل نفسه: من/إلى الخزنة النقدية مقابل محفظة الشبكة
-            if (actionMode !== 'deferred') {
-                const cashWallet = wallets.find(w => w.isDefault) ?? wallets.find(w => w.name.includes('الصندوق'));
-                if (!cashWallet) {
-                    throw new Error('لا توجد خزنة نقدية معرفة لتسجيل حركة التحويل');
-                }
-                // التحقق من كفاية الرصيد على الجهتين *قبل* أي كتابة،
-                // عشان ما يحصلش تسجيل جزئي (إيداع اتحفظ والسحب فشل بعدها).
-                const liveWallets = await getWallets();
-                const liveWallet = liveWallets.find(w => w.id === walletId);
-                const liveCash = liveWallets.find(w => w.id === cashWallet.id);
-                if (!liveWallet || !liveCash) {
-                    throw new Error('تعذر العثور على المحفظة أو الخزنة النقدية');
-                }
-                const balanceError = transferBalanceError({
-                    mode: actionMode,
-                    amount: amt,
-                    walletBalance: liveWallet.balance,
-                    cashBalance: liveCash.balance,
-                });
-                if (balanceError) {
-                    throw new Error(balanceError);
-                }
-                if (actionMode === 'deposit') {
-                    // إيداع: العميل يدفع كاش ونرسل المبلغ من محفظتنا
-                    await withdraw(walletId, amt, `تحويل ${type} صادر — ${customerLabel}`, undefined, 'transfer_out');
-                    await deposit(cashWallet.id, amt, `كاش مستلم من تحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
-                } else {
-                    // سحب: العميل يحول إلى محفظتنا ونسلمه الكاش من الخزنة
-                    await deposit(walletId, amt, `تحويل ${type} وارد — ${customerLabel}`, undefined, 'transfer_in');
-                    await withdraw(cashWallet.id, amt, `كاش مدفوع لتحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
-                }
+            const cashWallet = wallets.find(w => w.isDefault) ?? wallets.find(w => w.name.includes('الصندوق'));
+            if (!cashWallet) {
+                throw new Error('لا توجد خزنة نقدية معرفة لتسجيل حركة التحويل');
+            }
+            // التحقق من كفاية الرصيد على الجهتين *قبل* أي كتابة،
+            // عشان ما يحصلش تسجيل جزئي (إيداع اتحفظ والسحب فشل بعدها).
+            const liveWallets = await getWallets();
+            const liveWallet = liveWallets.find(w => w.id === walletId);
+            const liveCash = liveWallets.find(w => w.id === cashWallet.id);
+            if (!liveWallet || !liveCash) {
+                throw new Error('تعذر العثور على المحفظة أو الخزنة النقدية');
+            }
+            const balanceError = transferBalanceError({
+                mode: actionMode,
+                amount: amt,
+                walletBalance: liveWallet.balance,
+                cashBalance: liveCash.balance,
+            });
+            if (balanceError) {
+                throw new Error(balanceError);
+            }
+            if (actionMode === 'deposit') {
+                // إيداع: العميل يدفع كاش ونرسل المبلغ من محفظتنا
+                await withdraw(walletId, amt, `تحويل ${type} صادر — ${customerLabel}`, undefined, 'transfer_out');
+                await deposit(cashWallet.id, amt, `كاش مستلم من تحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
+            } else {
+                // سحب: العميل يحول إلى محفظتنا ونسلمه الكاش من الخزنة
+                await deposit(walletId, amt, `تحويل ${type} وارد — ${customerLabel}`, undefined, 'transfer_in');
+                await withdraw(cashWallet.id, amt, `كاش مدفوع لتحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
             }
             if (com > 0) {
                 await deposit(walletId, com, `عمولة تحويل ${type} — ${customerLabel}`, undefined, 'transfer_commission');
@@ -170,6 +172,8 @@ export default function TransferTab() {
                 </Link>
             )}
 
+            {actionMode !== 'deferred' && (
+                <>
             {/* Info banner */}
             <div className="rounded-xl border border-amber-200 dark:border-amber-800/30 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-700 dark:text-amber-400">
                 💡 سجّل هنا على محفظتك وهتلاقي الفلوس كلها من الدرج
@@ -250,6 +254,9 @@ export default function TransferTab() {
                 className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 py-4 text-base font-bold text-white transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md">
                 <CheckCircle className="h-5 w-5" /> تسجيل التحويل
             </button>
+
+                </>
+            )}
 
             {/* Shift summary */}
             <div className="flex items-center justify-between rounded-xl border border-border/50 bg-card px-5 py-3">
