@@ -18,6 +18,7 @@ import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { addDays, buildChartBuckets, parseDateKey, toDateKey } from '@/domain/chartBuckets';
 import { shiftMonthsClamped, toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import type { ReturnRecord } from '@/domain/types';
@@ -58,6 +59,8 @@ const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 
 // ── Types ─────────────────────────────────────────────────────
 type DateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
+// الفترات الطويلة بتتجمّع أسبوعيًا في المخطط اليومي
+const LONG_RANGE_CHART_SUB = 'حسب الفترة المحددة (أسبوعي للفترات الطويلة)';
 
 const DATE_LABELS: Record<DateRange, string> = {
     today: 'اليوم', week: 'هذا الأسبوع', month: 'هذا الشهر',
@@ -382,22 +385,63 @@ export default function ReportsPage() {
         buckets.forEach((list, key) => map.set(key, summarizeReturns(list, allSales)));
         return map;
     }, [returnRecords, allSales]);
+    // المخطط اليومي بيغطي الفترة المختارة فعليًا: كان مقصوص على 30 يوم مهما
+    // اختار المستخدم (3 شهور/سنة/الكل)، والفترة الطويلة بتتجمّع أسبوعيًا.
     const dailyData = useMemo(() => {
-        const days = dateRange === 'today' ? 1 : dateRange === 'week' ? 7 : dateRange === 'month' ? 30 : 90;
-        return Array.from({ length: Math.min(days, 30) }, (_, i) => {
-            const d = new Date(); d.setDate(d.getDate() - (Math.min(days, 30) - 1 - i));
-            const ds = toLocalDateKey(d);
-            const daySales = salesByDay.get(ds) ?? [];
-            const dayMaint = maintenanceByDay.get(ds) ?? [];
-            const impact = returnsByDay.get(ds) ?? EMPTY_RETURNS_IMPACT;
+        const sumRange = <T,>(
+            map: Map<string, T[]>,
+            bucketStart: string,
+            bucketEnd: string,
+            pick: (row: T) => number,
+        ) => {
+            let total = 0;
+            let cursor = parseDateKey(bucketStart);
+            const endDate = parseDateKey(bucketEnd);
+            if (!cursor || !endDate) return 0;
+            while (cursor <= endDate) {
+                const list = map.get(toDateKey(cursor)) ?? [];
+                total += list.reduce((sum, row) => sum + pick(row), 0);
+                cursor = addDays(cursor, 1);
+            }
+            return total;
+        };
+        const sumProfitRange = (bucketStart: string, bucketEnd: string) => {
+            let total = 0;
+            let cursor = parseDateKey(bucketStart);
+            const endDate = parseDateKey(bucketEnd);
+            if (!cursor || !endDate) return 0;
+            while (cursor <= endDate) {
+                const list = salesByDay.get(toDateKey(cursor)) ?? [];
+                total += list.reduce((sum, row) => sum + (row.grossProfit ?? 0), 0);
+                cursor = addDays(cursor, 1);
+            }
+            return total;
+        };
+        const sumRefundRange = (bucketStart: string, bucketEnd: string) => {
+            let refund = 0;
+            let refundedProfit = 0;
+            let cursor = parseDateKey(bucketStart);
+            const endDate = parseDateKey(bucketEnd);
+            if (!cursor || !endDate) return { refund, refundedProfit };
+            while (cursor <= endDate) {
+                const impact = returnsByDay.get(toDateKey(cursor)) ?? EMPTY_RETURNS_IMPACT;
+                refund += impact.refund;
+                refundedProfit += impact.refundedProfit;
+                cursor = addDays(cursor, 1);
+            }
+            return { refund, refundedProfit };
+        };
+
+        return buildChartBuckets(from, to).map((bucket) => {
+            const impact = sumRefundRange(bucket.start, bucket.end);
             return {
-                date: `${d.getDate()}/${d.getMonth() + 1}`,
-                مبيعات: Math.max(0, daySales.reduce((s, x) => s + x.total, 0) - impact.refund),
-                ربح: Math.max(0, daySales.reduce((s, x) => s + (x.grossProfit ?? 0), 0) - impact.refundedProfit),
-                صيانة: dayMaint.reduce((s, m) => s + m.totalSale, 0),
+                date: bucket.label,
+                مبيعات: Math.max(0, sumRange(salesByDay, bucket.start, bucket.end, (row) => row.total) - impact.refund),
+                ربح: Math.max(0, sumProfitRange(bucket.start, bucket.end) - impact.refundedProfit),
+                صيانة: sumRange(maintenanceByDay, bucket.start, bucket.end, (row) => row.totalSale),
             };
         });
-    }, [dateRange, maintenanceByDay, salesByDay, returnsByDay]);
+    }, [from, to, maintenanceByDay, salesByDay, returnsByDay]);
 
     // ── Monthly for 12-month chart ────────────────────────────
     const monthlyData = useMemo(() => Array.from({ length: 12 }, (_, i) => {
@@ -576,7 +620,7 @@ export default function ReportsPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         {/* Daily trend */}
                         <Card>
-                            <SecTitle title="اتجاه المبيعات والأرباح" sub="يومياً خلال الفترة المحددة" />
+                            <SecTitle title="اتجاه المبيعات والأرباح" sub={LONG_RANGE_CHART_SUB} />
                             <ResponsiveContainer width="100%" height={220}>
                                 <AreaChart data={dailyData}>
                                     <defs>
@@ -652,7 +696,7 @@ export default function ReportsPage() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <Card>
-                            <SecTitle title="مبيعات وأرباح يومية" />
+                            <SecTitle title="مبيعات وأرباح يومية" sub={LONG_RANGE_CHART_SUB} />
                             <ResponsiveContainer width="100%" height={260}>
                                 <LineChart data={dailyData}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
