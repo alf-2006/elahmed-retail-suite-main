@@ -309,11 +309,7 @@ function syncRepairRevenue(ticket: RepairTicket | null): void {
  */
 function mapToLegacy(t: RepairTicket, parts: RepairTicketPart[]): MaintenanceOrder {
     // Use actual cost from inventory join (partCostPrice) for profit calculation
-    const totalCost = parts.reduce((s, p) => {
-        const costPerUnit = (p as { partCostPrice?: number }).partCostPrice || p.unit_cost || p.cost_price || 0;
-        const qty = p.qty || p.quantity || 0;
-        return s + (costPerUnit * qty);
-    }, 0);
+    const totalCost = computeRepairPartsCost(parts);
     const totalSale = getRepairRevenueAmount(t);
     
     return {
@@ -584,6 +580,32 @@ export async function removeTicketPart(id: string): Promise<boolean> {
     const result = await ipc.invoke('db:repairs:removeTicketPart', id);
     await syncRepairsToLegacy();
     return !!result;
+}
+
+/**
+ * سعر شراء القطعة من مخزون قطع الغيار (وليس سعر بيعها للعميل).
+ * في وضع الويب لا يوجد join مع جدول المخزون، فكانت التكلفة بتتحسب بسعر
+ * البيع وربح كل تذكرة صيانة فيها قطع يكون أقل من الحقيقي.
+ */
+export function getRepairPartCostPrice(partId?: string): number | undefined {
+    if (!partId) return undefined;
+    for (const db of Object.values(SUB_INVENTORY_BY_TYPE)) {
+        const found = db.get().find((item) => item.id === partId);
+        if (found) return Number(found.costPrice) || 0;
+    }
+    return undefined;
+}
+
+/** تكلفة قطع تذكرة صيانة: شراء المخزون أولاً ثم السعر المخزَّن كبديل. */
+export function computeRepairPartsCost(
+    parts: Array<Partial<RepairTicketPart> & { partCostPrice?: number }>,
+): number {
+    return parts.reduce((sum, part) => {
+        const qty = Number(part.qty || part.quantity || 0);
+        const inventoryCost = part.partCostPrice ?? getRepairPartCostPrice(part.part_id);
+        const costPerUnit = inventoryCost ?? Number(part.unit_cost || part.cost_price || 0);
+        return sum + costPerUnit * qty;
+    }, 0);
 }
 
 // -- ACCESSORY SPARE PARTS (for repair integration) --

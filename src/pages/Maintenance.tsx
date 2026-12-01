@@ -29,6 +29,7 @@ import {
     removeTicketPart,
     adjustSubInventoryStock,
     updateRepairTicket,
+    computeRepairPartsCost,
 } from '@/data/repairsData';
 import { useToast } from '@/hooks/use-toast';
 import { usePagination } from '@/hooks/usePagination';
@@ -210,6 +211,7 @@ export default function Maintenance() {
         () => ticketParts.reduce((sum, part) => sum + (Number(part.qty || part.quantity || 0) * Number(part.unit_cost || part.unit_price || 0)), 0),
         [ticketParts],
     );
+    const partsCostTotal = useMemo(() => computeRepairPartsCost(ticketParts), [ticketParts]);
 
     const refresh = useCallback(async () => {
         setIsLoading(true);
@@ -284,7 +286,8 @@ export default function Maintenance() {
 
     const handleSubmit = async () => {
         const submitData = prepareRepairTicketForSubmit(form);
-        submitData.partsCost = partsTotal;
+        // partsCost هي تكلفة القطع (تدخل في حساب ربح الصيانة)، مش سعر بيعها
+        submitData.partsCost = partsCostTotal;
         if (normalizeRepairStatus(submitData.status) === 'delivered') {
             submitData.completedAt = submitData.completedAt || new Date().toISOString();
         }
