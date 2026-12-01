@@ -6,6 +6,8 @@ import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
 import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
 import { calculateAlreadyReturnedQty, calculateNetUnitPriceForProduct, isFullReturn, planBatchRestoration, processReturn } from '@/domain/returns';
+import { buildReturnSnapshot, describeReturnSnapshotChange, diffReturnSnapshot, soldQtyForProduct, type ReturnSnapshot } from '@/domain/returnSnapshot';
+import { withLockAsync } from '@/lib/crossTabLock';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { getActiveSales, saveSale } from '@/repositories/saleRepository';
@@ -39,6 +41,8 @@ export default function ReturnsPage() {
   const location = useLocation();
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [foundSale, setFoundSale] = useState<Sale | null>(null);
+  // بصمة الفاتورة وقت البحث: لو اتغيرت في تبويب تاني نوقف التنفيذ
+  const [saleSnapshot, setSaleSnapshot] = useState<ReturnSnapshot | null>(null);
   const [returnItems, setReturnItems] = useState<ReturnedItem[]>([]);
   const [returnDate, setReturnDate] = useState(toLocalDateKey(new Date()));
   const [notFound, setNotFound] = useState(false);
@@ -61,6 +65,7 @@ export default function ReturnsPage() {
   const handleSearchFor = useCallback((inv: string) => {
     setNotFound(false);
     setFoundSale(null);
+    setSaleSnapshot(null);
     setReturnItems([]);
     const sales = getActiveSales();
     const sale = sales.find(s =>
@@ -98,6 +103,7 @@ export default function ReturnsPage() {
       }
       const mappedItems = Array.from(grouped.values());
       setFoundSale(sale);
+      setSaleSnapshot(buildReturnSnapshot(sale, getReturnsBySaleId(sale.id)));
       setReturnItems(mappedItems);
       if (mappedItems.every((item) => item.availableQty === 0)) {
         toast({
@@ -131,6 +137,30 @@ export default function ReturnsPage() {
     setReturnItems(items => items.map((item, i) => i === idx ? { ...item, [key]: normalized } : item));
   };
 
+  // إعادة قراءة الفاتورة والمرتجعات من التخزين وقت التنفيذ (مش وقت البحث):
+  // تبويب تاني ممكن يكون سجّل مرتجع أو ألغى الفاتورة، واللقطة القديمة كانت
+  // بتخلي الاسترداد يتكرر.
+  const loadFreshReturnState = (saleId: string): { sale: Sale; returns: StoredReturnRecord[] } | { error: string } => {
+    const freshSale = getActiveSales().find((sale) => sale.id === saleId);
+    if (!freshSale) {
+      return { error: 'الفاتورة لم تعد موجودة في السجل — أعد البحث' };
+    }
+    const freshReturns = getReturnsBySaleId(saleId);
+    if (saleSnapshot && saleSnapshot.saleId === saleId) {
+      const diff = diffReturnSnapshot(saleSnapshot, freshSale, freshReturns);
+      if (diff.changed) {
+        return { error: describeReturnSnapshotChange(diff.reasons) };
+      }
+    }
+    return { sale: freshSale, returns: freshReturns };
+  };
+
+  const abortStaleReturn = (invoiceNumber: string, message: string) => {
+    toast({ title: 'الفاتورة اتغيرت', description: message, variant: 'destructive' });
+    // تحديث الشاشة بالبيانات الجديدة بدل ما الكاشير يفضل شايف لقطة قديمة
+    handleSearchFor(invoiceNumber);
+  };
+
   const handleReturn = async () => {
     const itemsToReturn = returnItems.filter(i => i.returnQty > 0);
     if (itemsToReturn.length === 0) {
@@ -146,102 +176,118 @@ export default function ReturnsPage() {
       toast({ title: 'خطأ', description: reasonError, variant: 'destructive' });
       return;
     }
+    const saleId = foundSale.id;
+    const invoiceNumber = foundSale.invoiceNumber;
 
-    const returnedQuantities = getReturnedQuantitiesBySaleId(foundSale.id);
-    const inventoryProducts = getAllInventoryProducts();
-    const inventoryById = Object.fromEntries(inventoryProducts.map((product) => [product.id, product]));
-    const currentProductQuantities = Object.fromEntries(inventoryProducts.map((product) => [product.id, product.quantity]));
-
-    for (const item of itemsToReturn) {
-      if (!Number.isInteger(item.returnQty)) {
-        toast({ title: 'خطأ', description: `كمية "${item.name}" يجب أن تكون عددًا صحيحًا`, variant: 'destructive' });
-        return;
-      }
-      // إجمالي المباع من المنتج في كل السطور، مش كمية أول سطر فقط
-      const soldQty = foundSale.items
-        .filter((saleItem) => saleItem.productId === item.productId)
-        .reduce((sum, saleItem) => sum + saleItem.qty, 0);
-      const remainingQty = Math.max(0, soldQty - (returnedQuantities[item.productId] ?? 0));
-      if (item.returnQty > remainingQty) {
-        toast({ title: 'خطأ', description: `كمية ${item.name} المتاحة للإرجاع هي ${remainingQty} فقط`, variant: 'destructive' });
-        return;
-      }
-      if (!inventoryById[item.productId]) {
-        toast({ title: 'خطأ', description: `المنتج "${item.name}" لم يعد موجودًا في المخزون`, variant: 'destructive' });
-        return;
-      }
-    }
-
-    const reason = itemsToReturn
-      .map((item) => item.reason.trim() ? `${item.name}: ${item.reason.trim()}` : `${item.name}: إرجاع جزئي بدون سبب مسجل`)
-      .join(' | ') || 'مرتجع مبيعات';
-
-    // Fraud guard: fetch existing returns before calling processReturn
-    const existingReturns = getReturnsBySaleId(foundSale.id);
-    const { returnRecord, stockMovements, auditEntries } = processReturn(
-      foundSale,
-      itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
-      reason,
-      user?.id || 'system',
-      currentProductQuantities,
-      existingReturns
-    );
-
-    // الاسترداد يُسجَّل في الخزنة قبل أي تعديل على المخزون أو الفاتورة: لو فشل
-    // تسجيله نوقف العملية بالكامل بدل ما نرجّع بضاعة ونحذف فاتورة بدون فلوس.
     try {
-      await recordSaleRefund(foundSale, returnRecord.totalRefund);
+      await withLockAsync(`gx_returns_lock_${saleId}`, async () => {
+        const fresh = loadFreshReturnState(saleId);
+        if ('error' in fresh) {
+          abortStaleReturn(invoiceNumber, fresh.error);
+          return;
+        }
+        const sale = fresh.sale;
+        const existingReturns = fresh.returns;
+        const returnedQuantities = getReturnedQuantitiesBySaleId(saleId);
+        const inventoryProducts = getAllInventoryProducts();
+        const inventoryById = Object.fromEntries(inventoryProducts.map((product) => [product.id, product]));
+        const currentProductQuantities = Object.fromEntries(inventoryProducts.map((product) => [product.id, product.quantity]));
+
+        for (const item of itemsToReturn) {
+          if (!Number.isInteger(item.returnQty)) {
+            toast({ title: 'خطأ', description: `كمية "${item.name}" يجب أن تكون عددًا صحيحًا`, variant: 'destructive' });
+            return;
+          }
+          const soldQty = soldQtyForProduct(sale, item.productId);
+          const remainingQty = Math.max(0, soldQty - (returnedQuantities[item.productId] ?? 0));
+          if (item.returnQty > remainingQty) {
+            toast({ title: 'خطأ', description: `كمية ${item.name} المتاحة للإرجاع هي ${remainingQty} فقط`, variant: 'destructive' });
+            return;
+          }
+          if (!inventoryById[item.productId]) {
+            toast({ title: 'خطأ', description: `المنتج "${item.name}" لم يعد موجودًا في المخزون`, variant: 'destructive' });
+            return;
+          }
+        }
+
+        const reason = itemsToReturn
+          .map((item) => item.reason.trim() ? `${item.name}: ${item.reason.trim()}` : `${item.name}: إرجاع جزئي بدون سبب مسجل`)
+          .join(' | ') || 'مرتجع مبيعات';
+
+        // Fraud guard: fetch existing returns before calling processReturn
+        const { returnRecord, stockMovements, auditEntries } = processReturn(
+          sale,
+          itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
+          reason,
+          user?.id || 'system',
+          currentProductQuantities,
+          existingReturns
+        );
+
+        // الاسترداد يُسجَّل في الخزنة قبل أي تعديل على المخزون أو الفاتورة: لو فشل
+        // تسجيله نوقف العملية بالكامل بدل ما نرجّع بضاعة ونحذف فاتورة بدون فلوس.
+        try {
+          await recordSaleRefund(sale, returnRecord.totalRefund);
+        } catch (err) {
+          console.error('Failed to post return refund to wallet', err);
+          toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
+          return;
+        }
+
+        // توزيع الاسترجاع على الدفعات مع خصم ما رُجع سابقًا (وإلا تضخم آخر دفعة)
+        const alreadyReturnedMap = calculateAlreadyReturnedQty(sale.id, existingReturns);
+        itemsToReturn.forEach(item => {
+          if (item.batches && item.batches.length > 0) {
+            planBatchRestoration(item.batches, alreadyReturnedMap.get(item.productId) ?? 0, item.returnQty)
+              .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
+          }
+        });
+
+        saveMovements(stockMovements);
+        saveAuditEntries(auditEntries);
+        stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
+
+        const savedReturn = addReturnRecord({
+          originalInvoiceNumber: sale.invoiceNumber,
+          originalSaleId: sale.id,
+          date: returnDate,
+          items: itemsToReturn.map(i => ({ productId: i.productId, name: i.name, qty: i.returnQty, price: i.price, reason: i.reason })),
+          totalRefund: returnRecord.totalRefund,
+          reason,
+          processedBy: user?.id || 'system',
+        });
+
+        // إرجاع كل الكميات من النموذج الجزئي = إرجاع كامل: الفاتورة تُعلَّم كمرتجعة
+        // وتبقى في السجل بدل حذفها حتى لا تتغير تقارير الفترات السابقة.
+        const fullyReturned = isFullReturn(
+          sale,
+          calculateAlreadyReturnedQty(sale.id, existingReturns),
+          itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
+        );
+        if (fullyReturned) {
+          const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(sale, savedReturn.id, user?.id || 'system');
+          saveSale(returnedSale);
+          saveAuditEntries([deleteAudit]);
+        }
+
+        toast({
+          title: fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
+          description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م`,
+        });
+        setFoundSale(null);
+        setSaleSnapshot(null);
+        setReturnItems([]);
+        setInvoiceSearch('');
+        // NEW: refresh history after adding
+        refreshHistory();
+      });
     } catch (err) {
-      console.error('Failed to post return refund to wallet', err);
-      toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
-      return;
+      toast({
+        title: 'خطأ',
+        description: err instanceof Error ? err.message : 'تعذر تنفيذ المرتجع',
+        variant: 'destructive',
+      });
     }
-
-    // توزيع الاسترجاع على الدفعات مع خصم ما رُجع سابقًا (وإلا تضخم آخر دفعة)
-    const alreadyReturnedMap = calculateAlreadyReturnedQty(foundSale.id, existingReturns);
-    itemsToReturn.forEach(item => {
-      if (item.batches && item.batches.length > 0) {
-        planBatchRestoration(item.batches, alreadyReturnedMap.get(item.productId) ?? 0, item.returnQty)
-          .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
-      }
-    });
-
-    saveMovements(stockMovements);
-    saveAuditEntries(auditEntries);
-    stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-
-    const savedReturn = addReturnRecord({
-      originalInvoiceNumber: foundSale.invoiceNumber,
-      originalSaleId: foundSale.id,
-      date: returnDate,
-      items: itemsToReturn.map(i => ({ productId: i.productId, name: i.name, qty: i.returnQty, price: i.price, reason: i.reason })),
-      totalRefund: returnRecord.totalRefund,
-      reason,
-      processedBy: user?.id || 'system',
-    });
-
-    // إرجاع كل الكميات من النموذج الجزئي = إرجاع كامل: الفاتورة تُعلَّم كمرتجعة
-    // وتبقى في السجل بدل حذفها حتى لا تتغير تقارير الفترات السابقة.
-    const fullyReturned = isFullReturn(
-      foundSale,
-      calculateAlreadyReturnedQty(foundSale.id, existingReturns),
-      itemsToReturn.map((item) => ({ productId: item.productId, qty: item.returnQty })),
-    );
-    if (fullyReturned) {
-      const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(foundSale, savedReturn.id, user?.id || 'system');
-      saveSale(returnedSale);
-      saveAuditEntries([deleteAudit]);
-    }
-
-    toast({
-      title: fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
-      description: `إجمالي الاسترداد: ${returnRecord.totalRefund.toLocaleString()} ج.م`,
-    });
-    setFoundSale(null);
-    setReturnItems([]);
-    setInvoiceSearch('');
-    // NEW: refresh history after adding
-    refreshHistory();
   };
 
   const handleFullReturn = async () => {
@@ -265,59 +311,71 @@ export default function ReturnsPage() {
       return;
     }
 
+    const saleId = foundSale.id;
+    const invoiceNumber = foundSale.invoiceNumber;
+
     try {
-      const inventoryProducts = getAllInventoryProducts();
-      const currentProductQuantities = Object.fromEntries(inventoryProducts.map((product) => [product.id, product.quantity]));
-
-      // Fraud guard: fetch existing returns before calling processReturn
-      const existingReturnsForFull = getReturnsBySaleId(foundSale.id);
-      const { returnRecord, stockMovements, auditEntries: returnAuditEntries } = processReturn(
-        foundSale,
-        fullyReturnedItems.map((item) => ({ productId: item.productId, qty: item.returnQty })),
-        'إرجاع كامل للفاتورة',
-        user?.id || 'system',
-        currentProductQuantities,
-        existingReturnsForFull
-      );
-
-      try {
-        await recordSaleRefund(foundSale, returnRecord.totalRefund);
-      } catch (err) {
-        console.error('Failed to post return refund to wallet', err);
-        toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
-        return;
-      }
-
-      const alreadyReturnedFull = calculateAlreadyReturnedQty(foundSale.id, existingReturnsForFull);
-      fullyReturnedItems.forEach(item => {
-        if (item.batches && item.batches.length > 0) {
-          planBatchRestoration(item.batches, alreadyReturnedFull.get(item.productId) ?? 0, item.returnQty)
-            .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
+      await withLockAsync(`gx_returns_lock_${saleId}`, async () => {
+        const fresh = loadFreshReturnState(saleId);
+        if ('error' in fresh) {
+          abortStaleReturn(invoiceNumber, fresh.error);
+          return;
         }
+        const sale = fresh.sale;
+        const existingReturnsForFull = fresh.returns;
+
+        const inventoryProducts = getAllInventoryProducts();
+        const currentProductQuantities = Object.fromEntries(inventoryProducts.map((product) => [product.id, product.quantity]));
+
+        const { returnRecord, stockMovements, auditEntries: returnAuditEntries } = processReturn(
+          sale,
+          fullyReturnedItems.map((item) => ({ productId: item.productId, qty: item.returnQty })),
+          'إرجاع كامل للفاتورة',
+          user?.id || 'system',
+          currentProductQuantities,
+          existingReturnsForFull
+        );
+
+        try {
+          await recordSaleRefund(sale, returnRecord.totalRefund);
+        } catch (err) {
+          console.error('Failed to post return refund to wallet', err);
+          toast({ title: 'خطأ', description: 'تعذر تسجيل مبلغ الاسترداد في الخزنة — لم يتم تنفيذ المرتجع ولم يتغير أي شيء', variant: 'destructive' });
+          return;
+        }
+
+        const alreadyReturnedFull = calculateAlreadyReturnedQty(sale.id, existingReturnsForFull);
+        fullyReturnedItems.forEach(item => {
+          if (item.batches && item.batches.length > 0) {
+            planBatchRestoration(item.batches, alreadyReturnedFull.get(item.productId) ?? 0, item.returnQty)
+              .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
+          }
+        });
+
+        const savedFullReturn = addReturnRecord({
+          originalInvoiceNumber: sale.invoiceNumber,
+          originalSaleId: sale.id,
+          date: returnDate,
+          items: fullyReturnedItems.map(i => ({ productId: i.productId, name: i.name, qty: i.returnQty, price: i.price, reason: i.reason })),
+          totalRefund: returnRecord.totalRefund,
+          reason: 'إرجاع كامل للفاتورة',
+          processedBy: user?.id || 'system',
+        });
+
+        const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(sale, savedFullReturn.id, user?.id || 'system');
+        saveSale(returnedSale);
+        saveMovements(stockMovements);
+        saveAuditEntries([...returnAuditEntries, deleteAudit]);
+        stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
+
+        toast({ title: '✅ تم الإرجاع بالكامل', description: 'تم إرجاع المخزون وتسجيل الفاتورة كمرتجعة بنجاح.' });
+        setFoundSale(null);
+        setSaleSnapshot(null);
+        setReturnItems([]);
+        setInvoiceSearch('');
+        // NEW: refresh history after adding
+        refreshHistory();
       });
-
-      const savedFullReturn = addReturnRecord({
-        originalInvoiceNumber: foundSale.invoiceNumber,
-        originalSaleId: foundSale.id,
-        date: returnDate,
-        items: fullyReturnedItems.map(i => ({ productId: i.productId, name: i.name, qty: i.returnQty, price: i.price, reason: i.reason })),
-        totalRefund: returnRecord.totalRefund,
-        reason: 'إرجاع كامل للفاتورة',
-        processedBy: user?.id || 'system',
-      });
-
-      const { returnedSale, auditEntry: deleteAudit } = markInvoiceReturned(foundSale, savedFullReturn.id, user?.id || 'system');
-      saveSale(returnedSale);
-      saveMovements(stockMovements);
-      saveAuditEntries([...returnAuditEntries, deleteAudit]);
-      stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-
-      toast({ title: '✅ تم الإرجاع بالكامل', description: 'تم إرجاع المخزون وتسجيل الفاتورة كمرتجعة بنجاح.' });
-      setFoundSale(null);
-      setReturnItems([]);
-      setInvoiceSearch('');
-      // NEW: refresh history after adding
-      refreshHistory();
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
       toast({ title: 'خطأ', description: msg, variant: 'destructive' });
