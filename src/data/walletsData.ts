@@ -644,6 +644,18 @@ export async function transfer(fromId: string, toId: string, amount: number, rea
       relatedWalletId: toId,
       relatedWalletName: toWallet.name,
     });
+    // Bug: العمولة كانت بتتخصم من المحفظة المصدر بس ومفيش أي حركة مقابلة،
+    // فكانت تختفي من إجمالي الأرصدة. لازم تتضاف للمحفظة الهدف زي عمولة
+    // تحويلات نقطة البيع.
+    await addTransaction({
+      walletId: toId,
+      type: 'transfer_in',
+      subType: 'transfer_commission',
+      amount: commission,
+      reason: `عمولة تحويل${options.providerName ? ` ${options.providerName}` : ''} (${reason})`,
+      relatedWalletId: fromId,
+      relatedWalletName: fromWallet.name,
+    });
   }
 }
 
