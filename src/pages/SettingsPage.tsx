@@ -6,13 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Sun, Moon, Globe, Printer, Save, Upload, Image as ImageIcon,
-  Settings, Building2, Bell, Database, Shield, Type,
-  Minus as MinusIcon, Plus as PlusIcon,
-  Wallet, Receipt, AlertTriangle, Info,
-  Phone, Clock, ExternalLink, MessageCircle
-} from 'lucide-react';
+import { Sun, Moon, Globe, Printer, Save, Upload, Image as ImageIcon, Settings, Building2, Bell, Database, Shield, Type, Minus as MinusIcon, Plus as PlusIcon, Wallet, Receipt, AlertTriangle, Info, Phone, Clock, ExternalLink, MessageCircle, KeyRound } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { STORAGE_KEYS, APP_CONFIG } from '@/config';
@@ -26,10 +20,11 @@ import NotificationsTab from '@/components/settings/tabs/NotificationsTab';
 import WalletsTab from '@/components/settings/tabs/WalletsTab';
 import InvoicesTab from '@/components/settings/tabs/InvoicesTab';
 import DangerTab from '@/components/settings/tabs/DangerTab';
+import { LicenseActivationPanel } from '@/components/license/LicenseGate';
 
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/60";
 
-type TabId = 'general' | 'system' | 'notifications' | 'backup' | 'wallets' | 'invoices' | 'about' | 'danger';
+type TabId = 'general' | 'system' | 'notifications' | 'backup' | 'wallets' | 'invoices' | 'license' | 'about' | 'danger';
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode; color?: string }[] = [
   { id: 'general', label: 'الإعدادات العامة', icon: <Building2 className="h-4 w-4" /> },
@@ -38,6 +33,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; color?: string }[
   { id: 'wallets', label: 'إدارة المحفظة', icon: <Wallet className="h-4 w-4" /> },
   { id: 'notifications', label: 'الإشعارات', icon: <Bell className="h-4 w-4" /> },
   { id: 'backup', label: 'النسخ الاحتياطي', icon: <Database className="h-4 w-4" /> },
+  { id: 'license', label: 'الترخيص والتفعيل', icon: <KeyRound className="h-4 w-4" /> },
   { id: 'about', label: 'حول البرنامج', icon: <Info className="h-4 w-4" /> },
   { id: 'danger', label: 'منطقة الخطر', icon: <AlertTriangle className="h-4 w-4" />, color: 'text-red-500' },
 ];
@@ -320,6 +316,7 @@ const SettingsPage = () => {
         {/* ── Delegated Tabs ── */}
         {activeTab === 'notifications' && <NotificationsTab />}
         {activeTab === 'backup' && canManageBackup && <BackupTab />}
+        {activeTab === 'license' && <LicenseActivationPanel />}
         {activeTab === 'wallets' && <WalletsTab />}
         {activeTab === 'invoices' && <InvoicesTab />}
         {activeTab === 'danger' && canManageBackup && <DangerTab />}

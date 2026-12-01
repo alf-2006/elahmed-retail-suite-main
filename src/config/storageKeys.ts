@@ -76,6 +76,7 @@ export const STORAGE_KEYS = {
   NOTIFICATIONS_SETTINGS: 'gx_notif_settings',
   TRANSFER_SETTINGS: 'gx_transfer_settings',
   MACHINE_ID: 'gx_machine_id',
+  LICENSE: 'gx_license_v1',
   MONTHLY_RESET_SETTINGS: 'gx_monthly_reset_settings',
   MONTHLY_ARCHIVE: 'gx_monthly_archive',
 
