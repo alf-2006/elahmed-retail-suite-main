@@ -116,6 +116,11 @@ router.get('/movements', async (req: AuthRequest, res: Response) => {
 });
 
 // Manual stock adjustment
+//
+// كان بيقرأ الكمية بره الـ transaction وبعدين يكتب قيمة مطلقة (newQty)، فطلبين
+// متزامنين بيقرأوا نفس الكمية ويكتبوا فوق بعض (فقد تحديث) والمخزون بيتظبط مرة
+// بدل مرتين. دلوقتي التعديل increment ذرّي جوه transaction، والحركة بتتسجل
+// معاه، وclientRequestId بيمنع تطبيق نفس التعديل مرتين لو الزرار اتداس مرتين.
 router.post('/adjust', async (req: AuthRequest, res: Response) => {
     const userId = req.user?.id;
     if (!userId) {
@@ -124,7 +129,7 @@ router.post('/adjust', async (req: AuthRequest, res: Response) => {
     }
 
     try {
-        const { productId, quantity, reason } = req.body;
+        const { productId, quantity, reason, clientRequestId } = req.body;
 
         if (!productId || quantity === undefined || !reason) {
             res.status(400).json({ error: 'Product, quantity, and reason required' });
@@ -132,8 +137,8 @@ router.post('/adjust', async (req: AuthRequest, res: Response) => {
         }
 
         const adjustment = Number(quantity);
-        if (!Number.isFinite(adjustment) || adjustment === 0) {
-            res.status(400).json({ error: 'Quantity must be a non-zero number' });
+        if (!Number.isInteger(adjustment) || adjustment === 0) {
+            res.status(400).json({ error: 'Quantity must be a non-zero integer' });
             return;
         }
 
@@ -143,35 +148,57 @@ router.post('/adjust', async (req: AuthRequest, res: Response) => {
             return;
         }
 
-        const newQty = product.quantity + adjustment;
-        if (newQty < 0) {
-            res.status(400).json({ error: 'Insufficient stock' });
-            return;
-        }
+        const requestId = clientRequestId ? String(clientRequestId) : undefined;
 
         const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+            if (requestId) {
+                const existing = await tx.stockMovement.findFirst({
+                    where: { productId, referenceId: requestId },
+                });
+                if (existing) {
+                    return { duplicate: true, productId, previousQuantity: existing.previousQty, newQuantity: existing.newQty };
+                }
+            }
+
             const updated = await tx.product.update({
                 where: { id: productId },
-                data: { quantity: newQty },
+                data: { quantity: { increment: adjustment } },
             });
+
+            const previousQuantity = updated.quantity - adjustment;
+            if (updated.quantity < 0) {
+                throw new Error('Insufficient stock');
+            }
 
             await tx.stockMovement.create({
                 data: {
                     productId,
                     type: 'manual_adjustment',
                     quantityChange: adjustment,
-                    previousQty: product.quantity,
+                    previousQty: previousQuantity,
                     newQty: updated.quantity,
-                    reason,
+                    reason: String(reason).trim(),
+                    referenceId: requestId ?? null,
                     userId,
                 },
             });
 
-            return updated;
+            return { duplicate: false, productId, previousQuantity, newQuantity: updated.quantity };
         });
 
-        res.json(result);
+        if (result.duplicate) {
+            // نفس الطلب اتطبق قبل كده: نرجّع نفس النتيجة بدون ما نعدّل تاني
+            res.status(200).json(result);
+            return;
+        }
+
+        const updatedProduct = await prisma.product.findUnique({ where: { id: productId } });
+        res.json({ ...result, product: updatedProduct });
     } catch (error) {
+        if (error instanceof Error && error.message === 'Insufficient stock') {
+            res.status(400).json({ error: 'Insufficient stock' });
+            return;
+        }
         console.error('Stock adjustment error:', error);
         res.status(500).json({ error: 'Failed to adjust stock' });
     }

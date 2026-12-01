@@ -30,6 +30,8 @@ module.exports = {
     },
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
+        // الشيفرة بتستورد بامتداد .js (ESM) و Jest بيحل ملفات .ts
+        '^(\\.{1,2}/.*)\\.js$': '$1',
     },
     setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
     testTimeout: 10000,
