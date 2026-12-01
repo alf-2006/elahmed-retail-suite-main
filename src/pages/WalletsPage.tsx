@@ -161,6 +161,7 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
         e.preventDefault();
         const nameError = walletNameError(name);
         if (nameError) { setError(nameError); return; }
+        setError('');
         setLoading(true);
         try {
             await addWallet({ name, icon, color, balance: parseFloat(balance) || 0, isDefault: false });
@@ -168,6 +169,9 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
             onClose();
         } catch (err) {
             console.error(err);
+            // Bug: أخطاء مثل الاسم المكرر كانت بتتطبع في الكونسول بس،
+            // والرسالة القديمة («اسم المحفظة مطلوب») كانت تفضل معروضة.
+            setError(err instanceof Error && err.message ? err.message : 'تعذر إضافة المحفظة، حاول مرة أخرى');
         } finally {
             setLoading(false);
         }
@@ -184,7 +188,7 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div>
                         <label className="block text-xs font-bold text-muted-foreground mb-1.5">اسم المحفظة *</label>
-                        <input data-validation="text-only" maxLength={WALLET_NAME_MAX} value={name} onChange={e => setName(e.target.value)} placeholder="الصندوق / البنك / فودافون كاش"
+                        <input data-validation="text-only" maxLength={WALLET_NAME_MAX} value={name} onChange={e => { setName(e.target.value); if (error) setError(''); }} placeholder="الصندوق / البنك / فودافون كاش"
                             className="w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <div>
