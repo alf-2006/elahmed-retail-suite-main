@@ -114,7 +114,9 @@ export function nextInvoiceNumber(
   existingNumbers: Array<string | undefined | null>,
 ): string {
   const used = new Set(existingNumbers.filter((value): value is string => Boolean(value)));
-  let sequence = maxInvoiceSequence(type, existingNumbers) + 1;
+  // العدّاد المحفوظ يمنع إعادة استخدام رقم فاتورة اتحذفت (كان PI-0003 يرجع PI-0003
+  // بعد حذف آخر فاتورة لأن الترقيم كان يعتمد على الأرقام الموجودة فقط).
+  let sequence = Math.max(storedInvoiceSequence(type), maxInvoiceSequence(type, existingNumbers)) + 1;
   let candidate = formatInvoiceNumber(type, sequence);
   let guard = 0;
   while (used.has(candidate) && guard < 10000) {
@@ -122,7 +124,19 @@ export function nextInvoiceNumber(
     candidate = formatInvoiceNumber(type, sequence);
     guard += 1;
   }
+  persistInvoiceSequence(type, sequence);
   return candidate;
+}
+
+function persistInvoiceSequence(type: InvoiceNumberingType, sequence: number): void {
+  const key = INVOICE_COUNTER_KEYS[type];
+  if (!key) return;
+  try {
+    const current = storedInvoiceSequence(type);
+    if (sequence > current) localStorage.setItem(key, String(sequence));
+  } catch {
+    /* ignore quota errors — الرقم يظل فريدًا داخل الجلسة */
+  }
 }
 
 /** مصادر الأرقام الموجودة لكل نوع — تُستخدم لمعاينة «رقم الفاتورة التالي» في الإعدادات. */
@@ -163,13 +177,16 @@ export function getExistingInvoiceNumbers(type: InvoiceNumberingType): string[] 
  * gx_invoice_counter_sales حتى لو تغيّرت البادئة). المعاينة لازم تحسبه
  * وإلا تظهر «التالي: SL0001» بينما الفاتورة الفعلية بتبقى SL0014.
  */
-const INVOICE_COUNTER_KEYS: Partial<Record<InvoiceNumberingType, string>> = {
+const INVOICE_COUNTER_KEYS: Record<InvoiceNumberingType, string> = {
   sales: 'gx_invoice_counter_sales',
+  expense: 'gx_invoice_counter_expense',
+  repair: 'gx_invoice_counter_repair',
+  return_: 'gx_invoice_counter_return',
+  purchase: 'gx_invoice_counter_purchase',
 };
 
 export function storedInvoiceSequence(type: InvoiceNumberingType): number {
   const key = INVOICE_COUNTER_KEYS[type];
-  if (!key) return 0;
   try {
     const value = Number(localStorage.getItem(key) || 0);
     return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
