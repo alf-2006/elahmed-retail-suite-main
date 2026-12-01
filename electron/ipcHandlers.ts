@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
+import { buildShiftSummaryFromDb } from './shiftSummary';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.
@@ -323,67 +324,7 @@ function readShiftClosings(db: DB) {
   return db.prepare('SELECT * FROM shift_closings ORDER BY closedAt DESC, createdAt DESC').all() as Array<Record<string, unknown>>;
 }
 
-function buildShiftSummary(db: DB, closedBy: string, actualCash: number, notes?: string) {
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const lastClose = db.prepare('SELECT closedAt FROM shift_closings ORDER BY closedAt DESC LIMIT 1').get() as { closedAt?: string } | undefined;
-  const fromTimestamp = lastClose?.closedAt ? String(lastClose.closedAt) : startOfToday.toISOString();
-  const summary = db.prepare(`
-    SELECT
-      COUNT(*) as salesCount,
-      SUM(CASE WHEN paymentMethod = 'cash' THEN total ELSE 0 END) as salesCash,
-      SUM(CASE WHEN paymentMethod = 'card' THEN total ELSE 0 END) as salesCard,
-      SUM(CASE WHEN paymentMethod NOT IN ('cash', 'card') THEN total ELSE 0 END) as salesTransfer,
-      SUM(total) as salesTotal
-    FROM sales
-    WHERE voidedAt IS NULL AND date >= ?
-  `).get(fromTimestamp) as Record<string, unknown>;
-  const now = new Date();
-  const salesCash = Number(summary.salesCash ?? 0);
-  const salesCard = Number(summary.salesCard ?? 0);
-  const salesTransfer = Number(summary.salesTransfer ?? 0);
-  const salesTotal = Number(summary.salesTotal ?? (salesCash + salesCard + salesTransfer));
-
-  // نفس منطق shiftCashMovements في الواجهة: مصروفات/رواتب/سلف/سداد موردين/
-  // مرتجعات بتخرج من الدرج، وتحصيلات الأقساط والعربون والصيانة بتدخل،
-  // وعكس المصروفات بيتخصم من المصروفات مش بيتضاف كتحصيل.
-  const cashRow = db.prepare(`
-    SELECT
-      COALESCE(SUM(CASE WHEN type = 'withdrawal' AND subType IN
-        ('expense', 'expense_adjust', 'salary_payment', 'employee_advance', 'purchase_payment', 'sale_refund', 'sale_void', 'repair_adjustment')
-        THEN amount ELSE 0 END), 0) AS cashOut,
-      COALESCE(SUM(CASE WHEN type = 'deposit' AND subType IN
-        ('installment_payment', 'installment_down_payment', 'repair_deposit', 'repair_payment', 'other_revenue', 'transfer_commission')
-        THEN amount ELSE 0 END), 0) AS cashIn,
-      COALESCE(SUM(CASE WHEN type = 'deposit' AND subType IN ('expense_reversal', 'expense_adjust', 'purchase_payment_reversal')
-        THEN amount ELSE 0 END), 0) AS cashBack,
-      COALESCE(SUM(CASE WHEN type = 'withdrawal' AND subType IN ('other_revenue_reversal', 'other_revenue_adjust', 'repair_ticket_deleted', 'installment_contract_deleted')
-        THEN amount ELSE 0 END), 0) AS cashInReversed
-    FROM safe_transactions
-    WHERE createdAt >= ?
-  `).get(fromTimestamp) as Record<string, unknown>;
-
-  const expectedCash = salesCash
-    + Number(cashRow.cashIn ?? 0)
-    - Number(cashRow.cashOut ?? 0)
-    + Number(cashRow.cashBack ?? 0)
-    - Number(cashRow.cashInReversed ?? 0);
-
-  return {
-    shiftDate: now.toISOString().slice(0, 10),
-    closedAt: now.toISOString(),
-    closedBy,
-    salesCount: Number(summary.salesCount ?? 0),
-    salesCash,
-    salesCard,
-    salesTransfer,
-    salesTotal,
-    expectedCash,
-    actualCash,
-    cashDifference: actualCash - expectedCash,
-    notes,
-  };
-}
+const buildShiftSummary = buildShiftSummaryFromDb;
 
 // ─── Setup All Handlers ───────────────────────────────────────────────────────
 
