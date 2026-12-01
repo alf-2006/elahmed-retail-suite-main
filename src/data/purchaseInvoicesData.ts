@@ -22,6 +22,13 @@ const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
  * - حذف الفاتورة يسجل "return" بالمتبقي لإلغاء الدين غير المسدد.
  * أي خطأ في المورد لا يعطل حفظ الفاتورة نفسها.
  */
+function resolveSupplierId(supplierId: string | undefined, supplierName: string): string | undefined {
+  if (supplierId) return supplierId;
+  const name = supplierName?.trim();
+  if (!name) return undefined;
+  return getSuppliers().find((supplier) => supplier.name.trim() === name)?.id;
+}
+
 function syncSupplierBalance(
   supplierId: string | undefined,
   supplierName: string,
@@ -29,20 +36,31 @@ function syncSupplierBalance(
   amount: number,
   createdBy: string,
   notes: string,
-): void {
-  if (!supplierId || !Number.isFinite(amount) || amount <= 0) return;
+): boolean {
+  const resolvedId = resolveSupplierId(supplierId, supplierName);
+  if (!Number.isFinite(amount) || amount <= 0) return true;
+  const supplierExists = resolvedId
+    ? getSuppliers().some((supplier) => supplier.id === resolvedId)
+    : false;
+  if (!resolvedId || !supplierExists) {
+    // مورد نصي غير مسجل: لا نختلق دينًا على مورد آخر بنفس الاسم
+    console.warn(`Purchase invoice supplier "${supplierName}" is not a registered supplier — balance not tracked`);
+    return false;
+  }
   try {
     addSupplierTransaction({
-      supplierId,
+      supplierId: resolvedId,
       supplierName,
       type,
-      amount,
+      amount: roundMoney(amount),
       notes,
       createdBy,
       createdAt: new Date().toISOString(),
     });
+    return true;
   } catch (error) {
     console.error('Failed to sync supplier balance for purchase invoice', error);
+    throw error;
   }
 }
 
@@ -285,10 +303,12 @@ export function addPurchaseInvoice(
 }
 
 export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>): void {
+  const before = getPurchaseInvoices().find((invoice) => invoice.id === id);
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:update', id, data);
     refreshElectronInvoices();
     emitDataChange(KEY);
+    syncSupplierUpdateDeltas(before, getPurchaseInvoices().find((invoice) => invoice.id === id));
     return;
   }
 
@@ -299,6 +319,36 @@ export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>
     updated.status = deriveStatus(updated.totalAmount, updated.paidAmount);
     return updated;
   }));
+  syncSupplierUpdateDeltas(before, getPurchaseInvoices().find((invoice) => invoice.id === id));
+}
+
+/** تعديل فاتورة شراء موجودة كان لا يحرّك رصيد المورد إطلاقًا — الآن نرسل الفروق فقط. */
+function syncSupplierUpdateDeltas(before: PurchaseInvoice | undefined, after: PurchaseInvoice | undefined): void {
+  if (!before || !after) return;
+  const totalDelta = roundMoney(after.totalAmount - before.totalAmount);
+  const paidDelta = roundMoney(after.paidAmount - before.paidAmount);
+  if (Math.abs(totalDelta) > 0.005) {
+    syncSupplierBalance(
+      after.supplierId ?? before.supplierId,
+      after.supplierName,
+      totalDelta > 0 ? 'purchase' : 'return',
+      Math.abs(totalDelta),
+      after.createdBy,
+      `تعديل إجمالي فاتورة شراء ${after.invoiceNumber}`,
+    );
+  }
+  if (Math.abs(paidDelta) > 0.005) {
+    syncSupplierBalance(
+      after.supplierId ?? before.supplierId,
+      after.supplierName,
+      paidDelta > 0 ? 'payment' : 'purchase',
+      Math.abs(paidDelta),
+      after.createdBy,
+      paidDelta > 0
+        ? `دفعة فاتورة شراء ${after.invoiceNumber}`
+        : `إلغاء جزء من مدفوع فاتورة شراء ${after.invoiceNumber}`,
+    );
+  }
 }
 
 export interface ApplyPaymentOptions {
@@ -313,6 +363,15 @@ export function applyPayment(
 ): PurchaseInvoice | undefined {
   const postToWallet = options.postToWallet !== false;
   const before = getPurchaseInvoices().find((item) => item.id === id);
+  const normalizedAmount = roundMoney(Number(amount));
+  if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
+    throw new Error('أدخل مبلغ دفعة أكبر من صفر');
+  }
+  if (!before) throw new Error('فاتورة الشراء غير موجودة');
+  if (normalizedAmount > before.remaining + 0.005) {
+    throw new Error(`المبلغ أكبر من المتبقي على الفاتورة (${before.remaining.toLocaleString('en-US')} ج.م)`);
+  }
+  amount = normalizedAmount;
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount);
     refreshElectronInvoices();
@@ -331,15 +390,13 @@ export function applyPayment(
 
   const invoice = getPurchaseInvoices().find((item) => item.id === id);
   if (!invoice) return undefined;
+  // updatePurchaseInvoice يزامن فرق رصيد المورد بنفسه، فلا نكرر الخصم
   updatePurchaseInvoice(id, { paidAmount: Math.min(invoice.paidAmount + amount, invoice.totalAmount) });
   const updated = getPurchaseInvoices().find((item) => item.id === id);
-  if (updated) {
-    syncSupplierBalance(updated.supplierId, updated.supplierName, 'payment', updated.paidAmount - invoice.paidAmount, updated.createdBy, `دفعة فاتورة شراء ${updated.invoiceNumber}`);
-    if (postToWallet) {
-      void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
-        console.error('Failed to post purchase invoice payment to wallet', error),
-      );
-    }
+  if (updated && postToWallet) {
+    void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
+      console.error('Failed to post purchase invoice payment to wallet', error),
+    );
   }
   return updated;
 }
