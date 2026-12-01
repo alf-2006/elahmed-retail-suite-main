@@ -679,6 +679,7 @@ export default function POS() {
           heldInvoices={heldInvoices}
           onCheckoutReady={handleCheckoutReady}
           selectedCustomer={selectedCustomer}
+          onCustomerReset={() => setSelectedCustomer(CASH_CUSTOMER)}
         />
       </main>
 
