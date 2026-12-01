@@ -394,6 +394,15 @@ export async function addUser(data: Omit<AppUser, 'id' | 'createdAt'>): Promise<
 
 export async function updateUser(id: string, updates: Partial<Omit<AppUser, 'id' | 'createdAt'>>): Promise<void> {
   const users = getUsers();
+  const target = users.find((user) => user.id === id);
+  const owners = users.filter((user) => user.role === 'owner' && user.active !== false);
+  const losingOwner = target?.role === 'owner'
+    && ((updates.role !== undefined && updates.role !== 'owner') || updates.active === false);
+  // إزالة دور/تفعيل آخر صاحب نظام بتقفل /users و/diagnostics نهائياً
+  // ولا توجد أي طريقة داخلية لإرجاع الحساب.
+  if (losingOwner && owners.length <= 1) {
+    throw new Error('لا يمكن إزالة صلاحية أو تعطيل آخر صاحب نظام في المتجر');
+  }
   const finalUpdates = { ...updates };
   
   if (updates.password && updates.password.trim() !== '') {
