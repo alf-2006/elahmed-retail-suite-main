@@ -110,6 +110,7 @@ export function updateContract(id: string, updates: Partial<InstallmentContract>
     {
       contractType: updates.contractType ?? current.contractType,
       customerName: updates.customerName ?? current.customerName,
+      customerId: updates.customerId ?? current.customerId,
       customerIdCard: updates.customerIdCard ?? current.customerIdCard,
       guarantorName: updates.guarantorName ?? current.guarantorName,
       guarantorIdCard: updates.guarantorIdCard ?? current.guarantorIdCard,

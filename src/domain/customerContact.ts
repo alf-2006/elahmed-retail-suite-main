@@ -56,3 +56,24 @@ export function customerProfileError(data: CustomerProfileLike): string | null {
   if (String(data.notes ?? '').trim().length > CUSTOMER_TEXT_LIMITS.notes) return `الملاحظات أطول من اللازم (${CUSTOMER_TEXT_LIMITS.notes} حرف كحد أقصى)`;
   return null;
 }
+
+/**
+ * رقم الهاتف بصيغة موحّدة للمقارنة والتخزين: أرقام لاتينية بدون مسافات/شرطات،
+ * والصيغة الدولية المصرية (+20 / 0020 / 20…) تتحول لصيغة محلية تبدأ بـ 0.
+ * نفس الرقم لو اتكتب بأي شكل لازم يطابق نفس العميل.
+ */
+export function normalizeCustomerPhone(phone?: string | null): string | undefined {
+  const compact = normalizePhoneDigits(String(phone ?? ''));
+  if (!compact) return undefined;
+  let value = compact;
+  if (value.startsWith('+20')) value = `0${value.slice(3)}`;
+  else if (value.startsWith('0020')) value = `0${value.slice(4)}`;
+  else if (value.startsWith('20') && value.length === 12) value = `0${value.slice(2)}`;
+  return value || undefined;
+}
+
+export function sameCustomerPhone(a?: string | null, b?: string | null): boolean {
+  const left = normalizeCustomerPhone(a);
+  const right = normalizeCustomerPhone(b);
+  return Boolean(left) && left === right;
+}

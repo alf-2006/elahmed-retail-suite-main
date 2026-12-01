@@ -10,8 +10,9 @@ import {
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
-import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
+import { sameCustomerPhone, validateCustomerPhone } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { useToast } from '@/hooks/use-toast';
 import { CUSTOMER_PROFILE_LIMITS, customerEmailError, customerProfileTextError } from '@/domain/customerProfileText';
 
 // ─── Customer Form Modal ──────────────────────────────────────
@@ -52,15 +53,20 @@ function CustomerModal({
         if (phone) {
             const duplicate = getCustomers().find((item) =>
                 item.id !== customer?.id && !item.deletedAt
-                && normalizePhoneDigits(item.phone ?? '') === normalizePhoneDigits(phone));
+                && sameCustomerPhone(item.phone, phone));
             if (duplicate) { setError(`رقم الهاتف مسجّل بالفعل عند العميل «${duplicate.name}»`); return; }
         }
 
         const payload = { ...form, name, phone };
-        if (isEdit && customer) {
-            updateCustomer(customer.id, payload);
-        } else {
-            addCustomer(payload);
+        try {
+            if (isEdit && customer) {
+                updateCustomer(customer.id, payload);
+            } else {
+                addCustomer(payload);
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'تعذر حفظ بيانات العميل');
+            return;
         }
         onSave();
         onClose();
@@ -141,6 +147,7 @@ export default function CustomersPage() {
     const [showModal, setShowModal] = useState(false);
     const [editTarget, setEditTarget] = useState<Customer | undefined>();
     const { confirm } = useConfirm();
+    const { toast } = useToast();
 
     const refresh = () => setCustomers(getCustomers());
 
@@ -157,7 +164,7 @@ export default function CustomersPage() {
         // Check if customer has active contracts
         const contracts = getContracts();
         const activeContracts = contracts.filter(ct =>
-            ct.customerName === c.name && (ct.status === 'active' || ct.status === 'overdue')
+            (ct.customerId === c.id || ct.customerName === c.name) && (ct.status === 'active' || ct.status === 'overdue')
         );
         if (activeContracts.length > 0) {
             await confirm({
@@ -169,7 +176,14 @@ export default function CustomersPage() {
             return;
         }
         const ok = await confirm({ title: 'حذف عميل', message: `هل أنت متأكد من حذف العميل "${c.name}"؟`, confirmLabel: 'حذف', danger: true });
-        if (ok) { deleteCustomer(c.id); refresh(); }
+        if (ok) {
+            try {
+                deleteCustomer(c.id);
+                refresh();
+            } catch (err) {
+                toast({ title: 'لا يمكن حذف العميل', description: err instanceof Error ? err.message : 'حدث خطأ غير متوقع', variant: 'destructive' });
+            }
+        }
     };
 
     return (

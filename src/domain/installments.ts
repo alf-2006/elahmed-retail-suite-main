@@ -15,6 +15,7 @@ export const MAX_INSTALLMENT_SCHEDULE_ROWS = 600;
 export interface InstallmentDraftInput {
   contractType?: 'product' | 'transfer' | 'car';
   customerName: string;
+  customerId?: string;
   customerIdCard: string;
   guarantorName: string;
   guarantorIdCard: string;
@@ -351,6 +352,7 @@ export function buildContractFromDraft(
     ...meta,
     contractType: input.contractType || 'product',
     customerName: input.customerName,
+    customerId: input.customerId,
     customerIdCard: input.customerIdCard,
     guarantorName: input.guarantorName,
     guarantorIdCard: input.guarantorIdCard,
