@@ -53,6 +53,8 @@ interface CheckoutSidebarProps {
     // Pass checkout ref up for F9 keyboard shortcut
     onCheckoutReady: (trigger: () => void) => void;
     selectedCustomer: SelectedCustomer;
+    /** بعد إتمام البيع نرجّع العميل لـ«عميل نقدي» حتى لا تُسجَّل الفاتورة التالية باسمه */
+    onCustomerReset?: () => void;
 }
 
 export default function CheckoutSidebar({
@@ -72,6 +74,7 @@ export default function CheckoutSidebar({
     heldInvoices,
     onCheckoutReady,
     selectedCustomer,
+    onCustomerReset,
 }: CheckoutSidebarProps) {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -158,6 +161,8 @@ export default function CheckoutSidebar({
             // closed, or the print dialog blocks the tab) while the success panel
             // is still open, the old items used to come back and could be sold twice.
             onClearCart();
+            // لا نترك عميل الفاتورة السابقة مختاراً للفاتورة التالية
+            onCustomerReset?.();
 
             let postSaleWarning: string | null = null;
 
