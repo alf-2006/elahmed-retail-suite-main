@@ -11,8 +11,6 @@
 // من المستخدم يعيد البحث.
 // ============================================================
 
-import type { Sale } from './types';
-
 export interface SaleLike {
   id: string;
   voidedAt?: string | null;
@@ -140,7 +138,7 @@ export function describeReturnSnapshotChange(reasons: readonly ReturnSnapshotCha
 }
 
 /** كمية المنتج المباعة إجمالًا في كل سطور الفاتورة */
-export function soldQtyForProduct(sale: Pick<Sale, 'items'>, productId: string): number {
+export function soldQtyForProduct(sale: { items: ReadonlyArray<{ productId: string; qty: number }> }, productId: string): number {
   return sale.items
     .filter((item) => item.productId === productId)
     .reduce((sum, item) => sum + item.qty, 0);
