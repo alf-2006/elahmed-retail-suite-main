@@ -122,7 +122,8 @@ export default function UsersManagement() {
         if (form.password && form.password.length > 100) {
             toast({ title: 'خطأ', description: 'كلمة المرور أطول من اللازم (100 حرف كحد أقصى)', variant: 'destructive' }); return;
         }
-        const existing = allUsers.find(u => u.username.toLowerCase() === form.username.toLowerCase());
+        // المقارنة بالاسم بعد trim: "admin " كان يعدّ اسم جديد ويُحفظ admin مكرر
+        const existing = allUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
         if (existing && existing.id !== editId) {
             toast({ title: 'خطأ', description: 'اسم المستخدم موجود بالفعل', variant: 'destructive' }); return;
         }
@@ -130,7 +131,7 @@ export default function UsersManagement() {
         const before = editId ? allUsers.find(u => u.id === editId) ?? null : null;
         try {
             if (editId) { 
-                await updateUser(editId, form); 
+                await updateUser(editId, { ...form, username }); 
                 if (before) {
                     saveAuditEntries([
                         createUserUpdatedAudit(actorId, editId, before, {
@@ -142,7 +143,7 @@ export default function UsersManagement() {
                 }
                 toast({ title: '✅ تم التعديل', description: form.fullName }); 
             } else { 
-                const created = await addUser(form); 
+                const created = await addUser({ ...form, username }); 
                 const createdId = created?.id ?? allUsers.length.toString();
                 saveAuditEntries([
                     createUserCreatedAudit(actorId, createdId, {
@@ -155,7 +156,11 @@ export default function UsersManagement() {
             refreshUsers(); setShowForm(false); setEditId(null);
         } catch (error) {
             console.error('Error saving user:', error);
-            toast({ title: 'خطأ', description: 'حدث خطأ أثناء حفظ المستخدم', variant: 'destructive' });
+            toast({
+                title: 'خطأ',
+                description: error instanceof Error ? error.message : 'حدث خطأ أثناء حفظ المستخدم',
+                variant: 'destructive',
+            });
         }
     };
 
@@ -167,8 +172,17 @@ export default function UsersManagement() {
         toast({ title: '🗑️ تم الحذف', description: u.fullName });
     };
 
-    const handleToggleActive = (u: AppUser) => {
-        updateUser(u.id, { active: !u.active });
+    const handleToggleActive = async (u: AppUser) => {
+        try {
+            await updateUser(u.id, { active: !u.active });
+        } catch (error) {
+            toast({
+                title: 'لا يمكن تعطيل الحساب',
+                description: error instanceof Error ? error.message : 'حدث خطأ',
+                variant: 'destructive',
+            });
+            return;
+        }
         saveAuditEntries([
             createUserStatusAudit(currentUser?.id ?? 'system', u.id, { ...u, active: !u.active }),
         ]);
