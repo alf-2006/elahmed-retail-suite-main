@@ -82,13 +82,14 @@ export default function TransferTab() {
 
     const handleRegister = async () => {
         if (isSubmitting) return;
-        const amt = Number(amount);
-        const com = Number(commission);
+        const amt = Math.round(Number(amount) * 100) / 100;
+        const com = Math.round(Number(commission) * 100) / 100;
         if (actionMode === 'deferred') {
             toast({ title: '⚠️ التحويل الآجل بيتسجل من صفحة التقسيط', description: 'استخدم رابط إنشاء عقد أجل للعميل', variant: 'destructive' });
             return;
         }
-        if (amt <= 0) { toast({ title: '⚠️ أدخل مبلغ التحويل', variant: 'destructive' }); return; }
+        if (!Number.isFinite(amt) || amt <= 0) { toast({ title: '⚠️ أدخل مبلغ التحويل', variant: 'destructive' }); return; }
+        if (!Number.isFinite(com) || com < 0) { toast({ title: '⚠️ العمولة لا يمكن أن تكون سالبة', variant: 'destructive' }); return; }
         if (!walletId) { toast({ title: '⚠️ اختر المحفظة', variant: 'destructive' }); return; }
 
         setIsSubmitting(true);
@@ -124,14 +125,15 @@ export default function TransferTab() {
             if (actionMode === 'deposit') {
                 // إيداع: العميل يدفع كاش ونرسل المبلغ من محفظتنا
                 await withdraw(walletId, amt, `تحويل ${type} صادر — ${customerLabel}`, undefined, 'transfer_out');
-                await deposit(cashWallet.id, amt, `كاش مستلم من تحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
+                await deposit(cashWallet.id, amt, `كاش مستلم من تحويل ${type} — ${customerLabel}`, undefined, 'transfer_in');
             } else {
                 // سحب: العميل يحول إلى محفظتنا ونسلمه الكاش من الخزنة
                 await deposit(walletId, amt, `تحويل ${type} وارد — ${customerLabel}`, undefined, 'transfer_in');
-                await withdraw(cashWallet.id, amt, `كاش مدفوع لتحويل ${type} — ${customerLabel}`, undefined, 'transfer_cash');
+                await withdraw(cashWallet.id, amt, `كاش مدفوع لتحويل ${type} — ${customerLabel}`, undefined, 'transfer_out');
             }
             if (com > 0) {
-                await deposit(walletId, com, `عمولة تحويل ${type} — ${customerLabel}`, undefined, 'transfer_commission');
+                // العمولة تُدفع نقدًا وتدخل الدرج، وليست رصيدًا في محفظة الشبكة
+                await deposit(cashWallet.id, com, `عمولة تحويل ${type} — ${customerLabel}`, undefined, 'transfer_commission');
             }
 
         const newTransfer: PosTransfer = {
