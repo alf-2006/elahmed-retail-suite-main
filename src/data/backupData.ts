@@ -82,6 +82,59 @@ const CORE_DATA_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
     STORAGE_KEYS.STOCKTAKE, STORAGE_KEYS.APP_SETTINGS,
 ];
+
+/**
+ * Writes a restore plan to localStorage as one all-or-nothing operation.
+ * A QuotaExceededError halfway through used to leave the shop with half of
+ * the old data deleted and half of the new data written — unrecoverable.
+ * On any write failure the previous snapshot is put back untouched.
+ */
+function applyRestoreAtomically(
+    entries: Array<[string, string]>,
+    options?: { preserveUnlisted?: boolean },
+): boolean {
+    const snapshot = new Map<string, string>();
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && isRestorableKey(key)) snapshot.set(key, localStorage.getItem(key) ?? '');
+    }
+
+    const rollback = () => {
+        let failures = 0;
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key && isRestorableKey(key)) {
+                try { localStorage.removeItem(key); } catch { failures++; }
+            }
+        }
+        snapshot.forEach((value, key) => {
+            try { localStorage.setItem(key, value); } catch { failures++; }
+        });
+        return failures === 0;
+    };
+
+    try {
+        if (!options?.preserveUnlisted) {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && isRestorableKey(key)) localStorage.removeItem(key);
+            }
+        }
+        for (const [key, value] of entries) localStorage.setItem(key, value);
+        return true;
+    } catch (err) {
+        console.error('[restore] write failed — rolling back to previous data:', err);
+        try {
+            if (!rollback()) {
+                console.error('[restore] rollback partially failed — some keys could not be restored (storage full)');
+            }
+        } catch (rollbackErr) {
+            console.error('[restore] rollback failed:', rollbackErr);
+        }
+        return false;
+    }
+}
+
 export function restoreBackupData(jsonString: string): boolean {
     try {
         const parsed = JSON.parse(jsonString) as unknown;
@@ -121,14 +174,7 @@ export function restoreBackupData(jsonString: string): boolean {
                 }
                 if (parsedValue === null || typeof parsedValue !== 'object') return false;
             }
-            for (let i = localStorage.length - 1; i >= 0; i--) {
-                const key = localStorage.key(i);
-                if (key && isRestorableKey(key)) {
-                    localStorage.removeItem(key);
-                }
-            }
-            entries.forEach(([key, value]) => localStorage.setItem(key, String(value)));
-            return true;
+            return applyRestoreAtomically(entries.map(([key, value]) => [key, String(value)]));
         }
 
         // ── Structured/Legacy format — map fields to localStorage keys ──
@@ -216,14 +262,12 @@ export function importManifestBackup(data: Record<string, unknown>): boolean {
 
         if (imported === 0 || entries.length === 0) return false;
 
-        // Clear previous business data (keep session + preferences)
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (key && isRestorableKey(key)) {
-                localStorage.removeItem(key);
-            }
-        }
-        entries.forEach(([key, value]) => localStorage.setItem(key, value));
+        // Partial backups only carry a subset of the data: overwrite what they
+        // contain and keep everything else instead of wiping the shop.
+        const isPartial = data.manifest !== null
+            && typeof data.manifest === 'object'
+            && (data.manifest as { partial?: unknown }).partial === true;
+        if (!applyRestoreAtomically(entries, { preserveUnlisted: isPartial })) return false;
 
         console.info(`[importManifestBackup] restored ${imported} keys`);
         return true;
@@ -279,20 +323,17 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         // Refuse files that carry none of the known legacy sections — otherwise
         // an unrelated JSON would clear every stored record.
         if (!hasLegacySections(data)) return false;
-        // Clear existing business data first
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (key && isRestorableKey(key)) {
-                localStorage.removeItem(key);
-            }
-        }
+
+        // Build the complete restore plan first; nothing is deleted until every
+        // value is known to serialize, and a mid-way failure rolls back.
+        const entries: Array<[string, string]> = [];
 
         // Merge raw-key inventory blocks (e.g. { inventory: { MOBILES: [...] } })
         if (data.inventory && typeof data.inventory === 'object') {
             for (const [keyName, value] of Object.entries(data.inventory as Record<string, unknown>)) {
                 const storageKey = STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS];
                 if (storageKey && value !== undefined && value !== null) {
-                    localStorage.setItem(storageKey, JSON.stringify(value));
+                    entries.push([storageKey, JSON.stringify(value)]);
                 }
             }
         }
@@ -300,7 +341,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         // Helper to write an array to a storage key
         const write = (key: string, value: unknown) => {
             if (value !== undefined && value !== null) {
-                localStorage.setItem(key, JSON.stringify(value));
+                entries.push([key, JSON.stringify(value)]);
             }
         };
 
@@ -391,7 +432,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
             write(STORAGE_KEYS.CATEGORIES, data.categories);
         }
 
-        return true;
+        return applyRestoreAtomically(entries);
     } catch (err) {
         console.error('[importStructuredBackup] failed:', err);
         return false;

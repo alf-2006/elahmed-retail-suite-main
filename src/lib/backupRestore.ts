@@ -151,8 +151,11 @@ export async function createBackup(options?: {
   }
   data.settings = settings;
 
-  // Include ALL data if requested
-  if (options?.includeAllData) {
+  // Include ALL data by default. A "full" backup that silently omitted
+  // customers/installments/partners used to make the restore wipe those
+  // sections, so only explicitly partial backups stay narrow.
+  const includeAll = options?.includeAllData ?? !options?.partial;
+  if (includeAll) {
     const alreadyIncluded = new Set<string>([
       ...CRITICAL_KEYS.map(k => STORAGE_KEYS[k] as string),
       ...IMPORTANT_KEYS.map(k => STORAGE_KEYS[k] as string),
@@ -190,6 +193,35 @@ export async function createBackup(options?: {
   console.log(`[Backup] Created in ${duration}ms, checksum: ${manifest.checksum.substring(0, 16)}...`);
 
   return data;
+}
+
+/**
+ * Recompute the checksum exactly the way createBackup did: over the whole
+ * document with the checksum field blanked out.
+ */
+export async function computeBackupChecksum(backup: BackupData): Promise<string> {
+  const clone: BackupData = { ...backup, manifest: { ...backup.manifest, checksum: '' } };
+  return generateChecksum(JSON.stringify(clone));
+}
+
+/**
+ * Verify that a backup file was not truncated or edited after creation.
+ * Restoring a damaged file is worse than refusing it, so a mismatch is fatal.
+ */
+export async function verifyBackupChecksum(backup: BackupData): Promise<{ ok: boolean; reason?: string }> {
+  const stored = backup?.manifest?.checksum;
+  if (!stored) {
+    return { ok: false, reason: 'الملف لا يحتوي على بصمة تحقق (checksum) — قد يكون قديماً أو معدّلاً' };
+  }
+  try {
+    const expected = await computeBackupChecksum(backup);
+    if (expected !== stored) {
+      return { ok: false, reason: 'بصمة الملف لا تطابق محتواه — الملف تالف أو تم تعديله بعد إنشائه' };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: `تعذر التحقق من سلامة الملف: ${err instanceof Error ? err.message : 'خطأ غير معروف'}` };
+  }
 }
 
 /**

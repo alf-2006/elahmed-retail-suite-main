@@ -9,6 +9,7 @@ import {
     getBackupSettings, saveBackupSettings, downloadManualBackup,
     restoreBackupData, saveDirHandle, getDirHandle
 } from '@/data/backupData';
+import { verifyBackupChecksum, type BackupData } from '@/lib/backupRestore';
 import {
     getMonthlyResetSettings, saveMonthlyResetSettings,
     archiveCurrentPeriod, getMonthlyArchive,
@@ -63,7 +64,39 @@ export default function BackupTab() {
             // نطلب تأكيدًا صريحًا قبل المتابعة.
             let parsed: unknown = null;
             try { parsed = JSON.parse(text); } catch { parsed = null; }
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && !('manifest' in (parsed as Record<string, unknown>))) {
+            const isRecord = parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+            const manifest = isRecord && 'manifest' in (parsed as Record<string, unknown>)
+                ? (parsed as Record<string, unknown>).manifest as Record<string, unknown> | null
+                : null;
+
+            // Manifest backups carry a SHA-256 checksum: refuse a file that was
+            // truncated or edited instead of loading half-corrupted data.
+            if (manifest) {
+                const check = await verifyBackupChecksum(parsed as BackupData);
+                if (!check.ok) {
+                    toast({ title: 'ملف النسخة غير سليم', description: check.reason || 'فشل التحقق من بصمة الملف — لم يتم تغيير أي بيانات', variant: 'destructive' });
+                    e.target.value = '';
+                    return;
+                }
+            }
+
+            // نسخة جزئية (quickBackup) لا تحتوي كل الأقسام — استعادتها تمسح
+            // كل ما ليس فيها إن لم نحافظ على الباقي، لذلك نطلب تأكيداً صريحاً.
+            if (manifest && manifest.partial === true) {
+                const proceed = await confirm({
+                    title: 'نسخة احتياطية جزئية',
+                    message: 'هذه النسخة تحتوي على بيانات أساسية فقط (مبيعات، مستخدمون، مخزون مختار). سيتم استبدال هذه الأقسام فقط وترك باقي البيانات كما هي. هل تريد المتابعة؟',
+                    confirmLabel: 'استعادة النسخة الجزئية',
+                    danger: true,
+                });
+                if (!proceed) {
+                    toast({ title: 'تم إلغاء الاستعادة', description: 'لم يتم تغيير أي بيانات' });
+                    e.target.value = '';
+                    return;
+                }
+            }
+
+            if (isRecord && !manifest) {
                 const fileKeys = Object.keys(parsed as Record<string, unknown>).filter(isBackupDataKey).length;
                 let currentKeys = 0;
                 for (let i = 0; i < localStorage.length; i++) {
