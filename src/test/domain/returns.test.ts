@@ -367,3 +367,30 @@ describe('refund after invoice discount', () => {
         expect(returnRecord.totalRefund).toBe(200);
     });
 });
+
+describe('processReturn quantity validation', () => {
+    it('rejects fractional quantities so half a piece is never restocked', () => {
+        const sale = makeSale();
+        expect(() => processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1.5 }],
+            'كسر',
+            'tester',
+            { 'prod-1': 3, 'prod-2': 2 },
+            [],
+        )).toThrow(/عددًا صحيحًا/);
+    });
+
+    it('still accepts whole quantities', () => {
+        const sale = makeSale();
+        const result = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 2 }],
+            'إرجاع سليم',
+            'tester',
+            { 'prod-1': 3, 'prod-2': 2 },
+            [],
+        );
+        expect(result.returnRecord.items[0].qty).toBe(2);
+    });
+});
