@@ -210,3 +210,34 @@ describe('CartContext held invoices', () => {
         expect(result.current.heldInvoices[0].cart[0].qty).toBe(1);
     });
 });
+
+describe('CartContext money limit', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+    it('caps the quantity so a single line never exceeds MAX_MONEY_AMOUNT and warns the cashier', () => {
+        const { result } = renderHook(() => useCart(), { wrapper });
+        // سعر 20 مليون → أقصى كمية 5 (100 مليون) رغم أن المخزون 10
+        const pricey = makeProduct({ sellingPrice: 20_000_000, costPrice: 18_000_000, quantity: 10 });
+        act(() => {
+            result.current.addToCart(pricey, 9);
+        });
+        expect(result.current.cart[0].qty).toBe(5);
+        expect(result.current.cart[0].qty * pricey.sellingPrice).toBeLessThanOrEqual(100_000_000);
+        expect(result.current.cartWarning).toContain('اتقيّدت');
+        act(() => {
+            result.current.dismissCartWarning();
+        });
+        expect(result.current.cartWarning).toBeNull();
+    });
+    it('warns when updating a quantity above the money cap', () => {
+        const { result } = renderHook(() => useCart(), { wrapper });
+        const pricey = makeProduct({ sellingPrice: 30_000_000, costPrice: 25_000_000, quantity: 10 });
+        act(() => {
+            result.current.addToCart(pricey, 1);
+            result.current.updateCartItemQty(pricey.id, 8);
+        });
+        expect(result.current.cart[0].qty).toBe(3);
+        expect(result.current.cartWarning).toBeTruthy();
+    });
+});

@@ -46,7 +46,7 @@ export default function POS() {
     cart, addToCart, removeFromCart, updateCartItemQty, updateLineDiscount,
     clearCart, invoiceDiscount, applyInvoiceDiscount,
     holdInvoice, heldInvoices, restoreInvoice, removeHeldInvoice,
-    getTotals, discountWarning, dismissDiscountWarning,
+    getTotals, discountWarning, dismissDiscountWarning, cartWarning, dismissCartWarning,
   } = useCart();
 
   // الكمية تمر كقيمة مطلقة من سطر السلة؛ الخلط مع delta كان يضاعف الرقم
@@ -94,6 +94,13 @@ export default function POS() {
     toast({ title: '⚠️ الخصم اتقيّد', description: discountWarning, variant: 'destructive' });
     dismissDiscountWarning();
   }, [discountWarning, dismissDiscountWarning, toast]);
+
+  // تنبيه لما الكمية تتقيّد بحد المخزون أو بقيمة الفاتورة القصوى
+  useEffect(() => {
+    if (!cartWarning) return;
+    toast({ title: '⚠️ الكمية اتقيّدت', description: cartWarning, variant: 'destructive' });
+    dismissCartWarning();
+  }, [cartWarning, dismissCartWarning, toast]);
 
   // Clock
   useEffect(() => {

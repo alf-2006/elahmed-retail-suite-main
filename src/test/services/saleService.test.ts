@@ -399,3 +399,14 @@ describe('Line discounts', () => {
         expect(result.total).toBe(1350);
     });
 });
+
+describe('processSale money limit', () => {
+    it('rejects a cart whose total exceeds MAX_MONEY_AMOUNT with a clear Arabic error', () => {
+        const cart = [makeCartItem({ qty: 2, product: makeProduct({ sellingPrice: 60_000_000, quantity: 100 }) })];
+        expect(() => processSale(cart, 0, 'cash', 'user-1', 'Ahmed')).toThrow(/الحد الأقصى/);
+    });
+    it('rejects a single line above MAX_MONEY_AMOUNT even if the total check alone would pass', () => {
+        const cart = [makeCartItem({ qty: 1, product: makeProduct({ sellingPrice: 150_000_000, quantity: 5 }) })];
+        expect(() => processSale(cart, 0, 'cash', 'user-1', 'Ahmed')).toThrow(/الحد الأقصى/);
+    });
+});

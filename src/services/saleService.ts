@@ -4,6 +4,7 @@
 // ============================================================
 
 import { voidReasonError } from '@/domain/voidReason';
+import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { restoreBatchQty } from '@/data/batchesData';
 import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
@@ -86,6 +87,21 @@ export function processSale(
   // Validate invoice discount - must be non-negative
   if (invoiceDiscount < 0) {
     throw new Error('خصم الفاتورة لا يمكن أن يكون سالباً');
+  }
+
+  // حد القيمة المالية: لو تجاوزنا MAX_MONEY_AMOUNT على مستوى الصنف أو الفاتورة
+  // نرفض الحفظ برسالة واضحة بدلاً من تخزين رقم مشوه أو حذف سطر بصمت.
+  const moneyLimitLabel = MAX_MONEY_AMOUNT.toLocaleString('en-US');
+  let cartSubtotal = 0;
+  for (const item of cart) {
+    const lineTotal = Number(item.qty) * Number(item.product.sellingPrice);
+    if (!Number.isFinite(lineTotal) || lineTotal < 0 || lineTotal > MAX_MONEY_AMOUNT) {
+      throw new Error(`إجمالي الصنف "${item.product.name}" تجاوز الحد الأقصى ${moneyLimitLabel} ج.م`);
+    }
+    cartSubtotal += lineTotal;
+  }
+  if (!Number.isFinite(cartSubtotal) || cartSubtotal > MAX_MONEY_AMOUNT) {
+    throw new Error(`إجمالي الفاتورة تجاوز الحد الأقصى ${moneyLimitLabel} ج.م — قلل الكميات قبل الحفظ`);
   }
 
   // 1. Validate stock for all items (unless «منع البيع بدون مخزون» is disabled in settings)

@@ -8,7 +8,7 @@ import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { maxSellableQty } from '@/domain/posStock';
-import { MAX_ITEM_QUANTITY } from '@/domain/money';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getDiscountLimits, maxDiscountAmount } from '@/domain/discount';
 import type { UserRole } from '@/domain/types';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
@@ -37,6 +37,9 @@ interface CartContextType {
     /** تحذير آخر خصم اتقيّد بسبب صلاحيات الدور (يُعرض toast ثم يُمسح). */
     discountWarning: string | null;
     dismissDiscountWarning: () => void;
+    /** تحذير آخر إضافة اتقيّدت بحد قيمة الفاتورة/الصنف (يُعرض toast ثم يُمسح). */
+    cartWarning: string | null;
+    dismissCartWarning: () => void;
     getTotals: () => CartTotals;
     heldInvoices: HeldInvoice[];
     holdInvoice: (customerId?: string, notes?: string, discount?: number, customerName?: string) => void;
@@ -121,6 +124,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const [discountWarning, setDiscountWarning] = useState<string | null>(null);
     const dismissDiscountWarning = useCallback(() => setDiscountWarning(null), []);
+    const [cartWarning, setCartWarning] = useState<string | null>(null);
+    const dismissCartWarning = useCallback(() => setCartWarning(null), []);
 
     /** دور المستخدم الحالي لتقييد الخصومات حسب الصلاحيات. */
     const currentDiscountRole = (): UserRole => {
@@ -162,7 +167,14 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } catch {
             liveQuantity = product.quantity;
         }
-        return Math.min(MAX_ITEM_QUANTITY, maxSellableQty(liveQuantity, isStockBlockEnabled()));
+        const stockCap = Math.min(MAX_ITEM_QUANTITY, maxSellableQty(liveQuantity, isStockBlockEnabled()));
+        // حد قيمة الصنف: أقصى كمية يسمح بها سعر الوحدة دون تجاوز MAX_MONEY_AMOUNT
+        // حتى لا تسقط الفاتورة عند الحفظ برسالة حد مالي غير مفهومة للكاشير.
+        const price = Number(product.sellingPrice);
+        if (Number.isFinite(price) && price > 0) {
+            return Math.min(stockCap, Math.floor(MAX_MONEY_AMOUNT / price));
+        }
+        return stockCap;
     };
 
     const addToCart = useCallback((product: Product, qty: number = 1) => {
@@ -171,13 +183,21 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         applyCart(prev => {
             const existing = prev.find(item => item.product.id === product.id);
             if (existing) {
+                const requestedTotal = existing.qty + Math.max(1, Math.floor(Number.isFinite(qty) ? qty : 1));
+                if (requestedTotal > available) {
+                    setCartWarning(`كمية "${product.name}" اتقيّدت عند ${available.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
+                }
                 return prev.map(item =>
                     item.product.id === product.id
-                        ? { ...item, qty: Math.min(available, item.qty + qty) }
+                        ? { ...item, qty: Math.min(available, requestedTotal) }
                         : item
                 );
             }
-            return [...prev, { product, qty: Math.min(available, qty), lineDiscount: 0 }];
+            const requested = Math.max(1, Math.floor(Number.isFinite(qty) ? qty : 1));
+            if (requested > available) {
+                setCartWarning(`كمية "${product.name}" اتقيّدت عند ${available.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
+            }
+            return [...prev, { product, qty: Math.min(available, requested), lineDiscount: 0 }];
         });
     }, [applyCart]);
 
@@ -190,20 +210,23 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             applyCart(prev => prev.filter(item => item.product.id !== productId));
         } else {
             applyCart(prev =>
-                prev.map(item =>
-                    item.product.id === productId
-                        ? {
+                prev.map(item => {
+                    if (item.product.id !== productId) return item;
+                    const cappedQty = Math.min(Math.floor(qty), availableQty(item.product));
+                    if (cappedQty < Math.floor(qty)) {
+                        setCartWarning(`كمية "${item.product.name}" اتقيّدت عند ${cappedQty.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
+                    }
+                    return {
                             ...item,
-                            qty: Math.min(qty, availableQty(item.product)),
+                            qty: cappedQty,
                             // تقليل الكمية قد يجعل خصم السطر أكبر من قيمة السطر
                             // → calcLineTotal كان يرمي استثناء ويسقط الصفحة.
                             lineDiscount: clampLineDiscount(item.lineDiscount || 0, {
                                 product: item.product,
-                                qty: Math.min(qty, availableQty(item.product)),
+                                qty: cappedQty,
                             }),
-                        }
-                        : item
-                )
+                        };
+                })
             );
         }
     }, []);
@@ -317,6 +340,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 applyInvoiceDiscount,
                 discountWarning,
                 dismissDiscountWarning,
+                cartWarning,
+                dismissCartWarning,
                 getTotals,
                 heldInvoices,
                 holdInvoice,
