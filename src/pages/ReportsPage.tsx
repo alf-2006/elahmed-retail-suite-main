@@ -17,7 +17,7 @@ import { getMobiles } from '@/data/mobilesData';
 import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
-import { toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
+import { shiftMonthsClamped, toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import type { ReturnRecord } from '@/domain/types';
 import { getDevices } from '@/data/devicesData';
@@ -65,16 +65,16 @@ const DATE_LABELS: Record<DateRange, string> = {
 
 function getDateRange(range: DateRange): { from: string; to: string } {
     const now = new Date();
-    const to = now.toISOString().slice(0, 10);
-    const from = new Date(now);
+    const to = toLocalDateKey(now);
+    let from = new Date(now);
     if (range === 'today') { /* same */ }
     else if (range === 'week') from.setDate(from.getDate() - 7);
-    else if (range === 'month') from.setMonth(from.getMonth() - 1);
-    else if (range === '3months') from.setMonth(from.getMonth() - 3);
-    else if (range === '6months') from.setMonth(from.getMonth() - 6);
+    else if (range === 'month') from = shiftMonthsClamped(now, -1);
+    else if (range === '3months') from = shiftMonthsClamped(now, -3);
+    else if (range === '6months') from = shiftMonthsClamped(now, -6);
     else if (range === 'year') from.setFullYear(from.getFullYear() - 1);
     else from.setFullYear(2000);
-    return { from: from.toISOString().slice(0, 10), to };
+    return { from: toLocalDateKey(from), to };
 }
 
 function inRange(dateStr: string | undefined, from: string, to: string) {

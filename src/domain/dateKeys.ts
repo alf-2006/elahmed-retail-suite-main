@@ -23,3 +23,17 @@ export function toLocalDateKey(value: string | Date | null | undefined): string 
 export function toLocalMonthKey(value: string | Date | null | undefined): string {
   return toLocalDateKey(value).slice(0, 7);
 }
+
+/**
+ * إضافة/طرح أشهر مع تثبيت اليوم على آخر يوم في الشهر الناتج.
+ * new Date(2026, 2, 31) ثم setMonth(-1) كانت تنتج 3 مارس بدل 28 فبراير.
+ */
+export function shiftMonthsClamped(date: Date, months: number): Date {
+  const year = date.getFullYear();
+  const month = date.getMonth() + months;
+  const day = date.getDate();
+  const target = new Date(year, month, 1);
+  const daysInTarget = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(day, daysInTarget));
+  return target;
+}
