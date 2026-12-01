@@ -26,6 +26,7 @@ import { getAllSales } from '@/repositories/saleRepository';
 import { getExpenses } from '@/data/expensesData';
 import { filterActiveSales } from '@/domain/calculations/salesAnalytics';
 import { STORAGE_KEYS } from '@/config';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const RESET_SETTINGS_KEY = STORAGE_KEYS.MONTHLY_RESET_SETTINGS;
 const MONTHLY_ARCHIVE_KEY = STORAGE_KEYS.MONTHLY_ARCHIVE;
@@ -64,7 +65,7 @@ export interface PeriodSnapshot {
 export function buildPeriodSnapshot(periodStart?: string): PeriodSnapshot {
     const now = new Date();
     const start = periodStart || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-    const end = now.toISOString().slice(0, 10);
+    const end = toLocalDateKey(now);
     const sales = filterActiveSales(getAllSales()).filter(s => (s.date || '') >= start);
     const expenses = getExpenses().filter(e => (e.date || '') >= start);
     const salesTotal = Math.round(sales.reduce((acc, s) => acc + (s.total || 0), 0) * 100) / 100;
@@ -92,7 +93,7 @@ export function archiveCurrentPeriod(snapshot: Record<string, unknown>): void {
         id: monthKey,
         label,
         periodStart: settings.lastResetDate || monthKey + '-01',
-        periodEnd: now.toISOString().slice(0, 10),
+        periodEnd: toLocalDateKey(now),
         archivedAt: now.toISOString(),
         snapshot,
     };
@@ -104,7 +105,7 @@ export function archiveCurrentPeriod(snapshot: Record<string, unknown>): void {
     saveMonthlyArchive(archive);
 
     // Update lastResetDate
-    saveMonthlyResetSettings({ ...settings, lastResetDate: now.toISOString().slice(0, 10) });
+    saveMonthlyResetSettings({ ...settings, lastResetDate: toLocalDateKey(now) });
 }
 
 /** Returns true if today is the configured reset day and we haven't reset yet this cycle */
@@ -122,7 +123,7 @@ export function shouldAutoReset(): boolean {
     if (currentDay !== targetDay) return false;
 
     // Check if we already ran today
-    if (settings.lastResetDate === now.toISOString().slice(0, 10)) return false;
+    if (settings.lastResetDate === toLocalDateKey(now)) return false;
 
     return true;
 }

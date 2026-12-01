@@ -3,6 +3,7 @@ import { ClipboardCheck, Check, X, AlertTriangle, TrendingUp } from 'lucide-reac
 import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovements, validateShiftClose, SHIFT_CLOSING_NOTES_MAX, type ShiftClosing } from '@/data/shiftData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { toLocalDateKey } from '@/domain/dateKeys';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -12,6 +13,7 @@ export default function ShiftClosingPage() {
     const { user } = useAuth();
     const [closings, setClosings] = useState<ShiftClosing[]>(() => getShiftClosings());
     const [actualCash, setActualCash] = useState(0);
+    const [openingCash, setOpeningCash] = useState(0);
     const [notes, setNotes] = useState('');
     const [showConfirm, setShowConfirm] = useState(false);
     const [previewSummary, setPreviewSummary] = useState<ReturnType<typeof buildShiftSummary> | null>(null);
@@ -23,7 +25,7 @@ export default function ShiftClosingPage() {
             toast({ title: 'خطأ', description: validateShiftClose(actualCash, 0) ?? '', variant: 'destructive' });
             return;
         }
-        const summary = buildShiftSummary(user?.fullName ?? 'system', actualCash, notes);
+        const summary = buildShiftSummary(user?.fullName ?? 'system', actualCash, notes, openingCash);
         const error = validateShiftClose(actualCash, summary.cashDifference, notes);
         if (error) {
             toast({ title: 'خطأ', description: error, variant: 'destructive' });
@@ -37,14 +39,14 @@ export default function ShiftClosingPage() {
         if (!previewSummary) return;
         addShiftClosing(previewSummary);
         toast({ title: '✅ تم إقفال الوردية بنجاح' });
-        setActualCash(0); setNotes(''); setShowConfirm(false); setPreviewSummary(null);
+        setActualCash(0); setOpeningCash(0); setNotes(''); setShowConfirm(false); setPreviewSummary(null);
         refresh();
     };
 
     // Build live preview from sales
-    const livePreview = buildShiftSummary(user?.fullName ?? 'system', actualCash);
+    const livePreview = buildShiftSummary(user?.fullName ?? 'system', actualCash, undefined, openingCash);
     const cash = shiftCashMovements(
-        getShiftClosings()[0]?.closedAt ?? new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00').toISOString(),
+        getShiftClosings()[0]?.closedAt ?? new Date(`${toLocalDateKey(new Date())}T00:00:00`).toISOString(),
     );
     const cashExpenses = cash.expenses;
     const diff = actualCash - livePreview.expectedCash;
@@ -73,6 +75,7 @@ export default function ShiftClosingPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                     {[
                         { label: 'عدد الفواتير', value: String(livePreview.salesCount), color: 'text-foreground' },
+                        { label: 'عهدة البداية', value: `${fmt(livePreview.openingCash ?? 0)} ج.م`, color: 'text-violet-600' },
                         { label: 'إجمالي المبيعات', value: `${fmt(livePreview.salesTotal)} ج.م`, color: 'text-emerald-600' },
                         { label: 'نقدي فقط', value: `${fmt(livePreview.salesCash)} ج.م`, color: 'text-blue-600' },
                         { label: 'مصروفات نقدية', value: `${fmt(cashExpenses)} ج.م`, color: 'text-red-600' },
@@ -90,6 +93,11 @@ export default function ShiftClosingPage() {
 
                 {/* Closing Form */}
                 <div className="space-y-3 pt-2 border-t border-rose-200">
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-rose-700">رصيد افتتاح الدرج (فكة بداية الوردية)</label>
+                        <input type="number" min={0} value={openingCash} onChange={e => setOpeningCash(Math.max(0, +e.target.value || 0))}
+                            className={IC} />
+                    </div>
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-rose-700">الرصيد الفعلي في الصندوق (ج.م)</label>
                         <input type="number" min={0} value={actualCash} onChange={e => setActualCash(+e.target.value)}
