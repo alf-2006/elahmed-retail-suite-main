@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog, protocol, net } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
-import { initializeDatabase } from './db';
+import { initializeDatabase, restoreDatabaseFromFile } from './db';
 import { runDataMigration } from './migration';
 import { setupIpcHandlers } from './ipcHandlers';
 import { setupRepairHandlers } from './repairHandlers';
@@ -19,6 +19,19 @@ const __dirname = path.dirname(__filename);
 let db: ReturnType<typeof initializeDatabase> | null = null;
 
 let mainWindow: BrowserWindow | null = null;
+
+// نسخة واحدة فقط: نسختان بتشتغل على نفس ملف SQLite بيكتبوا فوق بعض ويخرّبوا البيانات.
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+}
 
 function isDevelopmentMode(): boolean {
   return !app.isPackaged;
@@ -194,7 +207,7 @@ ipcMain.on('store-delete', (event, key: string) => {
   }
 });
 
-app.whenReady().then(() => {
+if (hasSingleInstanceLock) app.whenReady().then(() => {
   try {
     writeStartupLog('Electron app is ready');
     db = initializeDatabase();
@@ -320,13 +333,16 @@ ipcMain.handle('db:restore', async () => {
     const isDev = isDevelopmentMode();
     const dbFile = path.join(userDataPath, isDev ? 'retail_dev.sqlite' : 'retail_prod.sqlite');
     const backupPath = dbFile + '.bak';
+    if (!db) return { success: false, error: 'قاعدة البيانات غير مفتوحة' };
 
     // Keep a safety backup of current DB first
     if (fs.existsSync(dbFile)) {
       fs.copyFileSync(dbFile, backupPath);
     }
 
-    fs.copyFileSync(filePaths[0], dbFile);
+    // النسخ فوق الملف وهو مفتوح (WAL) كان بيخرّبه؛ ننسخ الصفوف جوه الاتصال نفسه.
+    restoreDatabaseFromFile(db, filePaths[0]);
+    BrowserWindow.getAllWindows().forEach((window) => window.webContents.reload());
     return { success: true };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';

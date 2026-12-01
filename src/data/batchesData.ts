@@ -265,5 +265,7 @@ export function getWeightedAvgCost(productId: string): number {
   const totalQty = batches.reduce((sum, batch) => sum + batch.remainingQty, 0);
   if (totalQty === 0) return 0;
   const totalCost = batches.reduce((sum, batch) => sum + (batch.costPrice * batch.remainingQty), 0);
-  return Math.round(totalCost / totalQty);
+  // تقريب لأقرب جنيه كان بيحوّل تكلفة 10.5 ج.م إلى 11 ويشوّه تقييم المخزون
+  // وربح كل صنف؛ نقرّب لقرشين زي باقي المبالغ في البرنامج.
+  return Math.round((totalCost / totalQty) * 100) / 100;
 }

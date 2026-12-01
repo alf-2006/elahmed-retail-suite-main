@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePosEnter, type PosScanItem } from '@/domain/posBarcode';
+import { barcodeMatches, resolvePosEnter, type PosScanItem } from '@/domain/posBarcode';
 
 const p = (id: string, name: string, barcode: string | null, quantity: number): PosScanItem => ({ id, name, barcode, quantity });
 
@@ -43,5 +43,29 @@ describe('resolvePosEnter', () => {
     it('still reports out of stock when every duplicate is empty', () => {
         const dupes = [p('9', 'A', 'MOB-DUP2', 0), p('10', 'B', 'MOB-DUP2', 0)];
         expect(resolvePosEnter('MOB-DUP2', dupes, dupes).action).toBe('out_of_stock');
+    });
+    it('matches a scanned barcode whose leading zeros were stripped in storage', () => {
+        const zeroed = [p('20', 'بسكوت', '12345', 3)];
+        const r = resolvePosEnter('0012345', zeroed, zeroed);
+        expect(r.action).toBe('add');
+        if (r.action === 'add') expect(r.product.id).toBe('20');
+        expect(resolvePosEnter('12345', zeroed, zeroed).action).toBe('add');
+    });
+    it('reports out of stock for a leading-zero scan of an empty item', () => {
+        const zeroed = [p('21', 'شاي', '000987', 0)];
+        expect(resolvePosEnter('987', zeroed, zeroed).action).toBe('out_of_stock');
+    });
+    it('never equates a non-numeric barcode with a bare number', () => {
+        const codes = [p('30', 'جراب موبايل', '1234', 2)];
+        expect(resolvePosEnter('GX-M-1234', codes, codes).action).toBe('not_found');
+    });
+    it('does not match a product with a different barcode by digits', () => {
+        const codes = [p('31', 'A', '11111', 1), p('32', 'B', '22222', 1)];
+        expect(resolvePosEnter('033333', codes, codes).action).toBe('not_found');
+    });
+    it('barcodeMatches ignores surrounding whitespace and case', () => {
+        expect(barcodeMatches('  mob-111 ', 'MOB-111')).toBe(true);
+        expect(barcodeMatches('   ', 'MOB-111')).toBe(false);
+        expect(barcodeMatches('0000', '0')).toBe(true);
     });
 });

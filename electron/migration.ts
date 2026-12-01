@@ -1272,6 +1272,7 @@ export function runDataMigration(db: DB) {
     repairOperationalSchemas(db);
     migrateCustomers(db);
     migrateWallets(db);
+    migrateWalletTransactions(db);
     migrateCategories(db);
     migrateAppUsers(db);
 
@@ -2270,6 +2271,46 @@ function migrateWallets(db: DB) {
   console.log(`[migration] Wallets: ${data.length} records migrated.`);
 }
 
+/**
+ * حركات الخزائن القديمة (gx_wallet_transactions) كانت بتتحفظ في مخزن الإعدادات
+ * ولا تُنقل أبدًا إلى safe_transactions، فتظهر الخزائن صفر بعد ترقية Electron.
+ */
+function migrateWalletTransactions(db: DB) {
+  const data = (getSettingsJson(db, 'gx_wallet_transactions') || getSettingsJson(db, 'retail_wallet_transactions')) as UnknownRecord[] | null;
+  if (!data?.length) return;
+  const walletIds = new Set((db.prepare('SELECT id FROM wallets').all() as Array<{ id: string }>).map((row) => row.id));
+  const existing = new Set((db.prepare('SELECT id FROM safe_transactions').all() as Array<{ id: string }>).map((row) => row.id));
+  const stmt = db.prepare(`
+    INSERT OR IGNORE INTO safe_transactions (
+      id, walletId, type, subType, amount, category, description, paymentMethod,
+      affectsCapital, affectsProfit, createdBy, relatedId, createdAt
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  let inserted = 0;
+  db.transaction(() => {
+    for (const raw of data) {
+      const t = raw as { id?: string; walletId?: string; [key: string]: unknown };
+      if (!t?.id || !t?.walletId || !walletIds.has(t.walletId) || existing.has(t.id)) continue;
+      stmt.run(
+        t.id,
+        t.walletId,
+        firstText(t.type, 'deposit'),
+        firstText(t.subType) || null,
+        firstNumber(t.amount),
+        firstText(t.category) || null,
+        firstText(t.reason, t.description) || null,
+        firstText(t.paymentMethod) || null,
+        toBoolean(t.affectsCapital ?? true) ? 1 : 0,
+        toBoolean(t.affectsProfit ?? false) ? 1 : 0,
+        firstText(t.createdBy, t.userId) || null,
+        firstText(t.reference, t.relatedId) || null,
+        t.date || t.createdAt || new Date().toISOString(),
+      );
+      inserted += 1;
+    }
+  })();
+  console.log(`[migration] Wallet transactions: ${inserted} records migrated.`);
+}
 function migrateUsedDevices(db: DB) {
   if (!tableIsEmpty(db, 'used_devices')) return;
   const data = getSettingsJson(db, 'gx_used_devices')
