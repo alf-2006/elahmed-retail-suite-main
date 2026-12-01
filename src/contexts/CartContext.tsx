@@ -8,6 +8,10 @@ import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { maxSellableQty } from '@/domain/posStock';
+import { MAX_ITEM_QUANTITY } from '@/domain/money';
+import { getDiscountLimits, maxDiscountAmount } from '@/domain/discount';
+import type { UserRole } from '@/domain/types';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
 import {
     clampLineDiscount,
     clampInvoiceDiscount,
@@ -30,6 +34,9 @@ interface CartContextType {
     clearCart: () => void;
     invoiceDiscount: number;
     applyInvoiceDiscount: (discount: number) => void;
+    /** تحذير آخر خصم اتقيّد بسبب صلاحيات الدور (يُعرض toast ثم يُمسح). */
+    discountWarning: string | null;
+    dismissDiscountWarning: () => void;
     getTotals: () => CartTotals;
     heldInvoices: HeldInvoice[];
     holdInvoice: (customerId?: string, notes?: string, discount?: number, customerName?: string) => void;
@@ -49,13 +56,19 @@ export interface HeldInvoice {
 
 const CART_KEY = STORAGE_KEYS.CURRENT_CART;
 const HELD_INVOICES_KEY = STORAGE_KEYS.HELD_INVOICES;
+// خصم الفاتورة كان بيتصفّر مع كل إعادة تحميل رغم إن السلة بتتحفظ،
+// فالكاشير بيرجع يلاقي فاتورة بخصم كامل تاني بعد refresh.
+const INVOICE_DISCOUNT_KEY = 'gx_invoice_discount';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [cart, setCart] = useState<CartItem[]>(() => getStorageItem(CART_KEY, []));
     const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() => getStorageItem(HELD_INVOICES_KEY, []));
-    const [invoiceDiscount, setInvoiceDiscount] = useState(0);
+    const [invoiceDiscount, setInvoiceDiscount] = useState(() => {
+        const saved = Number(getStorageItem<number>(INVOICE_DISCOUNT_KEY, 0));
+        return Number.isFinite(saved) && saved > 0 ? saved : 0;
+    });
     // تعليق فاتورة فور إضافة صنف كان يستخدم نسخة render القديمة من السلة
     // فيعلّق سلة فارغة؛ نقرأ دائمًا آخر قيمة من ref.
     const cartRef = useRef(cart);
@@ -74,6 +87,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     useEffect(() => {
         setStorageItem(CART_KEY, cart);
     }, [cart]);
+
+    // Persist the invoice-level discount together with the cart so a reload
+    // restores the same total instead of silently dropping the discount.
+    useEffect(() => {
+        setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
+    }, [invoiceDiscount]);
 
     // أي تغيير في السلة (حذف صنف، تقليل كمية، استرجاع فاتورة معلقة) لازم
     // يعيد تقييد خصم الفاتورة حتى لا يُسجَّل بيع بأقل من التكلفة أو بصفر.
@@ -100,9 +119,51 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
     };
 
+    const [discountWarning, setDiscountWarning] = useState<string | null>(null);
+    const dismissDiscountWarning = useCallback(() => setDiscountWarning(null), []);
+
+    /** دور المستخدم الحالي لتقييد الخصومات حسب الصلاحيات. */
+    const currentDiscountRole = (): UserRole => {
+        try {
+            const stored = getStorageItem<{ role?: UserRole } | null>(STORAGE_KEYS.AUTH_USER, null);
+            return stored?.role ?? 'owner';
+        } catch {
+            return 'owner';
+        }
+    };
+
+    /** يقص الخصم لو أكبر من حد الدور ويرجع رسالة تحذير، أو null لو مسموح. */
+    const enforceDiscountLimit = (requested: number, base: number, kind: 'line' | 'invoice'): { value: number; warning: string | null } => {
+        if (!Number.isFinite(requested) || requested <= 0 || !Number.isFinite(base) || base <= 0) {
+            return { value: Number.isFinite(requested) ? Math.max(0, requested) : 0, warning: null };
+        }
+        const role = currentDiscountRole();
+        const limit = maxDiscountAmount(base, role, kind);
+        if (requested > limit + 0.001) {
+            const pct = kind === 'line' ? getDiscountLimits(role).maxLinePct : getDiscountLimits(role).maxInvoicePct;
+            const label = kind === 'line' ? 'خصم الصنف' : 'خصم الفاتورة';
+            return {
+                value: limit,
+                warning: `${label} اتقيّد عند ${limit.toLocaleString('ar-EG')} ج.م (${pct}%) حسب صلاحيات دورك.`,
+            };
+        }
+        return { value: requested, warning: null };
+    };
+
     // Never allow the cart to exceed the live stock quantity — unless the shop
     // turned the "block sale without stock" guard off.
-    const availableQty = (product: Product) => maxSellableQty(product.quantity, isStockBlockEnabled());
+    const availableQty = (product: Product) => {
+        // الكمية في نسخة المنتج المضافة للسلة بتبقى قديمة بعد أي تعديل مخزون
+        // من صفحة تانية؛ نقرأ الكمية الحقيقية من المخزون قبل تحديد السقف.
+        let liveQuantity = product.quantity;
+        try {
+            const live = getAllInventoryProducts().find(p => p.id === product.id);
+            if (live && Number.isFinite(live.quantity)) liveQuantity = live.quantity;
+        } catch {
+            liveQuantity = product.quantity;
+        }
+        return Math.min(MAX_ITEM_QUANTITY, maxSellableQty(liveQuantity, isStockBlockEnabled()));
+    };
 
     const addToCart = useCallback((product: Product, qty: number = 1) => {
         const available = availableQty(product);
@@ -151,8 +212,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         applyCart(prev =>
             prev.map(item => {
                 if (item.product.id === productId) {
+                    const lineTotal = item.qty * item.product.sellingPrice;
+                    const capped = enforceDiscountLimit(discount, lineTotal, 'line');
+                    if (capped.warning) setDiscountWarning(capped.warning);
                     // Prevent UI crash by clamping discount to the maximum possible line total (Domain constraint)
-                    return { ...item, lineDiscount: clampLineDiscount(discount, item) };
+                    return { ...item, lineDiscount: clampLineDiscount(capped.value, item) };
                 }
                 return item;
             })
@@ -168,7 +232,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // التقييد الفعلي بيحصل في useEffect أعلاه بعد ما السلة تستقر،
         // لأن الـ cart هنا قد يكون نسخة قديمة لو الخصم اتطبق في نفس
         // الدورة مع إضافة/تعديل صنف.
-        setInvoiceDiscount(Number.isFinite(discount) ? Math.max(0, discount) : 0);
+        const subtotal = cartRef.current.reduce((sum, item) => sum + item.qty * item.product.sellingPrice, 0);
+        const capped = enforceDiscountLimit(Number.isFinite(discount) ? discount : 0, subtotal, 'invoice');
+        if (capped.warning) setDiscountWarning(capped.warning);
+        setInvoiceDiscount(capped.value);
     }, []);
 
     const getTotals = useCallback((): CartTotals => {
@@ -248,6 +315,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 clearCart,
                 invoiceDiscount,
                 applyInvoiceDiscount,
+                discountWarning,
+                dismissDiscountWarning,
                 getTotals,
                 heldInvoices,
                 holdInvoice,

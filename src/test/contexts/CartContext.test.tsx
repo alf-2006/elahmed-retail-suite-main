@@ -2,6 +2,14 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { CartProvider, useCart, type HeldInvoice } from '@/contexts/CartContext';
+import { STORAGE_KEYS } from '@/config';
+import { vi } from 'vitest';
+import * as productRepository from '@/repositories/productRepository';
+
+vi.mock('@/repositories/productRepository', () => ({
+    getAllInventoryProducts: vi.fn(() => []),
+}));
+const mockedInventory = vi.mocked(productRepository.getAllInventoryProducts);
 
 const makeProduct = (overrides = {}) => ({
     id: 'prod-1',
@@ -82,6 +90,94 @@ describe('CartContext getTotals', () => {
         // السقف الجديد 10 فقط، خصم 500 لازم يتقيّد
         expect(result.current.getTotals().discount).toBe(10);
         expect(result.current.getTotals().total).toBe(90);
+    });
+});
+
+describe('CartContext live stock and discount persistence', () => {
+    beforeEach(() => {
+        localStorage.clear();
+        mockedInventory.mockReturnValue([]);
+    });
+
+    it('caps the quantity using the live stock, not the stale product snapshot', () => {
+        const product = makeProduct({ quantity: 10 });
+        // المخزون الحقيقي اتقل لـ 2 بعد ما المنتج اتحط في السلة
+        mockedInventory.mockReturnValue([makeProduct({ quantity: 2 })]);
+        const { result } = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            result.current.addToCart(product, 5);
+        });
+        expect(result.current.cart[0].qty).toBe(2);
+        act(() => {
+            result.current.updateCartItemQty(product.id, 9);
+        });
+        expect(result.current.cart[0].qty).toBe(2);
+    });
+
+    it('never lets a cart line exceed the global quantity limit', () => {
+        const product = makeProduct({ quantity: 999999999 });
+        mockedInventory.mockReturnValue([makeProduct({ quantity: 999999999 })]);
+        const { result } = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            result.current.addToCart(product, 999999999);
+        });
+        expect(result.current.cart[0].qty).toBeLessThanOrEqual(100000);
+    });
+
+    it('restores the invoice discount after a reload', () => {
+        const product = makeProduct();
+        const first = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            first.result.current.addToCart(product, 3);
+            first.result.current.applyInvoiceDiscount(100);
+        });
+        expect(first.result.current.invoiceDiscount).toBe(100);
+        first.unmount();
+
+        const second = renderHook(() => useCart(), { wrapper });
+        expect(second.result.current.cart).toHaveLength(1);
+        expect(second.result.current.invoiceDiscount).toBe(100);
+        expect(second.result.current.getTotals().discount).toBe(100);
+    });
+});
+
+describe('CartContext role discount limits', () => {
+    beforeEach(() => {
+        localStorage.clear();
+        mockedInventory.mockReturnValue([]);
+    });
+
+    it('caps invoice discounts for employees at 5%', () => {
+        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify({ id: 'u1', role: 'employee' }));
+        const { result } = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            result.current.addToCart(makeProduct(), 3); // 4500
+            result.current.applyInvoiceDiscount(500);
+        });
+        // 5% من 4500 = 225
+        expect(result.current.invoiceDiscount).toBe(225);
+        expect(result.current.discountWarning).toContain('خصم الفاتورة');
+    });
+
+    it('caps line discounts for employees at 10%', () => {
+        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify({ id: 'u1', role: 'employee' }));
+        const { result } = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            result.current.addToCart(makeProduct(), 1); // 1500
+            result.current.updateLineDiscount('prod-1', 900);
+        });
+        expect(result.current.cart[0].lineDiscount).toBe(150);
+    });
+
+    it('lets owners apply any discount', () => {
+        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify({ id: 'u1', role: 'owner' }));
+        const { result } = renderHook(() => useCart(), { wrapper });
+        act(() => {
+            result.current.addToCart(makeProduct(), 3);
+            result.current.applyInvoiceDiscount(500);
+        });
+        expect(result.current.invoiceDiscount).toBe(500);
+        expect(result.current.discountWarning).toBeNull();
     });
 });
 

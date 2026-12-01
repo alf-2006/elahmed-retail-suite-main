@@ -36,7 +36,7 @@ import {
 import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
-import { toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
+import { toLocalDateKey, toLocalMonthKey, shiftMonthsClamped } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
@@ -286,10 +286,12 @@ export default function Dashboard() {
   // ── Monthly Revenue Trend (last 6 months) ─────────────────
   const monthlyTrend = useMemo(() => {
     return Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(); d.setMonth(d.getMonth() - (5 - i));
+      // setMonth على يوم 29/30/31 كان بيطلع الشهر الغلط (31 مارس - شهر = 3 مارس)،
+      // فيتكرر شهر ويختفي شهر في الشارت.
+      const d = shiftMonthsClamped(new Date(), -(5 - i));
       const yy = d.getFullYear(); const mm = String(d.getMonth() + 1).padStart(2, '0');
       const prefix = `${yy}-${mm}`;
-      const mSales = allSales.filter(s => !s.voidedAt && s.date?.startsWith(prefix));
+      const mSales = filterActiveSales(allSales.filter(s => s.date?.startsWith(prefix)));
       const mMaint = maintenance.filter(m => (m.createdAt ?? '').startsWith(prefix));
       const rev = mSales.reduce((s, x) => s + (x.total ?? 0), 0)
         + mMaint.reduce((s, m) => s + m.totalSale, 0);

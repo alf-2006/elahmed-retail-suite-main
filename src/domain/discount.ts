@@ -68,6 +68,17 @@ export function validateInvoiceDiscount(
   }
 }
 
+/**
+ * يرجع أقصى خصم مسموح للدور كنسبة مئوية من القيمة الأساسية.
+ * يستخدم في واجهة الكاشير لتقييد الإدخال قبل حتى ما يوصل للتحقق.
+ */
+export function maxDiscountAmount(base: number, role: UserRole, kind: 'line' | 'invoice'): number {
+  if (!Number.isFinite(base) || base <= 0) return 0;
+  const limits = getDiscountLimits(role);
+  const pct = kind === 'line' ? limits.maxLinePct : limits.maxInvoicePct;
+  return Math.round(base * (pct / 100) * 100) / 100;
+}
+
 /** Detect abnormal discount patterns for analytics */
 export function detectAbnormalDiscounts(
   discountAmounts: number[],

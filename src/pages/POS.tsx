@@ -46,7 +46,7 @@ export default function POS() {
     cart, addToCart, removeFromCart, updateCartItemQty, updateLineDiscount,
     clearCart, invoiceDiscount, applyInvoiceDiscount,
     holdInvoice, heldInvoices, restoreInvoice, removeHeldInvoice,
-    getTotals,
+    getTotals, discountWarning, dismissDiscountWarning,
   } = useCart();
 
   // الكمية تمر كقيمة مطلقة من سطر السلة؛ الخلط مع delta كان يضاعف الرقم
@@ -87,6 +87,13 @@ export default function POS() {
   const handleCheckoutReady = useCallback((trigger: () => void) => {
     checkoutTriggerRef.current = trigger;
   }, []);
+
+  // تنبيه لما الخصم يتقيّد بسبب صلاحيات الدور بدل ما يتطبق بصمت.
+  useEffect(() => {
+    if (!discountWarning) return;
+    toast({ title: '⚠️ الخصم اتقيّد', description: discountWarning, variant: 'destructive' });
+    dismissDiscountWarning();
+  }, [discountWarning, dismissDiscountWarning, toast]);
 
   // Clock
   useEffect(() => {
