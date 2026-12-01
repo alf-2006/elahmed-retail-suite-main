@@ -112,3 +112,37 @@ describe('removeStorageItem', () => {
         expect(getStorageItem('temp-key', 'fallback')).toBe('fallback');
     });
 });
+
+describe('setStorageItem failure handling', () => {
+    it('throws instead of silently dropping data when storage is full', () => {
+        const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+            const err = new Error('QuotaExceeded');
+            (err as { name: string }).name = 'QuotaExceededError';
+            throw err;
+        });
+        expect(() => setStorageItem('sales', [1, 2, 3])).toThrow(/ممتلئة/);
+        spy.mockRestore();
+    });
+
+    it('throws a generic Arabic error for other storage failures', () => {
+        const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+            throw new Error('boom');
+        });
+        expect(() => setStorageItem('x', 1)).toThrow(/تعذر حفظ/);
+        spy.mockRestore();
+    });
+});
+
+describe('getStorageItem corrupt data', () => {
+    it('keeps a raw backup of corrupt values instead of discarding them', () => {
+        localStorage.setItem('broken', '{not json');
+        expect(getStorageItem('broken', null)).toBeNull();
+        let backupKey: string | null = null;
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('broken__corrupt_')) backupKey = key;
+        }
+        expect(backupKey).toBeTruthy();
+        expect(localStorage.getItem(backupKey!)).toBe('{not json');
+    });
+});

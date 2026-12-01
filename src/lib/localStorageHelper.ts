@@ -17,7 +17,17 @@ export function getStorageItem<T>(key: string, fallback: T): T {
         const raw = localStorage.getItem(key);
         if (raw === null) return fallback;
         return JSON.parse(raw) as T;
-    } catch {
+    } catch (e) {
+        // لا نمحو البيانات التالفة بصمت: نحتفظ بنسخة خام حتى يمكن استرجاعها يدويًا
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw !== null) {
+                localStorage.setItem(`${key}__corrupt_${Date.now()}`, raw);
+            }
+        } catch {
+            // التخزين ممتلئ بالفعل — لا شيء إضافي يمكن فعله
+        }
+        console.error(`[localStorage] ⚠ البيانات المحفوظة تحت "${key}" تالفة — تم تجاهلها`, e);
         return fallback;
     }
 }
@@ -32,9 +42,14 @@ function dispatchStorageEvent(key: string): void {
 
 export function setStorageItem<T>(key: string, value: T): void {
     if (window.electron && window.electron.ipcRenderer) {
-        window.electron.ipcRenderer.sendSync('store-set', key, value);
-        dispatchStorageEvent(key);
-        return;
+        try {
+            window.electron.ipcRenderer.sendSync('store-set', key, value);
+            dispatchStorageEvent(key);
+            return;
+        } catch (e) {
+            console.error(`[localStorage] ⚠ Failed to save key "${key}" through Electron`, e);
+            throw new Error(`تعذر حفظ البيانات في قاعدة البيانات (${key}). حاول مرة أخرى.`);
+        }
     }
 
     const data = JSON.stringify(value);
@@ -43,7 +58,15 @@ export function setStorageItem<T>(key: string, value: T): void {
         dispatchStorageEvent(key);
     } catch (e) {
         console.error(`[localStorage] ⚠ Failed to save key "${key}" — storage may be full!`, e);
-        return;
+        // لا نبتلع الخطأ: الاستدعاء (مثل حفظ فاتورة بيع) يجب أن يعرف أن
+        // البيانات لم تُحفظ فعلًا، وإلا فالبيع "ينجح" ويضيع.
+        const errorName = e instanceof Error || e instanceof DOMException ? e.name : '';
+        const isQuota = errorName === 'QuotaExceededError' || errorName === 'NS_ERROR_DOM_QUOTA_REACHED';
+        throw new Error(
+            isQuota
+                ? `مساحة التخزين ممتلئة — لم يتم حفظ البيانات (${key}). احذف بيانات قديمة أو خذ نسخة احتياطية ثم أعد المحاولة.`
+                : `تعذر حفظ البيانات (${key}). حاول مرة أخرى.`,
+        );
     }
     // Check storage usage (rough estimate)
     checkStorageUsage();
