@@ -208,6 +208,10 @@ export interface ShiftCashMovements {
   cashOut: number;
   /** تحصيلات نقدية خارج نقطة البيع (أقساط، عربون/متبقي صيانة، إيرادات أخرى، عكس مصروف). */
   cashIn: number;
+  /** تحويلات نقدية خارجة من درج الكاش لمحفظة أخرى. */
+  transfersOut: number;
+  /** تحويلات داخلة لدرج الكاش من محفظة أخرى. */
+  transfersIn: number;
 }
 
 /** أنواع الحركات اللي بتزوّد/تنقّص النقد في الدرج، مع مراعاة العكس والإلغاء. */
@@ -220,14 +224,23 @@ const CASH_IN_SUBTYPES = new Set(['installment_payment', 'installment_down_payme
  * وعكس عربون صيانة وحذف عقد أقساط بيتخصموا من التحصيلات. غير كده كان
  * عكس مصروف بقيمة كبيرة بيظهر كـ«تحصيلات نقدية» ويلخبط رصيد الدرج.
  */
+export interface ShiftCashOptions {
+  /** معرف محفظة الكاش (الدرج) لحساب أثر التحويلات بين المحافظ. */
+  cashWalletId?: string;
+}
+
 export function computeShiftCashMovements(
-  rows: Array<Pick<WalletTransaction, 'type' | 'subType' | 'amount' | 'date'>>,
+  rows: Array<Pick<WalletTransaction, 'type' | 'subType' | 'amount' | 'date'> & { walletId?: string }>,
   since: string,
+  options: ShiftCashOptions = {},
 ): ShiftCashMovements {
   let expenses = 0;
   let refunds = 0;
   let supplierPayments = 0;
   let cashIn = 0;
+  let transfersOut = 0;
+  let transfersIn = 0;
+  const cashWalletId = options.cashWalletId ?? '';
   for (const row of rows) {
     if (!row || typeof row !== 'object') continue;
     if (String(row.date ?? '') < since) continue;
@@ -241,24 +254,60 @@ export function computeShiftCashMovements(
       cashIn += amount;
     } else if (row.type === 'deposit' && subType === 'expense_reversal') {
       expenses -= amount;
+    } else if (row.type === 'deposit' && subType === 'expense_adjust') {
+      // تعديل مصروف لقيمة أقل بيرجع الفرق للدرج، فبيتخصم من المصروفات.
+      expenses -= amount;
+    } else if (row.type === 'withdrawal' && subType === 'expense_adjust') {
+      // تعديل مصروف لقيمة أعلى بيسحب الفرق من الدرج.
+      expenses += amount;
     } else if (row.type === 'deposit' && subType === 'purchase_payment_reversal') {
       supplierPayments -= amount;
     } else if (row.type === 'withdrawal' && subType === 'other_revenue_reversal') {
+      cashIn -= amount;
+    } else if (row.type === 'deposit' && subType === 'other_revenue_adjust') {
+      cashIn += amount;
+    } else if (row.type === 'withdrawal' && subType === 'other_revenue_adjust') {
       cashIn -= amount;
     } else if (row.type === 'withdrawal' && subType === 'repair_ticket_deleted') {
       cashIn -= amount;
     } else if (row.type === 'withdrawal' && subType === 'installment_contract_deleted') {
       cashIn -= amount;
+    } else if (cashWalletId && row.type === 'transfer_out' && row.walletId === cashWalletId) {
+      transfersOut += amount;
+    } else if (cashWalletId && row.type === 'transfer_in' && row.walletId === cashWalletId) {
+      transfersIn += amount;
     }
   }
-  return { expenses, refunds, supplierPayments, cashIn, cashOut: expenses + refunds + supplierPayments };
+  return {
+    expenses,
+    refunds,
+    supplierPayments,
+    cashIn: cashIn + transfersIn,
+    transfersOut,
+    transfersIn,
+    cashOut: expenses + refunds + supplierPayments + transfersOut,
+  };
+}
+
+/** معرف محفظة الدرج النقدي من تخزين المتصفح (Electron بيستخدم قاعدة بيانات منفصلة). */
+function localCashWalletId(): string {
+  if (hasElectronIpc()) return '';
+  try {
+    const wallets = getStorageItem<Array<{ id?: string; isDefault?: boolean }>>(STORAGE_KEYS.WALLETS, []);
+    const target = wallets.find((wallet) => wallet?.isDefault) ?? wallets[0];
+    return target?.id ?? '';
+  } catch {
+    return '';
+  }
 }
 
 /** حركات النقد الفعلية بعد آخر إقفال، مفصلة حسب النوع. */
 export function shiftCashMovements(since: string): ShiftCashMovements {
   const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
-  if (!Array.isArray(rows)) return { expenses: 0, refunds: 0, supplierPayments: 0, cashIn: 0, cashOut: 0 };
-  return computeShiftCashMovements(rows, since);
+  if (!Array.isArray(rows)) {
+    return { expenses: 0, refunds: 0, supplierPayments: 0, cashIn: 0, transfersOut: 0, transfersIn: 0, cashOut: 0 };
+  }
+  return computeShiftCashMovements(rows, since, { cashWalletId: localCashWalletId() });
 }
 
 /** صافي المصروفات النقدية (مصروفات + رواتب + سلف - عكس مصروف) بعد آخر إقفال. */
