@@ -10,6 +10,8 @@ import {
     restoreBackupData, saveDirHandle, getDirHandle
 } from '@/data/backupData';
 import { verifyBackupChecksum, type BackupData } from '@/lib/backupRestore';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { canRestoreBackup, RESTORE_USERS_DENIED_MESSAGE } from '@/domain/backupPermissions';
 import {
     getMonthlyResetSettings, saveMonthlyResetSettings,
     archiveCurrentPeriod, getMonthlyArchive,
@@ -28,6 +30,10 @@ const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text
 export default function BackupTab() {
     const { toast } = useToast();
     const { confirm } = useConfirm();
+    const auth = useOptionalAuth();
+    // النسخة بتشمل حسابات المستخدمين: من معندوش صلاحية «المستخدمين» ماينفعش
+    // يستعيد نسخة ويكوّن لنفسه حساب مالك جديد (تصعيد صلاحيات).
+    const canRestoreUsers = !auth || auth.hasPermission('users');
 
     // ─ Backup ─
     const [backupSettings, setBackupSettings] = useState(() => getBackupSettings());
@@ -69,6 +75,15 @@ export default function BackupTab() {
             let parsed: unknown = null;
             try { parsed = JSON.parse(text); } catch { parsed = null; }
             const isRecord = parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+            if (!canRestoreBackup(parsed, canRestoreUsers)) {
+                toast({
+                    title: 'الاستعادة غير مسموحة',
+                    description: RESTORE_USERS_DENIED_MESSAGE,
+                    variant: 'destructive',
+                });
+                e.target.value = '';
+                return;
+            }
             const manifest = isRecord && 'manifest' in (parsed as Record<string, unknown>)
                 ? (parsed as Record<string, unknown>).manifest as Record<string, unknown> | null
                 : null;
@@ -160,6 +175,14 @@ export default function BackupTab() {
     };
 
     const handleRestoreDbBackup = async (entry: ElectronBackupEntry) => {
+        if (!canRestoreUsers) {
+            toast({
+                title: 'الاستعادة غير مسموحة',
+                description: 'نسخة قاعدة البيانات الكاملة تحتوي على المستخدمين والصلاحيات، والاستعادة تحتاج صلاحية «المستخدمين».',
+                variant: 'destructive',
+            });
+            return;
+        }
         const proceed = await confirm({
             title: 'استعادة قاعدة البيانات الكاملة',
             message: `سيتم استبدال كل البيانات الحالية بمحتوى النسخة بتاريخ ${new Date(entry.createdAt).toLocaleString('ar-EG')}. البرنامج هيعمل إعادة تحميل بعد الاستعادة. هل تريد المتابعة؟`,
