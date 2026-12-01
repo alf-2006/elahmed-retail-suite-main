@@ -16,8 +16,10 @@ import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
 import { inventoryValue } from '@/domain/inventoryQty';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
-import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
+import type { ReturnRecord } from '@/domain/types';
 import { getDevices } from '@/data/devicesData';
 import { getComputers } from '@/data/computersData';
 import { getMaintenanceOrders } from '@/data/maintenanceData';
@@ -269,8 +271,8 @@ export default function ReportsPage() {
     const totalInvValue = mobileInvValue + computerInvValue + deviceInvValue + carsInvValue;
     const salesByDay = useMemo(() => {
         const grouped = new Map<string, typeof sales>();
-        sales.forEach((sale) => {
-            const key = sale.date?.slice(0, 10);
+        activeSales.forEach((sale) => {
+            const key = toLocalDateKey(sale.date);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -278,11 +280,11 @@ export default function ReportsPage() {
             else grouped.set(key, [sale]);
         });
         return grouped;
-    }, [sales]);
+    }, [activeSales]);
     const maintenanceByDay = useMemo(() => {
         const grouped = new Map<string, typeof filteredMaint>();
         filteredMaint.forEach((order) => {
-            const key = order.createdAt?.slice(0, 10);
+            const key = toLocalDateKey(order.createdAt);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -308,7 +310,7 @@ export default function ReportsPage() {
     const maintenanceByMonth = useMemo(() => {
         const grouped = new Map<string, typeof maintenance>();
         maintenance.forEach((order) => {
-            const key = order.createdAt?.slice(0, 7);
+            const key = toLocalMonthKey(order.createdAt);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -320,7 +322,7 @@ export default function ReportsPage() {
     const expensesByMonth = useMemo(() => {
         const grouped = new Map<string, typeof expenses>();
         expenses.forEach((expense) => {
-            const key = expense.date?.slice(0, 7);
+            const key = toLocalMonthKey(expense.date);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -330,8 +332,8 @@ export default function ReportsPage() {
         return grouped;
     }, [expenses]);
     const todaySalesCount = useMemo(() => {
-        const today = new Date().toISOString().slice(0, 10);
-        return allSales.filter((sale) => !sale.voidedAt && sale.date?.startsWith(today)).length;
+        const today = toLocalDateKey(new Date());
+        return filterActiveSales(allSales).filter((sale) => toLocalDateKey(sale.date) === today).length;
     }, [allSales]);
     const owedToSuppliers = useRefreshableMemo(() => getTotalOwedToSuppliers(), suppliers);
     const sortedWallets = useMemo(() => [...wallets].sort((a, b) => b.balance - a.balance), [wallets]);
@@ -348,34 +350,43 @@ export default function ReportsPage() {
     // ── Daily Sales for chart ─────────────────────────────────
     // المرتجعات مجمّعة باليوم/الشهر لخصمها من المخططات
     const returnsByDay = useMemo(() => {
-        const map = new Map<string, number>();
+        const buckets = new Map<string, typeof filteredReturns>();
         filteredReturns.forEach((r) => {
-            const key = String(r.date ?? '').slice(0, 10);
+            const key = toLocalDateKey(r.date);
             if (!key) return;
-            map.set(key, (map.get(key) ?? 0) + (Number(r.totalRefund) || 0));
+            const list = buckets.get(key);
+            if (list) list.push(r);
+            else buckets.set(key, [r]);
         });
+        const map = new Map<string, ReturnType<typeof summarizeReturns>>();
+        buckets.forEach((list, key) => map.set(key, summarizeReturns(list, allSales)));
         return map;
-    }, [filteredReturns]);
+    }, [filteredReturns, allSales]);
     const returnsByMonth = useMemo(() => {
-        const map = new Map<string, number>();
+        const buckets = new Map<string, ReturnRecord[]>();
         (Array.isArray(returnRecords) ? returnRecords : []).forEach((r) => {
-            const key = String(r.date ?? '').slice(0, 7);
+            const key = toLocalMonthKey(r.date);
             if (!key) return;
-            map.set(key, (map.get(key) ?? 0) + (Number(r.totalRefund) || 0));
+            const list = buckets.get(key);
+            if (list) list.push(r);
+            else buckets.set(key, [r]);
         });
+        const map = new Map<string, ReturnType<typeof summarizeReturns>>();
+        buckets.forEach((list, key) => map.set(key, summarizeReturns(list, allSales)));
         return map;
-    }, [returnRecords]);
+    }, [returnRecords, allSales]);
     const dailyData = useMemo(() => {
         const days = dateRange === 'today' ? 1 : dateRange === 'week' ? 7 : dateRange === 'month' ? 30 : 90;
         return Array.from({ length: Math.min(days, 30) }, (_, i) => {
             const d = new Date(); d.setDate(d.getDate() - (Math.min(days, 30) - 1 - i));
-            const ds = d.toISOString().slice(0, 10);
+            const ds = toLocalDateKey(d);
             const daySales = salesByDay.get(ds) ?? [];
             const dayMaint = maintenanceByDay.get(ds) ?? [];
+            const impact = returnsByDay.get(ds) ?? EMPTY_RETURNS_IMPACT;
             return {
                 date: `${d.getDate()}/${d.getMonth() + 1}`,
-                مبيعات: Math.max(0, daySales.reduce((s, x) => s + x.total, 0) - (returnsByDay.get(ds) ?? 0)),
-                ربح: Math.max(0, daySales.reduce((s, x) => s + (x.grossProfit ?? 0), 0)),
+                مبيعات: Math.max(0, daySales.reduce((s, x) => s + x.total, 0) - impact.refund),
+                ربح: Math.max(0, daySales.reduce((s, x) => s + (x.grossProfit ?? 0), 0) - impact.refundedProfit),
                 صيانة: dayMaint.reduce((s, m) => s + m.totalSale, 0),
             };
         });
@@ -389,10 +400,11 @@ export default function ReportsPage() {
         const mSales = salesByMonth.get(prefix) ?? [];
         const mMaint = maintenanceByMonth.get(prefix) ?? [];
         const mExp = expensesByMonth.get(prefix) ?? [];
+        const impact = returnsByMonth.get(prefix) ?? EMPTY_RETURNS_IMPACT;
         return {
             شهر: MONTHS_AR[d.getMonth()],
-            مبيعات: Math.max(0, mSales.reduce((s, x) => s + x.total, 0) - (returnsByMonth.get(prefix) ?? 0)),
-            ربح: mSales.reduce((s, x) => s + (x.grossProfit ?? 0), 0),
+            مبيعات: Math.max(0, mSales.reduce((s, x) => s + x.total, 0) - impact.refund),
+            ربح: Math.max(0, mSales.reduce((s, x) => s + (x.grossProfit ?? 0), 0) - impact.refundedProfit),
             صيانة: mMaint.reduce((s, m) => s + m.totalSale, 0),
             مصروفات: mExp.reduce((s, e) => s + e.amount, 0),
         };
@@ -407,7 +419,7 @@ export default function ReportsPage() {
             { name: 'سيارات', value: 0 },
             { name: 'صيانة', value: maintRevenue },
         ];
-        sales.forEach(sale => {
+        activeSales.forEach(sale => {
             (sale.items ?? []).forEach((item) => {
                 const legacy = item as typeof item & { source?: string; quantity?: number };
                 const src = legacy.source ?? '';
@@ -420,19 +432,19 @@ export default function ReportsPage() {
             });
         });
         return data.filter(d => d.value > 0);
-    }, [sales, maintRevenue]);
+    }, [activeSales, maintRevenue]);
 
     // ── Payment methods ───────────────────────────────────────
     const paymentData = useMemo(() => [
-        { name: 'كاش', value: sales.filter(s => s.paymentMethod === 'cash').length },
-        { name: 'كارت', value: sales.filter(s => s.paymentMethod === 'card').length },
-        { name: 'مختلط', value: sales.filter(s => s.paymentMethod === 'split').length },
-    ].filter(d => d.value > 0), [sales]);
+        { name: 'كاش', value: activeSales.filter(s => s.paymentMethod === 'cash').length },
+        { name: 'كارت', value: activeSales.filter(s => s.paymentMethod === 'card').length },
+        { name: 'مختلط', value: activeSales.filter(s => s.paymentMethod === 'split').length },
+    ].filter(d => d.value > 0), [activeSales]);
 
     // ── Best sellers ──────────────────────────────────────────
     const bestSellers = useMemo(() => {
         const map: Record<string, { name: string; count: number; revenue: number; profit: number }> = {};
-        sales.forEach(sale => {
+        activeSales.forEach(sale => {
             (sale.items ?? []).forEach((item) => {
                 const legacy = item as typeof item & { quantity?: number };
                 const qty = item.qty ?? legacy.quantity ?? 1;
@@ -444,7 +456,7 @@ export default function ReportsPage() {
             });
         });
         return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
-    }, [sales]);
+    }, [activeSales]);
 
     // ── Expense breakdown ─────────────────────────────────────
     const expensePie = useMemo(() => {
