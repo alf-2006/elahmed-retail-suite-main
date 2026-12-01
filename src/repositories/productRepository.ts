@@ -182,6 +182,13 @@ function getCostPrice(item: InventoryItem): number {
     return item.costPrice || 0;
   }
 
+  // السيارات والأجهزة المستعملة لا تملك costPrice، سعر الشراء هو تكلفتها.
+  // بدونها كان ربح بيع أي سيارة يُحسب بسعر البيع كاملًا (تكلفة صفر).
+  if ('purchasePrice' in item) {
+    const purchase = item.purchasePrice;
+    if (typeof purchase === 'number' && Number.isFinite(purchase) && purchase > 0) return purchase;
+  }
+
   return 0;
 }
 

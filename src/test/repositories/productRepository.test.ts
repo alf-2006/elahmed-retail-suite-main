@@ -69,3 +69,18 @@ describe('productRepository', () => {
     expect(computerSpareParts.find((item) => item.id === 'computer-spare-1')?.quantity).toBe(5);
   });
 });
+
+describe('car cost price', () => {
+  it('uses purchasePrice as cost for cars (was 0, inflating profit)', async () => {
+    const { addCar } = await import('@/data/carsData');
+    const { getAllInventoryProducts } = await import('@/repositories/productRepository');
+    const car = addCar({
+      name: 'تويوتا', model: 'كورولا', year: 2020, color: 'أبيض', plateNumber: 'ABC-123',
+      licenseExpiry: '', condition: 'used', purchasePrice: 400000, salePrice: 450000,
+      notes: '', isArchived: false,
+    });
+    const product = getAllInventoryProducts().find((p) => p.id === car.id);
+    expect(product?.costPrice).toBe(400000);
+    expect(product?.sellingPrice).toBe(450000);
+  });
+});
