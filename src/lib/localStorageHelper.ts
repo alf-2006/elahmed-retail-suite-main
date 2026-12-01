@@ -7,6 +7,8 @@
  * Returns `fallback` if key is missing or data is corrupt.
  */
 export function getStorageItem<T>(key: string, fallback: T): T {
+    // مهام مؤجلة (setTimeout) قد تنفذ بعد إغلاق بيئة الاختبار/الخادم
+    if (typeof window === 'undefined') return fallback;
     try {
         if (window.electron && window.electron.ipcRenderer) {
             const data = window.electron.ipcRenderer.sendSync('store-get', key);
@@ -41,6 +43,7 @@ function dispatchStorageEvent(key: string): void {
 }
 
 export function setStorageItem<T>(key: string, value: T): void {
+    if (typeof window === 'undefined') return;
     if (window.electron && window.electron.ipcRenderer) {
         try {
             window.electron.ipcRenderer.sendSync('store-set', key, value);
@@ -103,6 +106,7 @@ function checkStorageUsage(): void {
  * Remove a key from localStorage.
  */
 export function removeStorageItem(key: string): void {
+    if (typeof window === 'undefined') return;
     if (window.electron && window.electron.ipcRenderer) {
         window.electron.ipcRenderer.sendSync('store-delete', key);
         dispatchStorageEvent(key);
