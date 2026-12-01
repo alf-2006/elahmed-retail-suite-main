@@ -231,6 +231,10 @@ if (hasSingleInstanceLock) app.whenReady().then(() => {
 
     createWindow();
 
+    // نسخة احتياطية تلقائية كل ساعة لو الإعداد مفعّل (تحترم الفاصل الزمني المختار)
+    setTimeout(() => { runAutoBackupIfDue(); }, 30_000);
+    setInterval(() => { runAutoBackupIfDue(); }, 60 * 60 * 1000);
+
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
         writeStartupLog('App activated with no windows, recreating main window');
@@ -351,3 +355,126 @@ ipcMain.handle('db:restore', async () => {
 });
 
 ipcMain.handle('db:getUserDataPath', () => app.getPath('userData'));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Automatic backups — في نسخة الديسكتوب لم يكن النسخ التلقائي يعمل أبداً:
+// إعدادات الواجهة تعتمد على File System Access API (متصفح فقط)، فالبرنامج
+// يبقى بلا أي نسخة احتياطية حتى لو المستخدم مفعّل النسخ التلقائي.
+// هنا ننسخ قاعدة SQLite نفسها دورياً وبنحفظ آخر 7 نسخ.
+// ─────────────────────────────────────────────────────────────────────────────
+const MAX_AUTO_BACKUPS = 7;
+
+function getLiveDbFile(): string {
+  const userDataPath = app.getPath('userData');
+  return path.join(userDataPath, isDevelopmentMode() ? 'retail_dev.sqlite' : 'retail_prod.sqlite');
+}
+
+function getBackupsDir(): string {
+  const dir = path.join(app.getPath('userData'), 'backups');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export interface BackupEntry {
+  filename: string;
+  createdAt: string;
+  sizeBytes: number;
+}
+
+function listBackupFiles(): BackupEntry[] {
+  const dir = getBackupsDir();
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.sqlite'))
+    .map((filename) => {
+      const full = path.join(dir, filename);
+      const stat = fs.statSync(full);
+      return { filename, createdAt: stat.mtime.toISOString(), sizeBytes: stat.size };
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+function readBackupSettings(): { autoBackupEnabled: boolean; intervalHours: number } {
+  const fallback = { autoBackupEnabled: false, intervalHours: 12 };
+  try {
+    if (!db) return fallback;
+    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('gx_backup_settings') as { value: string } | undefined;
+    if (!row) return fallback;
+    const parsed = JSON.parse(row.value) as { autoBackupEnabled?: unknown; intervalHours?: unknown };
+    const hours = Number(parsed.intervalHours);
+    return {
+      autoBackupEnabled: parsed.autoBackupEnabled === true,
+      intervalHours: Number.isFinite(hours) && hours > 0 ? hours : 12,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/** نسخة متسقة باستخدام VACUUM INTO بدل نسخ ملف مفتوح في وضع WAL. */
+function createBackupFile(prefix = 'auto'): BackupEntry {
+  if (!db) throw new Error('قاعدة البيانات غير مفتوحة');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const filename = `${prefix}_${stamp}.sqlite`;
+  const target = path.join(getBackupsDir(), filename);
+  db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+  const stat = fs.statSync(target);
+  return { filename, createdAt: stat.mtime.toISOString(), sizeBytes: stat.size };
+}
+
+function pruneBackups(): void {
+  const files = listBackupFiles();
+  for (const file of files.slice(MAX_AUTO_BACKUPS)) {
+    try { fs.unlinkSync(path.join(getBackupsDir(), file.filename)); } catch { /* ignore */ }
+  }
+}
+
+export function runAutoBackupIfDue(): BackupEntry | null {
+  try {
+    const settings = readBackupSettings();
+    if (!settings.autoBackupEnabled || !db) return null;
+    const newest = listBackupFiles()[0];
+    if (newest) {
+      const hoursPassed = (Date.now() - new Date(newest.createdAt).getTime()) / 3_600_000;
+      if (hoursPassed < settings.intervalHours) return null;
+    }
+    const entry = createBackupFile('auto');
+    pruneBackups();
+    writeStartupLog(`Auto backup created: ${entry.filename}`);
+    return entry;
+  } catch (error) {
+    writeStartupLog('Auto backup failed', error);
+    return null;
+  }
+}
+
+ipcMain.handle('backup:list', () => listBackupFiles());
+
+ipcMain.handle('backup:runNow', () => {
+  try {
+    const entry = createBackupFile('manual');
+    pruneBackups();
+    return { success: true, backup: entry };
+  } catch (error: unknown) {
+    return { success: false, error: error instanceof Error ? error.message : 'فشل إنشاء النسخة' };
+  }
+});
+
+ipcMain.handle('backup:restore', async (_event, filename: unknown) => {
+  try {
+    if (typeof filename !== 'string' || !/^[\w.-]+\.sqlite$/.test(filename) || filename.includes('..')) {
+      return { success: false, error: 'اسم ملف غير صالح' };
+    }
+    const source = path.join(getBackupsDir(), filename);
+    if (!fs.existsSync(source)) return { success: false, error: 'النسخة الاحتياطية غير موجودة' };
+    if (!db) return { success: false, error: 'قاعدة البيانات غير مفتوحة' };
+    const dbFile = getLiveDbFile();
+    if (fs.existsSync(dbFile)) {
+      fs.copyFileSync(dbFile, `${dbFile}.before-restore.bak`);
+    }
+    restoreDatabaseFromFile(db, source);
+    BrowserWindow.getAllWindows().forEach((window) => window.webContents.reload());
+    return { success: true };
+  } catch (error: unknown) {
+    return { success: false, error: error instanceof Error ? error.message : 'فشل استعادة النسخة' };
+  }
+});
