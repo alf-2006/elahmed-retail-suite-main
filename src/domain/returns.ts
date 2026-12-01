@@ -30,6 +30,7 @@ export type { ReturnRecord, ReturnItem };
 interface ReturnRecordLike {
   originalSaleId?: string;
   items: Array<{ productId: string; qty: number }>;
+  totalRefund?: number;
 }
 
 /**
@@ -199,7 +200,17 @@ export function processReturn(
     const netUnitCents = Math.round(calculateNetUnitPrice(sale, saleItem) * 100);
     return sum + netUnitCents * i.qty;
   }, 0);
-  const totalRefund = totalRefundCents / 100;
+  let totalRefund = totalRefundCents / 100;
+
+  // الإرجاع الكامل يجب أن يسترد بالضبط ما دفعه العميل:
+  // تقريب سعر الوحدة الصافي كان يترك فرق قرش (زيادة أو نقص) عن sale.total.
+  const previousRefundCents = existingReturns
+    .filter((ret) => ret.originalSaleId === sale.id)
+    .reduce((sum, ret) => sum + Math.round((ret.totalRefund ?? 0) * 100), 0);
+  if (isFullReturn(sale, alreadyReturned, items)) {
+    const remainingRefundCents = Math.max(0, Math.round(sale.total * 100) - previousRefundCents);
+    totalRefund = remainingRefundCents / 100;
+  }
 
   // Build a ReturnRecord compatible with types.ts (uses originalSaleId, originalInvoiceNumber)
   // returnNumber and createdAt are assigned by the data layer (addReturnRecord)
@@ -232,4 +243,41 @@ export function processReturn(
   ];
 
   return { returnRecord, stockMovements, auditEntries };
+}
+
+/**
+ * توزيع كمية مرتجعة على دفعات FIFO الخاصة بسطر البيع.
+ *
+ * المشكلة السابقة: الإرجاع السريع كان يرجّع الكمية من آخر دفعة (LIFO) في كل مرة
+ * دون معرفة ما رُجع قبل ذلك، فالإرجاع الجزئي المتكرر كان يضخّم كمية آخر دفعة
+ * ويتجاوز الكمية المباعة منها، بينما الدفعات الأقدم لا يُرجَع منها شيء أبدًا.
+ *
+ * الحل: نعتبر أن وحدات البيع خرجت بالترتيب (دفعة أولى ثم الثانية...) ونعيدها
+ * بالعكس (آخر دفعة أولاً) مع إزاحة بمقدار ما رُجع سابقًا لنفس المنتج في هذه
+ * الفاتورة، فيبقى مجموع ما يُرجَع لكل دفعة لا يتجاوز qtyFromBatch.
+ */
+export function planBatchRestoration(
+  batches: ReadonlyArray<{ batchId: string; qtyFromBatch: number }>,
+  alreadyReturnedQty: number,
+  returnQty: number
+): { batchId: string; amount: number }[] {
+  const total = batches.reduce((sum, b) => sum + Math.max(0, b.qtyFromBatch), 0);
+  const start = Math.min(Math.max(0, alreadyReturnedQty), total);
+  const end = Math.min(start + Math.max(0, returnQty), total);
+  if (end <= start) return [];
+
+  const plan: { batchId: string; amount: number }[] = [];
+  // الموضع التراكمي داخل الترتيب المعكوس (آخر دفعة أولاً)
+  let cursor = 0;
+  for (let i = batches.length - 1; i >= 0; i--) {
+    const batchQty = Math.max(0, batches[i].qtyFromBatch);
+    const batchStart = cursor;
+    const batchEnd = cursor + batchQty;
+    const overlap = Math.min(end, batchEnd) - Math.max(start, batchStart);
+    if (overlap > 0) {
+      plan.push({ batchId: batches[i].batchId, amount: overlap });
+    }
+    cursor = batchEnd;
+  }
+  return plan;
 }

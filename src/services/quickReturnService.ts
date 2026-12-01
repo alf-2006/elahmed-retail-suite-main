@@ -6,7 +6,12 @@
 // ============================================================
 import type { Sale, SaleItem } from '@/domain/types';
 import { addReturnRecord, getReturnsBySaleId, getReturnedQuantitiesBySaleId } from '@/data/returnsData';
-import { calculateAlreadyReturnedQty, isFullReturn, processReturn } from '@/domain/returns';
+import {
+  calculateAlreadyReturnedQty,
+  isFullReturn,
+  planBatchRestoration,
+  processReturn,
+} from '@/domain/returns';
 import { restoreBatchQty } from '@/data/batchesData';
 import { recordSaleRefund } from '@/data/walletsData';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -71,13 +76,11 @@ export async function registerQuickReturn(params: {
 
   toReturn.forEach((line) => {
     if (line.batches && line.batches.length > 0) {
-      let qty = line.returnQty;
-      for (const batch of [...line.batches].reverse()) {
-        if (qty <= 0) break;
-        const amount = Math.min(qty, batch.qtyFromBatch);
-        restoreBatchQty(batch.batchId, amount);
-        qty -= amount;
-      }
+      // الكمية المرتجعة سابقًا لنفس المنتج: بها نعرف أي وحدات من الدفعات
+      // ترجع الآن، وإلا كان كل إرجاع جزئي يرجّع من آخر دفعة من جديد.
+      const already = calculateAlreadyReturnedQty(sale.id, existingReturns).get(line.productId) ?? 0;
+      const plan = planBatchRestoration(line.batches, already, line.returnQty);
+      plan.forEach((entry) => restoreBatchQty(entry.batchId, entry.amount));
     }
   });
 

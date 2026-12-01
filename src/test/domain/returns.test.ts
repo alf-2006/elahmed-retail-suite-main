@@ -4,7 +4,7 @@
 // ============================================================
 
 import { describe, it, expect, vi } from 'vitest';
-import { processReturn, ReturnError, calculateAlreadyReturnedQty } from '@/domain/returns';
+import { processReturn, ReturnError, calculateAlreadyReturnedQty, planBatchRestoration } from '@/domain/returns';
 import type { Sale } from '@/domain/types';
 
 // Mock audit to prevent localStorage.getItem in getMachineId()
@@ -392,5 +392,90 @@ describe('processReturn quantity validation', () => {
             [],
         );
         expect(result.returnRecord.items[0].qty).toBe(2);
+    });
+});
+describe('planBatchRestoration', () => {
+    const batches = [
+        { batchId: 'A', qtyFromBatch: 5 },
+        { batchId: 'B', qtyFromBatch: 3 },
+    ];
+
+    it('restores the last batch first (LIFO) for the first return', () => {
+        expect(planBatchRestoration(batches, 0, 2)).toEqual([{ batchId: 'B', amount: 2 }]);
+    });
+
+    it('keeps returning from B until it is exhausted, then moves to A', () => {
+        expect(planBatchRestoration(batches, 2, 1)).toEqual([{ batchId: 'B', amount: 1 }]);
+        expect(planBatchRestoration(batches, 3, 2)).toEqual([{ batchId: 'A', amount: 2 }]);
+    });
+
+    it('never restores more than the sold quantity of any batch across repeated partial returns', () => {
+        const restored: Record<string, number> = { A: 0, B: 0 };
+        let already = 0;
+        for (const qty of [1, 1, 1, 1, 1, 1, 1, 1]) {
+            for (const entry of planBatchRestoration(batches, already, qty)) {
+                restored[entry.batchId] += entry.amount;
+            }
+            already += qty;
+        }
+        expect(restored).toEqual({ A: 5, B: 3 });
+    });
+
+    it('ignores a return beyond the sold batches and clamps offsets', () => {
+        expect(planBatchRestoration(batches, 0, 99).reduce((s, e) => s + e.amount, 0)).toBe(8);
+        expect(planBatchRestoration(batches, 10, 3)).toEqual([]);
+    });
+
+    it('skips zero-quantity batches', () => {
+        expect(planBatchRestoration([
+            { batchId: 'A', qtyFromBatch: 2 },
+            { batchId: 'B', qtyFromBatch: 0 },
+            { batchId: 'C', qtyFromBatch: 1 },
+        ], 0, 3)).toEqual([
+            { batchId: 'C', amount: 1 },
+            { batchId: 'A', amount: 2 },
+        ]);
+    });
+});
+describe('full return refund rounding', () => {
+    const roundingSale = (): Sale => makeSale({
+        items: [{ productId: 'prod-1', name: 'Cable', qty: 3, price: 33.33, cost: 20, lineDiscount: 0 }],
+        subtotal: 99.99,
+        discount: 1,
+        total: 98.99,
+        totalCost: 60,
+    });
+
+    it('refunds exactly what the customer paid when every unit is returned', () => {
+        const { returnRecord } = processReturn(
+            roundingSale(),
+            [{ productId: 'prod-1', qty: 3 }],
+            'إرجاع كامل',
+            'tester',
+            currentQtys,
+            [],
+        );
+        expect(returnRecord.totalRefund).toBe(98.99);
+    });
+
+    it('makes partial + remaining returns add up to the invoice total', () => {
+        const sale = roundingSale();
+        const first = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 1 }],
+            'جزئي',
+            'tester',
+            currentQtys,
+            [],
+        );
+        const second = processReturn(
+            sale,
+            [{ productId: 'prod-1', qty: 2 }],
+            'الباقي',
+            'tester',
+            currentQtys,
+            [{ originalSaleId: sale.id, items: [{ productId: 'prod-1', qty: 1 }], totalRefund: first.returnRecord.totalRefund }],
+        );
+        expect(Math.round((first.returnRecord.totalRefund + second.returnRecord.totalRefund) * 100)).toBe(9899);
     });
 });
