@@ -6,6 +6,7 @@ vi.mock('@/data/walletsData', () => ({
 }));
 vi.mock('@/repositories/productRepository', () => ({
   incrementProductQuantity: vi.fn(),
+  getAllInventoryProducts: () => [],
 }));
 
 import { incrementProductQuantity } from '@/repositories/productRepository';
