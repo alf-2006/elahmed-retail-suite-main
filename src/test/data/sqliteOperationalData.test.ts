@@ -322,9 +322,24 @@ describe('sqlite operational bridges', () => {
 
   it('keeps purchase invoice numbers monotonic through SQLite after deletions', async () => {
     const invoices: Array<Record<string, unknown>> = [];
+    const supplierBalances: Record<string, number> = {};
     let nextSequence = 0;
 
     const sendSync = vi.fn((channel: string, ...args: unknown[]) => {
+      if (channel === 'db-sync:suppliers:get') {
+        return ['sup-1', 'sup-2', 'sup-3'].map((id) => ({
+          id, name: `Supplier ${id}`, balance: supplierBalances[id] ?? 0, createdAt: '2026-03-01T00:00:00.000Z', updatedAt: '2026-03-01T00:00:00.000Z',
+        }));
+      }
+      if (channel === 'db-sync:supplier_transactions:add') {
+        const payload = args[0] as { supplierId: string; type: string; amount: number };
+        const current = supplierBalances[payload.supplierId] ?? 0;
+        supplierBalances[payload.supplierId] = payload.type === 'payment'
+          ? Math.max(0, current - payload.amount)
+          : current + payload.amount;
+        return { ok: true };
+      }
+      if (channel === 'db-sync:supplier_transactions:add') return { ok: true };
       if (channel === 'db-sync:purchase_invoices:get') return invoices;
       if (channel === 'db-sync:purchase_invoices:add') {
         const payload = args[0] as Record<string, unknown>;

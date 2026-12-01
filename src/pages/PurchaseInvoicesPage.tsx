@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { generateId as genId } from '@/lib/idGenerator';
 import { FileText, Plus, X, Check, Search, Trash2, ChevronLeft, AlertCircle } from 'lucide-react';
 import {
-    getPurchaseInvoices, addPurchaseInvoice, applyPayment, deletePurchaseInvoice, getTotalUnpaid,
+    getPurchaseInvoices, addPurchaseInvoice, applyPayment, deletePurchaseInvoice, getTotalUnpaid, consumePurchaseWalletWarnings,
     type PurchaseInvoice, type PurchaseInvoiceItem, type InvoiceStatus, type PaymentMethod,
 } from '@/data/purchaseInvoicesData';
 import { getSuppliers } from '@/data/suppliersData';
@@ -169,13 +169,21 @@ export default function PurchaseInvoicesPage() {
             return;
         }
 
-        addPurchaseInvoice({
-            ...wForm,
-            paidAmount: Math.min(wForm.paidAmount, itemValidation.totalAmount),
-            totalAmount: itemValidation.totalAmount,
-            items: itemValidation.items,
-            createdBy: user?.fullName ?? 'system',
-        });
+        try {
+            addPurchaseInvoice({
+                ...wForm,
+                paidAmount: Math.min(wForm.paidAmount, itemValidation.totalAmount),
+                totalAmount: itemValidation.totalAmount,
+                items: itemValidation.items,
+                createdBy: user?.fullName ?? 'system',
+            });
+        } catch (err) {
+            toast({ title: 'لم تُحفظ الفاتورة', description: err instanceof Error ? err.message : 'حدث خطأ', variant: 'destructive' });
+            return;
+        }
+        consumePurchaseWalletWarnings().forEach((warning) =>
+            toast({ title: '⚠️ ملاحظة على الخزنة', description: warning, variant: 'destructive' }),
+        );
         // ترحيل دفعة الفاتورة على الخزنة يتم داخل addPurchaseInvoice نفسها —
         // استدعاؤه هنا كمان كان بيخصم المبلغ مرتين من الصندوق.
         toast({ title: '✅ تمت إضافة الفاتورة' });
@@ -197,7 +205,15 @@ export default function PurchaseInvoicesPage() {
         }
         // applyPayment بترحّل الدفعة على الخزنة بنفسها — أي ترحيل إضافي هنا
         // كان بيخصم مبلغ الدفعة مرتين من الصندوق.
-        applyPayment(payDialog.id, payAmount);
+        try {
+            applyPayment(payDialog.id, payAmount);
+        } catch (err) {
+            toast({ title: 'لم تُسجل الدفعة', description: err instanceof Error ? err.message : 'حدث خطأ', variant: 'destructive' });
+            return;
+        }
+        consumePurchaseWalletWarnings().forEach((warning) =>
+            toast({ title: '⚠️ ملاحظة على الخزنة', description: warning, variant: 'destructive' }),
+        );
         toast({ title: '✅ تم تسجيل الدفعة', description: `${fmt(payAmount)} ج.م` });
         setPayDialog(null); setPayAmount(0); refresh();
     };

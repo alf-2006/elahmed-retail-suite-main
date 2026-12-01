@@ -2,11 +2,15 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addPurchaseInvoice, applyPayment, getPurchaseInvoices } from '@/data/purchaseInvoicesData';
 import { getTransactions, getWallets } from '@/data/walletsData';
+import { addSupplier } from '@/data/suppliersData';
 
 const waitForLedger = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-const invoiceData = (overrides: Record<string, unknown> = {}) => ({
-  supplierName: 'مورد تجربة',
+const invoiceData = (overrides: Record<string, unknown> = {}) => {
+  const supplier = addSupplier({ name: 'مورد تجربة', balance: 0 });
+  return {
+  supplierId: supplier.id,
+  supplierName: supplier.name,
   invoiceDate: '2026-11-28',
   totalAmount: 3000,
   paidAmount: 0,
@@ -15,7 +19,8 @@ const invoiceData = (overrides: Record<string, unknown> = {}) => ({
   notes: '',
   createdBy: 'tester',
   ...overrides,
-});
+  };
+};
 
 describe('دفعات فواتير الشراء تخصم من الصندوق', () => {
   beforeEach(() => localStorage.clear());

@@ -1,15 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addPurchaseInvoice, deletePurchaseInvoice, getPurchaseInvoices } from '@/data/purchaseInvoicesData';
+import { addSupplier } from '@/data/suppliersData';
 
 beforeEach(() => {
   localStorage.clear();
 });
 
 describe('purchaseInvoicesData', () => {
+  const supplier = (name: string) => addSupplier({ name, balance: 0 });
   it('keeps invoice numbers monotonic after deletion', () => {
+    const supA = supplier('Supplier A');
+    const supB = supplier('Supplier B');
+    const supC = supplier('Supplier C');
     const first = addPurchaseInvoice({
-      supplierName: 'Supplier A',
-      supplierId: 'sup-1',
+      supplierName: supA.name,
+      supplierId: supA.id,
       invoiceDate: '2026-03-25',
       totalAmount: 1000,
       paidAmount: 200,
@@ -20,8 +25,8 @@ describe('purchaseInvoicesData', () => {
     });
 
     const second = addPurchaseInvoice({
-      supplierName: 'Supplier B',
-      supplierId: 'sup-2',
+      supplierName: supB.name,
+      supplierId: supB.id,
       invoiceDate: '2026-03-25',
       totalAmount: 500,
       paidAmount: 500,
@@ -34,8 +39,8 @@ describe('purchaseInvoicesData', () => {
     deletePurchaseInvoice(first.id);
 
     const third = addPurchaseInvoice({
-      supplierName: 'Supplier C',
-      supplierId: 'sup-3',
+      supplierName: supC.name,
+      supplierId: supC.id,
       invoiceDate: '2026-03-25',
       totalAmount: 750,
       paidAmount: 0,

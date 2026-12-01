@@ -10,6 +10,7 @@ vi.mock('@/data/walletsData', () => ({
 
 import { reversePurchaseInvoicePayments } from '@/data/walletsData';
 import { deletePurchaseInvoice, addPurchaseInvoice } from '@/data/purchaseInvoicesData';
+import { addSupplier } from '@/data/suppliersData';
 
 describe('purchase invoice deletion', () => {
   beforeEach(() => {
@@ -20,8 +21,10 @@ describe('purchase invoice deletion', () => {
   });
 
   it('reverses wallet payments when an invoice with paid amount is deleted', () => {
+    const supplier = addSupplier({ name: 'مورد تجربة', balance: 0 });
     const invoice = addPurchaseInvoice({
-      supplierName: 'مورد تجربة',
+      supplierId: supplier.id,
+      supplierName: supplier.name,
       invoiceDate: '2026-11-28',
       totalAmount: 300,
       paidAmount: 100,
