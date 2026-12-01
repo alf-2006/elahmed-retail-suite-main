@@ -40,20 +40,51 @@ function toCurrency(value: number): number {
   return Math.max(0, Math.round(value * 100) / 100);
 }
 
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** يحوّل yyyy-mm-dd إلى مكوّنات تاريخ محلية دون المرور بـ UTC. */
+function parseDateParts(date: string): { year: number; month: number; day: number } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date ?? '').trim());
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const probe = new Date(year, month, day);
+    if (probe.getFullYear() !== year || probe.getMonth() !== month || probe.getDate() !== day) return null;
+    return { year, month, day };
+  }
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return { year: parsed.getFullYear(), month: parsed.getMonth(), day: parsed.getDate() };
+}
+
+function formatLocalDate(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
 function addMonths(date: string, offset: number): string {
-  const source = new Date(date);
+  const parts = parseDateParts(date);
   // تاريخ فارغ أو غير صالح كان يخلي toISOString يرمي RangeError
   // فينهار كامل صفحة التقسيط.
-  if (Number.isNaN(source.getTime())) return '';
-  const next = new Date(source.getFullYear(), source.getMonth() + offset, source.getDate());
+  if (!parts) return '';
+  // new Date('yyyy-mm-dd') بتتفسر UTC، ثم toISOString كانت ترجع اليوم السابق
+  // في مصر (UTC+2/+3). كمان يوم 31 كان يتخطى فبراير بالكامل.
+  const targetMonth = parts.month + offset;
+  const daysInTargetMonth = new Date(parts.year, targetMonth + 1, 0).getDate();
+  const day = Math.min(parts.day, daysInTargetMonth);
+  const next = new Date(parts.year, targetMonth, day);
   if (Number.isNaN(next.getTime())) return '';
-  return next.toISOString().slice(0, 10);
+  return formatLocalDate(next);
 }
 
 export function getDefaultFirstInstallmentDate(): string {
-  const nextMonth = new Date();
-  nextMonth.setMonth(nextMonth.getMonth() + 1);
-  return nextMonth.toISOString().slice(0, 10);
+  const today = new Date();
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const lastDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+  nextMonth.setDate(Math.min(today.getDate(), lastDay));
+  return formatLocalDate(nextMonth);
 }
 
 export function getFinancedAmount(installmentPrice: number, downPayment: number): number {
@@ -64,7 +95,7 @@ export function generateInstallmentSchedule(total: number, months: number, first
   const financed = toCurrency(Math.min(total, MAX_MONEY_AMOUNT));
   const safeMonths = Math.floor(months);
   if (!Number.isFinite(safeMonths) || safeMonths <= 0 || financed <= 0) return [];
-  if (!firstInstallmentDate || Number.isNaN(new Date(firstInstallmentDate).getTime())) return [];
+  if (!firstInstallmentDate || !parseDateParts(firstInstallmentDate)) return [];
   months = Math.min(MAX_INSTALLMENT_MONTHS, safeMonths);
 
   const totalPiasters = Math.round(financed * 100);
@@ -241,7 +272,7 @@ export function normalizeContract(contract: InstallmentContract): InstallmentCon
   const paidTotal = toCurrency(contract.downPayment + paymentsTotal);
   const remaining = toCurrency(Math.max(0, totalDue - paymentsTotal));
   const monthlyInstallment = schedule.length > 0 ? toCurrency(totalDue / schedule.length) : 0;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatLocalDate(new Date());
   const hasOverdue = remaining > 0 && schedule.some((item) => !item.paid && item.dueDate < today);
 
   return {
