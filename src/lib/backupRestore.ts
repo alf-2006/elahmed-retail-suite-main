@@ -165,6 +165,7 @@ export async function createBackup(options?: {
       'gx_session_version',
       'gx_session_ts',
       'gx_recovery_code_v1',
+      'gx_default_owner_password',
     ]);
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);

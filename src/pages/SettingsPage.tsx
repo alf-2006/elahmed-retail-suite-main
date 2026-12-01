@@ -21,6 +21,7 @@ import ToggleRow from '@/components/settings/ToggleRow';
 
 // ─ Tab sub-components ─
 import BackupTab from '@/components/settings/tabs/BackupTab';
+import { useAuth } from '@/contexts/AuthContext';
 import NotificationsTab from '@/components/settings/tabs/NotificationsTab';
 import WalletsTab from '@/components/settings/tabs/WalletsTab';
 import InvoicesTab from '@/components/settings/tabs/InvoicesTab';
@@ -48,9 +49,19 @@ const SettingsPage = () => {
   const { theme, setTheme } = useTheme();
   const { settings, updateSettings } = useSettings();
   const { toast } = useToast();
+  const { user } = useAuth();
   const logoInputRef = useRef<HTMLInputElement>(null);
+  // الاستعادة والمسح الكامل صلاحية مالك فقط: صلاحية settings وحدها كانت تسمح
+  // لموظف بزرع حساب owner أو مسح كل البيانات.
+  const canManageBackup = user?.role === 'owner';
+  const visibleTabs = TABS.filter((tab) => canManageBackup || (tab.id !== 'backup' && tab.id !== 'danger'));
 
   const [activeTab, setActiveTab] = useState<TabId>('general');
+  useEffect(() => {
+    if (!canManageBackup && (activeTab === 'backup' || activeTab === 'danger')) {
+      setActiveTab('general');
+    }
+  }, [canManageBackup, activeTab]);
 
   // ─ General / Company form ─
   const [formData, setFormData] = useState({
@@ -160,7 +171,7 @@ const SettingsPage = () => {
       {/* Tab Navigation */}
       <p className="sm:hidden text-[11px] text-muted-foreground mb-2">اسحب أفقياً لعرض بقية تبويبات الإعدادات.</p>
       <div className="flex gap-1.5 w-full overflow-x-auto hide-scrollbar pb-3 mb-5 border-b border-border">
-        {TABS.map(tab => (
+        {visibleTabs.map(tab => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id)}
             className={cn(
               'shrink-0 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all border',
@@ -308,10 +319,10 @@ const SettingsPage = () => {
 
         {/* ── Delegated Tabs ── */}
         {activeTab === 'notifications' && <NotificationsTab />}
-        {activeTab === 'backup' && <BackupTab />}
+        {activeTab === 'backup' && canManageBackup && <BackupTab />}
         {activeTab === 'wallets' && <WalletsTab />}
         {activeTab === 'invoices' && <InvoicesTab />}
-        {activeTab === 'danger' && <DangerTab />}
+        {activeTab === 'danger' && canManageBackup && <DangerTab />}
 
         {/* ── About Tab ── */}
         {activeTab === 'about' && (
