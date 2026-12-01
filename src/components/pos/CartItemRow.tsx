@@ -56,6 +56,9 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                 return;
             }
 
+            // منع وصول الحدث لمعالج الاختصارات العام في POS.tsx (كان كلاهما
+            // يستجيب لنفس الضغطة: الصف + أول سطر في السلة معاً).
+            e.stopImmediatePropagation();
             switch (e.key) {
                 case '+':
                 case '=':
@@ -101,6 +104,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
     return (
         <div
             ref={rowRef}
+            data-cart-row="true"
             role="listitem"
             tabIndex={0}
             aria-label={`${item.product.name} - الكمية: ${item.qty} - السعر: ${lineTotal} ج.م`}
