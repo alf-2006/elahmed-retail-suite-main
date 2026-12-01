@@ -151,6 +151,9 @@ export function processReturn(
       throw new ReturnError(`المنتج ${ri.productId} غير موجود في الفاتورة`);
     }
 
+    if (!Number.isInteger(ri.qty)) {
+      throw new ReturnError(`كمية "${saleItem.name}" يجب أن تكون عددًا صحيحًا — لا يمكن إرجاع ${ri.qty} قطعة`);
+    }
     const previouslyReturned = alreadyReturned.get(ri.productId) ?? 0;
     const maxReturnable = saleItem.qty - previouslyReturned;
 

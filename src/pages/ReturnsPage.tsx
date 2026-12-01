@@ -109,7 +109,11 @@ export default function ReturnsPage() {
   const handleSearch = () => handleSearchFor(invoiceSearch);
 
   const updateItem = (idx: number, key: 'returnQty' | 'reason', value: string | number) => {
-    setReturnItems(items => items.map((item, i) => i === idx ? { ...item, [key]: value } : item));
+    // الكميات قطع مش أوزان: كسر زي 1.5 كان بيعدي ويرجع نص قطعة للمخزون.
+    const normalized = key === 'returnQty'
+      ? Math.floor(Math.max(0, Number(value) || 0))
+      : value;
+    setReturnItems(items => items.map((item, i) => i === idx ? { ...item, [key]: normalized } : item));
   };
 
   const handleReturn = async () => {
@@ -134,6 +138,10 @@ export default function ReturnsPage() {
     const currentProductQuantities = Object.fromEntries(inventoryProducts.map((product) => [product.id, product.quantity]));
 
     for (const item of itemsToReturn) {
+      if (!Number.isInteger(item.returnQty)) {
+        toast({ title: 'خطأ', description: `كمية "${item.name}" يجب أن تكون عددًا صحيحًا`, variant: 'destructive' });
+        return;
+      }
       const soldQty = foundSale.items.find((saleItem) => saleItem.productId === item.productId)?.qty ?? 0;
       const remainingQty = Math.max(0, soldQty - (returnedQuantities[item.productId] ?? 0));
       if (item.returnQty > remainingQty) {
