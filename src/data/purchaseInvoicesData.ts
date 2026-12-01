@@ -8,7 +8,8 @@ import { normalizePurchaseHeaderText, normalizePurchaseItemText } from '@/domain
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { postPurchaseInvoicePayment, reversePurchaseInvoicePayments } from '@/data/walletsData';
-import { addSupplierTransaction } from '@/data/suppliersData';
+import { addSupplierTransaction, getSuppliers } from '@/data/suppliersData';
+import { allocateSupplierPayment, roundMoney } from '@/domain/supplierPaymentAllocation';
 import { incrementProductQuantity } from '@/repositories/productRepository';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 
@@ -300,7 +301,17 @@ export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>
   }));
 }
 
-export function applyPayment(id: string, amount: number): PurchaseInvoice | undefined {
+export interface ApplyPaymentOptions {
+  /** عند false يتولى المتصل تسجيل حركة الخزنة (مثل سداد شامل لعدة فواتير). */
+  postToWallet?: boolean;
+}
+
+export function applyPayment(
+  id: string,
+  amount: number,
+  options: ApplyPaymentOptions = {},
+): PurchaseInvoice | undefined {
+  const postToWallet = options.postToWallet !== false;
   const before = getPurchaseInvoices().find((item) => item.id === id);
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount);
@@ -309,9 +320,11 @@ export function applyPayment(id: string, amount: number): PurchaseInvoice | unde
     const after = getPurchaseInvoices().find((item) => item.id === id);
     if (before && after) {
       syncSupplierBalance(after.supplierId, after.supplierName, 'payment', after.paidAmount - before.paidAmount, after.createdBy, `دفعة فاتورة شراء ${after.invoiceNumber}`);
-      void postPurchaseInvoicePayment(after, after.paidAmount - before.paidAmount).catch((error) =>
-        console.error('Failed to post purchase invoice payment to wallet', error),
-      );
+      if (postToWallet) {
+        void postPurchaseInvoicePayment(after, after.paidAmount - before.paidAmount).catch((error) =>
+          console.error('Failed to post purchase invoice payment to wallet', error),
+        );
+      }
     }
     return after;
   }
@@ -322,9 +335,11 @@ export function applyPayment(id: string, amount: number): PurchaseInvoice | unde
   const updated = getPurchaseInvoices().find((item) => item.id === id);
   if (updated) {
     syncSupplierBalance(updated.supplierId, updated.supplierName, 'payment', updated.paidAmount - invoice.paidAmount, updated.createdBy, `دفعة فاتورة شراء ${updated.invoiceNumber}`);
-    void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
-      console.error('Failed to post purchase invoice payment to wallet', error),
-    );
+    if (postToWallet) {
+      void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
+        console.error('Failed to post purchase invoice payment to wallet', error),
+      );
+    }
   }
   return updated;
 }
@@ -358,4 +373,71 @@ export function getTotalUnpaid(): number {
 
 export function getInvoicesBySupplier(supplierId: string): PurchaseInvoice[] {
   return getPurchaseInvoices().filter((invoice) => invoice.supplierId === supplierId);
+}
+
+export interface SupplierPaymentInput {
+  supplierId: string;
+  supplierName: string;
+  amount: number;
+  createdBy: string;
+  createdAt?: string;
+}
+
+export interface SupplierPaymentResult {
+  paid: number;
+  allocatedToInvoices: number;
+  openingBalancePaid: number;
+  allocations: { invoiceId: string; invoiceNumber?: string; amount: number }[];
+  /** مرجع حركة الخزنة: فاتورة واحدة إن وُجدت وإلا المورد نفسه. */
+  walletReference: string;
+}
+
+/**
+ * تسجيل دفعة من صفحة الموردين:
+ * - تُوزع على فواتير الشراء غير المسددة (الأقدم أولاً) فتقل متبقياتها.
+ * - أي جزء لا يقابله فاتورة يُسجل كدفعة على رصيد المورد الافتتاحي.
+ * - لا تُسجل حركة الخزنة هنا؛ المتصل يسجل حركة واحدة بالمبلغ الكامل.
+ */
+export function recordSupplierPayment(input: SupplierPaymentInput): SupplierPaymentResult {
+  const supplier = getSuppliers().find((item) => item.id === input.supplierId);
+  if (!supplier) throw new Error('المورد غير موجود');
+  const amount = roundMoney(input.amount);
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('أدخل مبلغ أكبر من صفر');
+  if (amount > MAX_MONEY_AMOUNT) throw new Error(`الحد الأقصى للمبلغ ${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م`);
+  if (amount > supplier.balance + 0.01) throw new Error('المبلغ المدفوع أكبر من المستحق للمورد');
+
+  const invoices = getInvoicesBySupplier(input.supplierId)
+    .filter((invoice) => invoice.remaining > 0.005)
+    .map((invoice) => ({
+      id: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      createdAt: invoice.createdAt,
+      remaining: invoice.remaining,
+    }));
+  const plan = allocateSupplierPayment(invoices, Math.min(amount, supplier.balance));
+
+  let allocated = 0;
+  for (const allocation of plan.allocations) {
+    applyPayment(allocation.invoiceId, allocation.amount, { postToWallet: false });
+    allocated = roundMoney(allocated + allocation.amount);
+  }
+  const remainder = roundMoney(amount - allocated);
+  if (remainder > 0.005) {
+    addSupplierTransaction({
+      supplierId: input.supplierId,
+      supplierName: input.supplierName,
+      type: 'payment',
+      amount: remainder,
+      createdBy: input.createdBy,
+      createdAt: input.createdAt ?? new Date().toISOString(),
+      notes: 'سداد رصيد افتتاحي للمورد',
+    });
+  }
+  return {
+    paid: amount,
+    allocatedToInvoices: allocated,
+    openingBalancePaid: remainder > 0.005 ? remainder : 0,
+    allocations: plan.allocations,
+    walletReference: plan.allocations.length === 1 ? plan.allocations[0].invoiceId : input.supplierId,
+  };
 }

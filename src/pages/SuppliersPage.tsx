@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Truck, Plus, X, Check, Search, Trash2, Pencil, Phone, MapPin, DollarSign, AlertCircle, Download } from 'lucide-react';
 import { exportToExcel, SUPPLIER_COLUMNS, prepareSuppliersForExport } from '@/services/excelService';
-import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, addSupplierTransaction, getTotalOwedToSuppliers, supplierBalanceError, type Supplier } from '@/data/suppliersData';
+import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, getTotalOwedToSuppliers, supplierBalanceError, type Supplier } from '@/data/suppliersData';
+import { recordSupplierPayment, type SupplierPaymentResult } from '@/data/purchaseInvoicesData';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordDefaultWalletMovement } from '@/data/walletsData';
@@ -80,9 +81,9 @@ export default function SuppliersPage() {
             });
             return;
         }
-        let tx: ReturnType<typeof addSupplierTransaction>;
+        let result: SupplierPaymentResult;
         try {
-            tx = addSupplierTransaction({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, type: 'payment', amount: payAmount, createdBy: user?.fullName ?? 'system', createdAt: new Date().toISOString() });
+            result = recordSupplierPayment({ supplierId: showPayDialog.id, supplierName: showPayDialog.name, amount: payAmount, createdBy: user?.fullName ?? 'system' });
         } catch (err) {
             toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'تعذر تسجيل الدفعة', variant: 'destructive' });
             return;
@@ -91,10 +92,13 @@ export default function SuppliersPage() {
             'withdrawal',
             payAmount,
             `سداد للمورد ${showPayDialog.name}`,
-            tx?.id ?? showPayDialog.id,
+            result.walletReference,
             'purchase_payment',
         ).catch((err) => console.error('Failed to post supplier payment to wallet', err));
-        toast({ title: '✅ تم تسجيل الدفعة', description: `${fmt(payAmount)} ج.م` });
+        const parts = [`${fmt(payAmount)} ج.م`];
+        if (result.allocatedToInvoices > 0) parts.push(`منها ${fmt(result.allocatedToInvoices)} على ${result.allocations.length} فاتورة شراء`);
+        if (result.openingBalancePaid > 0) parts.push(`و${fmt(result.openingBalancePaid)} رصيد افتتاحي`);
+        toast({ title: '✅ تم تسجيل الدفعة', description: parts.join(' • ') });
         setShowPayDialog(null); setPayAmount(0); refresh();
     };
 
