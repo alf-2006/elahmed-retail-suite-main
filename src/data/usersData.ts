@@ -424,8 +424,9 @@ export async function updateUser(id: string, updates: Partial<Omit<AppUser, 'id'
 
 export function deleteUser(id: string): void {
   const users = getUsers();
-  const owners = users.filter((user) => user.role === 'owner');
+  const owners = users.filter((user) => user.role === 'owner' && user.active !== false);
   const target = users.find((user) => user.id === id);
+  // آخر مالك نشط لا يُحذف حتى لو فيه مالكين معطلين (كان يسبب قفل كامل)
   if (target?.role === 'owner' && owners.length <= 1) return;
   saveUsers(users.filter((user) => user.id !== id));
 }

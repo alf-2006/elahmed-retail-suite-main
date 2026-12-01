@@ -25,11 +25,28 @@ export function saveBackupSettings(s: BackupSettings): void {
 // ─── Core Backup Generation & Restoring ──────────────────────
 
 /** Extracts all relevant app data from localStorage into a JSON string */
+/**
+ * مفاتيح لا تُصدَّر أبداً في أي نسخة احتياطية:
+ * كود الاسترداد الماستر، كلمة مرور المالك الافتراضية، توكن الجلسة، وبيانات
+ * الجلسة الحالية. وجودها في ملف يُرسل عبر واتساب/إيميل = اختراق كامل للحساب.
+ */
+const SENSITIVE_EXPORT_KEYS = new Set<string>([
+    'gx_recovery_code_v1',
+    'gx_default_owner_password',
+    'gx_auth_token',
+    'gx_auth_user',
+    'gx_session_version',
+    'gx_session_ts',
+]);
 export function generateBackupData(): string {
     const data: Record<string, string> = {};
     for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')) {
+        if (
+            key
+            && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')
+            && !SENSITIVE_EXPORT_KEYS.has(key)
+        ) {
             data[key] = localStorage.getItem(key) || '';
         }
     }

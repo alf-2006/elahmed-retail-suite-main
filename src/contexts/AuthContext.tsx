@@ -274,7 +274,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(prev => {
       if (!prev) return prev;
       const updatedUser = freshUsers.find(u => u.id === prev.id);
-      if (!updatedUser) return prev;
+      // المستخدم اتحذف أو اتعطل في تبويب تاني: اقفل جلسته فورًا بدل ما يكمل بيع
+      if (!updatedUser || updatedUser.active === false) {
+        clearLegacyAuthStorage();
+        return null;
+      }
       
       // Only merge safe auth properties to maintain current session validity
       return {
