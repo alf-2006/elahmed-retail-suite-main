@@ -14,6 +14,30 @@
 import { CartItem, Sale, SaleItem, PaymentMethod } from './types';
 import { BatchSaleResult } from './types';
 import { toCents, fromCents, multiplyMoney, subtractMoney, calcMarginPct } from '@/domain/calculations/money';
+import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+
+function assertFiniteMoney(value: number, label: string): void {
+  if (!Number.isFinite(value)) {
+    throw new SaleError(`${label} غير صالح (NaN أو ما لا نهاية)`);
+  }
+  if (Math.abs(value) > MAX_MONEY_AMOUNT) {
+    throw new SaleError(`${label} أكبر من الحد المسموح (${MAX_MONEY_AMOUNT.toLocaleString('en-US')} ج.م)`);
+  }
+}
+
+/** يفحص السلة كلها: NaN كان يمر من مقارنات < و> الصامتة ويُحفظ كفاتورة صفرية أو مشوهة. */
+function assertCartInputs(cart: CartItem[], invoiceDiscount: number): void {
+  assertFiniteMoney(invoiceDiscount, 'خصم الفاتورة');
+  if (invoiceDiscount < 0) throw new SaleError('خصم الفاتورة لا يمكن أن يكون سالباً');
+  for (const item of cart) {
+    if (!Number.isInteger(item.qty) || item.qty <= 0 || item.qty > MAX_ITEM_QUANTITY) {
+      throw new SaleError(`كمية غير صالحة للصنف "${item.product.name}"`);
+    }
+    assertFiniteMoney(item.product.sellingPrice, `سعر بيع "${item.product.name}"`);
+    assertFiniteMoney(item.product.costPrice, `تكلفة "${item.product.name}"`);
+    assertFiniteMoney(item.lineDiscount, `خصم السطر "${item.product.name}"`);
+  }
+}
 
 export class SaleError extends Error {
   constructor(message: string) {
@@ -28,6 +52,9 @@ export class SaleError extends Error {
  *      Uses integer-cent arithmetic (prevents float rounding error).
  */
 export function calcLineTotal(item: CartItem): number {
+  if (!Number.isFinite(item.lineDiscount)) {
+    throw new SaleError(`خصم السطر غير صالح: ${item.lineDiscount}`);
+  }
   if (item.lineDiscount < 0) {
     throw new SaleError(
       `خصم السطر لا يمكن أن يكون سالباً: ${item.lineDiscount}`
@@ -61,9 +88,7 @@ export function buildSaleRecord(
   if (cart.length === 0) {
     throw new SaleError('Cannot create sale with empty cart');
   }
-  if (invoiceDiscount < 0) {
-    throw new SaleError('خصم الفاتورة لا يمكن أن يكون سالباً');
-  }
+  assertCartInputs(cart, invoiceDiscount);
 
   const items: SaleItem[] = cart.map((c, index) => {
     const fifoResult = fifoResults?.[index];
@@ -84,7 +109,10 @@ export function buildSaleRecord(
   // Use integer-cent arithmetic throughout
   const subtotalCents = cart.reduce((sum, c) => sum + toCents(calcLineTotal(c)), 0);
   const discountCents  = toCents(invoiceDiscount);
-  const totalCents     = Math.max(0, subtotalCents - discountCents);
+  if (discountCents > subtotalCents) {
+    throw new SaleError('خصم الفاتورة أكبر من إجمالي الأصناف');
+  }
+  const totalCents     = subtotalCents - discountCents;
 
   // Use FIFO costs if provided, otherwise fallback to old product schema costs
   const costCents = fifoResults
@@ -126,14 +154,15 @@ export function buildSaleRecord(
  *     as denominator — matches what buildSaleRecord saves.
  */
 export function calcCartTotals(cart: CartItem[], invoiceDiscount: number) {
-  if (invoiceDiscount < 0) {
-    throw new SaleError('خصم الفاتورة لا يمكن أن يكون سالباً');
-  }
+  assertCartInputs(cart, invoiceDiscount);
 
   // Integer-cent arithmetic throughout
   const subtotalCents = cart.reduce((sum, c) => sum + toCents(calcLineTotal(c)), 0);
   const discountCents  = toCents(invoiceDiscount);
-  const totalCents     = Math.max(0, subtotalCents - discountCents);
+  if (discountCents > subtotalCents) {
+    throw new SaleError('خصم الفاتورة أكبر من إجمالي الأصناف');
+  }
+  const totalCents     = subtotalCents - discountCents;
   const costCents      = cart.reduce((sum, c) => sum + toCents(calcLineCost(c)), 0);
   const profitCents    = totalCents - costCents;
 

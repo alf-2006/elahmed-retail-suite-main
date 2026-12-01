@@ -106,10 +106,11 @@ describe('calcCartTotals', () => {
         expect(result.grossProfit).toBe(300); // 1300 - 1000
     });
 
-    it('should not allow total below zero', () => {
+    it('rejects a discount larger than the subtotal instead of silently zeroing the invoice', () => {
         const cart: CartItem[] = [makeCartItem({ qty: 1 })];
-        const result = calcCartTotals(cart, 99999);
-        expect(result.total).toBe(0);
+        expect(() => calcCartTotals(cart, 99999)).toThrow(SaleError);
+        expect(() => calcCartTotals(cart, Number.NaN)).toThrow(SaleError);
+        expect(calcCartTotals(cart, 0).total).toBeGreaterThan(0);
     });
 
     it('should calculate correctly for multiple items', () => {
@@ -190,9 +191,9 @@ describe('buildSaleRecord', () => {
         expect(new Date(sale.date).getTime()).not.toBeNaN();
     });
 
-    it('should limit total to 0 if discount exceeds subtotal', () => {
+    it('rejects an invoice discount larger than the subtotal', () => {
         const cart = [makeCartItem({ qty: 1 })]; // subtotal = 1500
-        const sale = buildSaleRecord(cart, 9999, 'cash', 'emp1', 'INV-006');
-        expect(sale.total).toBe(0);
+        expect(() => buildSaleRecord(cart, 9999, 'cash', 'emp1', 'INV-006')).toThrow(SaleError);
+        expect(() => buildSaleRecord(cart, Number.POSITIVE_INFINITY, 'cash', 'emp1', 'INV-006')).toThrow(SaleError);
     });
 });
