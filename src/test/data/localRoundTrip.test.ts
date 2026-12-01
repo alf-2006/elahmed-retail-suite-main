@@ -6,6 +6,7 @@ import { addExpense, getExpenses } from '@/data/expensesData';
 import { addReminder, getReminders } from '@/data/remindersData';
 import { addWallet, deposit, getTransactions, recordSalePayment, reverseSalePayment } from '@/data/walletsData';
 import { addPurchaseInvoice, applyPayment, getPurchaseInvoices } from '@/data/purchaseInvoicesData';
+import { addSupplier } from '@/data/suppliersData';
 
 // Regression coverage: local (localStorage) rows must survive a save -> load round trip
 // with the same domain field names (totalLoss, category, reminderDate, baseSalary,
@@ -177,9 +178,10 @@ describe('purchase invoice payments', () => {
   });
 
   it('returns the updated invoice so the page can post the wallet withdrawal', () => {
+    const supplier = addSupplier({ name: 'مورد اختبار', balance: 0 });
     const invoice = addPurchaseInvoice({
-      supplierId: 'sup-1',
-      supplierName: 'مورد اختبار',
+      supplierId: supplier.id,
+      supplierName: supplier.name,
       totalAmount: 10000,
       paidAmount: 0,
       date: '2026-11-28',

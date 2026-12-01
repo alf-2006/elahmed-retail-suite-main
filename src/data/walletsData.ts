@@ -566,11 +566,12 @@ export async function recordDefaultWalletMovement(
   reason: string,
   reference?: string,
   subType?: string,
-): Promise<void> {
-  if (!Number.isFinite(amount) || amount <= 0) return;
+): Promise<boolean> {
+  if (!Number.isFinite(amount) || amount <= 0) return false;
 
   const wallet = await getDefaultWallet();
-  if (!wallet) return;
+  // بدون خزنة افتراضية الحركة كانت بتضيع بصمت؛ نرجع false للمتصل ينبّه المستخدم.
+  if (!wallet) return false;
 
   await addTransaction({
     walletId: wallet.id,
@@ -580,6 +581,7 @@ export async function recordDefaultWalletMovement(
     reason,
     reference,
   });
+  return true;
 }
 
 export async function deposit(
@@ -744,10 +746,10 @@ export async function postExpenseMovement(
 export async function postPurchaseInvoicePayment(
   invoice: { id: string; invoiceNumber: string; supplierName: string; paymentMethod?: string },
   amount: number,
-): Promise<void> {
-  if (invoice.paymentMethod !== 'cash') return;
-  if (!Number.isFinite(amount) || amount <= 0) return;
-  await recordDefaultWalletMovement(
+): Promise<boolean> {
+  if (invoice.paymentMethod !== 'cash') return false;
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  return recordDefaultWalletMovement(
     'withdrawal',
     amount,
     `دفعة فاتورة شراء ${invoice.invoiceNumber} — ${invoice.supplierName}`,

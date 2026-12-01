@@ -19,6 +19,25 @@ import { toLocalDateKey } from '@/domain/dateKeys';
 const KEY = STORAGE_KEYS.PURCHASE_INVOICES;
 
 /**
+ * تحذيرات ترحيل دفعة فاتورة الشراء على الخزنة (فشل أو عدم وجود خزنة).
+ * الصفحة بتقرأها بعد كل عملية وتعرضها للمستخدم بدل ما الخطأ يتكتب في console بس.
+ */
+let pendingWalletWarnings: string[] = [];
+
+function pushWalletWarning(invoice: { invoiceNumber: string }, error?: unknown): void {
+  const reason = error instanceof Error && error.message ? ` (${error.message})` : '';
+  pendingWalletWarnings.push(
+    `الفاتورة ${invoice.invoiceNumber}: الدفعة اتسجلت على المورد لكن لم تُسجل في الخزنة${reason} — راجع حركات الخزنة قبل إغلاق اليوم.`,
+  );
+}
+
+export function consumePurchaseWalletWarnings(): string[] {
+  const warnings = pendingWalletWarnings;
+  pendingWalletWarnings = [];
+  return warnings;
+}
+
+/**
  * مزامنة رصيد المورد مع فاتورة الشراء:
  * - الإضافة تسجل "purchase" بإجمالي الفاتورة ثم "payment" بالمدفوع مقدمًا.
  * - كل دفعة جديدة تسجل "payment" وتقلل الرصيد.
@@ -30,6 +49,19 @@ function resolveSupplierId(supplierId: string | undefined, supplierName: string)
   const name = supplierName?.trim();
   if (!name) return undefined;
   return getSuppliers().find((supplier) => supplier.name.trim() === name)?.id;
+}
+
+/**
+ * دفعة نقدية على فاتورة شراء لازم تتسجل على مورد معروف، وإلا الخزنة تنقص
+ * ورصيد المورد ما يتحركش — فرق مش هيتصلح تلقائيًا بعدين. نرفض قبل أي تعديل
+ * بدل ما نسجّل نص الحركة ونكتشف المشكلة وقت المراجعة.
+ */
+export function assertSupplierTrackable(supplierId: string | undefined, supplierName: string): string {
+  const resolvedId = resolveSupplierId(supplierId, supplierName);
+  if (!resolvedId || !getSuppliers().some((supplier) => supplier.id === resolvedId)) {
+    throw new Error(`المورد "${supplierName?.trim() || 'بدون اسم'}" غير مسجل في قائمة الموردين — سجّله أولاً ثم أعد إدخال الفاتورة حتى يتزامن رصيده مع الخزنة`);
+  }
+  return resolvedId;
 }
 
 function syncSupplierBalance(
@@ -314,6 +346,9 @@ export function addPurchaseInvoice(
   data: Omit<PurchaseInvoice, 'id' | 'invoiceNumber' | 'remaining' | 'status' | 'createdAt' | 'updatedAt'>,
 ): PurchaseInvoice {
   validatePurchaseInvoiceAmounts(data);
+  if (data.paidAmount > 0) {
+    assertSupplierTrackable(data.supplierId, data.supplierName);
+  }
   if (hasElectronIpc()) {
     const saved = callElectronSync<PurchaseInvoiceRow>('db-sync:purchase_invoices:add', data);
     const invoice = normalizeInvoice(saved ?? {
@@ -329,9 +364,16 @@ export function addPurchaseInvoice(
     emitDataChange(KEY);
     syncSupplierBalance(data.supplierId, data.supplierName, 'purchase', data.totalAmount, data.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
     syncSupplierBalance(data.supplierId, data.supplierName, 'payment', data.paidAmount, data.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
-    void postPurchaseInvoicePayment(invoice, data.paidAmount).catch((error) =>
-      console.error('Failed to post purchase invoice payment to wallet', error),
-    );
+    void postPurchaseInvoicePayment(invoice, data.paidAmount)
+      .then((posted) => {
+        if (invoice.paymentMethod === 'cash' && data.paidAmount > 0 && !posted) {
+          pushWalletWarning(invoice);
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to post purchase invoice payment to wallet', error);
+        pushWalletWarning(invoice, error);
+      });
     applyPurchaseStock(invoice, 1);
     return invoices.find((item) => item.id === invoice.id) ?? invoice;
   }
@@ -349,12 +391,21 @@ export function addPurchaseInvoice(
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   });
-  saveInvoices([...all, invoice]);
+  // رصيد المورد يتزامن قبل حفظ الفاتورة: لو فشل ماينفعش نسيب فاتورة
+  // محفوظة بدون أثر على حساب المورد (الخزنة بتترحّل بعد كده فقط).
   syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'purchase', invoice.totalAmount, invoice.createdBy, `فاتورة شراء ${invoice.invoiceNumber}`);
   syncSupplierBalance(invoice.supplierId, invoice.supplierName, 'payment', invoice.paidAmount, invoice.createdBy, `دفعة أولى فاتورة شراء ${invoice.invoiceNumber}`);
-  void postPurchaseInvoicePayment(invoice, invoice.paidAmount).catch((error) =>
-    console.error('Failed to post purchase invoice payment to wallet', error),
-  );
+  saveInvoices([...all, invoice]);
+  void postPurchaseInvoicePayment(invoice, invoice.paidAmount)
+    .then((posted) => {
+      if (invoice.paymentMethod === 'cash' && invoice.paidAmount > 0 && !posted) {
+        pushWalletWarning(invoice);
+      }
+    })
+    .catch((error) => {
+      console.error('Failed to post purchase invoice payment to wallet', error);
+      pushWalletWarning(invoice, error);
+    });
   applyPurchaseStock(invoice, 1);
   return getPurchaseInvoices().find((item) => item.id === invoice.id) ?? invoice;
 }
@@ -425,6 +476,7 @@ export function applyPayment(
     throw new Error('أدخل مبلغ دفعة أكبر من صفر');
   }
   if (!before) throw new Error('فاتورة الشراء غير موجودة');
+  assertSupplierTrackable(before.supplierId, before.supplierName);
   if (normalizedAmount > before.remaining + 0.005) {
     throw new Error(`المبلغ أكبر من المتبقي على الفاتورة (${before.remaining.toLocaleString('en-US')} ج.م)`);
   }
@@ -437,9 +489,15 @@ export function applyPayment(
     if (before && after) {
       syncSupplierBalance(after.supplierId, after.supplierName, 'payment', after.paidAmount - before.paidAmount, after.createdBy, `دفعة فاتورة شراء ${after.invoiceNumber}`);
       if (postToWallet) {
-        void postPurchaseInvoicePayment(after, after.paidAmount - before.paidAmount).catch((error) =>
-          console.error('Failed to post purchase invoice payment to wallet', error),
-        );
+        const delta = after.paidAmount - before.paidAmount;
+        void postPurchaseInvoicePayment(after, delta)
+          .then((posted) => {
+            if (after.paymentMethod === 'cash' && delta > 0 && !posted) pushWalletWarning(after);
+          })
+          .catch((error) => {
+            console.error('Failed to post purchase invoice payment to wallet', error);
+            pushWalletWarning(after, error);
+          });
       }
     }
     return after;
@@ -451,9 +509,15 @@ export function applyPayment(
   updatePurchaseInvoice(id, { paidAmount: Math.min(invoice.paidAmount + amount, invoice.totalAmount) });
   const updated = getPurchaseInvoices().find((item) => item.id === id);
   if (updated && postToWallet) {
-    void postPurchaseInvoicePayment(updated, updated.paidAmount - invoice.paidAmount).catch((error) =>
-      console.error('Failed to post purchase invoice payment to wallet', error),
-    );
+    const delta = updated.paidAmount - invoice.paidAmount;
+    void postPurchaseInvoicePayment(updated, delta)
+      .then((posted) => {
+        if (updated.paymentMethod === 'cash' && delta > 0 && !posted) pushWalletWarning(updated);
+      })
+      .catch((error) => {
+        console.error('Failed to post purchase invoice payment to wallet', error);
+        pushWalletWarning(updated, error);
+      });
   }
   return updated;
 }
