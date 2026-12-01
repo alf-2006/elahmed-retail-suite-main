@@ -2,7 +2,7 @@
 // Cart Context — Global State for Shopping Cart
 // ============================================================
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { CartItem, Product } from '@/domain/types';
 import { getCartTotals } from '@/services/saleService';
 import { STORAGE_KEYS } from '@/config';
@@ -32,8 +32,8 @@ interface CartContextType {
     applyInvoiceDiscount: (discount: number) => void;
     getTotals: () => CartTotals;
     heldInvoices: HeldInvoice[];
-    holdInvoice: (customer?: string, notes?: string, discount?: number) => void;
-    restoreInvoice: (invoiceId: string) => void;
+    holdInvoice: (customerId?: string, notes?: string, discount?: number, customerName?: string) => void;
+    restoreInvoice: (invoiceId: string) => HeldInvoice | null;
     removeHeldInvoice: (invoiceId: string) => void;
 }
 
@@ -41,6 +41,7 @@ export interface HeldInvoice {
     id: string;
     cart: CartItem[];
     customer?: string;
+    customerName?: string;
     notes?: string;
     discount: number;
     heldAt: string;
@@ -55,6 +56,19 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [cart, setCart] = useState<CartItem[]>(() => getStorageItem(CART_KEY, []));
     const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() => getStorageItem(HELD_INVOICES_KEY, []));
     const [invoiceDiscount, setInvoiceDiscount] = useState(0);
+    // تعليق فاتورة فور إضافة صنف كان يستخدم نسخة render القديمة من السلة
+    // فيعلّق سلة فارغة؛ نقرأ دائمًا آخر قيمة من ref.
+    const cartRef = useRef(cart);
+    const discountRef = useRef(invoiceDiscount);
+    cartRef.current = cart;
+    discountRef.current = invoiceDiscount;
+    // كل تحديث للسلة يمر من هنا ويحدّث ref فورًا، لأن setCart لا يغيّر
+    // ref.current قبل إعادة الرندر التالية (تعليق فاتورة في نفس اللحظة).
+    const applyCart = useCallback((updater: (prev: CartItem[]) => CartItem[]) => {
+        const next = updater(cartRef.current);
+        cartRef.current = next;
+        setCart(next);
+    }, []);
 
     // Persist cart to localStorage
     useEffect(() => {
@@ -93,7 +107,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const addToCart = useCallback((product: Product, qty: number = 1) => {
         const available = availableQty(product);
         if (available <= 0) return;
-        setCart(prev => {
+        applyCart(prev => {
             const existing = prev.find(item => item.product.id === product.id);
             if (existing) {
                 return prev.map(item =>
@@ -104,17 +118,17 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
             return [...prev, { product, qty: Math.min(available, qty), lineDiscount: 0 }];
         });
-    }, []);
+    }, [applyCart]);
 
     const removeFromCart = useCallback((productId: string) => {
-        setCart(prev => prev.filter(item => item.product.id !== productId));
+        applyCart(prev => prev.filter(item => item.product.id !== productId));
     }, []);
 
     const updateCartItemQty = useCallback((productId: string, qty: number) => {
         if (qty <= 0) {
-            setCart(prev => prev.filter(item => item.product.id !== productId));
+            applyCart(prev => prev.filter(item => item.product.id !== productId));
         } else {
-            setCart(prev =>
+            applyCart(prev =>
                 prev.map(item =>
                     item.product.id === productId
                         ? {
@@ -134,7 +148,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const updateLineDiscount = useCallback((productId: string, discount: number) => {
-        setCart(prev =>
+        applyCart(prev =>
             prev.map(item => {
                 if (item.product.id === productId) {
                     // Prevent UI crash by clamping discount to the maximum possible line total (Domain constraint)
@@ -146,7 +160,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const clearCart = useCallback(() => {
-        setCart([]);
+        applyCart(() => []);
         setInvoiceDiscount(0);
     }, []);
 
@@ -175,28 +189,48 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const holdInvoice = useCallback((
         customer?: string,
         notes?: string,
-        discount?: number
+        discount?: number,
+        customerName?: string,
     ) => {
+        const latestCart = [...cartRef.current];
+        if (latestCart.length === 0) return;
         const invoice: HeldInvoice = {
-            id: Date.now().toString(),
-            cart: [...cart],
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            cart: latestCart,
             customer,
+            customerName,
             notes,
-            discount: discount ?? invoiceDiscount,
+            discount: discount ?? discountRef.current,
             heldAt: new Date().toISOString(),
         };
         setHeldInvoices(prev => [...prev, invoice]);
         clearCart();
-    }, [cart, invoiceDiscount, clearCart]);
+    }, [clearCart]);
 
-    const restoreInvoice = useCallback((invoiceId: string) => {
+    const restoreInvoice = useCallback((invoiceId: string): HeldInvoice | null => {
         const invoice = heldInvoices.find(h => h.id === invoiceId);
-        if (invoice) {
-            setCart(invoice.cart);
-            // فاتورة معلقة قديمة قد تحتوي خصماً أكبر من قيمة السلة الحالية
-            setInvoiceDiscount(clampInvoiceDiscount(invoice.discount, invoice.cart));
-            setHeldInvoices(prev => prev.filter(h => h.id !== invoiceId));
-        }
+        if (!invoice) return null;
+        // استرجاع فاتورة معلقة كان يمسح السلة الحالية بصمت ويضيع أصنافًا
+        // اختارها الكاشير؛ نحفظها معلقة أولًا بدل إتلافها.
+        const currentCart = [...cartRef.current];
+        setHeldInvoices(prev => {
+            const remaining = prev.filter(h => h.id !== invoiceId);
+            if (currentCart.length === 0) return remaining;
+            return [
+                ...remaining,
+                {
+                    id: `${Date.now()}-current`,
+                    cart: currentCart,
+                    discount: discountRef.current,
+                    heldAt: new Date().toISOString(),
+                    notes: 'سلة سابقة أُجلت تلقائيًا عند استرجاع فاتورة معلقة',
+                },
+            ];
+        });
+        applyCart(() => invoice.cart);
+        // فاتورة معلقة قديمة قد تحتوي خصماً أكبر من قيمة السلة الحالية
+        setInvoiceDiscount(clampInvoiceDiscount(invoice.discount, invoice.cart));
+        return invoice;
     }, [heldInvoices]);
 
     const removeHeldInvoice = useCallback((invoiceId: string) => {

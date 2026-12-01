@@ -213,7 +213,12 @@ export default function POS() {
         case 'F10':
           e.preventDefault();
           if (cart.length > 0) {
-            holdInvoice();
+            holdInvoice(
+              selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
+              undefined,
+              undefined,
+              selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.name,
+            );
             toast({ title: '⏸ تم تعليق الفاتورة', description: 'يمكنك استرجاعها من قائمة الفواتير المعلقة' });
           }
           break;
@@ -263,7 +268,7 @@ export default function POS() {
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, [cart, holdInvoice, applyInvoiceDiscount, addToCart, updateCartItemQty, removeFromCart, toggleTheme, navigate, toast]);
+  }, [cart, holdInvoice, applyInvoiceDiscount, addToCart, updateCartItemQty, removeFromCart, toggleTheme, navigate, toast, selectedCustomer]);
 
   // ── Products ────────────────────────────────────────────────
   const allProducts = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
@@ -686,7 +691,16 @@ export default function POS() {
       {showHeld && (
         <HeldInvoicesPanel
           heldInvoices={heldInvoices}
-          onRestore={(id) => { restoreInvoice(id); setShowHeld(false); }}
+          onRestore={(id) => {
+            const restored = restoreInvoice(id);
+            if (restored?.customer) {
+              setSelectedCustomer({ id: restored.customer, name: restored.customerName || 'عميل' });
+            }
+            setShowHeld(false);
+            if (cart.length > 0) {
+              toast({ title: 'تم الاسترجاع', description: 'السلة السابقة أُجلت تلقائيًا في الفواتير المعلقة.' });
+            }
+          }}
           onRemove={removeHeldInvoice}
           onClose={() => setShowHeld(false)}
         />
