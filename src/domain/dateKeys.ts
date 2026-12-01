@@ -20,6 +20,11 @@ export function toLocalDateKey(value: string | Date | null | undefined): string 
   return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`;
 }
 
+/** هل الطابع الزمني واقع في اليوم المحلي الحالي؟ */
+export function isTodayLocal(value: string | Date | null | undefined): boolean {
+  const key = toLocalDateKey(value);
+  return key !== '' && key === toLocalDateKey(new Date());
+}
 export function toLocalMonthKey(value: string | Date | null | undefined): string {
   return toLocalDateKey(value).slice(0, 7);
 }

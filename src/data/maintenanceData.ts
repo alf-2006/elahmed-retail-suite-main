@@ -102,25 +102,26 @@ export function deleteMaintenanceOrder(id: string): void {
 // ============================================================
 
 import { RepairTicket, getRepairStatusBucket } from './repairsData';
+import { isTodayLocal } from '@/domain/dateKeys';
+
+/**
+ * أوردرات اتقفلت النهارده فقط. الاعتماد على updatedAt كان بيدخل أي أوردر قديم
+ * اتعدّل النهارده (حتى لو تغيير ملاحظة) بقيمته الكاملة في أرباح اليوم.
+ */
+function getTicketsCompletedToday(tickets: RepairTicket[]): RepairTicket[] {
+    return tickets
+        .filter(t => ['done', 'delivered'].includes(getRepairStatusBucket(t.status)))
+        .filter(t => isTodayLocal(t.completedAt || t.createdAt));
+}
 
 export function getTodayPartsCost(): number {
     const tickets = getStorageItem<RepairTicket[]>(STORAGE_KEYS.REPAIRS, []);
-    const today = new Date().toISOString().split('T')[0];
-    
-    return tickets
-        .filter(t => ['done', 'delivered'].includes(getRepairStatusBucket(t.status)))
-        .filter(t => t.createdAt?.startsWith(today) || t.updatedAt?.startsWith(today) || t.completedAt?.startsWith(today))
-        .reduce((sum, t) => sum + (Number(t.partsCost) || 0), 0);
+    return getTicketsCompletedToday(tickets).reduce((sum, t) => sum + (Number(t.partsCost) || 0), 0);
 }
 
 export function getTodayMaintenanceNetProfit(): number {
     const tickets = getStorageItem<RepairTicket[]>(STORAGE_KEYS.REPAIRS, []);
-    const today = new Date().toISOString().split('T')[0];
-    
-    const todayRevenue = tickets
-        .filter(t => ['done', 'delivered'].includes(getRepairStatusBucket(t.status)))
-        .filter(t => t.createdAt?.startsWith(today) || t.updatedAt?.startsWith(today) || t.completedAt?.startsWith(today))
+    const todayRevenue = getTicketsCompletedToday(tickets)
         .reduce((sum, t) => sum + (Number(t.final_cost || t.package_price) || 0), 0);
-        
     return todayRevenue - getTodayPartsCost();
 }
