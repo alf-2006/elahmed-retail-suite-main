@@ -17,6 +17,7 @@ import { exportToExcel, ExcelColumn } from '@/services/excelService';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/errors';
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -309,12 +310,21 @@ export default function SubSectionPage({ config }: { config: SubSectionPageConfi
             ...form,
             profitMargin: typeof form.profitMargin === 'number' ? form.profitMargin : (form.salePrice - form.costPrice),
         };
-        if (editId) {
-            config.updateItem(editId, payload);
-            toast({ title: '✅ تم التعديل' });
-        } else {
-            config.addItem(payload);
-            toast({ title: '✅ تمت الإضافة', description: form.name });
+        try {
+            if (editId) {
+                config.updateItem(editId, payload);
+                toast({ title: '✅ تم التعديل' });
+            } else {
+                config.addItem(payload);
+                toast({ title: '✅ تمت الإضافة', description: form.name });
+            }
+        } catch (error) {
+            toast({
+                title: 'خطأ',
+                description: getErrorMessage(error) || 'تعذر حفظ المنتج — راجع الأسعار والكميات',
+                variant: 'destructive',
+            });
+            return;
         }
         setForm(emptyForm()); setEditId(null); setShowForm(false); refresh();
     };
