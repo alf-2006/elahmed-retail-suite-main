@@ -240,7 +240,9 @@ export function updateBatchQty(batchId: string, newRemainingQty: number): void {
 export function restoreBatchQty(batchId: string, qtyToRestore: number): void {
   const batch = getBatches().find((entry) => entry.id === batchId);
   if (!batch) return;
-  updateBatch(batchId, { remainingQty: batch.remainingQty + Math.max(0, Math.round(qtyToRestore)) });
+  const restored = batch.remainingQty + Math.max(0, Math.round(qtyToRestore));
+  // لا تتجاوز الكمية المشتراة في الدفعة مهما تكرر الإرجاع
+  updateBatch(batchId, { remainingQty: Math.min(restored, batch.quantity) });
 }
 
 export function deleteBatch(batchId: string): void {

@@ -5,7 +5,7 @@ import { Sale } from '@/domain/types';
 import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
 import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
-import { calculateAlreadyReturnedQty, calculateNetUnitPrice, isFullReturn, processReturn } from '@/domain/returns';
+import { calculateAlreadyReturnedQty, calculateNetUnitPrice, isFullReturn, planBatchRestoration, processReturn } from '@/domain/returns';
 import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { getActiveSales, saveSale } from '@/repositories/saleRepository';
@@ -169,16 +169,12 @@ export default function ReturnsPage() {
       existingReturns
     );
 
+    // توزيع الاسترجاع على الدفعات مع خصم ما رُجع سابقًا (وإلا تضخم آخر دفعة)
+    const alreadyReturnedMap = calculateAlreadyReturnedQty(foundSale.id, existingReturns);
     itemsToReturn.forEach(item => {
       if (item.batches && item.batches.length > 0) {
-        let qtyToRestore = item.returnQty;
-        const reversedBatches = [...item.batches].reverse();
-        for (const batch of reversedBatches) {
-          if (qtyToRestore <= 0) break;
-          const restoreAmount = Math.min(qtyToRestore, batch.qtyFromBatch);
-          restoreBatchQty(batch.batchId, restoreAmount);
-          qtyToRestore -= restoreAmount;
-        }
+        planBatchRestoration(item.batches, alreadyReturnedMap.get(item.productId) ?? 0, item.returnQty)
+          .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
       }
     });
 
@@ -261,16 +257,11 @@ export default function ReturnsPage() {
         existingReturnsForFull
       );
 
+      const alreadyReturnedFull = calculateAlreadyReturnedQty(foundSale.id, existingReturnsForFull);
       fullyReturnedItems.forEach(item => {
         if (item.batches && item.batches.length > 0) {
-          let qtyToRestore = item.returnQty;
-          const reversedBatches = [...item.batches].reverse();
-          for (const batch of reversedBatches) {
-            if (qtyToRestore <= 0) break;
-            const restoreAmount = Math.min(qtyToRestore, batch.qtyFromBatch);
-            restoreBatchQty(batch.batchId, restoreAmount);
-            qtyToRestore -= restoreAmount;
-          }
+          planBatchRestoration(item.batches, alreadyReturnedFull.get(item.productId) ?? 0, item.returnQty)
+            .forEach(entry => restoreBatchQty(entry.batchId, entry.amount));
         }
       });
 
