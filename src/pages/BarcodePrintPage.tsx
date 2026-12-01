@@ -4,10 +4,13 @@ import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { getMobiles } from '@/data/mobilesData';
 import { getComputers } from '@/data/computersData';
 import { getDevices } from '@/data/devicesData';
+import { useInventoryData } from '@/hooks/useInventoryData';
+import { STORAGE_KEYS } from '@/config';
 import { useSettings } from '@/contexts/SettingsContext';
 import { BarcodeSVG } from '@/components/BarcodeSVG';
 import { printHtml } from '@/lib/printHtml';
 import { useToast } from '@/hooks/use-toast';
+import { labelLayoutFor } from '@/domain/barcodeLabels';
 
 /* ─── Unified print item ─── */
 interface PrintItem {
@@ -19,30 +22,31 @@ interface PrintItem {
     source: string;
 }
 
-/* ─── Print label (6×3 cm) ─── */
-function PrintLabel({ name, barcode, price, category, copies, companyName }: {
+/* ─── Print label (6×3 cm default, shrinks to fit 4 per A4 row) ─── */
+function PrintLabel({ name, barcode, price, category, copies, companyName, widthCm = 6 }: {
     name: string; barcode: string; price?: number;
-    category?: string; copies: number; companyName: string;
+    category?: string; copies: number; companyName: string; widthCm?: number;
 }) {
+    const compact = widthCm < 6;
     return (
         <>
             {Array.from({ length: copies }).map((_, ci) => (
                 <div key={ci} style={{
-                    width: '6cm', height: '3cm', border: '1px solid #000', borderRadius: '4px',
+                    width: `${widthCm}cm`, height: '3cm', border: '1px solid #000', borderRadius: '4px',
                     padding: '4px 6px', display: 'flex', flexDirection: 'column',
                     alignItems: 'center', justifyContent: 'space-between',
                     fontFamily: 'Arial, sans-serif', pageBreakInside: 'avoid',
                     boxSizing: 'border-box', backgroundColor: '#fff', color: '#000',
                 }}>
-                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: '7px', fontWeight: 'bold' }}>
+                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: compact ? '6px' : '7px', fontWeight: 'bold' }}>
                         <span>{companyName}</span>
                         {category && <span style={{ color: '#555' }}>{category}</span>}
                     </div>
-                    <div style={{ fontSize: '9px', fontWeight: 'bold', textAlign: 'center', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: compact ? '8px' : '9px', fontWeight: 'bold', textAlign: 'center', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {name}
                     </div>
-                    <InlineSVGBarcode value={barcode} width={140} height={28} />
-                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: '7px' }}>
+                    <InlineSVGBarcode value={barcode} width={compact ? 110 : 140} height={compact ? 24 : 28} />
+                    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: compact ? '6px' : '7px' }}>
                         <span style={{ fontFamily: 'monospace' }}>{barcode}</span>
                         {price !== undefined && <span style={{ fontWeight: 'bold', color: '#c00' }}>{price.toLocaleString('ar-EG')} ج.م</span>}
                     </div>
@@ -62,8 +66,8 @@ function InlineSVGBarcode({ value, width = 140, height = 28 }: { value: string; 
 export default function BarcodePrintPage() {
     const { settings } = useSettings();
 
-    // Aggregate all inventory sources
-    const allItems = useMemo<PrintItem[]>(() => {
+    // Aggregate all inventory sources — reactive so new products appear without a reload.
+    const allItems = useInventoryData<PrintItem[]>(() => {
         const items: PrintItem[] = [];
         const seenIds = new Set<string>();
 
@@ -120,7 +124,18 @@ export default function BarcodePrintPage() {
         });
 
         return items;
-    }, []);
+    }, [
+        STORAGE_KEYS.PRODUCTS,
+        STORAGE_KEYS.MOBILES,
+        STORAGE_KEYS.MOBILE_ACCESSORIES,
+        STORAGE_KEYS.MOBILE_SPARE_PARTS,
+        STORAGE_KEYS.COMPUTERS,
+        STORAGE_KEYS.COMPUTER_ACCESSORIES,
+        STORAGE_KEYS.COMPUTER_SPARE_PARTS,
+        STORAGE_KEYS.DEVICES,
+        STORAGE_KEYS.DEVICE_ACCESSORIES,
+        STORAGE_KEYS.DEVICE_SPARE_PARTS,
+    ]);
 
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -168,11 +183,12 @@ export default function BarcodePrintPage() {
         }
         const content = printRef.current;
         if (!content) return;
-        
+        const layout = labelLayoutFor(labelsPerRow);
         const style = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: white; font-family: Arial, sans-serif; }
-.grid { display: grid; grid-template-columns: repeat(${labelsPerRow}, 6cm); gap: 4px; padding: 8px; }
+html, body { background: #fff !important; color: #000 !important; font-family: Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.grid { display: grid; grid-template-columns: repeat(${labelsPerRow}, ${layout.widthCm}cm); gap: 4px; padding: 8px; width: fit-content; }
+.grid > div { background: #fff !important; color: #000 !important; }
 @media print { @page { size: A4; margin: 10mm; } }
 `;
         const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طباعة الباركود</title><style>${style}</style></head><body><div class="grid">${content.innerHTML}</div></body></html>`;
@@ -293,7 +309,8 @@ body { background: white; font-family: Arial, sans-serif; }
                 {selectedItems.map(p => (
                     <PrintLabel key={p.id} name={p.name} barcode={p.barcode}
                         price={showPrice ? p.price : undefined} category={p.category}
-                        copies={getCopies(p.id)} companyName={settings.companyName || 'GX GLEAMEX'} />
+                        copies={getCopies(p.id)} companyName={settings.companyName || 'GX GLEAMEX'}
+                        widthCm={labelLayoutFor(labelsPerRow).widthCm} />
                 ))}
             </div>
         </div>

@@ -8,6 +8,7 @@ import { generateBarcode } from '@/domain/product';
 import { useToast } from '@/hooks/use-toast';
 import { Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, Download, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { decodeCsvBytes, isTextImportFile } from '@/lib/csvDecode';
 
 interface ExcelImportDialogProps {
     open: boolean;
@@ -155,7 +156,11 @@ export function ExcelImportDialog({ open, onOpenChange, onSuccess }: ExcelImport
         reader.onload = (evt) => {
             try {
                 const data = new Uint8Array(evt.target?.result as ArrayBuffer);
-                const workbook = XLSX.read(data, { type: 'array' });
+                // ملفات CSV المستوردة من Excel العربي على ويندوز بتكون windows-1256،
+                // وقراءتها كبايتات UTF-8 بتطلع أسماء أعمدتها "Ø§Ø³Ù…" فيرفض الملف.
+                const workbook = isTextImportFile(file.name)
+                    ? XLSX.read(decodeCsvBytes(data), { type: 'string', raw: true })
+                    : XLSX.read(data, { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const sheet = workbook.Sheets[sheetName];
                 const jsonData = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 });
