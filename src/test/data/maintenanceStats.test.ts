@@ -59,4 +59,12 @@ describe('getMaintenanceOrders (repair tickets as source of truth)', () => {
     const orders = getMaintenanceOrders();
     expect(orders.map(o => o.id).sort()).toEqual(['legacy-1', 't1']);
   });
+  it('drops cancelled legacy orders that no ticket references', async () => {
+    localStorage.setItem(STORAGE_KEYS.MAINTENANCE, JSON.stringify([
+      { id: 'legacy-cancel', orderNumber: 'MNT-0009', status: 'cancelled', totalSale: 900, netProfit: 900 },
+      { id: 'legacy-open', orderNumber: 'MNT-0010', status: 'pending', totalSale: 0, netProfit: 0 },
+    ]));
+    const { getMaintenanceOrders } = await import('@/data/maintenanceData');
+    expect(getMaintenanceOrders().map(o => o.id)).toEqual(['legacy-open']);
+  });
 });

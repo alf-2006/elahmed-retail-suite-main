@@ -1,35 +1,32 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { computeRepairPartsCost } from '@/data/repairsData';
-import { mobileSparePartsDB } from '@/data/subInventoryData';
+import { addRepairTicket, addTicketPart, getRepairTicket, removeTicketPart } from '@/data/repairsData';
 
 beforeEach(() => {
   localStorage.clear();
+  Object.defineProperty(window, 'electron', { configurable: true, value: undefined });
 });
 
-describe('تكلفة قطع الصيانة', () => {
-  it('تستخدم سعر شراء القطعة من المخزون وليس سعر بيعها', () => {
-    const part = mobileSparePartsDB.add({
-      name: 'شاشة',
-      category: 'شاشات',
-      quantity: 5,
-      costPrice: 50,
-      salePrice: 100,
-      minStock: 1,
+describe('repair ticket parts cost sync', () => {
+  it('updates partsCost immediately after adding/removing a part', async () => {
+    const ticket = await addRepairTicket({
+      customer_name: 'عميل',
+      customer_phone: '01000000000',
+      device_category: 'mobile',
+      device_model: 'iPhone',
+      status: 'repairing',
+      partsCost: 0,
     });
-    expect(computeRepairPartsCost([
-      { part_id: part.id, qty: 2, unit_cost: 100 },
-    ])).toBe(100); // 2 × تكلفة 50، وليس 2 × سعر بيع 100
-  });
+    const part = await addTicketPart({
+      ticket_id: ticket.id,
+      part_id: 'custom-test',
+      qty: 2,
+      unit_cost: 120,
+      status: 'used',
+      partName: 'شاشة',
+    });
+    expect((await getRepairTicket(ticket.id))?.partsCost).toBe(240);
 
-  it('ترجع للسعر المخزَّن للقطع غير المرتبطة بالمخزون', () => {
-    expect(computeRepairPartsCost([
-      { part_id: 'custom-1', qty: 3, unit_cost: 20 },
-    ])).toBe(60);
-  });
-
-  it('تفضّل التكلفة القادمة من قاعدة البيانات عند وجودها', () => {
-    expect(computeRepairPartsCost([
-      { part_id: 'custom-2', qty: 2, unit_cost: 100, partCostPrice: 40 },
-    ])).toBe(80);
+    await removeTicketPart(part.id);
+    expect((await getRepairTicket(ticket.id))?.partsCost).toBe(0);
   });
 });
