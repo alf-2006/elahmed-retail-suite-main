@@ -248,13 +248,14 @@ export default function Installments() {
         setForm(current => {
             const lastDueDate = current.schedule[current.schedule.length - 1]?.dueDate || current.firstInstallmentDate;
             const baseDate = new Date(lastDueDate);
-            baseDate.setMonth(baseDate.getMonth() + 1);
+            const hasValidDate = !Number.isNaN(baseDate.getTime());
+            if (hasValidDate) baseDate.setMonth(baseDate.getMonth() + 1);
             const schedule = [
                 ...current.schedule,
                 {
                     id: crypto.randomUUID(),
                     month: current.schedule.length + 1,
-                    dueDate: baseDate.toISOString().slice(0, 10),
+                    dueDate: hasValidDate ? baseDate.toISOString().slice(0, 10) : '',
                     amount: 0,
                     paidAmount: 0,
                     penalty: 0,
