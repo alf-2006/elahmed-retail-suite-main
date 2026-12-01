@@ -137,6 +137,75 @@ export class ProductRepository {
     }
 
     /**
+     * تعديل مخزون ذرّي + حركة مخزون + منع التكرار.
+     *
+     * المشكلة القديمة: الخدمة كانت بتقرأ الكمية، تحسب الجديدة، وبعدين تنادي
+     * increment من غير أي حركة مخزون. ضغطتين سريعتين (أو طلبين متزامنين)
+     * كانوا بيرجعوا رقم "الكمية الجديدة" غلط، ومفيش أثر لمين عدّل إيه.
+     * دلوقتي: كل حاجة جوه transaction واحدة، والكمية الجديدة بتيجي من الصف
+     * اللي اتعمل له update فعلاً، ولو العميل بعت clientRequestId مكرر بنرجّع
+     * نفس النتيجة من غير ما نضيف الكمية تاني.
+     */
+    async adjustStockAtomic(params: {
+        id: string;
+        quantity: number;
+        reason: string;
+        userId: string;
+        clientRequestId?: string;
+    }) {
+        const { id, quantity, reason, userId, clientRequestId } = params;
+
+        return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+            if (clientRequestId) {
+                const existing = await tx.stockMovement.findFirst({
+                    where: { productId: id, referenceId: clientRequestId },
+                });
+                if (existing) {
+                    return {
+                        productId: id,
+                        previousQuantity: existing.previousQty,
+                        newQuantity: existing.newQty,
+                        reason: existing.reason ?? reason,
+                        duplicate: true,
+                    };
+                }
+            }
+
+            const updated = await tx.product.update({
+                where: { id },
+                data: { quantity: { increment: quantity } },
+            });
+
+            const previousQuantity = updated.quantity - quantity;
+            if (updated.quantity < 0) {
+                // رفض السحب اللي بيخلي المخزون سالب؛ الرمي جوه transaction بيرجّع الصف
+                throw new Error('Insufficient stock');
+            }
+
+            await tx.stockMovement.create({
+                data: {
+                    productId: id,
+                    type: 'manual_adjustment',
+                    quantityChange: quantity,
+                    previousQty: previousQuantity,
+                    newQty: updated.quantity,
+                    reason,
+                    referenceId: clientRequestId ?? null,
+                    userId,
+                },
+            });
+
+            return {
+                productId: id,
+                previousQuantity,
+                newQuantity: updated.quantity,
+                reason,
+                duplicate: false,
+            };
+        });
+    }
+
+    /**
      * Get products with low stock
      */
     async getLowStock(threshold = 10) {

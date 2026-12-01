@@ -114,7 +114,7 @@ export class ProductController {
     async adjustStock(req: Request, res: Response, next: NextFunction) {
         try {
             const { id } = req.params;
-            const { quantity, reason } = req.body;
+            const { quantity, reason, clientRequestId } = req.body;
             const userId = req.user?.id;
 
             if (!userId) {
@@ -122,7 +122,8 @@ export class ProductController {
                 return;
             }
 
-            const result = await productService.adjustStock(id, quantity, reason, userId);
+            // clientRequestId بيمنع تكرار نفس التعديل لو الزرار اتضغط مرتين
+            const result = await productService.adjustStock(id, quantity, reason, userId, clientRequestId);
 
             res.json(result);
         } catch (error) {

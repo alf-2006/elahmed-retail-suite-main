@@ -115,23 +115,35 @@ export class ProductService {
     /**
      * Adjust stock
      */
-    async adjustStock(id: string, quantity: number, reason: string, userId: string) {
+    async adjustStock(id: string, quantity: number, reason: string, userId: string, clientRequestId?: string) {
+        const adjustment = Number(quantity);
+        if (!Number.isInteger(adjustment) || adjustment === 0) {
+            throw new Error('Quantity must be a non-zero integer');
+        }
+        if (Math.abs(adjustment) > 1_000_000) {
+            throw new Error('Quantity adjustment is too large');
+        }
+        if (!String(reason ?? '').trim()) {
+            throw new Error('Reason is required');
+        }
+
         const product = await this.repository.findById(id);
-        if (!product) {
+        if (!product || product.deletedAt) {
             throw new Error('Product not found');
         }
 
-        const newQty = product.quantity + quantity;
-        if (newQty < 0) {
-            throw new Error('Insufficient stock');
-        }
-
-        await this.repository.adjustStock(id, quantity);
+        const result = await this.repository.adjustStockAtomic({
+            id,
+            quantity: adjustment,
+            reason: String(reason).trim(),
+            userId,
+            clientRequestId: clientRequestId ? String(clientRequestId) : undefined,
+        });
 
         // Invalidate cache
         await invalidateProductCache(id);
 
-        return { productId: id, newQuantity: newQty, reason };
+        return result;
     }
 
     /**
