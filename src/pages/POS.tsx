@@ -49,12 +49,7 @@ export default function POS() {
     getTotals,
   } = useCart();
 
-  // Delta-to-absolute adapter for CheckoutSidebar
-  const updateQtyByDelta = useCallback((productId: string, delta: number) => {
-    const item = cart.find(i => i.product.id === productId);
-    if (!item) return;
-    updateCartItemQty(productId, item.qty + delta);
-  }, [cart, updateCartItemQty]);
+  // الكمية تمر كقيمة مطلقة من سطر السلة؛ الخلط مع delta كان يضاعف الرقم
 
   // Computed cart values - use CartContext's getTotals for accurate money calculations
   const totals = useMemo(() => getTotals(), [getTotals]);
@@ -668,7 +663,7 @@ export default function POS() {
         {/* ── Right Panel: Cart / Payment ── */}
         <CheckoutSidebar
           cart={cart}
-          onUpdateQty={updateQtyByDelta}
+          onUpdateQty={updateCartItemQty}
           onRemove={removeFromCart}
           onLineDiscount={updateLineDiscount}
           onClearCart={clearCart}
