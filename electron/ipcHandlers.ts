@@ -14,10 +14,12 @@ function buildUpdateSql(data: Record<string, unknown>, excludeKeys = ['id', 'cre
   const sets: string[] = [];
   const values: unknown[] = [];
   for (const [key, val] of Object.entries(data)) {
-    if (!excludeKeys.includes(key)) {
-      sets.push(`${key} = ?`);
-      values.push(val);
-    }
+    if (excludeKeys.includes(key) || val === undefined) continue;
+    // better-sqlite3 يرفض القيم المنطقية والكائنات ويرمي استثناءً، فكان تعديل
+    // أي صف فيه active/isArchived يفشل بصمت. نحوّلها إلى INTEGER/NULL.
+    const bound = typeof val === 'boolean' ? (val ? 1 : 0) : val !== null && typeof val === 'object' ? JSON.stringify(val) : val;
+    sets.push(`${key} = ?`);
+    values.push(bound);
   }
   return { sets, values };
 }
@@ -236,6 +238,11 @@ function readSales(db: DB, activeOnly = false) {
     voidedAt: sale.voidedAt ? String(sale.voidedAt) : null,
     voidReason: sale.voidReason ? String(sale.voidReason) : null,
     voidedBy: sale.voidedBy ? String(sale.voidedBy) : null,
+    cashAmount: sale.cashAmount === null || sale.cashAmount === undefined ? undefined : Number(sale.cashAmount),
+    cardAmount: sale.cardAmount === null || sale.cardAmount === undefined ? undefined : Number(sale.cardAmount),
+    customerId: sale.customerId ? String(sale.customerId) : undefined,
+    customerName: sale.customerName ? String(sale.customerName) : undefined,
+    status: sale.status ? String(sale.status) : sale.voidedAt ? 'voided' : 'completed',
   }));
 }
 
@@ -1300,8 +1307,9 @@ export function setupIpcHandlers(db: DB) {
         db.prepare(`
           INSERT INTO sales (
             id, invoiceNumber, date, subtotal, discount, total, totalCost, grossProfit, marginPct,
-            paymentMethod, employee, voidedAt, voidReason, voidedBy
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            paymentMethod, employee, voidedAt, voidReason, voidedBy,
+            cashAmount, cardAmount, customerId, customerName, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             invoiceNumber = excluded.invoiceNumber,
             date = excluded.date,
@@ -1315,7 +1323,12 @@ export function setupIpcHandlers(db: DB) {
             employee = excluded.employee,
             voidedAt = excluded.voidedAt,
             voidReason = excluded.voidReason,
-            voidedBy = excluded.voidedBy
+            voidedBy = excluded.voidedBy,
+            cashAmount = excluded.cashAmount,
+            cardAmount = excluded.cardAmount,
+            customerId = excluded.customerId,
+            customerName = excluded.customerName,
+            status = excluded.status
         `).run(
           sale.id,
           sale.invoiceNumber,
@@ -1331,6 +1344,11 @@ export function setupIpcHandlers(db: DB) {
           sale.voidedAt ?? null,
           sale.voidReason ?? null,
           sale.voidedBy ?? null,
+          sale.cashAmount ?? null,
+          sale.cardAmount ?? null,
+          sale.customerId ?? null,
+          sale.customerName ?? null,
+          sale.status ?? (sale.voidedAt ? 'voided' : 'completed'),
         );
 
         db.prepare('DELETE FROM sale_items WHERE saleId = ?').run(sale.id);

@@ -36,3 +36,17 @@ describe('nextInvoiceNumber persistence', () => {
     expect(nextInvoiceNumber('purchase', [])).toBe('PI-0007');
   });
 });
+
+describe('Electron sales numbering', () => {
+  it('continues after the max sequence stored in SQLite, not localStorage', async () => {
+    localStorage.clear();
+    Object.defineProperty(window, 'electron', {
+      configurable: true,
+      value: { ipcRenderer: { sendSync: (channel: string) => (channel === 'db-sync:sales:maxInvoiceSequence' ? 57 : null) } },
+    });
+    const { nextInvoiceNumber } = await import('@/lib/invoiceNumbering');
+    const next = nextInvoiceNumber('sales', []);
+    expect(next.endsWith('58')).toBe(true);
+    Object.defineProperty(window, 'electron', { configurable: true, value: undefined });
+  });
+});
