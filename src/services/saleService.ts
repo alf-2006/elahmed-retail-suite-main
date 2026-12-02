@@ -6,6 +6,8 @@
 import { voidReasonError } from '@/domain/voidReason';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { restoreBatchQty } from '@/data/batchesData';
+import { readElectronSync, hasElectronIpc } from '@/lib/electronDataBridge';
+import { writeSaleStorage } from '@/lib/saleWriteJournal';
 import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
@@ -21,7 +23,7 @@ export function isStockBlockEnabled(): boolean {
 }
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
-import { getBatchesForProduct } from '@/data/batchesData';
+import { invalidateBatchesCache, getBatchesForProduct } from '@/data/batchesData';
 import { planFifoSale } from '@/domain/calculations/fifo';
 import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
 import { getStorageItem } from '@/lib/localStorageHelper';
@@ -46,7 +48,10 @@ export function generateInvoiceNumber(): string {
   } catch {
     stored = 0;
   }
-  const existing = getStorageItem<Array<{ invoiceNumber?: string }>>(STORAGE_KEYS.SALES, [])
+  const existingRows = hasElectronIpc()
+    ? readElectronSync<Array<{ invoiceNumber?: string }>>('db-sync:sales:get', [])
+    : getStorageItem<Array<{ invoiceNumber?: string }>>(STORAGE_KEYS.SALES, []);
+  const existing = existingRows
     .map((row) => row?.invoiceNumber)
     .filter((value): value is string => Boolean(value));
   // Prefix/padding come from Settings → Invoice numbering (default ACC-000001).
@@ -59,11 +64,7 @@ export function generateInvoiceNumber(): string {
     sequence += 1;
     candidate = formatInvoiceNumber('sales', sequence);
   }
-  try {
-    localStorage.setItem(counterKey, String(sequence));
-  } catch {
-    /* ignore quota errors — الرقم ما زال فريدًا داخل الجلسة */
-  }
+  if (!hasElectronIpc()) writeSaleStorage(counterKey, String(sequence));
   return candidate;
 }
 
@@ -82,8 +83,10 @@ export function processSale(
   employeeId: string,
   employeeName: string,
   customerId?: string,
-  customerName?: string
+  customerName?: string,
+  commitBatches = true
 ): SaleResult {
+  if (hasElectronIpc()) invalidateBatchesCache();
   // Validate invoice discount - must be non-negative
   if (invoiceDiscount < 0) {
     throw new Error('خصم الفاتورة لا يمكن أن يكون سالباً');
@@ -174,7 +177,7 @@ export function processSale(
   sale.marginPct = sale.total > 0 ? Math.round((sale.grossProfit / sale.total) * 1000) / 10 : 0;
 
   // 3. Commit FIFO changes to batches
-  bulkCommitFIFOSales(fifoResults);
+  if (commitBatches) bulkCommitFIFOSales(fifoResults);
 
   // 4. Create stock movements for each item
   const stockMovements = cart.map(item =>

@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
+import { commitSaleCheckout, type CheckoutPayload } from './saleCheckout';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.
@@ -1267,9 +1268,8 @@ export function setupIpcHandlers(db: DB) {
       }, 0);
     });
   });
-  ipcMain.on('db-sync:sales:upsert', (event, sale: IpcPayload) => {
-    replySync(event, 'db-sync:sales:upsert', null, () => {
-      const persistSale = db.transaction(() => {
+  const persistSale = (sale: IpcPayload) => {
+    const persist = db.transaction(() => {
         db.prepare(`
           INSERT INTO sales (
             id, invoiceNumber, date, subtotal, discount, total, totalCost, grossProfit, marginPct,
@@ -1340,10 +1340,26 @@ export function setupIpcHandlers(db: DB) {
         return readSales(db).find((row) => row.id === sale.id) ?? null;
       });
 
-      return persistSale();
-    });
+    return persist();
+  };
+  ipcMain.on('db-sync:sales:upsert', (event, sale: IpcPayload) => {
+    replySync(event, 'db-sync:sales:upsert', null, () => persistSale(sale));
   });
-
+  ipcMain.on('db-sync:checkout:status', (event) => {
+    try {
+      const recovery = db.prepare('SELECT value FROM settings WHERE key = ?').get('gx_sale_recovery_v1') as { value: string } | undefined;
+      event.returnValue = { ok: true, recovery: recovery?.value ?? null };
+    } catch {
+      event.returnValue = { ok: false };
+    }
+  });
+  ipcMain.on('db-sync:checkout:commit', (event, payload: CheckoutPayload) => {
+    try {
+      event.returnValue = commitSaleCheckout(db, payload, sale => persistSale(sale as unknown as IpcPayload));
+    } catch (error) {
+      event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'فشل حفظ البيع' };
+    }
+  });
   ipcMain.on('db-sync:returns:get', (event) => {
     replySync(event, 'db-sync:returns:get', [], () => readReturnRecords(db));
   });

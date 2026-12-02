@@ -8,7 +8,7 @@ import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Rec
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { CartItem } from '@/domain/types';
-import { isStockBlockEnabled, processSale } from '@/services/saleService';
+import { isStockBlockEnabled, processSale, type SaleResult } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
 import { saveAuditEntries } from '@/repositories/auditRepository';
@@ -17,6 +17,8 @@ import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { findBlacklistedProduct } from '@/data/blacklistData';
 import { withSaleStorageTransaction } from '@/services/saleTransaction';
+import { hasElectronIpc } from '@/lib/electronDataBridge';
+import { assertElectronSaleReady, saveElectronCheckout } from '@/services/electronSaleCheckout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -88,6 +90,7 @@ export default function CheckoutSidebar({
 
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
+    const [checkoutBlocked, setCheckoutBlocked] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
     useEffect(() => {
         onModeChange?.(mode);
@@ -95,17 +98,18 @@ export default function CheckoutSidebar({
 
     // Expose the "initiate checkout" trigger to parent for F9 shortcut
     const initiateCheckout = useCallback(() => {
-        if (cart.length === 0 || isProcessing || mode !== 'cart') return;
+        if (cart.length === 0 || isProcessing || checkoutBlocked || mode !== 'cart') return;
         setMode('payment');
-    }, [cart.length, isProcessing, mode]);
+    }, [cart.length, isProcessing, checkoutBlocked, mode]);
 
     useEffect(() => {
         onCheckoutReady(initiateCheckout);
     }, [initiateCheckout, onCheckoutReady]);
 
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
-        if (isProcessing) return;
+        if (isProcessing || checkoutBlocked) return;
         setIsProcessing(true);
+        let committedResult: SaleResult | undefined;
         try {
             const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
             const liveCart = cart.map((item) => {
@@ -141,6 +145,8 @@ export default function CheckoutSidebar({
                 return;
             }
 
+            let persistenceWarning: string | undefined;
+            if (hasElectronIpc()) assertElectronSaleReady();
             const result = await withSaleStorageTransaction(liveCart, async () => {
                 const nextResult = processSale(
                     liveCart,
@@ -149,7 +155,8 @@ export default function CheckoutSidebar({
                     user?.id ?? 'user-1',
                     user?.fullName ?? 'Admin',
                     selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                    selectedCustomer.name
+                    selectedCustomer.name,
+                    !hasElectronIpc()
                 );
                 if (method === 'split') {
                     const cash = Math.min(Math.max(splitCash ?? 0, 0), nextResult.sale.total);
@@ -157,6 +164,10 @@ export default function CheckoutSidebar({
                     nextResult.sale.cardAmount = Math.max(0, nextResult.sale.total - cash);
                 }
 
+                if (hasElectronIpc()) {
+                    persistenceWarning = saveElectronCheckout(nextResult, liveCart, !isStockBlockEnabled());
+                    return nextResult;
+                }
                 saveSale(nextResult.sale);
                 saveMovements(nextResult.stockMovements);
                 saveAuditEntries(nextResult.auditEntries);
@@ -167,6 +178,7 @@ export default function CheckoutSidebar({
                 return nextResult;
             });
 
+            committedResult = result;
             // The sale and every related ledger have been persisted and verified,
             // so the cart must be
             // emptied *now* — not when the success panel is dismissed. The cart is
@@ -176,6 +188,7 @@ export default function CheckoutSidebar({
             onClearCart();
             // لا نترك عميل الفاتورة السابقة مختاراً للفاتورة التالية
             onCustomerReset?.();
+            if (persistenceWarning) toast({ title: 'تم البيع مع ملاحظة', description: persistenceWarning });
 
             const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
             setSuccessData({
@@ -198,15 +211,21 @@ export default function CheckoutSidebar({
             }
         } catch (e: unknown) {
             const message = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
-            // The transaction helper has either restored the pre-sale snapshot
-            // or explicitly reports that rollback was incomplete. In both
-            // cases, never clear the cart or show a success state on failure.
-            toast({ title: 'لم يتم حفظ البيع', description: message, variant: 'destructive' });
-            setMode('cart');
+            // An unresolved browser recovery / ambiguous IPC outcome is guarded
+            // durably; another confirmation cannot apply the same intent again.
+            if (committedResult) {
+                setCheckoutBlocked(true);
+                toast({ title: 'تم البيع مع ملاحظة', description: `الفاتورة ${committedResult.sale.invoiceNumber} محفوظة؛ تعذر إكمال الواجهة. لا تعاود بيع السلة نفسها. ${message}` });
+                setSuccessData({ invoiceNumber: committedResult.sale.invoiceNumber, grandTotal: committedResult.sale.total, paymentMethod: method, change: 0 });
+                setMode('success');
+            } else {
+                toast({ title: 'لم يكتمل حفظ البيع', description: message, variant: 'destructive' });
+                setMode('cart');
+            }
         } finally {
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart, onCustomerReset]);
+    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, checkoutBlocked, selectedCustomer, onClearCart, onCustomerReset]);
 
     const handleSuccessDismiss = useCallback(() => {
         setMode('cart');
@@ -377,7 +396,7 @@ export default function CheckoutSidebar({
                     {/* Primary: Checkout — 56px, full-flex, emerald */}
                     <button
                         onClick={() => setMode('payment')}
-                        disabled={cart.length === 0 || isProcessing}
+                        disabled={cart.length === 0 || isProcessing || checkoutBlocked}
                         aria-label={`إتمام البيع — ${grandTotal.toLocaleString('ar-EG')} جنيه`}
                         className={cn(
                             'flex-1 h-14 rounded-xl text-sm font-black flex items-center justify-between px-4 transition-all',
