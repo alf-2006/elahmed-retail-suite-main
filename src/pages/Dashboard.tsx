@@ -36,6 +36,7 @@ import {
 import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
+import { summarizeDayRevenue } from '@/domain/calculations/dayRevenue';
 import { toLocalDateKey, toLocalMonthKey, shiftMonthsClamped } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
@@ -190,13 +191,18 @@ export default function Dashboard() {
 
   // ── Today ─────────────────────────────────────────────────
   const todayStr = toLocalDateKey(new Date());
-  const todaySales = useMemo(() => validSales.filter(s => s.date?.startsWith(todayStr)), [validSales, todayStr]);
-  const todayRev = useMemo(() => todaySales.reduce((s, x) => s + (x.total ?? 0), 0), [todaySales]);
+  // المقارنة بالتوقيت المحلي (القاهرة) وليس بتواريخ UTC، والصافي بعد المرتجعات
+  const todaySummary = useMemo(
+    () => summarizeDayRevenue(validSales, returnRecords, allSales, todayStr),
+    [validSales, returnRecords, allSales, todayStr],
+  );
+  const todaySales = useMemo(() => validSales.filter(s => toLocalDateKey(s.date) === todayStr), [validSales, todayStr]);
+  const todayRev = todaySummary.net;
 
   // ── Yesterday comparison ──────────────────────────────────
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
   const yStr = toLocalDateKey(yesterday);
-  const yesterdayRev = useMemo(() => validSales.filter(s => s.date?.startsWith(yStr)).reduce((s, x) => s + (x.total ?? 0), 0), [validSales, yStr]);
+  const yesterdayRev = useMemo(() => validSales.filter(s => toLocalDateKey(s.date) === yStr).reduce((s, x) => s + (x.total ?? 0), 0), [validSales, yStr]);
   const todayVsYesterdayPct = yesterdayRev > 0 ? ((todayRev - yesterdayRev) / yesterdayRev) * 100 : null;
 
   // ── Weekly Sales (last 7 days) ────────────────────────────
@@ -494,7 +500,7 @@ export default function Dashboard() {
         {canSeeProfit && (
           <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         )}
-        <HeroKPI label="مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
+        <HeroKPI label="صافي مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
         <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} accent="amber" linkTo="/mobiles" />
       </div>
 

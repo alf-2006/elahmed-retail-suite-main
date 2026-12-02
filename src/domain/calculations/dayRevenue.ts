@@ -1,0 +1,34 @@
+// ============================================================
+// dayRevenue.ts — صافي إيراد يوم واحد بتوقيت المحل
+// ============================================================
+// «مبيعات اليوم» في الداشبورد كانت بتحسب تاريخ UTC (startsWith على ISO)
+// وتجمع إجمالي الفواتير بدون خصم مرتجعات اليوم، فكانت بتختلف عن
+// «صافي المبيعات» لنفس اليوم وبتغلط عند حدود منتصف الليل بتوقيت مصر.
+import type { ReturnRecord, Sale } from '@/domain/types';
+import { toLocalDateKey } from '@/domain/dateKeys';
+import { summarizeReturns } from './returnsAnalytics';
+
+export interface DayRevenue {
+  /** إجمالي الفواتير (قبل المرتجعات) */
+  gross: number;
+  /** ما اترد للعملاء في نفس اليوم */
+  refund: number;
+  /** الصافي = الإجمالي − المرتجعات (لا يقل عن صفر) */
+  net: number;
+  /** عدد الفواتير الفعالة */
+  invoices: number;
+}
+
+export function summarizeDayRevenue(
+  sales: Sale[],
+  returns: ReturnRecord[],
+  allSales: Sale[],
+  dayKey: string,
+): DayRevenue {
+  const daySales = (Array.isArray(sales) ? sales : []).filter((sale) => toLocalDateKey(sale.date) === dayKey);
+  const gross = daySales.reduce((sum, sale) => sum + Number(sale.total ?? 0), 0);
+  const dayReturns = (Array.isArray(returns) ? returns : []).filter((record) => toLocalDateKey(record.date) === dayKey);
+  const refund = summarizeReturns(dayReturns, allSales).refund;
+  const net = Math.max(0, Math.round((gross - refund) * 100) / 100);
+  return { gross, refund, net, invoices: daySales.length };
+}
