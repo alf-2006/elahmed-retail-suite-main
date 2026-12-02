@@ -163,7 +163,7 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
           </button>
           <button
             type="button"
-            onClick={() => { onClose(); navigate(`/returns?invoice=${sale.invoiceNumber}`); }}
+            onClick={() => { onClose(); navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`); }}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2.5 text-xs font-medium hover:bg-muted transition-colors"
             title="فتح في صفحة المرتجعات"
             aria-label="فتح في صفحة المرتجعات"
@@ -369,7 +369,7 @@ const Sales = () => {
                           {/* NEW: Navigate to returns page */}
                           <button
                             type="button"
-                            onClick={() => navigate(`/returns?invoice=${sale.invoiceNumber}`)}
+                            onClick={() => navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`)}
                             title="فتح في صفحة المرتجعات"
                             aria-label="فتح في صفحة المرتجعات"
                             className={cn(SALES_ACTION_BUTTON, 'hover:text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/15')}
