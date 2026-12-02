@@ -7,7 +7,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
-import { CartItem } from '@/domain/types';
+import { CartItem, Sale } from '@/domain/types';
 import { isStockBlockEnabled, processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -29,6 +29,7 @@ import type { SelectedCustomer } from '@/domain/posCustomers';
 export type SidebarMode = 'cart' | 'payment' | 'success';
 
 interface SuccessData {
+    sale: Sale;
     invoiceNumber: string;
     grandTotal: number;
     paymentMethod: string;
@@ -198,6 +199,7 @@ export default function CheckoutSidebar({
 
             const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
             setSuccessData({
+                sale: result.sale,
                 invoiceNumber: result.sale.invoiceNumber,
                 grandTotal: result.sale.total,
                 paymentMethod: method,
@@ -242,6 +244,20 @@ export default function CheckoutSidebar({
         setSuccessData(null);
     }, []);
 
+    const handleSuccessReprint = useCallback(() => {
+        if (!successData) return;
+        try {
+            printInvoice(successData.sale);
+        } catch (error) {
+            const detail = error instanceof Error && error.message ? ` (${error.message})` : '';
+            toast({
+                title: 'تعذرت إعادة طباعة الفاتورة',
+                description: `الفاتورة ${successData.invoiceNumber} محفوظة ويمكن طباعتها من سجل المبيعات${detail}.`,
+                variant: 'destructive',
+            });
+        }
+    }, [successData, toast]);
+
     // ── Success state ──
     if (mode === 'success' && successData) {
         return (
@@ -251,7 +267,8 @@ export default function CheckoutSidebar({
                     grandTotal={successData.grandTotal}
                     paymentMethod={successData.paymentMethod}
                     change={successData.change}
-                    onDismiss={handleSuccessDismiss}
+                    onReprint={handleSuccessReprint}
+                    onNextSale={handleSuccessDismiss}
                 />
             </div>
         );

@@ -6,6 +6,7 @@ import type { CartItem, Product } from '@/domain/types';
 // The sale completion path touches a lot of persistence layers; this test only
 // cares about the order of three events: sale persisted → cart cleared → print.
 const order: string[] = [];
+const printedSales: unknown[] = [];
 
 const fakeProduct: Product = {
   id: 'prod-1',
@@ -82,7 +83,8 @@ vi.mock('@/data/walletsData', () => ({
   recordSalePayment: async () => undefined,
 }));
 vi.mock('@/services/invoicePrinter', () => ({
-  printInvoice: () => {
+  printInvoice: (sale: unknown) => {
+    printedSales.push(sale);
     order.push('print');
   },
 }));
@@ -118,6 +120,7 @@ function renderSidebar(onClearCart: () => void, onModeChange?: (mode: 'cart' | '
 describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
   beforeEach(() => {
     order.length = 0;
+    printedSales.length = 0;
   });
 
   it('empties the cart as soon as the sale is saved, before printing', async () => {
@@ -143,6 +146,38 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
       expect(screen.getByText('تمت العملية!')).toBeTruthy();
     });
     expect(order).toContain('clearCart');
+  });
+
+  it('reprints the saved sale through the real invoice print handler', async () => {
+    renderSidebar(vi.fn());
+
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /إعادة طباعة الفاتورة/ })).toBeTruthy());
+    await waitFor(() => expect(order.filter((event) => event === 'print')).toHaveLength(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /إعادة طباعة الفاتورة/ }));
+
+    expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
+    expect(order.filter((event) => event === 'print')).toHaveLength(2);
+    expect(printedSales).toEqual([fakeSale, fakeSale]);
+  });
+
+  it('keeps the success state until the cashier explicitly starts a new sale', async () => {
+    renderSidebar(vi.fn());
+
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+
+    await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'بدء بيع جديد' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'بدء بيع جديد' }));
+
+    expect(screen.queryByText('تمت العملية!')).toBeNull();
+    expect(screen.getByRole('button', { name: /إتمام البيع/ })).toBeTruthy();
+    expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
   });
 });
 
