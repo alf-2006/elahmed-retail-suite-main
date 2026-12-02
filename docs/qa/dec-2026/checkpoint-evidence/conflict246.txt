@@ -1,0 +1,8 @@
+712380040f17c28cbbabf9f90cba1f28b4effada
+100644 cf762fbab39d12707810e83ab88f1118d736e89d 1	src/components/pos/CheckoutSidebar.tsx
+100644 976b3c4c2c10e42706bd350b621f458e0d125121 2	src/components/pos/CheckoutSidebar.tsx
+100644 d0e4bd92e4f7c41161302456b073cbb743ce1548 3	src/components/pos/CheckoutSidebar.tsx
+
+Auto-merging src/components/pos/CheckoutSidebar.tsx
+CONFLICT (content): Merge conflict in src/components/pos/CheckoutSidebar.tsx
+Auto-merging src/test/components/CheckoutSidebarClearCart.test.tsx

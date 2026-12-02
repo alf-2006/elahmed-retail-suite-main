@@ -1,0 +1,23 @@
+final-focus-UTC.log
+Test Files  9 passed (9)
+Tests  62 passed (62)
+
+final-focus-Africa-Cairo.log
+Test Files  9 passed (9)
+Tests  62 passed (62)
+
+final-full-Cairo.log
+Test Files  188 passed (188)
+Tests  1185 passed (1185)
+
+calendar-existing-chartBuckets.log
+Test Files  1 failed (1)
+Tests  1 failed | 7 passed (8)
+
+money-red.log
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed (2)
+
+money-green.log
+Test Files  2 passed (2)
+Tests  3 passed (3)

@@ -1,0 +1,54 @@
+[WebServer] (node:19679) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ubuntu/retail-wave4/money/postcss.config.js is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to /home/ubuntu/retail-wave4/money/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+TIME-EVIDENCE {"timezoneId":"UTC","instant":"2026-12-01T22:30:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+TIME-EVIDENCE {"timezoneId":"UTC","instant":"2026-12-02T00:05:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n٠ ج.م\n▼ 100% عن أمس","reports":"صافي المبيعات\n\n٠ ج.م\n\n0 فاتورة • بعد المرتجعات"}
+  ✘  1 e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on UTC › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 (8.1s)
+TIME-EVIDENCE {"timezoneId":"Africa/Cairo","instant":"2026-12-01T22:30:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+TIME-EVIDENCE {"timezoneId":"Africa/Cairo","instant":"2026-12-02T00:05:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+  ✓  2 e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on Africa/Cairo › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 (6.3s)
+
+
+  1) e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on UTC › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "١٨٠٫٢٥ ج.م"
+    Received string:    "صافي مبيعات اليوم
+    ٠ ج.م
+    ▼ 100% عن أمس"
+
+      47 |         await info.attach(`cards-${instant.slice(11,16).replace(':','-')}`, { body: JSON.stringify(proof, null, 2), contentType: 'application/json' });
+      48 |         console.log('TIME-EVIDENCE', JSON.stringify(proof));
+    > 49 |         expect.soft(dashboard).toContain(expected);
+         |                                ^
+      50 |         expect.soft(reports).toContain(expected);
+      51 |         expect(await ledger()).toEqual(first);
+      52 |       }
+        at /home/ubuntu/retail-wave4/money/e2e/cairo-day-revenue.spec.ts:49:32
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "١٨٠٫٢٥ ج.م"
+    Received string:    "صافي المبيعات·
+    ٠ ج.م·
+    0 فاتورة • بعد المرتجعات"
+
+      48 |         console.log('TIME-EVIDENCE', JSON.stringify(proof));
+      49 |         expect.soft(dashboard).toContain(expected);
+    > 50 |         expect.soft(reports).toContain(expected);
+         |                              ^
+      51 |         expect(await ledger()).toEqual(first);
+      52 |       }
+      53 |     });
+        at /home/ubuntu/retail-wave4/money/e2e/cairo-day-revenue.spec.ts:50:30
+
+    Error Context: test-results/cairo-day-revenue-reportin-f3bd7-ard-and-Reports-after-02-00/error-context.md
+
+  1 failed
+    e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on UTC › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 
+  1 passed (19.9s)

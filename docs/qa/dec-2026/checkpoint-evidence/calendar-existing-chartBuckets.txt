@@ -1,0 +1,47 @@
+Unchanged shared chart helper/test versus adc13a66:
+Cairo run of the existing shared helper test (not used by ReportsPage after this fix):
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v3.2.7 /home/ubuntu/retail-wave4/w229
+
+(node:30833) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ubuntu/retail-wave4/w229/postcss.config.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ubuntu/retail-wave4/w229/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > returns one bucket per day for a short range 3ms
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > keeps a single day range working 0ms
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > aggregates a 90-day range into weekly buckets instead of truncating it 0ms
+ × src/test/domain/chartBuckets.test.ts > buildChartBuckets > covers a full year without gaps 8ms
+   → expected 364 to be 365 // Object.is equality
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > handles a range that is exactly the max number of points 1ms
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > switches to weekly buckets just above the limit 0ms
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > returns an empty list for an invalid or reversed range 0ms
+ ✓ src/test/domain/chartBuckets.test.ts > buildChartBuckets > labels weekly buckets with the first day of the bucket 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/domain/chartBuckets.test.ts > buildChartBuckets > covers a full year without gaps
+AssertionError: expected 364 to be 365 // Object.is equality
+
+- Expected
++ Received
+
+- 365
++ 364
+
+ ❯ src/test/domain/chartBuckets.test.ts:28:61
+     26|     it('covers a full year without gaps', () => {
+     27|         const buckets = buildChartBuckets('2025-12-03', '2026-12-02');
+     28|         expect(buckets.reduce((sum, b) => sum + b.days, 0)).toBe(365);
+       |                                                             ^
+     29|         for (let i = 1; i < buckets.length; i += 1) {
+     30|             const previousEnd = parseDateKey(buckets[i - 1].end)!;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  17:23:25
+   Duration  1.23s (transform 63ms, setup 81ms, collect 32ms, tests 15ms, environment 709ms, prepare 99ms)
+

@@ -1,0 +1,3646 @@
+[
+ {
+  "headRefName": "fix/electron-shift-drawer",
+  "headRefOid": "6acc387d3650475265c6838087b3c86324934568",
+  "mergeCommit": {
+   "oid": "c52ecc07852af17a7f27c67c8eeda852a8cb94ba"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-01T23:10:59Z",
+  "number": 222,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:57Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764233542/job/143060528171",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-01T22:52:26Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:53:13Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764233542/job/143060528632",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-01T22:52:26Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:52:50Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764233542/job/143060528562",
+    "name": "Security Audit",
+    "startedAt": "2026-12-01T22:52:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:57Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764233542/job/143062012320",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-01T22:54:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:57Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764233542/job/143062011049",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-01T22:54:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-01T22:52:19Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(electron): shift summary counts real drawer movements",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/222"
+ },
+ {
+  "headRefName": "fix/server-stock-adjust",
+  "headRefOid": "abe4eebceb071ded047b2bf3812c0a44a92b9408",
+  "mergeCommit": {
+   "oid": "dccee9cc3fcb7a21b5be36702c177bc0a7dab354"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-01T22:50:18Z",
+  "number": 223,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:47:53Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46763098859/job/143056550690",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-01T22:45:41Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:46:25Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46763098859/job/143056551096",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-01T22:45:41Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:46:07Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46763098859/job/143056550667",
+    "name": "Security Audit",
+    "startedAt": "2026-12-01T22:45:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:47:53Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46763098859/job/143057879000",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-01T22:47:54Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:47:53Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46763098859/job/143057877972",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-01T22:47:53Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-01T22:45:16Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(server): atomic, audited and idempotent stock adjustment",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/223"
+ },
+ {
+  "headRefName": "fix/reports-daily-chart",
+  "headRefOid": "ff3f7665f9a9d0087244ecabc44af2c119b1f46e",
+  "mergeCommit": {
+   "oid": "0a747457dbf5256fc4924a98d6a6285d0ee23327"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-01T23:11:04Z",
+  "number": 224,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:39Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764177222/job/143060331531",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-01T22:52:05Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:52:51Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764177222/job/143060330820",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-01T22:52:05Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:52:31Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764177222/job/143060331197",
+    "name": "Security Audit",
+    "startedAt": "2026-12-01T22:52:05Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:40Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764177222/job/143061838425",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-01T22:54:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T22:54:40Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46764177222/job/143061839103",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-01T22:54:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-01T22:51:59Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(reports): daily chart covers the selected period instead of a hard 30-day cap",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/224"
+ },
+ {
+  "headRefName": "fix/reports-margin",
+  "headRefOid": "db45dd0874eba1067e8847c765bee549bd87ca7e",
+  "mergeCommit": {
+   "oid": "9788fafe3df3a17cc65bca34fc7561acb558e36e"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-01T23:14:55Z",
+  "number": 225,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:13:50Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767426896/job/143071760206",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-01T23:12:01Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:12:46Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767426896/job/143071760095",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-01T23:12:01Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:12:31Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767426896/job/143071760110",
+    "name": "Security Audit",
+    "startedAt": "2026-12-01T23:12:02Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:13:51Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767426896/job/143072818265",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-01T23:13:51Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:13:51Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767426896/job/143072818920",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-01T23:13:51Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-01T23:11:55Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(reports): net margin denominator includes maintenance and other revenue",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/225"
+ },
+ {
+  "headRefName": "fix/licensing-trial",
+  "headRefOid": "02a349f20d3ae1326ce5e9ccea1adfd0347c2651",
+  "mergeCommit": {
+   "oid": "8b78cd6a3b0bbf69436e7c78a85088cbd77e6e02"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-01T23:17:55Z",
+  "number": 226,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:15:19Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767550994/job/143072193315",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-01T23:12:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:13:30Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767550994/job/143072192583",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-01T23:12:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:13:12Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767550994/job/143072193169",
+    "name": "Security Audit",
+    "startedAt": "2026-12-01T23:12:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:15:19Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767550994/job/143073650187",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-01T23:15:20Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-01T23:15:19Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46767550994/job/143073649963",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-01T23:15:20Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-01T23:12:31Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "feat(license): 14-day trial and per-machine activation keys",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/226"
+ },
+ {
+  "headRefName": "fix/sales-multitab-merge",
+  "headRefOid": "ca24fe69f28a723e09988146a387c97dc0d62607",
+  "mergeCommit": {
+   "oid": "542b008f2f7d08673adf4f17a5fc6cef7f04d5e2"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T05:59:21Z",
+  "number": 227,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:27Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819684806/job/143250009316",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T05:47:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:48:18Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819684806/job/143250009614",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T05:47:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:47:53Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819684806/job/143250009643",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T05:47:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:27Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819684806/job/143250844451",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T05:49:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:27Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819684806/job/143250843787",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T05:49:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T05:48:27Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/H8JXq8PEyH2Nw2mUk399VsCodZWM"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:48:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T05:48:28Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(sales): منع ضياع فاتورة عند الحفظ من تبويبين معًا",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/227"
+ },
+ {
+  "headRefName": "fix/license-clock-rollback",
+  "headRefOid": "77e2c3709c4d82498a32b9780480e01dbaacc31a",
+  "mergeCommit": {
+   "oid": "d498f5ef0d9ca154d17b018d141b24bc5efb0c82"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T05:59:26Z",
+  "number": 228,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:50:48Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819829367/job/143250493841",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T05:48:38Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819829367/job/143250493530",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T05:48:38Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:01Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819829367/job/143250493979",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T05:48:38Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:50:48Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819829367/job/143251406221",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T05:50:49Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:50:48Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46819829367/job/143251406656",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T05:50:49Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T05:49:18Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/LcR4A9azSvzNW2YuoU5ZeokjffRv"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:49:19Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T05:49:19Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(license): منع تمديد التجربة بتأخير ساعة الجهاز",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/228"
+ },
+ {
+  "headRefName": "fix/reports-net-sales-consistency",
+  "headRefOid": "ae614945846866fc47aee23c279df25f9001817b",
+  "mergeCommit": {
+   "oid": "fd6a0c6a2c5139335435f229fefb56295630316f"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T15:31:43Z",
+  "number": 229,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:30:23Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46914962938/job/143580305509",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T15:28:18Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:29:09Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46914962938/job/143580305350",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T15:28:18Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:28:49Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46914962938/job/143580304919",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T15:28:18Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:30:23Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46914962938/job/143581872146",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T15:30:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:30:23Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46914962938/job/143581872150",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T15:30:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T15:29:08Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/u6rNrzu9XxhSMRfVPygiDGB8xBwc"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:29:09Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T15:29:09Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(dashboard): صافي مبيعات اليوم بتوقيت القاهرة وبعد خصم المرتجعات",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/229"
+ },
+ {
+  "headRefName": "fix/checkout-tendered-max",
+  "headRefOid": "7f8b051051f37ff9ddd6cfbc1f51f1fac33eed93",
+  "mergeCommit": {
+   "oid": "00f59338993bcd0a16549a3ebb687efb2a8e948a"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T05:59:32Z",
+  "number": 230,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:55:26Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820360372/job/143252260570",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T05:52:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:53:42Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820360372/job/143252260637",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T05:52:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:53:24Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820360372/job/143252260206",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T05:52:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:55:27Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820360372/job/143253301780",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T05:55:27Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:55:27Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820360372/job/143253301911",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T05:55:27Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T05:54:23Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/HWggHNpGzVtMPpCp84fv7uRAZQkz"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:54:24Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T05:54:24Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(pos): حد أقصى للفكة ورفض مبلغ مدفوع خيالي",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/230"
+ },
+ {
+  "headRefName": "fix/storage-full-monitor",
+  "headRefOid": "c33440d0fb6fdcc4389f80fe17a299d039dcc7be",
+  "mergeCommit": {
+   "oid": "d27d0a847a56c1c85762ef41e9b7a1331ee8afd7"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T05:59:37Z",
+  "number": 231,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:05Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820662672/job/143253268299",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T05:55:24Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:56:11Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820662672/job/143253267935",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T05:55:24Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:55:51Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820662672/job/143253268295",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T05:55:24Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:06Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820662672/job/143253979808",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T05:57:06Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:06Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820662672/job/143253979611",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T05:57:06Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T05:56:54Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/AA9CQjWBstpgrAz9fDvsMDg8D7tJ"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:56:56Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T05:56:56Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(storage): تحذير مساحة التخزين بشكل صحيح ورد فعل فوري",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/231"
+ },
+ {
+  "headRefName": "fix/pos-lock-grid-during-payment",
+  "headRefOid": "de780549e2d0fe63480ee1f853e96b3efb9c2b33",
+  "mergeCommit": {
+   "oid": "ff82c6f86aa5720ca83ef4655aa46bb7aab5c66f"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T05:59:42Z",
+  "number": 232,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:58:39Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820803284/job/143253727330",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T05:56:31Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:12Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820803284/job/143253728525",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T05:56:31Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:01Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820803284/job/143253727487",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T05:56:31Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:58:39Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820803284/job/143254623694",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T05:58:39Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:58:39Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46820803284/job/143254623820",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T05:58:39Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T05:57:44Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/6zMcqPjduG5fnR9VzShfAV46NvtQ"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T05:57:45Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T05:57:45Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(pos): قفل شبكة المنتجات أثناء شاشة الدفع",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/232"
+ },
+ {
+  "headRefName": "fix/cart-scope-user",
+  "headRefOid": "c9000f2628239bceafd66f755c69d2c655a37588",
+  "mergeCommit": {
+   "oid": "35dcf39a0c01656d61654454e2805ec3be23d6e6"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T14:41:46Z",
+  "number": 233,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:12:20Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822498600/job/143259430934",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:09:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:10:48Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822498600/job/143259430661",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:10:00Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:10:23Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822498600/job/143259430927",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:09:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:12:20Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822498600/job/143260478710",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:12:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:12:20Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822498600/job/143260478779",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:12:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:10:58Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/qV1jhYoXyAxMNCV2LKgGdUZB7QaY"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:10:59Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:10:59Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(auth): مسح سلة البيع عند تسجيل الخروج",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/233"
+ },
+ {
+  "headRefName": "qa-dec/F22",
+  "headRefOid": "400d8e0509e3f4af6812fe1c91361cb94997f569",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 234,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:15Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839453901/job/143316036986",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:14:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:05Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839453901/job/143316036949",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:14:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:14:47Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839453901/job/143316036566",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:14:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:15Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839453901/job/143317020915",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:16:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:15Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839453901/job/143317019619",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:16:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:14:17Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(installments): link contracts to CRM customers",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/234"
+ },
+ {
+  "headRefName": "qa-dec/F29",
+  "headRefOid": "77b8d17635135ede13ec29e49245de57110b3201",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 235,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:03Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824154745/job/143265060291",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:22:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:23:48Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824154745/job/143265060089",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:22:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:23:26Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824154745/job/143265059855",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:22:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824154745/job/143265978752",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:25:04Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824154745/job/143265978656",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:25:04Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:22:38Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(barcodes): support A4 and thermal label paper profiles",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/235"
+ },
+ {
+  "headRefName": "qa-dec/F13",
+  "headRefOid": "c3189be042e195082d6ca856f16264a17cc847a4",
+  "mergeCommit": {
+   "oid": "15aa47ce9f6d9fb5c29efccc7f39b82baae13304"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:15:16Z",
+  "number": 236,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:42Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822899076/job/143260740742",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:12:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:13:44Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822899076/job/143260740718",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:12:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:13:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822899076/job/143260740365",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:13:01Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:42Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822899076/job/143261511886",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:14:43Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:42Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822899076/job/143261512613",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:14:43Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:14:01Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/3CjoS2UPAtSQ913cwTcoxxCTbiiT"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:14:02Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(purchases): review stock impact before saving invoice",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/236"
+ },
+ {
+  "headRefName": "qa-dec/F01",
+  "headRefOid": "825e601ceb0d6e506395e2ad8250723aaa730ea1",
+  "mergeCommit": {
+   "oid": "80ec39057e0d80630147efc56fe3a19f61eea9bb"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:16:30Z",
+  "number": 237,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:34Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822956175/job/143260932593",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:13:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:11Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822956175/job/143260932357",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:13:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:13:53Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822956175/job/143260932647",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:13:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822956175/job/143261894988",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:15:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46822956175/job/143261894775",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:15:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:14:51Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/X5kQALxSXLcTAFHRmpmGrh9qFoa7"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:52Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:14:52Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(settings): leave legal suffix blank by default",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/237"
+ },
+ {
+  "headRefName": "qa-dec/F08",
+  "headRefOid": "ea706a2f6250bb4fa589cbb6e0b97cbf5a0121ff",
+  "mergeCommit": {
+   "oid": "bd744d68a266c840772e040f5abf807d209136a7"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:18:39Z",
+  "number": 238,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:46Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823002455/job/143261087359",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:13:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:33Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823002455/job/143261087447",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:13:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:17Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823002455/job/143261087039",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:13:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:46Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823002455/job/143261981342",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:15:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:46Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823002455/job/143261981507",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:15:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:15:46Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/4a4vRGKpK2UTGU6nADQqMfEjjrzy"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:47Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:15:47Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(shift): preserve exact close timestamp in Electron summary",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/238"
+ },
+ {
+  "headRefName": "qa-dec/F02",
+  "headRefOid": "662de26e0f1ad9ec153e354c9b04366aeb4f1dca",
+  "mergeCommit": {
+   "oid": "c786047db5caa5df34e4962179dc0306dbb8288b"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T07:39:00Z",
+  "number": 239,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:38:39Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834071700/job/143298020272",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T07:36:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:37:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834071700/job/143298019722",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T07:36:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:37:10Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834071700/job/143298020124",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T07:36:43Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:38:39Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834071700/job/143298945742",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T07:38:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:38:39Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834071700/job/143298945735",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T07:38:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T07:37:42Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/Fnx82mKJQEtrHDPvfBeE7n1rEGnr"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:37:42Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T07:37:42Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix: استخدم اسم فرع عربي افتراضي للمحل الجديد",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/239"
+ },
+ {
+  "headRefName": "qa-dec/F05",
+  "headRefOid": "12de449b4bc2f6269d4246c781f647a0977019d6",
+  "mergeCommit": {
+   "oid": "f5c0eea0f60a109fabd78e5a6d7bc7e7db72a7e1"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:17:32Z",
+  "number": 240,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:12Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823024028/job/143261160509",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:13:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:42Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823024028/job/143261160965",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:13:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:24Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823024028/job/143261160875",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:13:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:12Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823024028/job/143262169069",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:16:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:12Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823024028/job/143262168912",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:16:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:16:50Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/775GT9ZWBLcf9C9JgRyJ3kXkkczC"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:51Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:16:51Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(excel): map mobile price aliases and require prices",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/240"
+ },
+ {
+  "headRefName": "qa-dec/F03",
+  "headRefOid": "996c6ebd710dbbe1436c667df17f186082b7b930",
+  "mergeCommit": {
+   "oid": "4578f6b04038576389af04d056bfd46342a3867c"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:22:00Z",
+  "number": 241,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:03Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823040734/job/143261217166",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:14:04Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:54Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823040734/job/143261217467",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:14:04Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:29Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823040734/job/143261217645",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:14:04Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823040734/job/143262100921",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:16:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823040734/job/143262100915",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:16:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:18:25Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/AUsYqLho2scAVX5tXTGyS1upTVqA"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:18:26Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:18:26Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix: make wallet supplier customer dialogs accessible",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/241"
+ },
+ {
+  "headRefName": "qa-dec/F19",
+  "headRefOid": "8d0cf5e3d0a5a0b5ef5c1f51184c47e09fc7a411",
+  "mergeCommit": {
+   "oid": "6d130d32aacd8bf3dbed2ac0e6e2b78a554b2dfe"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T14:31:20Z",
+  "number": 242,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:55Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823082052/job/143261356203",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:14:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:09Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823082052/job/143261355948",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:14:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:14:53Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823082052/job/143261355802",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:14:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:56Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823082052/job/143262050323",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:15:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:56Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823082052/job/143262049712",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:15:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:19:14Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/7RTWp2aRa6bG7znYeFoSvpQ8GcUQ"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:19:15Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:19:15Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "test(pos): cover absurd cash tender regression",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/242"
+ },
+ {
+  "headRefName": "qa-dec/F17",
+  "headRefOid": "a3eff4da23c940a0dbe945795ce5d21508020636",
+  "mergeCommit": null,
+  "mergeStateStatus": "DIRTY",
+  "mergeable": "CONFLICTING",
+  "mergedAt": null,
+  "number": 243,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:54Z",
+    "conclusion": "FAILURE",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839573422/job/143316446437",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:15:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839573422/job/143316446026",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:15:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:32Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839573422/job/143316446464",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:15:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839573422/job/143316915568",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:16:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:03Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839573422/job/143316915458",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:16:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:15:04Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(license): block trial use during clock anomalies",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/243"
+ },
+ {
+  "headRefName": "qa-dec/F24",
+  "headRefOid": "98a277642403cfb444cc12bbaf498a9a191284ab",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 244,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:20Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839581826/job/143316471006",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:15:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:57Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839581826/job/143316471278",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:15:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:31Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839581826/job/143316471314",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:15:12Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:20Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839581826/job/143317567548",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:17:20Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:20Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839581826/job/143317567409",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:17:20Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:15:08Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test(reports): cover inventory and damaged KPI values",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/244"
+ },
+ {
+  "headRefName": "qa-dec/F09",
+  "headRefOid": "2f55d13a3e4ec3a4873af864b68ac2f01b59d88c",
+  "mergeCommit": {
+   "oid": "bbe3b984a382e89c3b1f88c1f8e57a37a310be60"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T06:22:40Z",
+  "number": 245,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:14Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823182490/job/143261689072",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:15:09Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:55Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823182490/job/143261689054",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:15:09Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:15:39Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823182490/job/143261688808",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:15:09Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:14Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823182490/job/143262613191",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:17:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:14Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823182490/job/143262613274",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:17:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:21:16Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/5ms1raDwRT2PUGXuXq6cS3fuVbKb"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:21:17Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T06:21:17Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix(auth): explain tab-scoped sign-in behavior",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/245"
+ },
+ {
+  "headRefName": "qa-dec/F30",
+  "headRefOid": "41f0d37a94be67cd993c1f744576d9a7011eb304",
+  "mergeCommit": null,
+  "mergeStateStatus": "DIRTY",
+  "mergeable": "CONFLICTING",
+  "mergedAt": null,
+  "number": 246,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:26:10Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824318026/job/143265500798",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:24:00Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:50Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824318026/job/143265500419",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:24:00Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:26Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824318026/job/143265500827",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:24:00Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:26:10Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824318026/job/143266466782",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:26:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:26:10Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824318026/job/143266467701",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:26:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:23:55Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix: serialize browser POS checkout critical section",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/246"
+ },
+ {
+  "headRefName": "qa-dec/F20",
+  "headRefOid": "c9e473252a795cb4575e84c02d6218c471e93431",
+  "mergeCommit": null,
+  "mergeStateStatus": "DIRTY",
+  "mergeable": "CONFLICTING",
+  "mergedAt": null,
+  "number": 247,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:48Z",
+    "conclusion": "FAILURE",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839599491/job/143316528274",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:15:19Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:05Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839599491/job/143316527786",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:15:19Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:49Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839599491/job/143316528407",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:15:20Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:05Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839599491/job/143316934678",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:16:05Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:05Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839599491/job/143316932927",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:16:05Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:15:12Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(pos): roll back sale writes on storage quota failure",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/247"
+ },
+ {
+  "headRefName": "qa-dec/F06",
+  "headRefOid": "9c8ec7abef0d238e42e8ea1a14fcf5f95938b573",
+  "mergeCommit": null,
+  "mergeStateStatus": "DIRTY",
+  "mergeable": "CONFLICTING",
+  "mergedAt": null,
+  "number": 248,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823216548/job/143261794968",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:15:46Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:27Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823216548/job/143261795034",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:15:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823216548/job/143261794616",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:15:38Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:28Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823216548/job/143262716050",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:17:29Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:28Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823216548/job/143262714752",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:17:29Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:15:17Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix: إتاحة مستورد CSV من مسار المخزون القديم",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/248"
+ },
+ {
+  "headRefName": "qa-dec/F18",
+  "headRefOid": "855962c83d98bbceb822b6d6a3d618d0b4cdce00",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 249,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:43Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823256542/job/143261921665",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:15:52Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:37Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823256542/job/143261921415",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:15:48Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:16:19Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823256542/job/143261921844",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:15:56Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:43Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823256542/job/143262821102",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:17:43Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:17:43Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46823256542/job/143262822545",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:17:43Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:15:33Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test(settings): verify general save persists shop data",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/249"
+ },
+ {
+  "headRefName": "qa-dec/F07",
+  "headRefOid": "1cd8a1543c51471d939427eabdae585dc069fe69",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 250,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:51Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824225680/job/143265187762",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:23:17Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824225680/job/143265187934",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:23:17Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:23:45Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824225680/job/143265187994",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:23:16Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:51Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824225680/job/143266328659",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:25:52Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:25:51Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824225680/job/143266328037",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:25:51Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:23:11Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test(e2e): cover sequential UI sales persistence",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/250"
+ },
+ {
+  "headRefName": "qa-dec/F04",
+  "headRefOid": "bb9eb649dd2b0894183139649506c579caa28fd0",
+  "mergeCommit": {
+   "oid": "794b156d8572929807afcb8ec3cfa48ede00d5b5"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T07:43:37Z",
+  "number": 251,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:43:23Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834727293/job/143300246650",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T07:41:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:42:21Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834727293/job/143300246129",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T07:41:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:41:56Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834727293/job/143300246609",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T07:41:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:43:23Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834727293/job/143301090591",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T07:43:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:43:23Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46834727293/job/143301089596",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T07:43:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T07:41:25Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix: توحيد مصطلحات استيراد جداول المخزون",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/251"
+ },
+ {
+  "headRefName": "qa-dec/F15",
+  "headRefOid": "f58395d4ddfab5f921c124c0376bbb3329c7233f",
+  "mergeCommit": {
+   "oid": "9645bf0ad46d0c8b52cfd72bba1b3fd2da41c19b"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T07:34:13Z",
+  "number": 252,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:34:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46833344937/job/143295608588",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T07:31:27Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:32:15Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46833344937/job/143295609213",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T07:31:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:31:57Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46833344937/job/143295609042",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T07:31:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:34:02Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46833344937/job/143296804352",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T07:34:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:34:02Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46833344937/job/143296805732",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T07:34:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T07:32:15Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/FeaKXTbup6bkoAc5NyqcarrgfM97"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:32:17Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T07:32:17Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "fix: distinguish purchase invoice and supplier ledger balances",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/252"
+ },
+ {
+  "headRefName": "qa-dec/F11",
+  "headRefOid": "d05478425d45f5669217fc261c73b43aef385f1e",
+  "mergeCommit": {
+   "oid": "92859f889ea2b9e74942e76445456d5cd0e4797b"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T07:48:12Z",
+  "number": 253,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:48:01Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46835384615/job/143302412233",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T07:46:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:47:01Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46835384615/job/143302412222",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T07:46:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:46:38Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46835384615/job/143302411896",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T07:46:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:48:01Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46835384615/job/143303250447",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T07:48:01Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T07:48:01Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46835384615/job/143303249891",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T07:48:01Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T07:46:10Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix: add Arabic accessible names to sales actions",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/253"
+ },
+ {
+  "headRefName": "qa-dec/F27",
+  "headRefOid": "b4ff2bb19435c4d9cc3f109411944934e020c42a",
+  "mergeCommit": {
+   "oid": "ce30cb0032b7c5be8da6f3f0b61adcebaa359cc1"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:04:15Z",
+  "number": 254,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:03:58Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46837663658/job/143310010620",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:02:16Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:03:04Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46837663658/job/143310010746",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:02:17Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:02:40Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46837663658/job/143310010212",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:02:16Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:03:58Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46837663658/job/143310848878",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:03:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:03:58Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46837663658/job/143310848926",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:03:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:02:11Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix: compact web local-data warning (F27)",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/254"
+ },
+ {
+  "headRefName": "qa-dec/F10",
+  "headRefOid": "4093e9f264e260ecd07082d8ca51391b639da3cf",
+  "mergeCommit": {
+   "oid": "adc13a66381de84d6fe728e3559c3cdc50519ce6"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T15:05:17Z",
+  "number": 255,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:04:22Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46909751948/job/143561627093",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T15:02:39Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:03:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46909751948/job/143561626987",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T15:02:39Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:02:58Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46909751948/job/143561627211",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T15:02:38Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:04:22Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46909751948/job/143562886012",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T15:04:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:04:22Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46909751948/job/143562885554",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T15:04:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T15:03:29Z",
+    "state": "SUCCESS",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f/elahmed-/CZem5DFkmxKWBWXEwyx1JkHitLUJ"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T15:03:29Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://vercel.com/github",
+    "name": "Vercel Preview Comments",
+    "startedAt": "2026-12-02T15:03:29Z",
+    "status": "COMPLETED",
+    "workflowName": ""
+   }
+  ],
+  "title": "إصلاح شاشة نجاح البيع: إعادة طباعة واضحة وبيع جديد صريح",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/255"
+ },
+ {
+  "headRefName": "qa-dec/F14",
+  "headRefOid": "e6dc14c45eee0c1670508e414ced457e63be3318",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 256,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838324884/job/143312205972",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:06:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:07:36Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838324884/job/143312206405",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:06:48Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:07:07Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838324884/job/143312206582",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:06:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:28Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838324884/job/143313568374",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:09:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:28Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838324884/job/143313568632",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:09:28Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:06:42Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "feat(purchases): add FIFO-safe supplier purchase returns",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/256"
+ },
+ {
+  "headRefName": "qa-dec/GUIDE",
+  "headRefOid": "cc3ec622faa4df082f0f868093fd5330a869c6f5",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 257,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:40Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839615060/job/143316578159",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:15:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:09Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839615060/job/143316578385",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:15:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:54Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839615060/job/143316577496",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:15:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:40Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839615060/job/143317740859",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:17:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:40Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839615060/job/143317741923",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:17:41Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:15:19Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "docs: add Arabic cashier guides and onboarding",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/257"
+ },
+ {
+  "headRefName": "qa-dec/PRINT",
+  "headRefOid": "06feb14f6c002ce9880e8d8f9a3420030e9f5bb9",
+  "mergeCommit": {
+   "oid": "69e499e76a3467cd6c67ae135f726c008ea7adf6"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:30:48Z",
+  "number": 258,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:30:32Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46841468912/job/143322890724",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:27:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:28:27Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46841468912/job/143322890677",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:27:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:28:06Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46841468912/job/143322890260",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:27:42Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:30:32Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46841468912/job/143324425643",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:30:33Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:30:32Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46841468912/job/143324423000",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:30:33Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:27:36Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test: assert 58/80mm sale and repair print layouts",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/258"
+ },
+ {
+  "headRefName": "qa-dec/VOLUME",
+  "headRefOid": "68a91357ddf211305f17a41a4e896052f2bcb80d",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 259,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:34Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824161671/job/143264971734",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T06:22:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:23:36Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824161671/job/143264972112",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T06:22:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:23:18Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824161671/job/143264972235",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T06:22:47Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824161671/job/143265766439",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T06:24:34Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T06:24:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46824161671/job/143265766965",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T06:24:34Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T06:22:40Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test: add truthful volume performance harness",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/259"
+ },
+ {
+  "headRefName": "qa-dec/BACKUP",
+  "headRefOid": "a5afe6411e5113469fd9a439d3a09832102dc264",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 260,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:09Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839762743/job/143317077342",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:16:24Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:13Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839762743/job/143317076547",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:16:23Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:54Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839762743/job/143317076989",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:16:24Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:09Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839762743/job/143318488703",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:19:09Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:09Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839762743/job/143318490009",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:19:10Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:16:18Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test: harden user backup restore regression",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/260"
+ },
+ {
+  "headRefName": "qa-dec/DEMO",
+  "headRefOid": "7280341c2687c9996c7434220a599c8509598753",
+  "mergeCommit": {
+   "oid": "11f0a65977a1bb12ea5bce7d54f3638fdad51ea9"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:47:39Z",
+  "number": 261,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:47:24Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46844112016/job/143331893211",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:44:34Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:45:28Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46844112016/job/143331893698",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:44:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:45:04Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46844112016/job/143331894233",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:44:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:47:25Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46844112016/job/143333459235",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:47:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:47:25Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46844112016/job/143333460433",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:47:25Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:44:28Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "feat: add isolated safe demo POS",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/261"
+ },
+ {
+  "headRefName": "qa-dec/RBAC",
+  "headRefOid": "79184d7d4395e2c9e2599f144dc955e18e59e4bf",
+  "mergeCommit": {
+   "oid": "17d1b8111953b4b2e70941c6c48ca079668fa4ba"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:15:17Z",
+  "number": 262,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:10Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839162215/job/143315033980",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:12:22Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:13:13Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839162215/job/143315034561",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:12:21Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:12:51Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839162215/job/143315034418",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:12:22Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:10Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839162215/job/143316470114",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:15:11Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:10Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839162215/job/143316469379",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:15:11Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:12:15Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "test: document UI RBAC route matrix and guard coverage",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/262"
+ },
+ {
+  "headRefName": "docs/dec-qa-traceability",
+  "headRefOid": "27c308fc69923e3283bbf005b4fbe4787db9d607",
+  "mergeCommit": {
+   "oid": "05e8a4340a844ef63f787364d72d9a18a3b9f4fe"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:09:50Z",
+  "number": 263,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:34Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838431567/job/143312558918",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:07:30Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:08:16Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838431567/job/143312558944",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:07:30Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:07:59Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838431567/job/143312558539",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:07:31Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838431567/job/143313619442",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:09:34Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:09:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838431567/job/143313619149",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:09:34Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:07:25Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "docs(qa): سجل مطابقة حالات الاختبار الـ33 وأرقامها المتعارضة",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/263"
+ },
+ {
+  "headRefName": "fix/aggregate-real-stock-at-commit",
+  "headRefOid": "81b82f04038bcad839528af22e345ad4a038aae3",
+  "mergeCommit": {
+   "oid": "bad32fc2abf00f099778355650d921d3e3a1018f"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:19:48Z",
+  "number": 264,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:34Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839931624/job/143317654279",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:17:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:18:20Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839931624/job/143317654701",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:17:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:17:57Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839931624/job/143317654751",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:17:32Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839931624/job/143318704034",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:19:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:19:34Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839931624/job/143318704408",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:19:35Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:17:27Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(pos): reject combined sale lines above live inventory before any write",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/264"
+ },
+ {
+  "headRefName": "fix/shift-deposit-reconciliation",
+  "headRefOid": "0cb6443868614a7b9e4f42c9f8c70d2211d8f414",
+  "mergeCommit": {
+   "oid": "38e5f9ccca1f2a1dc4af13dac0ad4ea8774d425c"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:25:12Z",
+  "number": 265,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:25:02Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46840642264/job/143320067453",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:22:15Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:23:00Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46840642264/job/143320067471",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:22:14Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:22:41Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46840642264/job/143320067085",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:22:14Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:25:02Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46840642264/job/143321532217",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:25:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:25:02Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46840642264/job/143321530810",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:25:03Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:22:09Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(shift): reconcile deposits exactly once across the closing boundary",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/265"
+ },
+ {
+  "headRefName": "fix/receipt-identity-continuity",
+  "headRefOid": "3fcdbb95e617ec447b6fadb726305dd8109e49a2",
+  "mergeCommit": {
+   "oid": "67ebd2938e94934c2dc4243eec143345f02ccb01"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:36:08Z",
+  "number": 266,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:35:57Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46842441587/job/143326187335",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:33:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:34:44Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46842441587/job/143326187815",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:33:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:34:25Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46842441587/job/143326187899",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:33:55Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:35:57Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46842441587/job/143327294197",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:35:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:35:57Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46842441587/job/143327294785",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:35:58Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:33:49Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(returns): select by sale ID and preserve historical duplicate invoice numbers",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/266"
+ },
+ {
+  "headRefName": "build/windows-qa-installer",
+  "headRefOid": "d91b92b2e8e264a91b61d65cd41ed4056a189156",
+  "mergeCommit": {
+   "oid": "beba968d041c6456e1eba2b9eaab2670eb6f2252"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-02T08:42:07Z",
+  "number": 267,
+  "state": "MERGED",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:41:59Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46843299340/job/143329126866",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:39:26Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:40:12Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46843299340/job/143329127366",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:39:26Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:39:54Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46843299340/job/143329127290",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:39:26Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:41:59Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46843299340/job/143330517554",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:41:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:41:59Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46843299340/job/143330517502",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:41:59Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:39:22Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "build(qa): add manual, non-release Windows installer and SQLite smoke test",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/267"
+ },
+ {
+  "headRefName": "fix/tender-validation-at-sale-commit",
+  "headRefOid": "983b3c00323322d5d7573a1adfcc6f6aaf05c13e",
+  "mergeCommit": null,
+  "mergeStateStatus": "DIRTY",
+  "mergeable": "CONFLICTING",
+  "mergedAt": null,
+  "number": 268,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:08:49Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838306813/job/143312145705",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:06:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:07:33Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838306813/job/143312146360",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:06:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:07:06Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838306813/job/143312146139",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:06:40Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:08:49Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838306813/job/143313244079",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:08:50Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:08:49Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46838306813/job/143313243912",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:08:50Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:06:32Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(pos): validate tender before invoice allocation and FIFO writes",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/268"
+ },
+ {
+  "headRefName": "fix/f07-verified-persistence",
+  "headRefOid": "9ed59c0d92a0c4aaa16705760959fe9f6cc4462a",
+  "mergeCommit": null,
+  "mergeStateStatus": "UNSTABLE",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 269,
+  "state": "OPEN",
+  "statusCheckRollup": [
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:18:13Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839628477/job/143316621524",
+    "name": "Frontend (typecheck, lint, tests, build)",
+    "startedAt": "2026-12-02T08:15:30Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:16:23Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839628477/job/143316621940",
+    "name": "Backend Tests",
+    "startedAt": "2026-12-02T08:15:33Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:15:58Z",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839628477/job/143316622151",
+    "name": "Security Audit",
+    "startedAt": "2026-12-02T08:15:33Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:18:13Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839628477/job/143318018206",
+    "name": "Deploy Production",
+    "startedAt": "2026-12-02T08:18:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "CheckRun",
+    "completedAt": "2026-12-02T08:18:13Z",
+    "conclusion": "SKIPPED",
+    "detailsUrl": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/46839628477/job/143318019255",
+    "name": "Deploy Staging",
+    "startedAt": "2026-12-02T08:18:13Z",
+    "status": "COMPLETED",
+    "workflowName": "CI/CD Pipeline"
+   },
+   {
+    "__typename": "StatusContext",
+    "context": "Vercel",
+    "startedAt": "2026-12-02T08:15:22Z",
+    "state": "FAILURE",
+    "targetUrl": "https://vercel.com/ahmeds-projects-6a8c430f?upgradeToPro=build-rate-limit"
+   }
+  ],
+  "title": "fix(sales): reject unverified persistence acknowledgements (F-07)",
+  "url": "https://github.com/alf-2006/elahmed-retail-suite-main/pull/269"
+ }
+]

@@ -1,0 +1,604 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v3.2.7 /home/ubuntu/retail-wave4/w229
+
+(node:32051) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ubuntu/retail-wave4/w229/postcss.config.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ubuntu/retail-wave4/w229/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/test/pages/cairoReportingCalendar.test.tsx (6 tests) 2686ms
+   ✓ reporting pages Cairo 'winter' calendar > Reports filters sales/returns/maintenance/expenses and groups chart rows in the same Cairo day/month  1294ms
+   ✓ reporting pages Cairo 'summer' calendar > Reports filters sales/returns/maintenance/expenses and groups chart rows in the same Cairo day/month  772ms
+ ✓ src/test/rbac/routeGuards.test.tsx (11 tests) 5752ms
+   ✓ RBAC route matrix — defensive component coverage > denies user by default on every guarded route when no page permission is assigned  1212ms
+   ✓ RBAC route matrix — defensive component coverage > denies super_admin by default on every guarded route when no page permission is assigned  968ms
+   ✓ RBAC route matrix — defensive component coverage > denies admin by default on every guarded route when no page permission is assigned  910ms
+   ✓ RBAC route matrix — defensive component coverage > denies employee by default on every guarded route when no page permission is assigned  810ms
+   ✓ RBAC route matrix — defensive component coverage > denies manager by default on every guarded route when no page permission is assigned  767ms
+   ✓ RBAC route matrix — defensive component coverage > denies viewer by default on every guarded route when no page permission is assigned  904ms
+ ✓ src/test/components/CheckoutSidebarClearCart.test.tsx (8 tests) 2502ms
+   ✓ CheckoutSidebar — cart lifecycle after a successful sale > empties the cart as soon as the sale is saved, before printing  576ms
+   ✓ CheckoutSidebar — cart lifecycle after a successful sale > keeps the cart on save failure, explains recovery in Arabic and unlocks retry  447ms
+   ✓ CheckoutSidebar — cart lifecycle after a successful sale > keeps the success state until the cashier explicitly starts a new sale  313ms
+ ✓ src/test/components/CheckoutSidebarTenderRegression.test.tsx (6 tests) 2130ms
+   ✓ F19 cash tender UI regression > rejects a 999999999999 tender on a 180 invoice for both click and Enter without any side effects or bogus change  605ms
+   ✓ F19 cash tender UI regression > keeps 0 tender disabled and does not start a sale  311ms
+   ✓ F19 cash tender UI regression > keeps card payment available without a cash tender or change  317ms
+   ✓ F19 cash tender UI regression > keeps mixed payment available and forwards its cash portion  427ms
+ ✓ src/test/pages/PurchaseInvoicesPage.test.tsx (2 tests) 1251ms
+   ✓ PurchaseInvoicesPage > does not save a free-text line until its non-stock impact is explicitly confirmed  1131ms
+stderr | src/test/components/CheckoutSidebarRealStock.test.tsx > ordinary local POS payment scenario — real service and repositories > refreshes stale stock and rejects 5+4 before invoice, movement, drawer or print effects
+Warning: Encountered two children with the same key, `test-ui-real-stock`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+    at div
+    at div
+    at CheckoutSidebar (/home/ubuntu/retail-wave4/w229/src/components/pos/CheckoutSidebar.tsx:45:28)
+
+stderr | src/test/components/CheckoutSidebarRealStock.test.tsx > ordinary local POS payment scenario — real service and repositories > refreshes stale stock and rejects 5+4 before invoice, movement, drawer or print effects
+Warning: Encountered two children with the same key, `test-ui-real-stock`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+    at div
+    at div
+    at CheckoutSidebar (/home/ubuntu/retail-wave4/w229/src/components/pos/CheckoutSidebar.tsx:45:28)
+
+stdout | src/test/components/CheckoutSidebarRealStock.test.tsx > ordinary local POS payment scenario — real service and repositories > refreshes stale stock and rejects 5+4 before invoice, movement, drawer or print effects
+REAL POS REJECT: stale cart=99 refreshed to stock=8; 5+4 rejected; all local storage unchanged; no drawer/invoice/movement/print; counter=73
+
+stderr | src/test/components/CheckoutSidebarRealStock.test.tsx > ordinary local POS payment scenario — real service and repositories > confirms 5+3 exactly once, empties inventory and records the actual ordinary cash payment
+Warning: Encountered two children with the same key, `test-ui-real-stock`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+    at div
+    at div
+    at CheckoutSidebar (/home/ubuntu/retail-wave4/w229/src/components/pos/CheckoutSidebar.tsx:45:28)
+
+stdout | src/test/components/CheckoutSidebarRealStock.test.tsx > ordinary local POS payment scenario — real service and repositories > confirms 5+3 exactly once, empties inventory and records the actual ordinary cash payment
+REAL POS ACCEPT: 5+3=8, stock=0, counter=74, invoice=1, movements=-8, drawer=99920, clear/print exactly once
+
+ ✓ src/test/components/CheckoutSidebarRealStock.test.tsx (2 tests) 1034ms
+   ✓ ordinary local POS payment scenario — real service and repositories > refreshes stale stock and rejects 5+4 before invoice, movement, drawer or print effects  694ms
+   ✓ ordinary local POS payment scenario — real service and repositories > confirms 5+3 exactly once, empties inventory and records the actual ordinary cash payment  339ms
+ ✓ src/test/pages/ReturnsReceiptIdentity.test.tsx (4 tests) 1015ms
+   ✓ F07 receipt identity in ReturnsPage > rejects a legacy duplicate number instead of choosing the first receipt  606ms
+ ✓ src/test/pages/PartnersPage.test.tsx (6 tests) 811ms
+   ✓ PartnersPage > adds a new partner and persists it  427ms
+ ✓ src/test/pages/StocktakePage.test.tsx (1 test) 585ms
+   ✓ StocktakePage > creates and finalizes stocktake sessions from a live inventory snapshot  583ms
+ ✓ src/test/components/LocalDataNotice.test.tsx (5 tests) 522ms
+   ✓ LocalDataNotice > keeps the risk summary compact and the backup CTA visible  311ms
+ ✓ src/test/contexts/logoutClearsCart.test.tsx (1 test) 492ms
+   ✓ logout > clears cart memory, discounts, and persistence between two staff sessions in one SPA  490ms
+ ✓ src/test/pages/Sales.test.tsx (1 test) 423ms
+   ✓ Sales action buttons accessibility > exposes unique Arabic names, titles, and keyboard-focusable targets for every invoice action  421ms
+ ✓ src/test/data/otherRevenueEdit.test.ts (3 tests) 436ms
+stderr | src/test/data/sqliteOperationalData.test.ts > sqlite operational bridges > reconciles deducted advances through SQLite salary writes
+Failed to get safe transactions TypeError: electron.ipcRenderer.invoke is not a function
+    at getTransactions (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:302:47)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:75)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at Module.recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at paySalary (/home/ubuntu/retail-wave4/w229/src/data/employeesData.ts:552:8)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:139:5
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | src/test/data/sqliteOperationalData.test.ts > sqlite operational bridges > reconciles deducted advances through SQLite salary writes
+Failed to post salary to wallet TypeError: electron.ipcRenderer.invoke is not a function
+    at readElectronWalletRows (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:154:43)
+    at getWalletMetadata (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:176:19)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:54)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at Module.recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at paySalary (/home/ubuntu/retail-wave4/w229/src/data/employeesData.ts:552:8)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:139:5
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | src/test/data/sqliteOperationalData.test.ts > sqlite operational bridges > keeps purchase invoice numbers monotonic through SQLite after deletions
+Failed to get safe transactions TypeError: electron.ipcRenderer.invoke is not a function
+    at getTransactions (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:302:47)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:75)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at Module.postPurchaseInvoicePayment (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:752:10)
+    at addPurchaseInvoice (/home/ubuntu/retail-wave4/w229/src/data/purchaseInvoicesData.ts:367:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:379:19
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+Failed to get safe transactions TypeError: electron.ipcRenderer.invoke is not a function
+    at getTransactions (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:302:47)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:75)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at Module.postPurchaseInvoicePayment (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:752:10)
+    at addPurchaseInvoice (/home/ubuntu/retail-wave4/w229/src/data/purchaseInvoicesData.ts:367:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:390:20
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+Failed to get safe transactions TypeError: electron.ipcRenderer.invoke is not a function
+    at getTransactions (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:302:47)
+    at Module.reversePurchaseInvoicePayments (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:764:30)
+    at deletePurchaseInvoice (/home/ubuntu/retail-wave4/w229/src/data/purchaseInvoicesData.ts:528:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:402:5
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | src/test/data/sqliteOperationalData.test.ts > sqlite operational bridges > keeps purchase invoice numbers monotonic through SQLite after deletions
+Failed to post purchase invoice payment to wallet TypeError: electron.ipcRenderer.invoke is not a function
+    at readElectronWalletRows (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:154:43)
+    at getWalletMetadata (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:176:19)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:54)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at Module.postPurchaseInvoicePayment (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:752:10)
+    at addPurchaseInvoice (/home/ubuntu/retail-wave4/w229/src/data/purchaseInvoicesData.ts:367:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:379:19
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+Failed to post purchase invoice payment to wallet TypeError: electron.ipcRenderer.invoke is not a function
+    at readElectronWalletRows (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:154:43)
+    at getWalletMetadata (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:176:19)
+    at getWallets (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:183:54)
+    at getDefaultWallet (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:349:25)
+    at recordDefaultWalletMovement (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:572:24)
+    at Module.postPurchaseInvoicePayment (/home/ubuntu/retail-wave4/w229/src/data/walletsData.ts:752:10)
+    at addPurchaseInvoice (/home/ubuntu/retail-wave4/w229/src/data/purchaseInvoicesData.ts:367:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/sqliteOperationalData.test.ts:390:20
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ✓ src/test/data/sqliteOperationalData.test.ts (14 tests) 431ms
+ ✓ src/test/components/AccessibleModal.test.tsx (1 test) 388ms
+   ✓ AccessibleModal > announces the dialog, traps focus, closes with Escape, and restores the opener focus  386ms
+ ✓ src/test/demoStockGuard.test.ts (11 tests) 280ms
+ ✓ src/test/demoRoute.test.tsx (12 tests) 302ms
+ ✓ src/test/demoIsolation.test.tsx (3 tests) 326ms
+   ✓ safe demo isolation > renders an opaque-origin iframe and never invokes live localStorage  318ms
+ ✓ src/test/data/expenseEdit.test.ts (3 tests) 315ms
+ ✓ src/test/data/purchaseInvoiceWallet.test.ts (4 tests) 223ms
+stderr | src/test/pages/reportsNetSalesRender.test.tsx > ReportsPage net-sales card > shows a million-plus net amount in full after refunds, including piastres
+Warning: An update to ReportsPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ReportsPage (/home/ubuntu/retail-wave4/w229/src/pages/ReportsPage.tsx:297:61)
+Warning: An update to ReportsPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ReportsPage (/home/ubuntu/retail-wave4/w229/src/pages/ReportsPage.tsx:297:61)
+Warning: An update to ReportsPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ReportsPage (/home/ubuntu/retail-wave4/w229/src/pages/ReportsPage.tsx:297:61)
+
+ ✓ src/test/pages/reportsNetSalesRender.test.tsx (2 tests) 221ms
+ ✓ src/test/pages/LoginPage.test.tsx (1 test) 83ms
+stderr | src/test/lib/printHtml.test.ts > printHtml > cleans the hidden frame up on a timer and never throws after teardown
+Not implemented: Window's focus() method
+Not implemented: Window's print() method
+
+stderr | src/test/lib/printHtml.test.ts
+Not implemented: Window's focus() method
+Not implemented: Window's print() method
+
+ ✓ src/test/lib/printHtml.test.ts (8 tests) 139ms
+ ✓ src/test/data/maintenanceToday.test.ts (3 tests) 65ms
+ ✓ src/test/services/printLayout.test.ts (4 tests) 124ms
+ ✓ src/test/data/licenseData.test.ts (6 tests) 89ms
+stdout | src/test/services/aggregateRealStock.test.ts > real stock aggregate at sale commit > ordinary local checkout sells exact eight with none batches
+LOCAL REAL CHECKOUT: none batches, qty=5+3, stock=8->0, counter=73->74, invoices=1, movements=2, drawer=98150
+
+stdout | src/test/services/aggregateRealStock.test.ts > real stock aggregate at sale commit > ordinary local checkout sells exact eight with full batches
+LOCAL REAL CHECKOUT: full batches, qty=5+3, stock=8->0, counter=73->74, invoices=1, movements=2, drawer=98150
+
+stdout | src/test/services/aggregateRealStock.test.ts > real stock aggregate at sale commit > ordinary local checkout sells exact eight with partial batches
+LOCAL REAL CHECKOUT: partial batches, qty=5+3, stock=8->0, counter=73->74, invoices=1, movements=2, drawer=98150
+
+ ✓ src/test/services/aggregateRealStock.test.ts (16 tests) 71ms
+ ✓ src/test/repositories/saleRepositoryMultitab.test.ts (5 tests) 71ms
+ ✓ src/test/data/maintenanceStats.test.ts (4 tests) 80ms
+stdout | src/test/contexts/CartContext.test.tsx > CartContext held invoices > restoring a held invoice keeps the current cart as another held invoice
+DBG {"id":"1796225182039-gf6uhc","cart":[{"product":{"id":"prod-1","name":"iPhone 15","model":"A2846","barcode":"123456789","category":"mobiles","supplier":"Apple","costPrice":1000,"sellingPrice":1500,"quantity":10,"minimumMarginPct":10,"createdAt":"2024-01-01","updatedAt":"2024-01-01","deletedAt":null},"qty":2,"lineDiscount":0}],"customer":"cust-1","customerName":"أحمد","discount":0,"heldAt":"2026-12-02T15:26:22.039Z"} [{"product":{"id":"prod-1","name":"iPhone 15","model":"A2846","barcode":"123456789","category":"mobiles","supplier":"Apple","costPrice":1000,"sellingPrice":1500,"quantity":10,"minimumMarginPct":10,"createdAt":"2024-01-01","updatedAt":"2024-01-01","deletedAt":null},"qty":2,"lineDiscount":0}] [{"id":"1796225182041-current","cart":[{"product":{"id":"prod-1","name":"iPhone 15","model":"A2846","barcode":"123456789","category":"mobiles","supplier":"Apple","costPrice":1000,"sellingPrice":1500,"quantity":10,"minimumMarginPct":10,"createdAt":"2024-01-01","updatedAt":"2024-01-01","deletedAt":null},"qty":1,"lineDiscount":0}],"discount":0,"heldAt":"2026-12-02T15:26:22.041Z","notes":"سلة سابقة أُجلت تلقائيًا عند استرجاع فاتورة معلقة"}]
+
+ ✓ src/test/contexts/CartContext.test.tsx (12 tests) 87ms
+ ✓ src/test/data/lastOwnerGuard.test.ts (3 tests) 78ms
+ ✓ src/test/domain/itemPrices.test.ts (11 tests) 56ms
+ ✓ src/test/services/quickReturnService.test.ts (5 tests) 60ms
+ ✓ src/test/data/repairsData.test.ts (2 tests) 41ms
+ ✓ src/test/data/localRoundTrip.test.ts (14 tests) 41ms
+ ✓ src/test/services/saleWithoutBatches.test.ts (5 tests) 29ms
+ ✓ src/test/data/shiftDepositReconciliation.test.ts (7 tests) 41ms
+ ✓ src/test/services/saleService.test.ts (27 tests) 40ms
+ ✓ src/test/pages/netSalesCards.test.tsx (1 test) 42ms
+stdout | src/test/chaos/stability.test.ts > CHAOS: Parallel Invoice Generation > should NEVER produce duplicate invoice numbers under concurrent access
+Generated invoice numbers: [
+  'ACC-000001', 'ACC-000002',
+  'ACC-000003', 'ACC-000004',
+  'ACC-000005', 'ACC-000006',
+  'ACC-000007', 'ACC-000008',
+  'ACC-000009', 'ACC-000010'
+]
+Unique count: 10 Total: 10
+
+ ✓ src/test/chaos/stability.test.ts (18 tests) 32ms
+ ✓ src/test/domain/partnerGuards.test.ts (8 tests) 24ms
+ ✓ src/test/data/installmentsData.test.ts (6 tests) 37ms
+stdout | src/test/invoiceStress.test.ts > Invoice System Stress Tests > should generate 10,000 invoices without collision
+[Invoice Stress] 10,000 invoices in 27.75ms
+[Invoice Stress] Rate: 360346/sec
+
+stdout | src/test/invoiceStress.test.ts > Invoice System Stress Tests > should generate valid invoice format
+[Invoice] Sample: ACC-010001
+
+stdout | src/test/invoiceStress.test.ts > Invoice System Stress Tests > should maintain ordering (later invoices > earlier)
+[Invoice] Ordering verified: ✅
+
+ ✓ src/test/invoiceStress.test.ts (5 tests) 39ms
+ ✓ src/test/services/invoiceTemplate.test.ts (11 tests) 31ms
+ ✓ src/test/data/carUsedPriceLimits.test.ts (7 tests) 23ms
+ ✓ src/test/domain/money.test.ts (3 tests) 23ms
+ ✓ src/test/domain/installmentEditPayments.test.ts (4 tests) 23ms
+ ✓ src/test/domain/installmentLimits.test.ts (4 tests) 44ms
+ ✓ src/test/contexts/AuthContext.test.tsx (2 tests) 32ms
+ ✓ src/test/transferRules.test.ts (7 tests) 29ms
+ ✓ src/test/data/earlySettlement.test.ts (4 tests) 31ms
+ ✓ src/test/repositories/saleRepository.test.ts (3 tests) 29ms
+stderr | src/test/lib/localStorageHelper.test.ts > getStorageItem > should return the fallback when stored value is corrupt JSON
+[localStorage] ⚠ البيانات المحفوظة تحت "corrupt-key" تالفة — تم تجاهلها SyntaxError: Unexpected token 'N', "NOT_VALID_JSON{{{{" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at Module.getStorageItem (/home/ubuntu/retail-wave4/w229/src/lib/localStorageHelper.ts:21:21)
+    at /home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:28:16
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+stderr | src/test/lib/localStorageHelper.test.ts > setStorageItem failure handling > throws instead of silently dropping data when storage is full
+[localStorage] ⚠ Failed to save key "sales" — storage may be full! Error [QuotaExceededError]: QuotaExceeded
+    at Object.<anonymous> (/home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:119:25)
+    at Object.mockCall (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.setItem (file:///home/ubuntu/retail-wave3/w255/node_modules/tinyspy/dist/index.js:47:80)
+    at Module.setStorageItem (/home/ubuntu/retail-wave4/w229/src/lib/localStorageHelper.ts:60:22)
+    at /home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:123:22
+    at Proxy.assertThrows (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:2767:5)
+    at Proxy.methodWrapper (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:1686:25)
+    at Proxy.<anonymous> (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/expect/dist/index.js:1088:12)
+    at Proxy.overwritingMethodWrapper (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:1735:33)
+    at Proxy.<anonymous> (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/expect/dist/index.js:1420:16)
+
+stderr | src/test/lib/localStorageHelper.test.ts > setStorageItem failure handling > throws a generic Arabic error for other storage failures
+[localStorage] ⚠ Failed to save key "x" — storage may be full! Error: boom
+    at Object.<anonymous> (/home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:129:19)
+    at Object.mockCall (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.setItem (file:///home/ubuntu/retail-wave3/w255/node_modules/tinyspy/dist/index.js:47:80)
+    at Module.setStorageItem (/home/ubuntu/retail-wave4/w229/src/lib/localStorageHelper.ts:60:22)
+    at /home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:131:22
+    at Proxy.assertThrows (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:2767:5)
+    at Proxy.methodWrapper (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:1686:25)
+    at Proxy.<anonymous> (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/expect/dist/index.js:1088:12)
+    at Proxy.overwritingMethodWrapper (file:///home/ubuntu/retail-wave3/w255/node_modules/chai/index.js:1735:33)
+    at Proxy.<anonymous> (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/expect/dist/index.js:1420:16)
+
+stderr | src/test/lib/localStorageHelper.test.ts > getStorageItem corrupt data > keeps a raw backup of corrupt values instead of discarding them
+[localStorage] ⚠ البيانات المحفوظة تحت "broken" تالفة — تم تجاهلها SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at Module.getStorageItem (/home/ubuntu/retail-wave4/w229/src/lib/localStorageHelper.ts:21:21)
+    at /home/ubuntu/retail-wave4/w229/src/test/lib/localStorageHelper.test.ts:139:16
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+ ✓ src/test/lib/localStorageHelper.test.ts (20 tests) 27ms
+ ✓ src/test/pages/diagnostics.test.ts (17 tests) 20ms
+stdout | src/test/data/backupIntegrity.test.ts > createBackup completeness > includes every gx_ section by default, not just the hard-coded list
+[Backup] Created in 4ms, checksum: 965de6f15c6f57e9...
+
+stdout | src/test/data/backupIntegrity.test.ts > createBackup completeness > keeps quick/partial backups narrow and marks them as partial
+[Backup] Created in 0ms, checksum: 1b8038dbc22b8cfc...
+
+stdout | src/test/data/backupIntegrity.test.ts > createBackup completeness > never exports the recovery code or active session
+[Backup] Created in 0ms, checksum: e294dc47e1f72d07...
+
+stdout | src/test/data/backupIntegrity.test.ts > verifyBackupChecksum > accepts an untouched backup
+[Backup] Created in 0ms, checksum: eb36c9ca248b28b2...
+
+stdout | src/test/data/backupIntegrity.test.ts > verifyBackupChecksum > rejects a backup whose data was edited after creation
+[Backup] Created in 0ms, checksum: 187cf59f3fb891e4...
+
+stderr | src/test/data/backupIntegrity.test.ts > restore atomicity and partial restore > rolls back every key when a write fails halfway (quota)
+[restore] write failed — rolling back to previous data: DOMException {}
+
+stdout | src/test/data/backupIntegrity.test.ts > restore atomicity and partial restore > a partial backup overwrites what it has and keeps everything else
+[importManifestBackup] restored 1 keys
+
+stdout | src/test/data/backupIntegrity.test.ts > restore atomicity and partial restore > a full backup still replaces the whole business data set
+[importManifestBackup] restored 1 keys
+
+ ✓ src/test/data/backupIntegrity.test.ts (9 tests) 21ms
+ ✓ src/test/services/invoicePrinter.test.ts (9 tests) 28ms
+ ✓ src/test/data/repairAmountLimits.test.ts (4 tests) 29ms
+ ✓ src/test/data/monthlyArchiveSnapshot.test.ts (2 tests) 28ms
+ ✓ src/test/electron/shiftSummary.test.ts (14 tests) 29ms
+ ✓ src/test/data/damagedItemLimits.test.ts (2 tests) 26ms
+stderr | src/test/data/purchaseSupplierBalance.test.ts > مزامنة فواتير الشراء مع رصيد المورد > فاتورة بدون مورد لا تمس أي رصيد مورد
+Purchase invoice supplier "مورد يدوي" is not a registered supplier — balance not tracked
+
+ ✓ src/test/data/purchaseSupplierBalance.test.ts (7 tests) 23ms
+ ✓ src/test/data/shiftClose.test.ts (6 tests) 22ms
+ ✓ src/test/hooks/useStockAlertsThreshold.test.ts (2 tests) 21ms
+ ✓ src/test/domain/batchLogic.test.ts (24 tests) 33ms
+ ✓ src/test/domain/walletText.test.ts (6 tests) 32ms
+ ✓ src/test/domain/cairoCalendar.test.ts (27 tests) 14ms
+ ✓ src/test/data/otherRevenueDates.test.ts (3 tests) 15ms
+ ✓ src/test/domain/returns.test.ts (40 tests) 21ms
+ ✓ src/test/domain/balanceAmountLimit.test.ts (3 tests) 23ms
+ ✓ src/test/domain/cashChange.test.ts (3 tests) 22ms
+ ✓ src/test/domain/returnsAnalytics.test.ts (11 tests) 15ms
+ ✓ src/test/domain/licensing.test.ts (23 tests) 18ms
+ ✓ src/test/data/returnsData.test.ts (2 tests) 20ms
+ ✓ src/test/data/supplierPaymentAllocation.test.ts (6 tests) 22ms
+ ✓ src/test/data/purchaseInvoicesData.test.ts (5 tests) 20ms
+stderr | src/test/data/purchasePaymentGuard.test.ts > حماية دفعة فاتورة الشراء من مورد غير مسجل > يقبل فاتورة آجلة (بدون دفعة) لمورد نصي غير مسجل
+Purchase invoice supplier "مورد غير مسجل" is not a registered supplier — balance not tracked
+
+stderr | src/test/data/purchasePaymentGuard.test.ts > حماية دفعة فاتورة الشراء من مورد غير مسجل > يرفض سداد دفعة على فاتورة قديمة موردها مش مسجل ولا يغيّر المدفوع
+Purchase invoice supplier "مورد غير مسجل" is not a registered supplier — balance not tracked
+
+ ✓ src/test/data/purchasePaymentGuard.test.ts (5 tests) 17ms
+ ✓ src/test/data/weightedAvgCost.test.ts (3 tests) 19ms
+ ✓ src/test/data/walletTransferCommission.test.ts (8 tests) 18ms
+ ✓ src/test/data/customersGuards.test.ts (7 tests) 15ms
+ ✓ src/test/repositories/stockRepository.test.ts (2 tests) 17ms
+stderr | src/test/data/purchaseInvoiceStock.test.ts > purchase invoice stock linking > increases stock of linked products on save
+Purchase invoice supplier "مورد" is not a registered supplier — balance not tracked
+
+stderr | src/test/data/purchaseInvoiceStock.test.ts > purchase invoice stock linking > does not touch stock for free-text items
+Purchase invoice supplier "مورد" is not a registered supplier — balance not tracked
+
+stderr | src/test/data/purchaseInvoiceStock.test.ts > purchase invoice stock linking > removes stock again when the invoice is deleted
+Purchase invoice supplier "مورد" is not a registered supplier — balance not tracked
+Purchase invoice supplier "مورد" is not a registered supplier — balance not tracked
+
+ ✓ src/test/data/purchaseInvoiceStock.test.ts (3 tests) 17ms
+stderr | src/test/data/purchaseFifoBatches.test.ts > purchase invoice stock → FIFO batches > creates one batch per purchase line with the purchase cost
+Purchase invoice supplier "مورد النور" is not a registered supplier — balance not tracked
+
+stderr | src/test/data/purchaseFifoBatches.test.ts > purchase invoice stock → FIFO batches > removes exactly its own batches when the invoice is deleted
+Purchase invoice supplier "مورد النور" is not a registered supplier — balance not tracked
+Purchase invoice supplier "مورد النور" is not a registered supplier — balance not tracked
+
+ ✓ src/test/data/purchaseFifoBatches.test.ts (5 tests) 17ms
+ ✓ src/test/repositories/productRepository.test.ts (2 tests) 11ms
+stderr | src/test/lib/electronBackups.test.ts > electronBackups > survives a broken bridge instead of throwing
+[Backup] list failed Error: ipc down
+    at /home/ubuntu/retail-wave4/w229/src/test/lib/electronBackups.test.ts:36:45
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+ ✓ src/test/lib/electronBackups.test.ts (5 tests) 15ms
+ ✓ src/test/domain/chartBuckets.test.ts (8 tests) 12ms
+stderr | src/test/data/shiftCashExpenses.test.ts > shiftCashExpenses > returns 0 when storage is empty or corrupted
+[localStorage] ⚠ البيانات المحفوظة تحت "gx_wallet_transactions" تالفة — تم تجاهلها SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at Module.getStorageItem (/home/ubuntu/retail-wave4/w229/src/lib/localStorageHelper.ts:21:21)
+    at shiftCashMovements (/home/ubuntu/retail-wave4/w229/src/data/shiftData.ts:343:16)
+    at Module.shiftCashExpenses (/home/ubuntu/retail-wave4/w229/src/data/shiftData.ts:352:10)
+    at /home/ubuntu/retail-wave4/w229/src/test/data/shiftCashExpenses.test.ts:48:12
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/ubuntu/retail-wave3/w255/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+
+ ✓ src/test/data/shiftCashExpenses.test.ts (3 tests) 14ms
+ ✓ src/test/data/employeeAmountLimits.test.ts (4 tests) 12ms
+ ✓ src/test/data/employeeSalaryDeduction.test.ts (4 tests) 13ms
+ ✓ src/test/data/supplierBalanceLimits.test.ts (6 tests) 13ms
+ ✓ src/test/lib/crossTabLock.test.ts (12 tests) 9ms
+stdout | src/test/data/backupRestoreSafety.test.ts > restoreBackupData safety > restores a valid manifest backup
+[importManifestBackup] restored 2 keys
+
+ ✓ src/test/data/backupRestoreSafety.test.ts (9 tests) 12ms
+stdout | src/test/failureRecovery.test.ts > Failure Recovery Tests > should handle corrupted JSON gracefully
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/failureRecovery.test.ts > Failure Recovery Tests > should handle corrupted JSON gracefully
+[Storage] 🔴 Corruption detected at "gx_test": length=13, reason=Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stdout | src/test/failureRecovery.test.ts > Failure Recovery Tests > should handle multiple sequential failures
+[Storage] 📦 Backed up corrupted entry to "test2_CORRUPTED_BACKUP"
+
+stderr | src/test/failureRecovery.test.ts > Failure Recovery Tests > should handle multiple sequential failures
+[Storage] 🔴 Corruption detected at "test2": length=4, reason=Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stdout | src/test/failureRecovery.test.ts > Failure Recovery Tests > should preserve valid data even with some errors
+[Storage] 📦 Backed up corrupted entry to "gx_bad_CORRUPTED_BACKUP"
+
+stderr | src/test/failureRecovery.test.ts > Failure Recovery Tests > should preserve valid data even with some errors
+[Storage] 🔴 Corruption detected at "gx_bad": length=10, reason=Expected property name or '}' in JSON at position 1 (line 1 column 2)
+[Storage] 🔴 Corruption detected at "gx_bad": length=10, reason=Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+ ✓ src/test/failureRecovery.test.ts (7 tests) 14ms
+ ✓ src/test/data/installmentWalletReversal.test.ts (4 tests) 14ms
+ ✓ src/test/data/sqliteDataBridge.test.ts (4 tests) 12ms
+ ✓ src/test/data/saleWalletCash.test.ts (5 tests) 13ms
+ ✓ src/test/inventoryRowsDedupe.test.ts (3 tests) 11ms
+ ✓ src/test/data/cacheCrossTab.test.ts (3 tests) 10ms
+ ✓ src/test/data/purchaseInvoiceReversal.test.ts (2 tests) 12ms
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should handle empty string gracefully
+[Storage] 🔴 Corruption detected at "gx_test": length=0, reason=empty string
+
+stdout | src/test/storageCorruption.test.ts > Storage Corruption Tests > should detect truncated JSON and return fallback
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should detect truncated JSON and return fallback
+[Storage] 🔴 Corruption detected at "gx_test": length=14, reason=Unexpected end of JSON input
+
+stdout | src/test/storageCorruption.test.ts > Storage Corruption Tests > should detect binary/invalid data
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should detect binary/invalid data
+[Storage] 🔴 Corruption detected at "gx_test": length=3, reason=Unexpected token ' ', " " is not valid JSON
+
+stdout | src/test/storageCorruption.test.ts > Storage Corruption Tests > should handle partial object corruption
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should handle partial object corruption
+[Storage] 🔴 Corruption detected at "gx_test": length=25, reason=Unexpected end of JSON input
+
+stdout | src/test/storageCorruption.test.ts > Storage Corruption Tests > should create backup on corruption detection
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should create backup on corruption detection
+[Storage] 🔴 Corruption detected at "gx_test": length=12, reason=Unexpected token 'i', "invalid{json" is not valid JSON
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should not overwrite existing backup
+[Storage] 🔴 Corruption detected at "gx_test": length=8, reason=Unexpected token 'i', "invalid1" is not valid JSON
+
+stdout | src/test/storageCorruption.test.ts > Storage Corruption Tests > should handle unclosed escape sequences
+[Storage] 📦 Backed up corrupted entry to "gx_test_CORRUPTED_BACKUP"
+
+stderr | src/test/storageCorruption.test.ts > Storage Corruption Tests > should handle unclosed escape sequences
+[Storage] 🔴 Corruption detected at "gx_test": length=16, reason=Bad Unicode escape in JSON at position 16 (line 1 column 17)
+
+ ✓ src/test/storageCorruption.test.ts (10 tests) 12ms
+ ✓ src/test/domain/sale.test.ts (20 tests) 11ms
+ ✓ src/test/data/repairPayments.test.ts (5 tests) 11ms
+ ✓ src/test/data/supplierDeleteGuard.test.ts (2 tests) 11ms
+ ✓ src/test/data/repairWalletSync.test.ts (5 tests) 12ms
+ ✓ src/test/domain/stock.test.ts (31 tests) 11ms
+ ✓ src/test/domain/excelImportValidation.test.ts (12 tests) 14ms
+ ✓ src/test/domain/invoiceNumberCounter.test.ts (5 tests) 10ms
+ ✓ src/test/domain/posBarcode.test.ts (12 tests) 7ms
+ ✓ src/test/domain/returnedInvoice.test.ts (6 tests) 7ms
+stdout | src/test/data/backupData.test.ts > backupData restore — manifest format > maps raw inventory key names to the real versioned storage keys
+[importManifestBackup] restored 6 keys
+
+stdout | src/test/data/backupData.test.ts > backupData restore — manifest format > keeps the active login session and backup settings intact
+[importManifestBackup] restored 6 keys
+
+stdout | src/test/data/backupData.test.ts > backupData restore — manifest format > clears stale business data that is not part of the backup
+[importManifestBackup] restored 3 keys
+
+stdout | src/test/data/backupData.test.ts > backupData restore — manifest format > writes raw string invoice counters without double-encoding
+[importManifestBackup] restored 1 keys
+
+ ✓ src/test/data/backupData.test.ts (7 tests) 11ms
+ ✓ src/test/domain/returnSnapshot.test.ts (13 tests) 12ms
+ ✓ src/test/data/blacklistImei.test.ts (5 tests) 7ms
+ ✓ src/test/domain/warehouseItemLimits.test.ts (5 tests) 10ms
+ ✓ src/test/domain/discount.test.ts (24 tests) 10ms
+stderr | src/test/tampering.test.ts > Tampering Detection Tests > should return fallback on integrity failure
+[Storage] ⚠️ Integrity check failed for "gx_sales": checksum mismatch: 9c9e6b29 != bb5cdf9e
+
+ ✓ src/test/tampering.test.ts (8 tests) 8ms
+ ✓ src/test/domain/warehouseItem.test.ts (8 tests) 5ms
+ ✓ src/test/data/repairPartsSplit.test.ts (3 tests) 8ms
+ ✓ src/test/notificationSettings.test.ts (9 tests) 7ms
+ ✓ src/test/domain/cairoCalendarRegression.test.ts (8 tests) 8ms
+ ✓ src/test/domain/carBarcodeLabel.test.ts (4 tests) 8ms
+ ✓ src/test/domain/carImport.test.ts (9 tests) 9ms
+ ✓ src/test/domain/transferCommission.test.ts (9 tests) 7ms
+ ✓ src/test/data/repairStatus.test.ts (7 tests) 5ms
+ ✓ src/test/data/repairPartsCost.test.ts (1 test) 7ms
+ ✓ src/test/domain/supplierProfile.test.ts (5 tests) 5ms
+ ✓ src/test/lib/statistics.test.ts (4 tests) 6ms
+ ✓ src/test/domain/revenueText.test.ts (4 tests) 5ms
+ ✓ src/test/domain/barcodeNormalize.test.ts (8 tests) 7ms
+ ✓ src/test/domain/inventoryText.test.ts (4 tests) 6ms
+ ✓ src/test/lib/csvImportArabic.test.ts (3 tests) 11ms
+ ✓ src/test/data/shiftCashMovements.test.ts (14 tests) 7ms
+ ✓ src/test/domain/userAudit.test.ts (7 tests) 7ms
+ ✓ src/test/domain/installmentParties.test.ts (6 tests) 7ms
+ ✓ src/test/domain/customerContact.test.ts (9 tests) 7ms
+ ✓ src/test/domain/installmentAudit.test.ts (4 tests) 7ms
+ ✓ src/test/domain/customerProfileText.test.ts (5 tests) 9ms
+ ✓ src/test/domain/installmentScheduleInvalidDate.test.ts (3 tests) 7ms
+ ✓ src/test/domain/repairPartText.test.ts (4 tests) 5ms
+ ✓ src/test/multitab.test.ts (7 tests) 9ms
+ ✓ src/test/domain/dateKeys.test.ts (6 tests) 6ms
+ ✓ src/test/contexts/settingsNormalize.test.ts (7 tests) 8ms
+ ✓ src/test/domain/inventoryQty.test.ts (4 tests) 5ms
+ ✓ src/test/domain/mobileBarcode.test.ts (6 tests) 6ms
+ ✓ src/test/repositories/productDedupe.test.ts (2 tests) 5ms
+ ✓ src/test/domain/margins.test.ts (12 tests) 6ms
+ ✓ src/test/data/shiftOpeningCash.test.ts (3 tests) 6ms
+ ✓ src/test/domain/backupPermissions.test.ts (6 tests) 5ms
+ ✓ src/test/domain/barcodeLabels.test.ts (4 tests) 4ms
+ ✓ src/test/domain/installmentTimeline.test.ts (3 tests) 6ms
+ ✓ src/test/domain/installmentScheduleDates.test.ts (3 tests) 5ms
+ ✓ src/test/data/aiNotificationsData.test.ts (1 test) 8ms
+ ✓ src/test/domain/dateKeysExtra.test.ts (3 tests) 5ms
+ ✓ src/test/domain/purchaseInvoiceText.test.ts (4 tests) 5ms
+ ✓ src/test/domain/blacklistEntry.test.ts (5 tests) 6ms
+ ✓ src/test/domain/reportDateRange.test.ts (4 tests) 6ms
+ ✓ src/test/data/clearAllData.test.ts (4 tests) 5ms
+ ✓ src/test/domain/damagedText.test.ts (4 tests) 5ms
+ ✓ src/domain/cartDiscount.test.ts (4 tests) 5ms
+ ✓ src/test/domain/returnReason.test.ts (4 tests) 5ms
+ ✓ src/test/domain/reminderTextLimits.test.ts (3 tests) 3ms
+ ✓ src/test/domain/dayRevenue.test.ts (3 tests) 5ms
+ ✓ src/test/domain/installmentNotes.test.ts (4 tests) 4ms
+ ✓ src/test/lib/csvDecode.test.ts (5 tests) 5ms
+ ✓ src/test/domain/repairTicketText.test.ts (5 tests) 4ms
+ ✓ src/test/data/repairStatusNormalize.test.ts (4 tests) 4ms
+ ✓ src/test/domain/reportsReturnsImpact.test.ts (3 tests) 5ms
+ ✓ src/test/domain/voidReason.test.ts (4 tests) 5ms
+ ✓ src/test/services/excelDate.test.ts (3 tests) 3ms
+ ✓ src/test/lib/invoicePreviewCounter.test.ts (4 tests) 5ms
+ ✓ src/test/domain/expenseText.test.ts (3 tests) 4ms
+ ✓ src/test/data/otherRevenueHelpers.test.ts (2 tests) 3ms
+ ✓ src/test/domain/employeeProfile.test.ts (5 tests) 4ms
+ ✓ src/test/domain/posStock.test.ts (6 tests) 5ms
+ ✓ src/test/services/salesExportStatus.test.ts (3 tests) 4ms
+ ✓ src/test/lib/invoiceNormalize.test.ts (4 tests) 4ms
+ ✓ src/test/domain/productConditions.test.ts (3 tests) 4ms
+ ✓ src/test/domain/partnerProfile.test.ts (5 tests) 4ms
+ ✓ src/test/lib/invoicePreview.test.ts (2 tests) 4ms
+ ✓ src/test/domain/damagedProductLink.test.ts (5 tests) 7ms
+ ✓ src/test/lib/invoiceNumbering.test.ts (4 tests) 4ms
+ ✓ src/test/data/userProfileLimits.test.ts (1 test) 3ms
+ ✓ src/test/data/backupSensitiveExport.test.ts (1 test) 4ms
+ ✓ src/test/domain/usedDeviceText.test.ts (4 tests) 4ms
+ ✓ src/test/domain/damagedCategory.test.ts (2 tests) 4ms
+ ✓ src/test/domain/auditReference.test.ts (4 tests) 4ms
+ ✓ src/test/lib/storageUsage.test.ts (3 tests) 4ms
+ ✓ src/test/domain/returnsFull.test.ts (3 tests) 3ms
+ ✓ src/test/chaos/proof.test.tsx (1 test) 3ms
+ ✓ src/test/example.test.ts (1 test) 3ms
+
+ Test Files  188 passed (188)
+      Tests  1185 passed (1185)
+   Start at  17:25:49
+   Duration  118.79s (transform 3.83s, setup 9.86s, collect 14.43s, tests 25.18s, environment 127.45s, prepare 16.07s)
+

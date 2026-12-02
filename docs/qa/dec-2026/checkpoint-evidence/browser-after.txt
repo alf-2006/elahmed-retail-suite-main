@@ -1,0 +1,15 @@
+[WebServer] (node:31203) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ubuntu/retail-wave4/w229/postcss.config.js is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to /home/ubuntu/retail-wave4/w229/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+TIME-EVIDENCE {"timezoneId":"UTC","instant":"2026-12-01T22:30:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+TIME-EVIDENCE {"timezoneId":"UTC","instant":"2026-12-02T00:05:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+  ✓  1 e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on UTC › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 (9.1s)
+TIME-EVIDENCE {"timezoneId":"Africa/Cairo","instant":"2026-12-01T22:30:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+TIME-EVIDENCE {"timezoneId":"Africa/Cairo","instant":"2026-12-02T00:05:00.000Z","invoice":"ACC-000001","total":180.25,"dashboard":"صافي مبيعات اليوم\n١٨٠٫٢٥ ج.م\n1 فاتورة اليوم","reports":"صافي المبيعات\n\n١٨٠٫٢٥ ج.م\n\n1 فاتورة • بعد المرتجعات"}
+  ✓  2 e2e/cairo-day-revenue.spec.ts:8:9 › reporting day on Africa/Cairo › a real 00:30 Cairo sale remains in Dashboard and Reports after 02:00 (6.5s)
+
+  2 passed (19.0s)

@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({testDir:'./e2e',testMatch:'cairo-day-revenue.spec.ts',workers:1,timeout:60000,expect:{timeout:10000},reporter:'list',use:{baseURL:'http://127.0.0.1:4819',launchOptions:{executablePath:'/usr/bin/chromium'},locale:'ar-EG',serviceWorkers:'block',viewport:{width:1440,height:1000}},webServer:{command:'./node_modules/.bin/vite --mode web --host 127.0.0.1 --port 4819 --strictPort',url:'http://127.0.0.1:4819',reuseExistingServer:false,timeout:60000}});

@@ -1,0 +1,9 @@
+# دليل إعادة اختبار TIME — بيئة اختبار فقط
+
+قبل: شجرة فرع #229 الأولية بعد جمعه مع أساس الموجة، ممثلة بالكوميت [`3d8bf459a69d`](https://github.com/alf-2006/elahmed-retail-suite-main/commit/3d8bf459a69df00b832e35c2a66a997abd2cec57). بعد: [كوميت الدمج `fd6a0c6a2c51`](https://github.com/alf-2006/elahmed-retail-suite-main/commit/fd6a0c6a2c5139335435f229fefb56295630316f). لا تُستخدم بيانات متجر. استُخدم Chromium محليًا بساعة مضبوطة وبيانات صنف اصطناعية؛ البيع نفسه أُدخل عبر نموذج POS ثم قُرئ `gx_sales_v2` وفُتحت الشاشتان. ليس هذا قياس SQLite أو Windows.
+
+في نسخة عمل اختبار نظيفة لكل SHA مع تبعيات المشروع وChromium، انسخ `playwright.w4.local.ts.txt` من هذه الحزمة إلى جذر النسخة باسم `playwright.w4.local.ts`. في نسخة «قبل» فقط انسخ `cairo-day-revenue.spec.ts.txt` إلى `e2e/cairo-day-revenue.spec.ts` دون نقل أي إصلاح مصدر. شغّل `npx playwright test --config=playwright.w4.local.ts`؛ يتوقع ملف الإعداد Chromium عند `/usr/bin/chromium` واتصالًا محليًا بالمنفذ 4819. الاختبار نفسه موجود في `e2e/cairo-day-revenue.spec.ts` على main بعد الدمج.
+
+في كل من UTC وAfrica/Cairo: أدخل بيع 180.25 والمدفوع 200 الساعة 00:30 القاهرة، وافتح اللوحة وتقرير «اليوم» وقت البيع وعند 02:05. اقرأ عدد الفواتير والهوية والمبلغ من التخزين ولا تكتفِ بشكل البطاقة. [المصفوفة](browser-matrix.json)، [قبل: 1 فاشل و1 ناجح](browser-before.txt)، [بعد: 2 ناجحين](browser-after.txt). قبل التصحيح سقطت البطاقتان إلى صفر على جهاز UTC فقط ولم تُفقد الفاتورة؛ بعده تعرضان 180.25 وفاتورة واحدة في الحالات الأربع.
+
+راجع `test-totals.txt` و`final-focus-*.txt` و`final-full-Cairo.txt` لعدد الاختبارات؛ وسجلي `money-red/green.txt` (أي `money-red.txt` و`money-green.txt`) لعرض المليون والقروش، وسجل `calendar-existing-chartBuckets.txt` لخلل حساب اليوم بمنطقة التوقيت الصيفي. الأخضر على الواجهة لا يثبت وحده سلامة كل الفروقات المحاسبية التاريخية أو صحة التقارير على بيانات متجر قديم.
