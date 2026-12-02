@@ -1,0 +1,3354 @@
+{
+  "label": "before",
+  "scenario": {
+    "name": "two independent cash confirmations consume two stocked units",
+    "quantity": 5,
+    "expectedSales": 2
+  },
+  "repeatIndex": 0,
+  "execution": "real React POS, localStorage fallback, isolated compiled Vite --mode web bundle; system Chromium headless",
+  "initialSeedOnly": true,
+  "externalRequestsBlocked": true,
+  "printingStubbed": false,
+  "confirmationsStartedAt": "2026-12-02T15:58:44.319Z",
+  "confirmationsSettledAt": "2026-12-02T15:58:44.596Z",
+  "initial": {
+    "sales": [
+      {
+        "id": "sale-001",
+        "invoiceNumber": "INV-0001",
+        "date": "2026-03-06T10:30:00.000Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.21,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerId": "cust-001",
+        "customerName": "محمد علي حسن",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-002",
+        "invoiceNumber": "INV-0002",
+        "date": "2026-03-07T11:15:00.000Z",
+        "items": [
+          {
+            "productId": "mob-002",
+            "name": "iPhone 15 Pro Max",
+            "qty": 1,
+            "price": 59990,
+            "cost": 53500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 59990,
+        "discount": 0,
+        "total": 59990,
+        "totalCost": 53500,
+        "grossProfit": 6490,
+        "marginPct": 10.82,
+        "paymentMethod": "card",
+        "employee": "فاطمة أحمد سعيد",
+        "customerId": "cust-002",
+        "customerName": "ياسمين خالد محمود",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-003",
+        "invoiceNumber": "INV-0003",
+        "date": "2026-03-08T14:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "محمود حسن الشافعي",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-4",
+        "invoiceNumber": "INV-0004",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-5",
+        "invoiceNumber": "INV-0005",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-6",
+        "invoiceNumber": "INV-0006",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-7",
+        "invoiceNumber": "INV-0007",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-8",
+        "invoiceNumber": "INV-0008",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-9",
+        "invoiceNumber": "INV-0009",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-10",
+        "invoiceNumber": "INV-0010",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-11",
+        "invoiceNumber": "INV-0011",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-12",
+        "invoiceNumber": "INV-0012",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-13",
+        "invoiceNumber": "INV-0013",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-14",
+        "invoiceNumber": "INV-0014",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-15",
+        "invoiceNumber": "INV-0015",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-16",
+        "invoiceNumber": "INV-0016",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-17",
+        "invoiceNumber": "INV-0017",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-18",
+        "invoiceNumber": "INV-0018",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-19",
+        "invoiceNumber": "INV-0019",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-20",
+        "invoiceNumber": "INV-0020",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-21",
+        "invoiceNumber": "INV-0021",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "transactions": [],
+    "mobiles": [
+      {
+        "id": "mob-001",
+        "name": "Samsung Galaxy S24 Ultra",
+        "barcode": "6901234567890",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 5,
+        "boxNumber": "BX-001",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "256GB",
+        "ram": "12GB",
+        "color": "أسود",
+        "model": "SM-S928B",
+        "brand": "Samsung",
+        "supplier": "شركة النيل للتجارة",
+        "oldCostPrice": 38000,
+        "newCostPrice": 39500,
+        "salePrice": 43990,
+        "profitMargin": 4490,
+        "serialNumber": "356789012345678",
+        "imei2": "356789012345679",
+        "notes": "موديل 2024",
+        "description": "هاتف سامسونج جالكسي S24 ألترا",
+        "createdAt": "2026-03-02T10:00:00.000Z",
+        "updatedAt": "2026-03-06T10:00:00.000Z"
+      },
+      {
+        "id": "mob-002",
+        "name": "iPhone 15 Pro Max",
+        "barcode": "6901234567891",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 3,
+        "boxNumber": "BX-002",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "أبيض",
+        "model": "A3101",
+        "brand": "Apple",
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "oldCostPrice": 52000,
+        "newCostPrice": 53500,
+        "salePrice": 59990,
+        "profitMargin": 6490,
+        "serialNumber": "359876543210987",
+        "imei2": "359876543210988",
+        "notes": "نسخة عالمية",
+        "description": "آيفون 15 برو ماكس",
+        "createdAt": "2026-03-03T10:00:00.000Z",
+        "updatedAt": "2026-03-07T10:00:00.000Z"
+      },
+      {
+        "id": "mob-003",
+        "name": "Samsung Galaxy A55",
+        "barcode": "6901234567892",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 10,
+        "boxNumber": "BX-003",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أزرق",
+        "model": "SM-A556B",
+        "brand": "Samsung",
+        "supplier": "شركة النيل للتجارة",
+        "oldCostPrice": 12500,
+        "newCostPrice": 13200,
+        "salePrice": 15490,
+        "profitMargin": 2290,
+        "serialNumber": "351234567890123",
+        "imei2": "351234567890124",
+        "notes": "ألوان متعددة",
+        "description": "سامسونج جالكسي A55",
+        "createdAt": "2026-03-04T10:00:00.000Z",
+        "updatedAt": "2026-03-08T10:00:00.000Z"
+      },
+      {
+        "id": "mob-004",
+        "name": "Xiaomi Redmi Note 13 Pro",
+        "barcode": "6901234567893",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 8,
+        "boxNumber": "BX-004",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "رمادي",
+        "model": "23106RN0DA",
+        "brand": "Xiaomi",
+        "supplier": "تجارة الشرق",
+        "oldCostPrice": 9800,
+        "newCostPrice": 10200,
+        "salePrice": 12490,
+        "profitMargin": 2290,
+        "serialNumber": "867530123456789",
+        "imei2": "867530123456790",
+        "notes": "",
+        "description": "شاومي ريدمي نوت 13 برو",
+        "createdAt": "2026-03-05T10:00:00.000Z",
+        "updatedAt": "2026-03-09T10:00:00.000Z"
+      },
+      {
+        "id": "mob-005",
+        "name": "OPPO Reno 11",
+        "barcode": "6901234567894",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 6,
+        "boxNumber": "BX-005",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أخضر",
+        "model": "CPH2581",
+        "brand": "OPPO",
+        "supplier": "شركة النيل للتجارة",
+        "oldCostPrice": 10500,
+        "newCostPrice": 11000,
+        "salePrice": 13490,
+        "profitMargin": 2490,
+        "serialNumber": "864512345678901",
+        "imei2": "864512345678902",
+        "notes": "",
+        "description": "أوبو رينو 11",
+        "createdAt": "2026-03-06T10:00:00.000Z",
+        "updatedAt": "2026-03-11T10:00:00.000Z"
+      },
+      {
+        "id": "mob-006",
+        "name": "Realme C67",
+        "barcode": "6901234567896",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "quantity": 15,
+        "boxNumber": "BX-007",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "128GB",
+        "ram": "6GB",
+        "color": "أسود",
+        "model": "RMX3890",
+        "brand": "Realme",
+        "supplier": "تجارة الشرق",
+        "oldCostPrice": 6200,
+        "newCostPrice": 6500,
+        "salePrice": 7990,
+        "profitMargin": 1490,
+        "serialNumber": "861234567890123",
+        "imei2": "861234567890124",
+        "notes": "اقتصادي",
+        "description": "ريلمي C67",
+        "createdAt": "2026-03-08T10:00:00.000Z",
+        "updatedAt": "2026-03-15T10:00:00.000Z"
+      },
+      {
+        "id": "mob-007",
+        "name": "Samsung Galaxy Tab S9",
+        "barcode": "6901234567895",
+        "deviceType": "tablet",
+        "category": "تابلت",
+        "condition": "new",
+        "quantity": 2,
+        "boxNumber": "BX-006",
+        "source": "mobile",
+        "taxExcluded": false,
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "بيج",
+        "model": "SM-X710",
+        "brand": "Samsung",
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "oldCostPrice": 22000,
+        "newCostPrice": 23000,
+        "salePrice": 26990,
+        "profitMargin": 3990,
+        "serialNumber": "R52T30A1B2C3D4",
+        "imei2": "",
+        "notes": "بقلم S Pen",
+        "description": "سامسونج جالكسي تاب S9",
+        "createdAt": "2026-03-07T10:00:00.000Z",
+        "updatedAt": "2026-03-13T10:00:00.000Z"
+      }
+    ],
+    "wallets": [
+      {
+        "id": "wallet-cash-main",
+        "name": "الصندوق الرئيسي",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-03-01T10:00:00.000Z"
+      }
+    ],
+    "stockMovements": [],
+    "cart": [
+      {
+        "product": {
+          "id": "mob-001",
+          "name": "Samsung Galaxy S24 Ultra",
+          "model": "SM-S928B",
+          "barcode": "6901234567890",
+          "category": "موبايلات",
+          "categoryId": "موبايلات",
+          "source": "mobile",
+          "condition": "new",
+          "supplier": "شركة النيل للتجارة",
+          "costPrice": 39500,
+          "sellingPrice": 43990,
+          "quantity": 5,
+          "minimumMarginPct": 0,
+          "createdAt": "2026-03-02T10:00:00.000Z",
+          "updatedAt": "2026-03-06T10:00:00.000Z",
+          "deletedAt": null
+        },
+        "qty": 1,
+        "lineDiscount": 0
+      }
+    ],
+    "electronBridgePresent": false,
+    "secureContext": true,
+    "webLocksAvailable": true
+  },
+  "settled": {
+    "sales": [
+      {
+        "id": "f30-historical-21",
+        "invoiceNumber": "INV-0021",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-20",
+        "invoiceNumber": "INV-0020",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-19",
+        "invoiceNumber": "INV-0019",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-18",
+        "invoiceNumber": "INV-0018",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-17",
+        "invoiceNumber": "INV-0017",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-16",
+        "invoiceNumber": "INV-0016",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-15",
+        "invoiceNumber": "INV-0015",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-14",
+        "invoiceNumber": "INV-0014",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-13",
+        "invoiceNumber": "INV-0013",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-12",
+        "invoiceNumber": "INV-0012",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-11",
+        "invoiceNumber": "INV-0011",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-10",
+        "invoiceNumber": "INV-0010",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-9",
+        "invoiceNumber": "INV-0009",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-8",
+        "invoiceNumber": "INV-0008",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-7",
+        "invoiceNumber": "INV-0007",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-6",
+        "invoiceNumber": "INV-0006",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-5",
+        "invoiceNumber": "INV-0005",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-4",
+        "invoiceNumber": "INV-0004",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-003",
+        "invoiceNumber": "INV-0003",
+        "date": "2026-03-08T14:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "محمود حسن الشافعي",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-002",
+        "invoiceNumber": "INV-0002",
+        "date": "2026-03-07T11:15:00.000Z",
+        "items": [
+          {
+            "productId": "mob-002",
+            "name": "iPhone 15 Pro Max",
+            "qty": 1,
+            "price": 59990,
+            "cost": 53500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 59990,
+        "discount": 0,
+        "total": 59990,
+        "totalCost": 53500,
+        "grossProfit": 6490,
+        "marginPct": 10.82,
+        "paymentMethod": "card",
+        "employee": "فاطمة أحمد سعيد",
+        "customerId": "cust-002",
+        "customerName": "ياسمين خالد محمود",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-001",
+        "invoiceNumber": "INV-0001",
+        "date": "2026-03-06T10:30:00.000Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.21,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerId": "cust-001",
+        "customerName": "محمد علي حسن",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "invoiceNumber": "ACC-000001",
+        "date": "2026-12-02T15:58:44.439Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0,
+            "batches": [
+              {
+                "batchId": "36e18e87-984b-4cff-880c-6f0317c28d46",
+                "qtyFromBatch": 1,
+                "costPrice": 39500,
+                "salePrice": 43990,
+                "profit": 4490
+              }
+            ]
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.2,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerName": "عميل نقدي",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "transactions": [
+      {
+        "walletId": "wallet-cash-main",
+        "type": "deposit",
+        "subType": "sale_cash",
+        "amount": 43990,
+        "reason": "Sale ACC-000001",
+        "reference": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "id": "3bdb4841-d6fd-44c4-b956-07a3c3d5b443",
+        "date": "2026-12-02T15:58:44.449Z"
+      }
+    ],
+    "mobiles": [
+      {
+        "id": "mob-006",
+        "name": "Realme C67",
+        "model": "RMX3890",
+        "barcode": "6901234567896",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "6GB",
+        "color": "أسود",
+        "brand": "Realme",
+        "description": "ريلمي C67",
+        "boxNumber": "BX-007",
+        "taxExcluded": false,
+        "quantity": 15,
+        "oldCostPrice": 6200,
+        "newCostPrice": 6500,
+        "salePrice": 7990,
+        "profitMargin": 1490,
+        "minStock": 0,
+        "supplier": "تجارة الشرق",
+        "source": "mobile",
+        "serialNumber": "861234567890123",
+        "imei2": "861234567890124",
+        "isArchived": false,
+        "notes": "اقتصادي",
+        "createdAt": "2026-03-08T10:00:00.000Z",
+        "updatedAt": "2026-03-15T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-007",
+        "name": "Samsung Galaxy Tab S9",
+        "model": "SM-X710",
+        "barcode": "6901234567895",
+        "deviceType": "tablet",
+        "category": "تابلت",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "بيج",
+        "brand": "Samsung",
+        "description": "سامسونج جالكسي تاب S9",
+        "boxNumber": "BX-006",
+        "taxExcluded": false,
+        "quantity": 2,
+        "oldCostPrice": 22000,
+        "newCostPrice": 23000,
+        "salePrice": 26990,
+        "profitMargin": 3990,
+        "minStock": 0,
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "source": "mobile",
+        "serialNumber": "R52T30A1B2C3D4",
+        "isArchived": false,
+        "notes": "بقلم S Pen",
+        "createdAt": "2026-03-07T10:00:00.000Z",
+        "updatedAt": "2026-03-13T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-005",
+        "name": "OPPO Reno 11",
+        "model": "CPH2581",
+        "barcode": "6901234567894",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أخضر",
+        "brand": "OPPO",
+        "description": "أوبو رينو 11",
+        "boxNumber": "BX-005",
+        "taxExcluded": false,
+        "quantity": 6,
+        "oldCostPrice": 10500,
+        "newCostPrice": 11000,
+        "salePrice": 13490,
+        "profitMargin": 2490,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "864512345678901",
+        "imei2": "864512345678902",
+        "isArchived": false,
+        "notes": "",
+        "createdAt": "2026-03-06T10:00:00.000Z",
+        "updatedAt": "2026-03-11T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-004",
+        "name": "Xiaomi Redmi Note 13 Pro",
+        "model": "23106RN0DA",
+        "barcode": "6901234567893",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "رمادي",
+        "brand": "Xiaomi",
+        "description": "شاومي ريدمي نوت 13 برو",
+        "boxNumber": "BX-004",
+        "taxExcluded": false,
+        "quantity": 8,
+        "oldCostPrice": 9800,
+        "newCostPrice": 10200,
+        "salePrice": 12490,
+        "profitMargin": 2290,
+        "minStock": 0,
+        "supplier": "تجارة الشرق",
+        "source": "mobile",
+        "serialNumber": "867530123456789",
+        "imei2": "867530123456790",
+        "isArchived": false,
+        "notes": "",
+        "createdAt": "2026-03-05T10:00:00.000Z",
+        "updatedAt": "2026-03-09T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-003",
+        "name": "Samsung Galaxy A55",
+        "model": "SM-A556B",
+        "barcode": "6901234567892",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أزرق",
+        "brand": "Samsung",
+        "description": "سامسونج جالكسي A55",
+        "boxNumber": "BX-003",
+        "taxExcluded": false,
+        "quantity": 10,
+        "oldCostPrice": 12500,
+        "newCostPrice": 13200,
+        "salePrice": 15490,
+        "profitMargin": 2290,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "351234567890123",
+        "imei2": "351234567890124",
+        "isArchived": false,
+        "notes": "ألوان متعددة",
+        "createdAt": "2026-03-04T10:00:00.000Z",
+        "updatedAt": "2026-03-08T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-002",
+        "name": "iPhone 15 Pro Max",
+        "model": "A3101",
+        "barcode": "6901234567891",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "أبيض",
+        "brand": "Apple",
+        "description": "آيفون 15 برو ماكس",
+        "boxNumber": "BX-002",
+        "taxExcluded": false,
+        "quantity": 3,
+        "oldCostPrice": 52000,
+        "newCostPrice": 53500,
+        "salePrice": 59990,
+        "profitMargin": 6490,
+        "minStock": 0,
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "source": "mobile",
+        "serialNumber": "359876543210987",
+        "imei2": "359876543210988",
+        "isArchived": false,
+        "notes": "نسخة عالمية",
+        "createdAt": "2026-03-03T10:00:00.000Z",
+        "updatedAt": "2026-03-07T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-001",
+        "name": "Samsung Galaxy S24 Ultra",
+        "model": "SM-S928B",
+        "barcode": "6901234567890",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "12GB",
+        "color": "أسود",
+        "brand": "Samsung",
+        "description": "هاتف سامسونج جالكسي S24 ألترا",
+        "boxNumber": "BX-001",
+        "taxExcluded": false,
+        "quantity": 4,
+        "oldCostPrice": 38000,
+        "newCostPrice": 39500,
+        "salePrice": 43990,
+        "profitMargin": 4490,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "356789012345678",
+        "imei2": "356789012345679",
+        "isArchived": false,
+        "notes": "موديل 2024",
+        "createdAt": "2026-03-02T10:00:00.000Z",
+        "updatedAt": "2026-12-02T15:58:44.444Z",
+        "deletedAt": null
+      }
+    ],
+    "wallets": [
+      {
+        "id": "wallet-cash-main",
+        "name": "الصندوق الرئيسي",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-03-01T10:00:00.000Z"
+      }
+    ],
+    "stockMovements": [
+      {
+        "id": "1a08f821-991f-4234-917f-e4c4b16b7db3",
+        "productId": "mob-001",
+        "type": "sale",
+        "quantityChange": -1,
+        "previousQuantity": 5,
+        "newQuantity": 4,
+        "reason": "Sale ACC-000001",
+        "referenceId": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "userId": "owner-001",
+        "timestamp": "2026-12-02T15:58:44.440Z"
+      }
+    ],
+    "cart": [],
+    "electronBridgePresent": false,
+    "secureContext": true,
+    "webLocksAvailable": true
+  },
+  "reloaded": {
+    "sales": [
+      {
+        "id": "f30-historical-21",
+        "invoiceNumber": "INV-0021",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-20",
+        "invoiceNumber": "INV-0020",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-19",
+        "invoiceNumber": "INV-0019",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-18",
+        "invoiceNumber": "INV-0018",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-17",
+        "invoiceNumber": "INV-0017",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-16",
+        "invoiceNumber": "INV-0016",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-15",
+        "invoiceNumber": "INV-0015",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-14",
+        "invoiceNumber": "INV-0014",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-13",
+        "invoiceNumber": "INV-0013",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-12",
+        "invoiceNumber": "INV-0012",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-11",
+        "invoiceNumber": "INV-0011",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-10",
+        "invoiceNumber": "INV-0010",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-9",
+        "invoiceNumber": "INV-0009",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-8",
+        "invoiceNumber": "INV-0008",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-7",
+        "invoiceNumber": "INV-0007",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-6",
+        "invoiceNumber": "INV-0006",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-5",
+        "invoiceNumber": "INV-0005",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "f30-historical-4",
+        "invoiceNumber": "INV-0004",
+        "date": "2026-12-01T09:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "F30 synthetic historical cashier",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-003",
+        "invoiceNumber": "INV-0003",
+        "date": "2026-03-08T14:00:00.000Z",
+        "items": [
+          {
+            "productId": "mob-003",
+            "name": "Samsung Galaxy A55",
+            "qty": 2,
+            "price": 15490,
+            "cost": 13200,
+            "lineDiscount": 0
+          },
+          {
+            "productId": "macc-001",
+            "name": "شاحن Samsung 25W",
+            "qty": 2,
+            "price": 320,
+            "cost": 180,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 31620,
+        "discount": 500,
+        "total": 31120,
+        "totalCost": 26760,
+        "grossProfit": 4360,
+        "marginPct": 14.01,
+        "paymentMethod": "cash",
+        "employee": "محمود حسن الشافعي",
+        "customerId": "cust-003",
+        "customerName": "عمر حسام الدين",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-002",
+        "invoiceNumber": "INV-0002",
+        "date": "2026-03-07T11:15:00.000Z",
+        "items": [
+          {
+            "productId": "mob-002",
+            "name": "iPhone 15 Pro Max",
+            "qty": 1,
+            "price": 59990,
+            "cost": 53500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 59990,
+        "discount": 0,
+        "total": 59990,
+        "totalCost": 53500,
+        "grossProfit": 6490,
+        "marginPct": 10.82,
+        "paymentMethod": "card",
+        "employee": "فاطمة أحمد سعيد",
+        "customerId": "cust-002",
+        "customerName": "ياسمين خالد محمود",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "sale-001",
+        "invoiceNumber": "INV-0001",
+        "date": "2026-03-06T10:30:00.000Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.21,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerId": "cust-001",
+        "customerName": "محمد علي حسن",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      },
+      {
+        "id": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "invoiceNumber": "ACC-000001",
+        "date": "2026-12-02T15:58:44.439Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0,
+            "batches": [
+              {
+                "batchId": "36e18e87-984b-4cff-880c-6f0317c28d46",
+                "qtyFromBatch": 1,
+                "costPrice": 39500,
+                "salePrice": 43990,
+                "profit": 4490
+              }
+            ]
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.2,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerName": "عميل نقدي",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "transactions": [
+      {
+        "walletId": "wallet-cash-main",
+        "type": "deposit",
+        "subType": "sale_cash",
+        "amount": 43990,
+        "reason": "Sale ACC-000001",
+        "reference": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "id": "3bdb4841-d6fd-44c4-b956-07a3c3d5b443",
+        "date": "2026-12-02T15:58:44.449Z"
+      }
+    ],
+    "mobiles": [
+      {
+        "id": "mob-006",
+        "name": "Realme C67",
+        "model": "RMX3890",
+        "barcode": "6901234567896",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "6GB",
+        "color": "أسود",
+        "brand": "Realme",
+        "description": "ريلمي C67",
+        "boxNumber": "BX-007",
+        "taxExcluded": false,
+        "quantity": 15,
+        "oldCostPrice": 6200,
+        "newCostPrice": 6500,
+        "salePrice": 7990,
+        "profitMargin": 1490,
+        "minStock": 0,
+        "supplier": "تجارة الشرق",
+        "source": "mobile",
+        "serialNumber": "861234567890123",
+        "imei2": "861234567890124",
+        "isArchived": false,
+        "notes": "اقتصادي",
+        "createdAt": "2026-03-08T10:00:00.000Z",
+        "updatedAt": "2026-03-15T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-007",
+        "name": "Samsung Galaxy Tab S9",
+        "model": "SM-X710",
+        "barcode": "6901234567895",
+        "deviceType": "tablet",
+        "category": "تابلت",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "بيج",
+        "brand": "Samsung",
+        "description": "سامسونج جالكسي تاب S9",
+        "boxNumber": "BX-006",
+        "taxExcluded": false,
+        "quantity": 2,
+        "oldCostPrice": 22000,
+        "newCostPrice": 23000,
+        "salePrice": 26990,
+        "profitMargin": 3990,
+        "minStock": 0,
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "source": "mobile",
+        "serialNumber": "R52T30A1B2C3D4",
+        "isArchived": false,
+        "notes": "بقلم S Pen",
+        "createdAt": "2026-03-07T10:00:00.000Z",
+        "updatedAt": "2026-03-13T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-005",
+        "name": "OPPO Reno 11",
+        "model": "CPH2581",
+        "barcode": "6901234567894",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أخضر",
+        "brand": "OPPO",
+        "description": "أوبو رينو 11",
+        "boxNumber": "BX-005",
+        "taxExcluded": false,
+        "quantity": 6,
+        "oldCostPrice": 10500,
+        "newCostPrice": 11000,
+        "salePrice": 13490,
+        "profitMargin": 2490,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "864512345678901",
+        "imei2": "864512345678902",
+        "isArchived": false,
+        "notes": "",
+        "createdAt": "2026-03-06T10:00:00.000Z",
+        "updatedAt": "2026-03-11T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-004",
+        "name": "Xiaomi Redmi Note 13 Pro",
+        "model": "23106RN0DA",
+        "barcode": "6901234567893",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "رمادي",
+        "brand": "Xiaomi",
+        "description": "شاومي ريدمي نوت 13 برو",
+        "boxNumber": "BX-004",
+        "taxExcluded": false,
+        "quantity": 8,
+        "oldCostPrice": 9800,
+        "newCostPrice": 10200,
+        "salePrice": 12490,
+        "profitMargin": 2290,
+        "minStock": 0,
+        "supplier": "تجارة الشرق",
+        "source": "mobile",
+        "serialNumber": "867530123456789",
+        "imei2": "867530123456790",
+        "isArchived": false,
+        "notes": "",
+        "createdAt": "2026-03-05T10:00:00.000Z",
+        "updatedAt": "2026-03-09T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-003",
+        "name": "Samsung Galaxy A55",
+        "model": "SM-A556B",
+        "barcode": "6901234567892",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "128GB",
+        "ram": "8GB",
+        "color": "أزرق",
+        "brand": "Samsung",
+        "description": "سامسونج جالكسي A55",
+        "boxNumber": "BX-003",
+        "taxExcluded": false,
+        "quantity": 10,
+        "oldCostPrice": 12500,
+        "newCostPrice": 13200,
+        "salePrice": 15490,
+        "profitMargin": 2290,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "351234567890123",
+        "imei2": "351234567890124",
+        "isArchived": false,
+        "notes": "ألوان متعددة",
+        "createdAt": "2026-03-04T10:00:00.000Z",
+        "updatedAt": "2026-03-08T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-002",
+        "name": "iPhone 15 Pro Max",
+        "model": "A3101",
+        "barcode": "6901234567891",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "8GB",
+        "color": "أبيض",
+        "brand": "Apple",
+        "description": "آيفون 15 برو ماكس",
+        "boxNumber": "BX-002",
+        "taxExcluded": false,
+        "quantity": 3,
+        "oldCostPrice": 52000,
+        "newCostPrice": 53500,
+        "salePrice": 59990,
+        "profitMargin": 6490,
+        "minStock": 0,
+        "supplier": "مؤسسة الأمل للإلكترونيات",
+        "source": "mobile",
+        "serialNumber": "359876543210987",
+        "imei2": "359876543210988",
+        "isArchived": false,
+        "notes": "نسخة عالمية",
+        "createdAt": "2026-03-03T10:00:00.000Z",
+        "updatedAt": "2026-03-07T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mob-001",
+        "name": "Samsung Galaxy S24 Ultra",
+        "model": "SM-S928B",
+        "barcode": "6901234567890",
+        "deviceType": "mobile",
+        "category": "موبايلات",
+        "condition": "new",
+        "storage": "256GB",
+        "ram": "12GB",
+        "color": "أسود",
+        "brand": "Samsung",
+        "description": "هاتف سامسونج جالكسي S24 ألترا",
+        "boxNumber": "BX-001",
+        "taxExcluded": false,
+        "quantity": 4,
+        "oldCostPrice": 38000,
+        "newCostPrice": 39500,
+        "salePrice": 43990,
+        "profitMargin": 4490,
+        "minStock": 0,
+        "supplier": "شركة النيل للتجارة",
+        "source": "mobile",
+        "serialNumber": "356789012345678",
+        "imei2": "356789012345679",
+        "isArchived": false,
+        "notes": "موديل 2024",
+        "createdAt": "2026-03-02T10:00:00.000Z",
+        "updatedAt": "2026-12-02T15:58:44.444Z",
+        "deletedAt": null
+      }
+    ],
+    "wallets": [
+      {
+        "id": "wallet-cash-main",
+        "name": "الصندوق الرئيسي",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-03-01T10:00:00.000Z"
+      }
+    ],
+    "stockMovements": [
+      {
+        "id": "1a08f821-991f-4234-917f-e4c4b16b7db3",
+        "productId": "mob-001",
+        "type": "sale",
+        "quantityChange": -1,
+        "previousQuantity": 5,
+        "newQuantity": 4,
+        "reason": "Sale ACC-000001",
+        "referenceId": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "userId": "owner-001",
+        "timestamp": "2026-12-02T15:58:44.440Z"
+      }
+    ],
+    "cart": [],
+    "electronBridgePresent": false,
+    "secureContext": true,
+    "webLocksAvailable": true
+  },
+  "summary": {
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "newSales": [
+      {
+        "id": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "invoiceNumber": "ACC-000001",
+        "date": "2026-12-02T15:58:44.439Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0,
+            "batches": [
+              {
+                "batchId": "36e18e87-984b-4cff-880c-6f0317c28d46",
+                "qtyFromBatch": 1,
+                "costPrice": 39500,
+                "salePrice": 43990,
+                "profit": 4490
+              }
+            ]
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.2,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerName": "عميل نقدي",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 5,
+    "stockAfter": 4,
+    "cashEntries": [
+      {
+        "walletId": "wallet-cash-main",
+        "type": "deposit",
+        "subType": "sale_cash",
+        "amount": 43990,
+        "reason": "Sale ACC-000001",
+        "reference": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "id": "3bdb4841-d6fd-44c4-b956-07a3c3d5b443",
+        "date": "2026-12-02T15:58:44.449Z"
+      }
+    ],
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0
+  },
+  "reloadSummary": {
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "newSales": [
+      {
+        "id": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "invoiceNumber": "ACC-000001",
+        "date": "2026-12-02T15:58:44.439Z",
+        "items": [
+          {
+            "productId": "mob-001",
+            "name": "Samsung Galaxy S24 Ultra",
+            "qty": 1,
+            "price": 43990,
+            "cost": 39500,
+            "lineDiscount": 0,
+            "batches": [
+              {
+                "batchId": "36e18e87-984b-4cff-880c-6f0317c28d46",
+                "qtyFromBatch": 1,
+                "costPrice": 39500,
+                "salePrice": 43990,
+                "profit": 4490
+              }
+            ]
+          }
+        ],
+        "subtotal": 43990,
+        "discount": 0,
+        "total": 43990,
+        "totalCost": 39500,
+        "grossProfit": 4490,
+        "marginPct": 10.2,
+        "paymentMethod": "cash",
+        "employee": "أحمد محمد الأحمد",
+        "customerName": "عميل نقدي",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 5,
+    "stockAfter": 4,
+    "cashEntries": [
+      {
+        "walletId": "wallet-cash-main",
+        "type": "deposit",
+        "subType": "sale_cash",
+        "amount": 43990,
+        "reason": "Sale ACC-000001",
+        "reference": "16573ae1-37eb-4a84-9316-1fbf4b903209",
+        "id": "3bdb4841-d6fd-44c4-b956-07a3c3d5b443",
+        "date": "2026-12-02T15:58:44.449Z"
+      }
+    ],
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0
+  },
+  "outcomes": [
+    {
+      "url": "http://127.0.0.1:4180/pos",
+      "successVisible": true,
+      "successText": "تمت العملية!\n\nACC-000001\n\nالمبلغ\n٤٣٬٩٩٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "bodyText": "✅ تمت الإضافة\nSamsung Galaxy S24 Ultra\nنسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nنقطة البيع\nالأربعاء، ٢ ديسمبر | ٠٥:٥٨ م\nالموبيلات\nF2\nالكمبيوترات\nF3\nالأجهزة\nF4\nالسيارات\nF5\nتحويلات\nF6\nباركود\nشراء\nتحويل\nرجوع\nالموبيلات\n7\nالكمبيوترات\nالأجهزة\nالسيارات\nتحويلات\nموبيلات\nإكسسوارات\nقطع غيار\nالكل\nجديد\nمستعمل\nالكل\nموبايلات\nتابلت\nساعات ذكية\nعميل نقدي\nF1\n5%F7\n10%F8\n15%\nموبايلات\nRealme C67\n\nRMX3890\n\n٧٬٩٩٠ج.م\nالمخزون: 15\nموبايلات\nSamsung Galaxy Tab S9\n\nSM-X710\n\n٢٦٬٩٩٠ج.م\nمتبقي: 2 فقط\nموبايلات\nOPPO Reno 11\n\nCPH2581\n\n١٣٬٤٩٠ج.م\nالمخزون: 6\nموبايلات\nXiaomi Redmi Note 13 Pro\n\n23106RN0DA\n\n١٢٬٤٩٠ج.م\nالمخزون: 8\nموبايلات\nSamsung Galaxy A55\n\nSM-A556B\n\n١٥٬٤٩٠ج.م\nالمخزون: 10\nموبايلات\niPhone 15 Pro Max\n\nA3101\n\n٥٩٬٩٩٠ج.م\nمتبقي: 3 فقط\nموبايلات\nSamsung Galaxy S24 Ultra\n\nSM-S928B\n\n٤٣٬٩٩٠ج.م\nمتبقي: 4 فقط\nمتاح: 7\nمنخفض: 2\nسلة:\n0\n\nتمت العملية!\n\nACC-000001\n\nالمبلغ\n٤٣٬٩٩٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع."
+    },
+    {
+      "url": "http://127.0.0.1:4180/pos",
+      "successVisible": true,
+      "successText": "تمت العملية!\n\nACC-000001\n\nالمبلغ\n٤٣٬٩٩٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "bodyText": "✅ تمت الإضافة\nSamsung Galaxy S24 Ultra\nنسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nنقطة البيع\nالأربعاء، ٢ ديسمبر | ٠٥:٥٨ م\nالموبيلات\nF2\nالكمبيوترات\nF3\nالأجهزة\nF4\nالسيارات\nF5\nتحويلات\nF6\nباركود\nشراء\nتحويل\nرجوع\nالموبيلات\n7\nالكمبيوترات\nالأجهزة\nالسيارات\nتحويلات\nموبيلات\nإكسسوارات\nقطع غيار\nالكل\nجديد\nمستعمل\nالكل\nموبايلات\nتابلت\nساعات ذكية\nعميل نقدي\nF1\n5%F7\n10%F8\n15%\nموبايلات\nRealme C67\n\nRMX3890\n\n٧٬٩٩٠ج.م\nالمخزون: 15\nموبايلات\nSamsung Galaxy Tab S9\n\nSM-X710\n\n٢٦٬٩٩٠ج.م\nمتبقي: 2 فقط\nموبايلات\nOPPO Reno 11\n\nCPH2581\n\n١٣٬٤٩٠ج.م\nالمخزون: 6\nموبايلات\nXiaomi Redmi Note 13 Pro\n\n23106RN0DA\n\n١٢٬٤٩٠ج.م\nالمخزون: 8\nموبايلات\nSamsung Galaxy A55\n\nSM-A556B\n\n١٥٬٤٩٠ج.م\nالمخزون: 10\nموبايلات\niPhone 15 Pro Max\n\nA3101\n\n٥٩٬٩٩٠ج.م\nمتبقي: 3 فقط\nموبايلات\nSamsung Galaxy S24 Ultra\n\nSM-S928B\n\n٤٣٬٩٩٠ج.م\nمتبقي: 4 فقط\nمتاح: 7\nمنخفض: 2\nسلة:\n0\n\nتمت العملية!\n\nACC-000001\n\nالمبلغ\n٤٣٬٩٩٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع."
+    }
+  ],
+  "reloadOutcomes": [
+    {
+      "url": "http://127.0.0.1:4180/pos",
+      "successVisible": false,
+      "successText": null,
+      "bodyText": "نسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nنقطة البيع\nالأربعاء، ٢ ديسمبر | ٠٥:٥٨ م\nالموبيلات\nF2\nالكمبيوترات\nF3\nالأجهزة\nF4\nالسيارات\nF5\nتحويلات\nF6\nباركود\nشراء\nتحويل\nرجوع\nالموبيلات\n7\nالكمبيوترات\nالأجهزة\nالسيارات\nتحويلات\nموبيلات\nإكسسوارات\nقطع غيار\nالكل\nجديد\nمستعمل\nالكل\nموبايلات\nتابلت\nساعات ذكية\nعميل نقدي\nF1\n5%F7\n10%F8\n15%\nموبايلات\nRealme C67\n\nRMX3890\n\n٧٬٩٩٠ج.م\nالمخزون: 15\nموبايلات\nSamsung Galaxy Tab S9\n\nSM-X710\n\n٢٦٬٩٩٠ج.م\nمتبقي: 2 فقط\nموبايلات\nOPPO Reno 11\n\nCPH2581\n\n١٣٬٤٩٠ج.م\nالمخزون: 6\nموبايلات\nXiaomi Redmi Note 13 Pro\n\n23106RN0DA\n\n١٢٬٤٩٠ج.م\nالمخزون: 8\nموبايلات\nSamsung Galaxy A55\n\nSM-A556B\n\n١٥٬٤٩٠ج.م\nالمخزون: 10\nموبايلات\niPhone 15 Pro Max\n\nA3101\n\n٥٩٬٩٩٠ج.م\nمتبقي: 3 فقط\nموبايلات\nSamsung Galaxy S24 Ultra\n\nSM-S928B\n\n٤٣٬٩٩٠ج.م\nمتبقي: 4 فقط\nمتاح: 7\nمنخفض: 2\nسلة:\n0\nسلة المشتريات\n0\nF9\nدفع\nF10\nتعليق\nتعليق\nF10\nمعلقة\nمرتجع\nمساعدة\n\nالسلة فارغة\n\nاضغط على منتج لإضافته\n\nالمجموع الفرعي\n٠ ج.م\nخصم الفاتورة الكلي\nج.م\nالإجمالي\n٠ ج.م\nإتمام البيع\nF9\nمسح\n\nفواتير نقطة البيع\n\nعرض آخر الفواتير"
+    },
+    {
+      "url": "http://127.0.0.1:4180/pos",
+      "successVisible": false,
+      "successText": null,
+      "bodyText": "نسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nنقطة البيع\nالأربعاء، ٢ ديسمبر | ٠٥:٥٨ م\nالموبيلات\nF2\nالكمبيوترات\nF3\nالأجهزة\nF4\nالسيارات\nF5\nتحويلات\nF6\nباركود\nشراء\nتحويل\nرجوع\nالموبيلات\n7\nالكمبيوترات\nالأجهزة\nالسيارات\nتحويلات\nموبيلات\nإكسسوارات\nقطع غيار\nالكل\nجديد\nمستعمل\nالكل\nموبايلات\nتابلت\nساعات ذكية\nعميل نقدي\nF1\n5%F7\n10%F8\n15%\nموبايلات\nRealme C67\n\nRMX3890\n\n٧٬٩٩٠ج.م\nالمخزون: 15\nموبايلات\nSamsung Galaxy Tab S9\n\nSM-X710\n\n٢٦٬٩٩٠ج.م\nمتبقي: 2 فقط\nموبايلات\nOPPO Reno 11\n\nCPH2581\n\n١٣٬٤٩٠ج.م\nالمخزون: 6\nموبايلات\nXiaomi Redmi Note 13 Pro\n\n23106RN0DA\n\n١٢٬٤٩٠ج.م\nالمخزون: 8\nموبايلات\nSamsung Galaxy A55\n\nSM-A556B\n\n١٥٬٤٩٠ج.م\nالمخزون: 10\nموبايلات\niPhone 15 Pro Max\n\nA3101\n\n٥٩٬٩٩٠ج.م\nمتبقي: 3 فقط\nموبايلات\nSamsung Galaxy S24 Ultra\n\nSM-S928B\n\n٤٣٬٩٩٠ج.م\nمتبقي: 4 فقط\nمتاح: 7\nمنخفض: 2\nسلة:\n0\nسلة المشتريات\n0\nF9\nدفع\nF10\nتعليق\nتعليق\nF10\nمعلقة\nمرتجع\nمساعدة\n\nالسلة فارغة\n\nاضغط على منتج لإضافته\n\nالمجموع الفرعي\n٠ ج.م\nخصم الفاتورة الكلي\nج.م\nالإجمالي\n٠ ج.م\nإتمام البيع\nF9\nمسح\n\nفواتير نقطة البيع\n\nعرض آخر الفواتير"
+    }
+  ],
+  "walletUiText": "نسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nالرئيسية\nالمحافظ والخزنة\n٠٥:٥٨:٤٦ م\nالأربعاء، ٢ ديسمبر\n3\nرجوع\n\nبياناتك محفوظة على هذا المتصفح فقط\n\nخذ نسخة احتياطية\nلماذا؟\n\nإجمالي الرصيد الكلي المتاح\n\n٤٣٬٩٩٠ج.م\n\nتشمل كل الحركات اليومية بما فيها المبيعات وعكس البيع والتحويلات.\n\nالإيداع اليوم\n\n+٤٣٬٩٩٠ ج.م\n\nالسحب اليوم\n\n-٠ ج.م\n\nعدد المحافظ / الخزن\n\n1\n\nإيداع\nسحب\nالخزن والمحافظ (1)\nمحفظة جديدة\n💵\nالصندوق الرئيسي\n\n٤٣٬٩٩٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (1)\n\nتحصيل بيع\n\nSale ACC-000001\n\n+٤٣٬٩٩٠\n\n٢‏/١٢‏/٢٠٢٦",
+  "salesUiText": "نسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGLEAMEX\n\nالفرع الرئيسي\n\nأ\n\nأحمد محمد الأحمد\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nالرئيسية\nالمبيعات\n٠٥:٥٨:٤٦ م\nالأربعاء، ٢ ديسمبر\n3\nرجوع\n\nبياناتك محفوظة على هذا المتصفح فقط\n\nخذ نسخة احتياطية\nلماذا؟\nسجل المبيعات\nعرض الملغية\nتصدير Excel\n\n22 فاتورة\n\nرقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٥٨ م\t\n\n1× Samsung Galaxy S24 Ultra\n\n\t\n\n43,990.00 ج.م\n\nربح: +4,490.00 ج.م\n\n\tنقدي\tأحمد محمد الأحمد\t\n\nINV-0021\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0020\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0019\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0018\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0017\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0016\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0015\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0014\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0013\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0012\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0011\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0010\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0009\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0008\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0007\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0006\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0005\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0004\n\nعمر حسام الدين\n\n\t١ ديسمبر ٢٠٢٦، ١١:٠٠ ص\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tF30 synthetic historical cashier\t\n\nINV-0003\n\nعمر حسام الدين\n\n\t٨ مارس ٢٠٢٦، ٠٤:٠٠ م\t\n\n2× Samsung Galaxy A55\n\n2× شاحن Samsung 25W\n\n\t\n\n31,120.00 ج.م\n\nربح: +4,360.00 ج.م\n\n\tنقدي\tمحمود حسن الشافعي\t\nالسابق\nصفحة 1 من 2\nالتالي",
+  "messages": [
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    },
+    {
+      "type": "blocked-nonlocal-request",
+      "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+    }
+  ]
+}

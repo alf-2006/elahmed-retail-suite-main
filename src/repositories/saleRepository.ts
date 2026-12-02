@@ -178,7 +178,10 @@ export function saveSale(sale: Sale): void {
       const clash = sales.some(
         (item) => item.id !== normalized.id && item.invoiceNumber === normalized.invoiceNumber,
       );
-      if (clash) {
+      // Preserve the identity of historical/imported duplicates on status updates.
+      // Renumber only a new receipt or an explicit change to its display number.
+      const assigningNumber = index < 0 || sales[index].invoiceNumber !== normalized.invoiceNumber;
+      if (clash && assigningNumber) {
         normalized.invoiceNumber = nextInvoiceNumber('sales', sales.map((item) => item.invoiceNumber));
         sale.invoiceNumber = normalized.invoiceNumber;
       }

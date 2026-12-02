@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { buildShiftSummaryFromDb, localDateKey, resolveCashWalletId } from '../../../electron/shiftSummary';
 
 type Db = InstanceType<typeof Database>;
 
-const today = localDateKey(new Date());
+const now = new Date('2026-12-02T16:00:00.000Z');
+const today = localDateKey(now);
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(now); });
+afterEach(() => vi.useRealTimers());
 
 function createDb(): Db {
     const db = new Database(':memory:');
