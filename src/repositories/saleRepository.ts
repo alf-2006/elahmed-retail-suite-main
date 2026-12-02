@@ -8,9 +8,13 @@ import { Sale, SaleItem } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
+import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
+import { withStorageLock } from '@/lib/storageLock';
 
 const STORAGE_KEY = STORAGE_KEYS.SALES;
 const LEGACY_STORAGE_KEY = STORAGE_KEYS.SALES_LEGACY;
+const SALES_LOCK_KEY = 'gx_sales_write_lock_v1';
+const SALES_WRITE_ATTEMPTS = 3;
 
 interface SaleItemRow {
   productId?: string;
@@ -162,15 +166,34 @@ export function saveSale(sale: Sale): void {
     return;
   }
 
-  const sales = loadSales();
-  const index = sales.findIndex((item) => item.id === normalized.id);
-  if (index >= 0) {
-    sales[index] = normalized;
-  } else {
-    sales.push(normalized);
+  // قراءة/دمج/كتابة داخل قفل، مع إعادة المحاولة لو تبويب تاني كتب في النص.
+  // قبل كده كان كل تبويب بيكتب نسخته من الذاكرة، ففاتورة التبويب التاني
+  // بتضيع بصمت (lost update).
+  for (let attempt = 0; attempt < SALES_WRITE_ATTEMPTS; attempt += 1) {
+    withStorageLock(SALES_LOCK_KEY, () => {
+      const sales = loadSales();
+      const index = sales.findIndex((item) => item.id === normalized.id);
+      // رقم فاتورة مكرر (التبويبين ولّدوا نفس الرقم قبل أي حفظ) → نعيد الترقيم
+      const clash = sales.some(
+        (item) => item.id !== normalized.id && item.invoiceNumber === normalized.invoiceNumber,
+      );
+      if (clash) {
+        normalized.invoiceNumber = nextInvoiceNumber('sales', sales.map((item) => item.invoiceNumber));
+        sale.invoiceNumber = normalized.invoiceNumber;
+      }
+      if (index >= 0) {
+        sales[index] = normalized;
+      } else {
+        sales.push(normalized);
+      }
+      persistSales(sales);
+    });
+    const verify = loadSalesFromKey(STORAGE_KEY);
+    if (verify.some((item) => item.id === normalized.id)) {
+      setSalesState(verify);
+      break;
+    }
   }
-  persistSales(sales);
-  setSalesState(sales);
   emitDataChange(STORAGE_KEY);
 }
 
