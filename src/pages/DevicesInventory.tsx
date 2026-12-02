@@ -38,6 +38,7 @@ import { getWeightedAvgCost } from '@/data/batchesData';
 import { ProductBatchesModal } from '@/components/ProductBatchesModal';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 import { StatCard } from '@/components/StatCard';
 import { FilterBar, type FilterBarField } from '@/components/FilterBar';
 import { ProductDetailsModal } from '@/components/ProductDetailsModal';
@@ -629,7 +630,7 @@ export default function DevicesInventory() {
                         <div className="flex gap-2">
                             <Button variant="outline" onClick={() => setIsExcelOpen(true)}>
                                 <FileSpreadsheet className="h-4 w-4 mr-2" />
-                                Excel
+                                {INVENTORY_SPREADSHEET_LABELS.importExcel}
                             </Button>
                             <Button variant="outline" onClick={() => exportToExcel({ data: prepareConditionForExport(devices), columns: DEVICE_COLUMNS, fileName: 'الأجهزة' })} className="border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20">
                                 <Download className="h-4 w-4 mr-2" />
