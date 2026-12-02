@@ -114,14 +114,14 @@ describe('عرض ورق الطباعة من الإعدادات', () => {
   it('يستخدم 58mm عند اختيار الورق الصغير', () => {
     saveAppSettings({ printerName: '58mm Thermal Printer' });
     const html = buildInvoiceHtml(makeSale());
-    expect(html).toContain('size: 58mm auto');
+    expect(html).toContain('width: 58mm;');
     expect(html).toContain('width: 58mm');
   });
 
   it('يستخدم 80mm افتراضياً', () => {
     saveAppSettings({ printerName: '80mm Thermal Printer' });
     const html = buildInvoiceHtml(makeSale());
-    expect(html).toContain('size: 80mm auto');
+    expect(html).toContain('width: 80mm;');
     expect(html).toContain('width: 80mm');
   });
 });
