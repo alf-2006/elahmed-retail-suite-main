@@ -38,6 +38,7 @@ import { parseProductCondition } from '@/domain/productConditions';
 import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { firstDuplicateBarcode, resolveUnitBarcodes } from '@/domain/mobileBarcode';
 import { itemPricesError } from '@/domain/itemPrices';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -297,7 +298,7 @@ export default function MobilesInventory() {
 
     const [showCatManager, setShowCatManager] = useState(false);
     const [activeBatchesModal, setActiveBatchesModal] = useState<{ id: string; name: string } | null>(null);
-    const [showExcelRestore, setShowExcelRestore] = useState(false);
+    const [showExcelImport, setShowExcelImport] = useState(false);
     const [units, setUnits] = useState<UnitEntry[]>([emptyUnit()]);
 
     useEffect(() => {
@@ -949,9 +950,9 @@ export default function MobilesInventory() {
                     className="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-sm">
                     <Plus className="h-3.5 w-3.5" /> إضافة منتج
                 </button>
-                <button onClick={() => setShowExcelRestore(true)}
+                <button onClick={() => setShowExcelImport(true)}
                     className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition-all shadow-sm">
-                    <FileSpreadsheet className="h-3.5 w-3.5" /> استرداد Excel
+                    <FileSpreadsheet className="h-3.5 w-3.5" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
                 </button>
                 <button onClick={() => exportToExcel({ data: prepareConditionForExport(mobiles), columns: MOBILE_COLUMNS, fileName: 'الموبايلات' })}
                     className="flex items-center gap-1.5 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all shadow-sm">
@@ -1503,10 +1504,10 @@ export default function MobilesInventory() {
                 )
             }
 
-            {/* Excel Restore */}
+            {/* Excel Import */}
             <ExcelColumnMappingDialog
-                open={showExcelRestore}
-                onOpenChange={setShowExcelRestore}
+                open={showExcelImport}
+                onOpenChange={setShowExcelImport}
                 inventoryType="mobile"
                 onSuccess={() => undefined}
                 onDataSave={(data) => {
