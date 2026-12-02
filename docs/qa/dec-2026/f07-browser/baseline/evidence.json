@@ -1,0 +1,2162 @@
+{
+  "schema": 1,
+  "label": "baseline-132cacaf",
+  "result": "PASS",
+  "source": {
+    "commit": "132cacaf9798341b5632b40df75e19ac4903e0f0",
+    "appTreeSha256": "88ff51e8ac74eb13d2a5af3c13239e6956bee4d9af9613f00c698dca0cdcbb3b",
+    "trackedAppFileCount": 540
+  },
+  "sourceAtEnd": null,
+  "scope": {
+    "syntheticOnly": true,
+    "originalUserCashBookAvailable": false,
+    "noProduction": true,
+    "compiledWebBundle": true,
+    "externalNetworkBlocked": true,
+    "errorInjection": false,
+    "harnessWritesAfterSetup": 0,
+    "setupRuns": 1,
+    "confirmationClicks": 13,
+    "nextSaleClicks": 13,
+    "profileReopens": 13,
+    "requestedSales": 13,
+    "requestedCashTotal": 16900,
+    "browserVersion": "156.0.8078.73",
+    "serviceWorkers": "blocked"
+  },
+  "externalRequestsBlocked": 84,
+  "bundle": {
+    "fileCount": 130,
+    "manifestSha256": "b5604e06a491bff7d2262625d08dba074342eb3d41b668ce237fd397963cf648",
+    "files": [
+      {
+        "path": "assets/AccessibleModal-Ch5Bl3N5.js",
+        "sha256": "b0c46d07cc80b4b570812272d0fb2fe06d6e5942c4a4705582397884f5a13993"
+      },
+      {
+        "path": "assets/align-left-Bec10m-a.js",
+        "sha256": "d80a817948315942ffa0ab06b64c8366fd50980fc625fbcdfc2ce37d453bcaeb"
+      },
+      {
+        "path": "assets/App-LUNcbdeM.js",
+        "sha256": "8484fe7d16a7c953a0f578f3eb3a14ca99c245ff08e19f91b8acff726fa96751"
+      },
+      {
+        "path": "assets/archive-DtEDj6bw.js",
+        "sha256": "110e281a8205499b3ea10e4e052406675f9fb4c75c2a3617951518a65bebdb49"
+      },
+      {
+        "path": "assets/arrow-left-C8u4Eoc3.js",
+        "sha256": "8640a24dd6f3db0fe6f4ea3e136d90b4168156fded87734ff0f71f941249ae83"
+      },
+      {
+        "path": "assets/auditRepository-B5zK9QFk.js",
+        "sha256": "3c9feadaab709d35bc65fce629a8017a76a4ced4b85fc75881697f9d68f4af61"
+      },
+      {
+        "path": "assets/BarcodePrintPage-B3OOSziP.js",
+        "sha256": "cb5b892b0a1df11afaebc10dd43ce7473f1747f7139617fc3990f391272035b1"
+      },
+      {
+        "path": "assets/batchStockSync-DZqRDeAJ.js",
+        "sha256": "b9f224c3c1e4bb7a1eb7c35bfb6d764f7d335aba1d9160428476e25ce471c4ee"
+      },
+      {
+        "path": "assets/blacklistData-BEH9EE38.js",
+        "sha256": "0d597bdd75201bc684d0ccf6ed66f333b87383ccc694123b6336dcd4ac59c08e"
+      },
+      {
+        "path": "assets/BlacklistPage-BhQhWL3R.js",
+        "sha256": "b003433965e7b3dbae9410da074c65fc255e52c6379a11bf40dd7b4425b27a22"
+      },
+      {
+        "path": "assets/calendar-B5lpufA5.js",
+        "sha256": "084825a1d3993ac898d467a032b5ca01ab283e14e8317513df803f1264b57240"
+      },
+      {
+        "path": "assets/calendar-clock-EMVFBuN-.js",
+        "sha256": "60d78ae260899d8ca671bf22f900c4ff1fc4a05d0863b5186f2fb4fb18017fc4"
+      },
+      {
+        "path": "assets/CarOilsPage-B6kRwFhn.js",
+        "sha256": "41e0feaf9dbda7b29a649bcf89c6aa51695758612f3f92537929d9ef874a7438"
+      },
+      {
+        "path": "assets/CarsInventory-IOOKakEg.js",
+        "sha256": "7b368cea9a0d97b40084a69048ec6246ed8c48c66dbbf3bce6a33725bb94d9b8"
+      },
+      {
+        "path": "assets/CarSparePartsPage-CUYpwhzu.js",
+        "sha256": "722192f247805f11637ee88d7eb20360ec1a4d88865ae1ede60b4beae01c6699"
+      },
+      {
+        "path": "assets/circle-alert-Bmt_iAe9.js",
+        "sha256": "2bb683d0ddb2afa218e72ff6b0da3171e8458c5d723ca237c75e1b81863f0f62"
+      },
+      {
+        "path": "assets/circle-check-ChW8eDps.js",
+        "sha256": "210d640b68858091246651708424ecf3ef8c50e1ab7478784f3920cb9bb9eb73"
+      },
+      {
+        "path": "assets/circle-help-Dx1sLROb.js",
+        "sha256": "2b9977e48ebda49f0c78d892ce319231991268b922b57008b2850865425ebe18"
+      },
+      {
+        "path": "assets/ComputerAccessoriesPage-CbJmnj50.js",
+        "sha256": "461f2fe128be8e9d35ae58774091c219dfdc7033dd63ef238b150fe1e56cfb90"
+      },
+      {
+        "path": "assets/ComputersInventory-CEB_j0Mm.js",
+        "sha256": "24a075919d0de0303258fdb12a75894435a3f7ff37ed8cffa854566dc8d6ff56"
+      },
+      {
+        "path": "assets/ComputerSparePartsPage-vRNmcJst.js",
+        "sha256": "913be6a4801f59733fb16697385f51aa90937f34296943da28c567000df32c90"
+      },
+      {
+        "path": "assets/ConfirmDialog-RNy5YsbI.js",
+        "sha256": "121b3cec58116fcbabc7dfdcd49a46e4f7333f3b622bb1e7786774e5e53ea7d6"
+      },
+      {
+        "path": "assets/createLucideIcon-B_h43iAP.js",
+        "sha256": "21429cbfd033b895e01573092066dad54a3f7b554445d996d3d642b51cfd2235"
+      },
+      {
+        "path": "assets/credit-card-CSNu9RlI.js",
+        "sha256": "3355884a1dbe781ed6cc412baad2134a1a007ac89ecb661e81364e8c50d80d68"
+      },
+      {
+        "path": "assets/customersData--lCX2CGM.js",
+        "sha256": "701e6f059c2a787f64ec4c7d835d6b63065af8d2a9bfb8d441f30490f334dcec"
+      },
+      {
+        "path": "assets/CustomersPage-CocED1Tt.js",
+        "sha256": "d0db18f9ec0e8c3dde574ee7b3fc33f7c5a0cf36e71603349edb6f1d904090ae"
+      },
+      {
+        "path": "assets/damagedData-Dsg_PL0S.js",
+        "sha256": "2cfc04ca9c8326fb5b557dcdf353d990f4a5992babd30dd1dd05d3f52bf51579"
+      },
+      {
+        "path": "assets/DamagedItemsPage-B5NGXBJp.js",
+        "sha256": "d747ae6402164205abe154e7971c1b7e3d439a5a3090cf457122427807f8695b"
+      },
+      {
+        "path": "assets/Dashboard-8TE5U1Aw.js",
+        "sha256": "4d4e373e5961441f8dcbebd9416adda3d032aa4e61afac95da192cb8f46daabf"
+      },
+      {
+        "path": "assets/database-BSXC307c.js",
+        "sha256": "0f02e3465fc7c4e6ee1348a5e1fd624315dc419281a336cd28209318a892ae17"
+      },
+      {
+        "path": "assets/DemoPage-CA9E-Yye.js",
+        "sha256": "bae8f99c15ded7314cba7db5af2c4ac8ed92ec1df13e0ddb6c975e21e5e524e7"
+      },
+      {
+        "path": "assets/DemoPage-CO5toNj1.css",
+        "sha256": "e671b342ea1525fb65f1a33a9c9fd70acc1b82cb4e3a3c40a9e23d1f52cd67bc"
+      },
+      {
+        "path": "assets/DeviceAccessoriesPage-D6j5U8i5.js",
+        "sha256": "f6c517f612f79219ddd9b4429f4829eb2c4714ac0929fc0a93e1509952a2843a"
+      },
+      {
+        "path": "assets/DevicesInventory-CPivjFrQ.js",
+        "sha256": "eb189dd814ff786048991ca4b693e94614612014a2c7e5b35269592a1cd93eb1"
+      },
+      {
+        "path": "assets/DeviceSparePartsPage-CnutIwXr.js",
+        "sha256": "8f7885aceb96d066fb4b9339a8f3cdd9b6c2d103fdd78b33edb8b1e0f6b2f75b"
+      },
+      {
+        "path": "assets/DiagnosticsPage-Xg3Bp2Ur.js",
+        "sha256": "9aa07d864315668217118818d9121db27f76d4dd0d2bfa908f2098793bf461e3"
+      },
+      {
+        "path": "assets/employeesData-ejyt3J1Q.js",
+        "sha256": "3217a0ed2c475fa6681ca80dedca70db3869829fa130f29ed4f2ea238f0a0a92"
+      },
+      {
+        "path": "assets/EmployeesPage-rD64_0vl.js",
+        "sha256": "7b96b6c4ba2076a1bdf789039e84664a4e27cea36820a4d3dc2174168c2a4607"
+      },
+      {
+        "path": "assets/ErrorBoundary-BT96tboM.js",
+        "sha256": "0c35e7ca1b297d66559ceeb86a72686cec1418d6dbaa78260525caaad5b4d56d"
+      },
+      {
+        "path": "assets/errors-CtYKTTTX.js",
+        "sha256": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc"
+      },
+      {
+        "path": "assets/ExcelColumnMappingDialog-D9ROWsHt.js",
+        "sha256": "a260b3cb44a538badc83f564b3d4f8010b5784d9145412e7f089bcf8f7108dbc"
+      },
+      {
+        "path": "assets/excelService-CdzND3eY.js",
+        "sha256": "6498fbf9415e24e84530bfe255b477cff9b637a1b19d5adbb741599d9a86037d"
+      },
+      {
+        "path": "assets/Expenses-DA1AexKz.js",
+        "sha256": "ab8b44791ad1440d0b7960e7a3ee401fab6c6c227252d027e87730bd5b6fbcf0"
+      },
+      {
+        "path": "assets/expensesData-CXXZho3i.js",
+        "sha256": "0ecf37d1b4b96ba17ffd77cb1788818eea61b5b0cf920222a3f78caed8f1154d"
+      },
+      {
+        "path": "assets/external-link-bYPr8hl3.js",
+        "sha256": "e7bb42e37c519d425662eba8487abdd62afbb97a323b27658d35c873e803f6fe"
+      },
+      {
+        "path": "assets/filter-Dmo766qL.js",
+        "sha256": "a3d30ef987a72cd985b6f65eeacabb6088bf1736d63fbcec5a05d7bceef30d59"
+      },
+      {
+        "path": "assets/folder-open-BfjAQ0J_.js",
+        "sha256": "fe81ed4eac1fbfe1bc1f6d20f8a64d88961a2cfb22d29312c99c390a920dcb86"
+      },
+      {
+        "path": "assets/format-B5--G5eg.js",
+        "sha256": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820"
+      },
+      {
+        "path": "assets/fuel-COwNBoRu.js",
+        "sha256": "9e008f59ce7388bf41fe26f0c29a7dc2190cf1d7b88fc888d9958409e2a99c3e"
+      },
+      {
+        "path": "assets/hash-CdXjRRtR.js",
+        "sha256": "733bfd43ef8368bc9a50bcdd9af9713cd12839cf7aad10ab9cee9887f6a352ac"
+      },
+      {
+        "path": "assets/headphones-DSBpdFnU.js",
+        "sha256": "ec0944e4712318f1874260d897092ec5c6857483932db966e5a5491cf2a3149a"
+      },
+      {
+        "path": "assets/HelpPage-Ddfh90L8.js",
+        "sha256": "65a34a25b5a8933b54159e2cd2945cd2a402c8bbaaddb7833058a4f66d2c0682"
+      },
+      {
+        "path": "assets/image-plus-DXafhMXP.js",
+        "sha256": "8363b2c77a82191e520283c601009c7f8b5079651229a8ca34978beea50370f2"
+      },
+      {
+        "path": "assets/index-D14U6d5B.js",
+        "sha256": "72e00da5c9e070c761e52cfdb7191c9110df160aeb1f4772f23083fa6a1da8b3"
+      },
+      {
+        "path": "assets/index-QOSXuIjT.css",
+        "sha256": "e07fe667d013315bac1142d1bdd274c5f1be4d48147524d0a121ec539b864b84"
+      },
+      {
+        "path": "assets/Installments-DXxJZogX.js",
+        "sha256": "f1f8c031d750d819de3ebda91d63ff420ba802e75ad09d22dfbf015ae1b5b5e2"
+      },
+      {
+        "path": "assets/installmentsData-4qwFaMVv.js",
+        "sha256": "8646e5adccc737a4e6d1a33a714f5c0b30fdca1af563bf287e95f387b22e74ca"
+      },
+      {
+        "path": "assets/InventoryProductCard-Dh9E1jkV.js",
+        "sha256": "66f0bc35b7a36b04a2486d662601673bb07799623896fd4dfa8b239519cdcbb8"
+      },
+      {
+        "path": "assets/invoicePrinter-CKAsMEks.js",
+        "sha256": "5c663de82e5db7a0fab3b320ccbe86d5829ccbda66f470b8512ba4becb7593b5"
+      },
+      {
+        "path": "assets/JsBarcode-CbpJW5Jz.js",
+        "sha256": "0ae9c76e7b8c95974f8b3016bcb944bdf5233c18266eb282865e0a035ac6d7a6"
+      },
+      {
+        "path": "assets/laptop-7xCnEf-d.js",
+        "sha256": "47c71141f973aa986c952797e441afce96d2ddedf2b11991cfea688cd9fd3653"
+      },
+      {
+        "path": "assets/layers-DusQ3J_C.js",
+        "sha256": "04293128db8368361c9c7dff75eba0d7eef141339c76316faf5688a764207383"
+      },
+      {
+        "path": "assets/Maintenance-C1R6uXlR.js",
+        "sha256": "6d1ee7452bcea9fcd507d481503ac8b68fde0f926d79ff1078233ffd0abdd8ce"
+      },
+      {
+        "path": "assets/maintenanceData-biLUYu69.js",
+        "sha256": "5422ade9329f01d3e72ddda671567b995b1a4cffdbed3cbd2d30fbed1caa5153"
+      },
+      {
+        "path": "assets/map-pin-NEdh9YQQ.js",
+        "sha256": "a0bb0e11262a247527f206f92808aed7388388259f52ef53c841c3302623bb22"
+      },
+      {
+        "path": "assets/margins-BaQcfDiF.js",
+        "sha256": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27"
+      },
+      {
+        "path": "assets/minus-DXTvDQiS.js",
+        "sha256": "66d74ee426404e33547667a61eaaeaa99975aa0c99f665c2f52738a8fa604dc0"
+      },
+      {
+        "path": "assets/MobileAccessoriesPage-CCkKpcaY.js",
+        "sha256": "934095d556541eb2353c27dc134886015fe87208cec1ea53dc52bfad87857e20"
+      },
+      {
+        "path": "assets/MobilesInventory-CqwhKNMB.js",
+        "sha256": "1a9b772403aa051738852e7ab8a2b02a02b67931a1c184cae5205f9b4a8c0e24"
+      },
+      {
+        "path": "assets/MobileSparePartsPage-FsZS29FD.js",
+        "sha256": "1b0413274ae860fe5a04ba4d348f65826f3db8b2ab0f8a415633b71ea24f3ea1"
+      },
+      {
+        "path": "assets/mobileSubInventoryConfig-Bl-fsa7t.js",
+        "sha256": "ad5687f1dafac592b83774197f9d668d270ef969bfc6db717eced04ae9e2676b"
+      },
+      {
+        "path": "assets/monthlyResetData-CRjm0cox.js",
+        "sha256": "add16a9c8d573af62409c76c8cfd483f787a7c0e75a3e3a128ca4138563a9ab3"
+      },
+      {
+        "path": "assets/OtherRevenuePage-CJWrJcBy.js",
+        "sha256": "0a89491a697e0897fa5474032376d77fbea4518aa60d22a8b602cd98710bc415"
+      },
+      {
+        "path": "assets/PaginationBar-Cr_60kDP.js",
+        "sha256": "dc6207a070f2224f393ce75c45dd51e4428a5fd62e9694558f2a89e7ebbe68c5"
+      },
+      {
+        "path": "assets/PartnersPage-CCpvVxxY.js",
+        "sha256": "8b833262d3723ec2b7280de553007082d42064a8fe277e6e6a52d661f7f3183e"
+      },
+      {
+        "path": "assets/pencil-5gR2_DnN.js",
+        "sha256": "9fdad6e9477326a44de79a21497fe6d80bab360c1b1da15233c1c05599cb4bee"
+      },
+      {
+        "path": "assets/percent-D0Dju5m1.js",
+        "sha256": "d05cfc82a934b7ff8554938f0e7c64529ff21488b72798fe1ec06bc64c018ee5"
+      },
+      {
+        "path": "assets/phone-CeWKfWuE.js",
+        "sha256": "67abf649b0564b955743ba580896ef029920a2822e2adc8d05195596c29a9d2e"
+      },
+      {
+        "path": "assets/plus-DGvzHINv.js",
+        "sha256": "f46515a269410c0236afddcc092985467bf7e9d07000a4a14e96fccb318bf6fe"
+      },
+      {
+        "path": "assets/POS-C9b7CuuR.js",
+        "sha256": "123736ec0f90ae97a0e71e1571547b0eb95783113b9a97a51213285b772315fe"
+      },
+      {
+        "path": "assets/printer-DdfyP8g5.js",
+        "sha256": "5b0fe4d8178199c7c14f3ab1c20017289f6d1673a165563b96f4bf3bc3a81f2b"
+      },
+      {
+        "path": "assets/printHtml-V-Bt3PKq.js",
+        "sha256": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703"
+      },
+      {
+        "path": "assets/ProductBatchesModal-BK20q2X1.js",
+        "sha256": "e7e439cdb73add9a5eca76ca86e2dfd9ac4864ce40510325c7354b9c2c87517a"
+      },
+      {
+        "path": "assets/ProductDetailsModal-BTV0pyuA.js",
+        "sha256": "ab396021e9cd586dc3bbbd2ec1256cf461676b17d3b4b83c14715a407f533d46"
+      },
+      {
+        "path": "assets/purchaseInvoicesData-JfqGwJh0.js",
+        "sha256": "c6313c4d20ee847331b870f7c9957ecb9bf3b7f98ed3143d4db6556f92181016"
+      },
+      {
+        "path": "assets/PurchaseInvoicesPage-CVlUwn3N.js",
+        "sha256": "f3955feaec3d3959e336be610db8ed295ebb494fcb0c0845bbb931bf12267e0b"
+      },
+      {
+        "path": "assets/receiptPaper-DZNF7-Z0.js",
+        "sha256": "83f3f845b83dc8c4bbcd62785ff98d591a6c2dcbd51b266f586072f424f31132"
+      },
+      {
+        "path": "assets/remindersData-yLskftbm.js",
+        "sha256": "05baf2579da8f8556ccceeb744609fe0e10e8a5901b1cc44c838f06d76597b25"
+      },
+      {
+        "path": "assets/RemindersPage-CU5v-X9z.js",
+        "sha256": "e5c7c4bc09ad83f4253e1d625c6ddcb654c54b7b5b9adbde53efed1a4bb1577e"
+      },
+      {
+        "path": "assets/RepairPartsPage-BIKkVb6J.js",
+        "sha256": "f286ab70088a8055658f7b26b4975ae01934a699caf8b4901afb474b24f13db4"
+      },
+      {
+        "path": "assets/ReportsPage-Dip8EV3Q.js",
+        "sha256": "c251614b0f6e042ad9a7cb1034ef0bf7b480c41980b3e79d2780ced87f83e15a"
+      },
+      {
+        "path": "assets/returns-Db0mdppA.js",
+        "sha256": "8698629f9208d534b3668ba31f3da198a88729a2a6064d87893211a14bbe3a8e"
+      },
+      {
+        "path": "assets/ReturnsPage-LdChL-Qz.js",
+        "sha256": "8003ed4ec0f20c6a535ec8e6f76cef4053a39e8c5229e40e1b606183e17c5ea5"
+      },
+      {
+        "path": "assets/Sales-Cq2dNjRg.js",
+        "sha256": "f70507c0ec1837a429f3c73e5d68089d3068fae21cab6f3ddd8a73fd8cf2e710"
+      },
+      {
+        "path": "assets/salesAnalytics-BD-lU1e9.js",
+        "sha256": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864"
+      },
+      {
+        "path": "assets/save-C7udN0--.js",
+        "sha256": "f930daedb9866d444047020ace5cc66a38d4ed13536c1a89b02a337509b73c03"
+      },
+      {
+        "path": "assets/search-3r1XkHIc.js",
+        "sha256": "3aab00dfb62a50b36256b33a3a6b1018c131c83ae8ecd1384f37de1447b32b86"
+      },
+      {
+        "path": "assets/send-wi9izMuh.js",
+        "sha256": "ef845a8b1ac5254dbc386eefe62be3d9da72008d91b26b90f260521c0ab71104"
+      },
+      {
+        "path": "assets/SettingsPage-L2ctmBAF.js",
+        "sha256": "73ae3f886a644d38e2ae799e7cce3522982bba856a375f5bc7d63bdf3b57c5bd"
+      },
+      {
+        "path": "assets/shield-DAUkl91j.js",
+        "sha256": "4f34cb12d4db4bda5dcef5dd8e1733340aec338d1f4661b4d870b4f71911d7e6"
+      },
+      {
+        "path": "assets/ShiftClosingPage-DOPWWNqi.js",
+        "sha256": "61df9cfa4ff11cede26a0918f8a006ae2a81d65c4d488e9aff12c39a0bc8a629"
+      },
+      {
+        "path": "assets/sliders-horizontal-RH0saFed.js",
+        "sha256": "7ed81c359310b5dee90bd16dc809d690d60ccd8c9ec9c0554dcb417f53336f75"
+      },
+      {
+        "path": "assets/star-v56rSzkl.js",
+        "sha256": "143ea4dda15810b40586b9445a464458dadba51b486f1afd3f526cb13b702fba"
+      },
+      {
+        "path": "assets/stockRepository-C0yj3YvS.js",
+        "sha256": "9b474924fbd9fb1d789c2c0ee2b8914f6f8a5677ae8d6bbf461ef491bc833c4e"
+      },
+      {
+        "path": "assets/StocktakePage-ihlxFRP7.js",
+        "sha256": "04cae8d8ba714651c0f5610dc9a685a8a045ac10e3e40e98a56fd92fcb448104"
+      },
+      {
+        "path": "assets/SubSectionPage-D0jjizDz.js",
+        "sha256": "676d11fc9f012748332d1ad25b20387c18ac2163a3fe4921659a8d5733d7c277"
+      },
+      {
+        "path": "assets/suppliersData-DWHSb1TN.js",
+        "sha256": "75579a83d0e3dd687a1c3d565352e2a5abfc8564ec7620ab3d26119ce919ba65"
+      },
+      {
+        "path": "assets/SuppliersPage-CFAZCiwY.js",
+        "sha256": "3d3b68d7cb968fdca4dfb77f7f1b3f1d3dc15409392d20b2e95dfad63cf14c20"
+      },
+      {
+        "path": "assets/tag-CwPSnxI4.js",
+        "sha256": "0ea14c17f2abdd7403292e242da6b27a845552c7bca2e9d762126b841c50f442"
+      },
+      {
+        "path": "assets/TechSubInventoryPage-B4nh0W1F.js",
+        "sha256": "881f14539b7a5e4756daeb90b6eed9d675140da211ed9b19481ac48fb0a430ce"
+      },
+      {
+        "path": "assets/transferSettingsData-QFjL5QG3.js",
+        "sha256": "f9b97534bb857d73ef6cbb6a2916cc82309cc8ff2e4c2542ba6c9bc9f3dfacfc"
+      },
+      {
+        "path": "assets/trash-2-cNtmvksb.js",
+        "sha256": "353f03b99b4d16844cb5c07136910fc29a32bf0dec1ca63be948b26fbd2e8458"
+      },
+      {
+        "path": "assets/trending-up-BfCV3zry.js",
+        "sha256": "b0a3e68dc128294e77d3f8f857ec7d09f259ab9e2abb39e32dea16bb84b56cb2"
+      },
+      {
+        "path": "assets/upload-DrNwAoAu.js",
+        "sha256": "e4af4afd2edfbf054aebf6f4851c81ac68c36ffd83860c563e873af33fc46cd3"
+      },
+      {
+        "path": "assets/UsedInventory-CbEr_xir.js",
+        "sha256": "29ca0f7f2082ecafe78bee037ba15476aad0fcf9d1e96d1ef70ee0ad32cbacef"
+      },
+      {
+        "path": "assets/useInventoryData-0yMEcFPD.js",
+        "sha256": "091e23c6054e821336ab0382698a81b108311b0bc8d00bec3fcc6a634808052a"
+      },
+      {
+        "path": "assets/useRefreshableMemo-VyARWWi1.js",
+        "sha256": "ddf344218308fe06faf3044dc660dd16203a4e89917550203e167cb9afd21869"
+      },
+      {
+        "path": "assets/UsersManagement-1tO_i0Qv.js",
+        "sha256": "c0389b3b07919b0ab304b2fc26e76e938ce4bd6b728e95490ed15fce199a9978"
+      },
+      {
+        "path": "assets/WalletsPage-_RI32xdT.js",
+        "sha256": "c0808fec15427960fa85460f7baea176f56e3f39735be79fb9294b84fedbd2e5"
+      },
+      {
+        "path": "assets/WarehousePage-DGVZONT0.js",
+        "sha256": "2103cab26059417d9b55a3be0213c26dff32d0ef6d08b4e3182eb83a5c571a4b"
+      },
+      {
+        "path": "assets/xlsx-Cp5cRVoJ.js",
+        "sha256": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3"
+      },
+      {
+        "path": "assets/zap-C8Om0BOL.js",
+        "sha256": "d3e14c90ac6a8b7fa50d240bd64f7ea1c565958c06c0ebd923df458a49159cb7"
+      },
+      {
+        "path": "favicon.ico",
+        "sha256": "dd821076a9b03adc2173c93956226aea3d92482d7578fc4339c5d3a2e9c24586"
+      },
+      {
+        "path": "index.html",
+        "sha256": "0f44622d9485bf8ebf7cbb30775c57bd8b19de9a8d45b6355e8ac424fbee203b"
+      },
+      {
+        "path": "logo.ico",
+        "sha256": "74354c3d7b63c16db47397e0ad1d3775dde050bcc1b4b37823af80e9570bb552"
+      },
+      {
+        "path": "logo.png",
+        "sha256": "c2dacf0d3332a9c844323f307c818fbf31ccc491168b9d3d503b718d07ea8685"
+      },
+      {
+        "path": "manifest.json",
+        "sha256": "adc9e73e726f0ed0206a3cc7ab0d50b148bc4174a3ef766c8261d8bd7336971b"
+      },
+      {
+        "path": "placeholder.svg",
+        "sha256": "64badf7aabda0b9630b87020ffb6095cb858ccbcf66b355c2aa08b1063954d3b"
+      },
+      {
+        "path": "robots.txt",
+        "sha256": "a3d27b3ca5ce32341fa9f96f01169b521b1657c05d1860c45d1e53a6258e9e8b"
+      },
+      {
+        "path": "sw.js",
+        "sha256": "06e918f98e46341a91048081b858d2edac8fc099fafccbddee50e371db97b7dd"
+      }
+    ]
+  },
+  "checkpoints": {
+    "total": 42,
+    "passed": 42,
+    "labels": [
+      {
+        "label": "setup-before-sales",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-1-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-1-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-1-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-2-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-2-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-2-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-3-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-3-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-3-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-4-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-4-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-4-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-5-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-5-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-5-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-6-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-6-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-6-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-7-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-7-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-7-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-8-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-8-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-8-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-9-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-9-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-9-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-10-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-10-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-10-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-11-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-11-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-11-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-12-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-12-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-12-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-13-confirmed",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-13-reopened-before-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "sale-13-reopened-after-login",
+        "assertions": "PASS"
+      },
+      {
+        "label": "final-sales-UI",
+        "assertions": "PASS"
+      },
+      {
+        "label": "final-ledger-UI",
+        "assertions": "PASS"
+      }
+    ]
+  },
+  "perSale": [
+    {
+      "index": 1,
+      "receiptShown": {
+        "index": 1,
+        "shownNumber": "ACC-000001",
+        "shownAmount": 15700,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000001 المبلغ ١٥٬٧٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000001 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 01 المنتج الكمية السعر الإجمالي F07 Normal Flow 15700 1 15700.00 15700.00 المجموع الفرعي: 15700.00 الإجمالي: 15700.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-01.png"
+      },
+      "durableSale": {
+        "id": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af",
+        "invoiceNumber": "ACC-000001",
+        "total": 15700,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-01",
+        "customerName": "F07 Customer 01",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-first",
+            "qty": 1,
+            "price": 15700
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "fd616b05-268d-4356-8db0-14e14c0dc7d0",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 15700,
+          "reference": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "81892dc9-7020-4b7a-a57b-e85afde4cce1",
+          "productId": "f07-first",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 1,
+          "newQuantity": 0,
+          "referenceId": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 1,
+        "counter": 1,
+        "ledgerTotal": 15700,
+        "drawerMovementCount": 1,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 12
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "d39226e0cd91cf27e1fcf03eb43af469eb52edd5fa99d616a31d66448bab89af",
+        "beforeLoginStateSha256": "d39226e0cd91cf27e1fcf03eb43af469eb52edd5fa99d616a31d66448bab89af",
+        "afterLoginStateSha256": "d39226e0cd91cf27e1fcf03eb43af469eb52edd5fa99d616a31d66448bab89af"
+      }
+    },
+    {
+      "index": 2,
+      "receiptShown": {
+        "index": 2,
+        "shownNumber": "ACC-000002",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000002 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000002 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 02 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-02.png"
+      },
+      "durableSale": {
+        "id": "01771908-cee4-4c53-b2e7-cd02c17d86fd",
+        "invoiceNumber": "ACC-000002",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-02",
+        "customerName": "F07 Customer 02",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "45d41b2e-2a65-42cc-ad60-2d8037364151",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "01771908-cee4-4c53-b2e7-cd02c17d86fd"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "85a2a290-c6d7-44ae-8cb9-745d8eedc132",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 12,
+          "newQuantity": 11,
+          "referenceId": "01771908-cee4-4c53-b2e7-cd02c17d86fd"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 2,
+        "counter": 2,
+        "ledgerTotal": 15800,
+        "drawerMovementCount": 2,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 11
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "4d9d0f1fc04c5320d4151915684fad6ce88ed91eaa329e0e4365d6fb8183e7a7",
+        "beforeLoginStateSha256": "4d9d0f1fc04c5320d4151915684fad6ce88ed91eaa329e0e4365d6fb8183e7a7",
+        "afterLoginStateSha256": "4d9d0f1fc04c5320d4151915684fad6ce88ed91eaa329e0e4365d6fb8183e7a7"
+      }
+    },
+    {
+      "index": 3,
+      "receiptShown": {
+        "index": 3,
+        "shownNumber": "ACC-000003",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000003 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000003 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 03 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-03.png"
+      },
+      "durableSale": {
+        "id": "d65cce77-f5b2-4a73-9baa-5b494bf121d7",
+        "invoiceNumber": "ACC-000003",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-03",
+        "customerName": "F07 Customer 03",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "811258ad-9711-409f-a476-69d22747a51a",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "d65cce77-f5b2-4a73-9baa-5b494bf121d7"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "fbb1910a-91bb-41ed-ac09-b9212e00449b",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 11,
+          "newQuantity": 10,
+          "referenceId": "d65cce77-f5b2-4a73-9baa-5b494bf121d7"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 3,
+        "counter": 3,
+        "ledgerTotal": 15900,
+        "drawerMovementCount": 3,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 10
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "7586af0e059a652e456234afc6b0346c6adcd62407c9234cbe3874f3021b4c29",
+        "beforeLoginStateSha256": "7586af0e059a652e456234afc6b0346c6adcd62407c9234cbe3874f3021b4c29",
+        "afterLoginStateSha256": "7586af0e059a652e456234afc6b0346c6adcd62407c9234cbe3874f3021b4c29"
+      }
+    },
+    {
+      "index": 4,
+      "receiptShown": {
+        "index": 4,
+        "shownNumber": "ACC-000004",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000004 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000004 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 04 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-04.png"
+      },
+      "durableSale": {
+        "id": "9135600d-2fd2-4c4e-8b25-188637545116",
+        "invoiceNumber": "ACC-000004",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-04",
+        "customerName": "F07 Customer 04",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "8bd07da0-1104-43a2-ba1d-509d63912870",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "9135600d-2fd2-4c4e-8b25-188637545116"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "846d1429-ecba-4371-a67b-44cf97314143",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 10,
+          "newQuantity": 9,
+          "referenceId": "9135600d-2fd2-4c4e-8b25-188637545116"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 4,
+        "counter": 4,
+        "ledgerTotal": 16000,
+        "drawerMovementCount": 4,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 9
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "3f4b1271d7d3197272b5005a30b4ba8f885c269b4940f9709648c5f8452dae41",
+        "beforeLoginStateSha256": "3f4b1271d7d3197272b5005a30b4ba8f885c269b4940f9709648c5f8452dae41",
+        "afterLoginStateSha256": "3f4b1271d7d3197272b5005a30b4ba8f885c269b4940f9709648c5f8452dae41"
+      }
+    },
+    {
+      "index": 5,
+      "receiptShown": {
+        "index": 5,
+        "shownNumber": "ACC-000005",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000005 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000005 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 05 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-05.png"
+      },
+      "durableSale": {
+        "id": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761",
+        "invoiceNumber": "ACC-000005",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-05",
+        "customerName": "F07 Customer 05",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "835c183e-d21e-4a29-a2ed-314f597c246b",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "787ddfc2-bc93-4f66-b69a-d23e3d0a8a63",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 9,
+          "newQuantity": 8,
+          "referenceId": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 5,
+        "counter": 5,
+        "ledgerTotal": 16100,
+        "drawerMovementCount": 5,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 8
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "0e10d80d9c380d6c8b5bc6d34f0fdd4e3c66ca784d16dbb63bfed42211b12c51",
+        "beforeLoginStateSha256": "0e10d80d9c380d6c8b5bc6d34f0fdd4e3c66ca784d16dbb63bfed42211b12c51",
+        "afterLoginStateSha256": "0e10d80d9c380d6c8b5bc6d34f0fdd4e3c66ca784d16dbb63bfed42211b12c51"
+      }
+    },
+    {
+      "index": 6,
+      "receiptShown": {
+        "index": 6,
+        "shownNumber": "ACC-000006",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000006 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000006 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 06 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-06.png"
+      },
+      "durableSale": {
+        "id": "4e9275aa-ea89-46da-be89-4776987b3bd7",
+        "invoiceNumber": "ACC-000006",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-06",
+        "customerName": "F07 Customer 06",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "e9b73114-ef42-47c8-af6f-ff571fd3889b",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "4e9275aa-ea89-46da-be89-4776987b3bd7"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "fab58e68-3be8-411d-8e5f-e7792d48631c",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 8,
+          "newQuantity": 7,
+          "referenceId": "4e9275aa-ea89-46da-be89-4776987b3bd7"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 6,
+        "counter": 6,
+        "ledgerTotal": 16200,
+        "drawerMovementCount": 6,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 7
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "b8466d48a614e01235a308e57449f82b0dd66a703275c8e2add646fbf5b348ec",
+        "beforeLoginStateSha256": "b8466d48a614e01235a308e57449f82b0dd66a703275c8e2add646fbf5b348ec",
+        "afterLoginStateSha256": "b8466d48a614e01235a308e57449f82b0dd66a703275c8e2add646fbf5b348ec"
+      }
+    },
+    {
+      "index": 7,
+      "receiptShown": {
+        "index": 7,
+        "shownNumber": "ACC-000007",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000007 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000007 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 07 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-07.png"
+      },
+      "durableSale": {
+        "id": "dbc23e94-0ffd-471b-b57d-c65a7cc03384",
+        "invoiceNumber": "ACC-000007",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-07",
+        "customerName": "F07 Customer 07",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "48e9a6b2-2166-40a7-a21f-7512580e2c99",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "dbc23e94-0ffd-471b-b57d-c65a7cc03384"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "4d106685-025c-46c9-97d3-97c7a5f8d3d5",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 7,
+          "newQuantity": 6,
+          "referenceId": "dbc23e94-0ffd-471b-b57d-c65a7cc03384"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 7,
+        "counter": 7,
+        "ledgerTotal": 16300,
+        "drawerMovementCount": 7,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 6
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "95ebef9f535a6ad0e6ec3658107a10374ded8a8b83e5a347e70b93a55a2beaf4",
+        "beforeLoginStateSha256": "95ebef9f535a6ad0e6ec3658107a10374ded8a8b83e5a347e70b93a55a2beaf4",
+        "afterLoginStateSha256": "95ebef9f535a6ad0e6ec3658107a10374ded8a8b83e5a347e70b93a55a2beaf4"
+      }
+    },
+    {
+      "index": 8,
+      "receiptShown": {
+        "index": 8,
+        "shownNumber": "ACC-000008",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000008 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000008 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 08 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-08.png"
+      },
+      "durableSale": {
+        "id": "0436b38e-e4df-486f-a13e-9a8ce126160d",
+        "invoiceNumber": "ACC-000008",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-08",
+        "customerName": "F07 Customer 08",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "baa46f65-41fc-4e0d-b4a0-54f02695b2a1",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "0436b38e-e4df-486f-a13e-9a8ce126160d"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "034603f4-657c-4126-a527-2cf4127bd849",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 6,
+          "newQuantity": 5,
+          "referenceId": "0436b38e-e4df-486f-a13e-9a8ce126160d"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 8,
+        "counter": 8,
+        "ledgerTotal": 16400,
+        "drawerMovementCount": 8,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 5
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "c86ead37b5900bdadce0e59d11dea22c9ae1a23db8abfa53cb4ca3506ed397d8",
+        "beforeLoginStateSha256": "c86ead37b5900bdadce0e59d11dea22c9ae1a23db8abfa53cb4ca3506ed397d8",
+        "afterLoginStateSha256": "c86ead37b5900bdadce0e59d11dea22c9ae1a23db8abfa53cb4ca3506ed397d8"
+      }
+    },
+    {
+      "index": 9,
+      "receiptShown": {
+        "index": 9,
+        "shownNumber": "ACC-000009",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000009 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000009 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 09 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-09.png"
+      },
+      "durableSale": {
+        "id": "322896e3-07ce-4f83-abf9-4c2630d9e0e6",
+        "invoiceNumber": "ACC-000009",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-09",
+        "customerName": "F07 Customer 09",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "daf57cb4-c268-4485-9e61-9b4b89c17187",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "322896e3-07ce-4f83-abf9-4c2630d9e0e6"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "5da8eefc-8f1d-48e2-90ff-5397b86be2de",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 5,
+          "newQuantity": 4,
+          "referenceId": "322896e3-07ce-4f83-abf9-4c2630d9e0e6"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 9,
+        "counter": 9,
+        "ledgerTotal": 16500,
+        "drawerMovementCount": 9,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 4
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "bfb8d091080f3ac09d18c05a1242ca42355e541ad1776a348b849a3b42ffc68b",
+        "beforeLoginStateSha256": "bfb8d091080f3ac09d18c05a1242ca42355e541ad1776a348b849a3b42ffc68b",
+        "afterLoginStateSha256": "bfb8d091080f3ac09d18c05a1242ca42355e541ad1776a348b849a3b42ffc68b"
+      }
+    },
+    {
+      "index": 10,
+      "receiptShown": {
+        "index": 10,
+        "shownNumber": "ACC-000010",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000010 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000010 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 10 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-10.png"
+      },
+      "durableSale": {
+        "id": "6e806a92-12c5-40b0-99c8-20babb1903fe",
+        "invoiceNumber": "ACC-000010",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-10",
+        "customerName": "F07 Customer 10",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "dd9dd16f-9029-4b1e-b084-03d75473333a",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "6e806a92-12c5-40b0-99c8-20babb1903fe"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "60ce4f67-6818-48b2-8c1a-917f285187c9",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 4,
+          "newQuantity": 3,
+          "referenceId": "6e806a92-12c5-40b0-99c8-20babb1903fe"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 10,
+        "counter": 10,
+        "ledgerTotal": 16600,
+        "drawerMovementCount": 10,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 3
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "eba3692dc113544a1ad6fbb3eec9497ab48ca86acf6dbb79b46b1a4e0bb83b9b",
+        "beforeLoginStateSha256": "eba3692dc113544a1ad6fbb3eec9497ab48ca86acf6dbb79b46b1a4e0bb83b9b",
+        "afterLoginStateSha256": "eba3692dc113544a1ad6fbb3eec9497ab48ca86acf6dbb79b46b1a4e0bb83b9b"
+      }
+    },
+    {
+      "index": 11,
+      "receiptShown": {
+        "index": 11,
+        "shownNumber": "ACC-000011",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000011 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000011 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 11 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-11.png"
+      },
+      "durableSale": {
+        "id": "f3b5fbb9-079c-4f87-83fb-953a444e543a",
+        "invoiceNumber": "ACC-000011",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-11",
+        "customerName": "F07 Customer 11",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "dc52afa9-3f3c-4e30-88f2-ffe6b5aacc54",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "f3b5fbb9-079c-4f87-83fb-953a444e543a"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "67ce63b0-cac0-4085-ae7d-d45a3bd83e0f",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 3,
+          "newQuantity": 2,
+          "referenceId": "f3b5fbb9-079c-4f87-83fb-953a444e543a"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 11,
+        "counter": 11,
+        "ledgerTotal": 16700,
+        "drawerMovementCount": 11,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 2
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "952847c53e3165c2c5de81967651011c7f74265d4d2811f909cd9cc2316a1ebd",
+        "beforeLoginStateSha256": "952847c53e3165c2c5de81967651011c7f74265d4d2811f909cd9cc2316a1ebd",
+        "afterLoginStateSha256": "952847c53e3165c2c5de81967651011c7f74265d4d2811f909cd9cc2316a1ebd"
+      }
+    },
+    {
+      "index": 12,
+      "receiptShown": {
+        "index": 12,
+        "shownNumber": "ACC-000012",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000012 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000012 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 12 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-12.png"
+      },
+      "durableSale": {
+        "id": "c02cd845-1805-422f-ae2f-39a835d8e723",
+        "invoiceNumber": "ACC-000012",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-12",
+        "customerName": "F07 Customer 12",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "d70d8405-0b35-420f-88fe-0e6896fd1b56",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "c02cd845-1805-422f-ae2f-39a835d8e723"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "6197b312-a255-4960-9ae1-7def4f55d9a4",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 2,
+          "newQuantity": 1,
+          "referenceId": "c02cd845-1805-422f-ae2f-39a835d8e723"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 12,
+        "counter": 12,
+        "ledgerTotal": 16800,
+        "drawerMovementCount": 12,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 1
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "d9cf6350672f1d33b4ed2e5fbea9e90a4e9d572c6eb679318002cc3a53dbece1",
+        "beforeLoginStateSha256": "d9cf6350672f1d33b4ed2e5fbea9e90a4e9d572c6eb679318002cc3a53dbece1",
+        "afterLoginStateSha256": "d9cf6350672f1d33b4ed2e5fbea9e90a4e9d572c6eb679318002cc3a53dbece1"
+      }
+    },
+    {
+      "index": 13,
+      "receiptShown": {
+        "index": 13,
+        "shownNumber": "ACC-000013",
+        "shownAmount": 100,
+        "shownMethod": "cash",
+        "successText": "تمت العملية! ACC-000013 المبلغ ١٠٠ ج.م طريقة الدفع نقدي إعادة طباعة الفاتورة بيع جديد الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+        "printReceiptText": "F07 Synthetic Normal Flow Cairo, Egypt فاتورة رقم: ACC-000013 التاريخ: ٢‏/١٢‏/٢٠٢٦ الوقت: ٠٦:٥٢ م العميل: F07 Customer 13 المنتج الكمية السعر الإجمالي F07 Normal Flow 100 1 100.00 100.00 المجموع الفرعي: 100.00 الإجمالي: 100.00 طريقة الدفع: نقدي شكراً لزيارتكم لا يمكن استرجاع أو استبدال البضاعة إلا خلال 3 أيام",
+        "screenshot": "receipt-13.png"
+      },
+      "durableSale": {
+        "id": "ec07545e-b9f8-44ac-99a6-28912862bc4f",
+        "invoiceNumber": "ACC-000013",
+        "total": 100,
+        "paymentMethod": "cash",
+        "customerId": "f07-customer-13",
+        "customerName": "F07 Customer 13",
+        "status": "active",
+        "voidedAt": null,
+        "items": [
+          {
+            "productId": "f07-next",
+            "qty": 1,
+            "price": 100
+          }
+        ]
+      },
+      "drawerMovementBySaleReference": [
+        {
+          "id": "f9cc76ea-99aa-49e9-a530-6ff654e16d18",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "ec07545e-b9f8-44ac-99a6-28912862bc4f"
+        }
+      ],
+      "inventoryMovementBySaleReference": [
+        {
+          "id": "22fb9948-0fab-43d6-88b3-25ed19f7bc52",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 1,
+          "newQuantity": 0,
+          "referenceId": "ec07545e-b9f8-44ac-99a6-28912862bc4f"
+        }
+      ],
+      "afterConfirmation": {
+        "assertions": "PASS",
+        "saleCount": 13,
+        "counter": 13,
+        "ledgerTotal": 16900,
+        "drawerMovementCount": 13,
+        "inventory": [
+          {
+            "id": "f07-first",
+            "quantity": 0
+          },
+          {
+            "id": "f07-next",
+            "quantity": 0
+          }
+        ]
+      },
+      "profileReopen": {
+        "beforeLoginAssertions": "PASS",
+        "afterLoginAssertions": "PASS",
+        "confirmedStateSha256": "fdba6ab24a7f0cc5cff923f2111ad5283ec8e33edc856547c5b89206e6e8117d",
+        "beforeLoginStateSha256": "fdba6ab24a7f0cc5cff923f2111ad5283ec8e33edc856547c5b89206e6e8117d",
+        "afterLoginStateSha256": "fdba6ab24a7f0cc5cff923f2111ad5283ec8e33edc856547c5b89206e6e8117d"
+      }
+    }
+  ],
+  "final": {
+    "label": "final-ledger-UI",
+    "assertions": "PASS",
+    "state": {
+      "sales": [
+        {
+          "id": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af",
+          "invoiceNumber": "ACC-000001",
+          "total": 15700,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-01",
+          "customerName": "F07 Customer 01",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-first",
+              "qty": 1,
+              "price": 15700
+            }
+          ]
+        },
+        {
+          "id": "01771908-cee4-4c53-b2e7-cd02c17d86fd",
+          "invoiceNumber": "ACC-000002",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-02",
+          "customerName": "F07 Customer 02",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "d65cce77-f5b2-4a73-9baa-5b494bf121d7",
+          "invoiceNumber": "ACC-000003",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-03",
+          "customerName": "F07 Customer 03",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "9135600d-2fd2-4c4e-8b25-188637545116",
+          "invoiceNumber": "ACC-000004",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-04",
+          "customerName": "F07 Customer 04",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761",
+          "invoiceNumber": "ACC-000005",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-05",
+          "customerName": "F07 Customer 05",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "4e9275aa-ea89-46da-be89-4776987b3bd7",
+          "invoiceNumber": "ACC-000006",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-06",
+          "customerName": "F07 Customer 06",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "dbc23e94-0ffd-471b-b57d-c65a7cc03384",
+          "invoiceNumber": "ACC-000007",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-07",
+          "customerName": "F07 Customer 07",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "0436b38e-e4df-486f-a13e-9a8ce126160d",
+          "invoiceNumber": "ACC-000008",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-08",
+          "customerName": "F07 Customer 08",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "322896e3-07ce-4f83-abf9-4c2630d9e0e6",
+          "invoiceNumber": "ACC-000009",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-09",
+          "customerName": "F07 Customer 09",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "6e806a92-12c5-40b0-99c8-20babb1903fe",
+          "invoiceNumber": "ACC-000010",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-10",
+          "customerName": "F07 Customer 10",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "f3b5fbb9-079c-4f87-83fb-953a444e543a",
+          "invoiceNumber": "ACC-000011",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-11",
+          "customerName": "F07 Customer 11",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "c02cd845-1805-422f-ae2f-39a835d8e723",
+          "invoiceNumber": "ACC-000012",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-12",
+          "customerName": "F07 Customer 12",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        },
+        {
+          "id": "ec07545e-b9f8-44ac-99a6-28912862bc4f",
+          "invoiceNumber": "ACC-000013",
+          "total": 100,
+          "paymentMethod": "cash",
+          "customerId": "f07-customer-13",
+          "customerName": "F07 Customer 13",
+          "status": "active",
+          "voidedAt": null,
+          "items": [
+            {
+              "productId": "f07-next",
+              "qty": 1,
+              "price": 100
+            }
+          ]
+        }
+      ],
+      "counter": 13,
+      "movements": [
+        {
+          "id": "45d41b2e-2a65-42cc-ad60-2d8037364151",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "01771908-cee4-4c53-b2e7-cd02c17d86fd"
+        },
+        {
+          "id": "48e9a6b2-2166-40a7-a21f-7512580e2c99",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "dbc23e94-0ffd-471b-b57d-c65a7cc03384"
+        },
+        {
+          "id": "811258ad-9711-409f-a476-69d22747a51a",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "d65cce77-f5b2-4a73-9baa-5b494bf121d7"
+        },
+        {
+          "id": "835c183e-d21e-4a29-a2ed-314f597c246b",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761"
+        },
+        {
+          "id": "8bd07da0-1104-43a2-ba1d-509d63912870",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "9135600d-2fd2-4c4e-8b25-188637545116"
+        },
+        {
+          "id": "baa46f65-41fc-4e0d-b4a0-54f02695b2a1",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "0436b38e-e4df-486f-a13e-9a8ce126160d"
+        },
+        {
+          "id": "d70d8405-0b35-420f-88fe-0e6896fd1b56",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "c02cd845-1805-422f-ae2f-39a835d8e723"
+        },
+        {
+          "id": "daf57cb4-c268-4485-9e61-9b4b89c17187",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "322896e3-07ce-4f83-abf9-4c2630d9e0e6"
+        },
+        {
+          "id": "dc52afa9-3f3c-4e30-88f2-ffe6b5aacc54",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "f3b5fbb9-079c-4f87-83fb-953a444e543a"
+        },
+        {
+          "id": "dd9dd16f-9029-4b1e-b084-03d75473333a",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "6e806a92-12c5-40b0-99c8-20babb1903fe"
+        },
+        {
+          "id": "e9b73114-ef42-47c8-af6f-ff571fd3889b",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "4e9275aa-ea89-46da-be89-4776987b3bd7"
+        },
+        {
+          "id": "f9cc76ea-99aa-49e9-a530-6ff654e16d18",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 100,
+          "reference": "ec07545e-b9f8-44ac-99a6-28912862bc4f"
+        },
+        {
+          "id": "fd616b05-268d-4356-8db0-14e14c0dc7d0",
+          "walletId": "wallet_cash",
+          "type": "deposit",
+          "subType": "sale_cash",
+          "amount": 15700,
+          "reference": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af"
+        }
+      ],
+      "ledgerTotal": 16900,
+      "inventory": [
+        {
+          "id": "f07-first",
+          "quantity": 0
+        },
+        {
+          "id": "f07-next",
+          "quantity": 0
+        }
+      ],
+      "stockMovements": [
+        {
+          "id": "034603f4-657c-4126-a527-2cf4127bd849",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 6,
+          "newQuantity": 5,
+          "referenceId": "0436b38e-e4df-486f-a13e-9a8ce126160d"
+        },
+        {
+          "id": "22fb9948-0fab-43d6-88b3-25ed19f7bc52",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 1,
+          "newQuantity": 0,
+          "referenceId": "ec07545e-b9f8-44ac-99a6-28912862bc4f"
+        },
+        {
+          "id": "4d106685-025c-46c9-97d3-97c7a5f8d3d5",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 7,
+          "newQuantity": 6,
+          "referenceId": "dbc23e94-0ffd-471b-b57d-c65a7cc03384"
+        },
+        {
+          "id": "5da8eefc-8f1d-48e2-90ff-5397b86be2de",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 5,
+          "newQuantity": 4,
+          "referenceId": "322896e3-07ce-4f83-abf9-4c2630d9e0e6"
+        },
+        {
+          "id": "60ce4f67-6818-48b2-8c1a-917f285187c9",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 4,
+          "newQuantity": 3,
+          "referenceId": "6e806a92-12c5-40b0-99c8-20babb1903fe"
+        },
+        {
+          "id": "6197b312-a255-4960-9ae1-7def4f55d9a4",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 2,
+          "newQuantity": 1,
+          "referenceId": "c02cd845-1805-422f-ae2f-39a835d8e723"
+        },
+        {
+          "id": "67ce63b0-cac0-4085-ae7d-d45a3bd83e0f",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 3,
+          "newQuantity": 2,
+          "referenceId": "f3b5fbb9-079c-4f87-83fb-953a444e543a"
+        },
+        {
+          "id": "787ddfc2-bc93-4f66-b69a-d23e3d0a8a63",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 9,
+          "newQuantity": 8,
+          "referenceId": "cdc52db8-4fc8-4cf4-89ea-dfb2bb061761"
+        },
+        {
+          "id": "81892dc9-7020-4b7a-a57b-e85afde4cce1",
+          "productId": "f07-first",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 1,
+          "newQuantity": 0,
+          "referenceId": "8af4c3e6-ca5b-430c-b91b-7f23c3aa84af"
+        },
+        {
+          "id": "846d1429-ecba-4371-a67b-44cf97314143",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 10,
+          "newQuantity": 9,
+          "referenceId": "9135600d-2fd2-4c4e-8b25-188637545116"
+        },
+        {
+          "id": "85a2a290-c6d7-44ae-8cb9-745d8eedc132",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 12,
+          "newQuantity": 11,
+          "referenceId": "01771908-cee4-4c53-b2e7-cd02c17d86fd"
+        },
+        {
+          "id": "fab58e68-3be8-411d-8e5f-e7792d48631c",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 8,
+          "newQuantity": 7,
+          "referenceId": "4e9275aa-ea89-46da-be89-4776987b3bd7"
+        },
+        {
+          "id": "fbb1910a-91bb-41ed-ac09-b9212e00449b",
+          "productId": "f07-next",
+          "type": "sale",
+          "quantityChange": -1,
+          "previousQuantity": 11,
+          "newQuantity": 10,
+          "referenceId": "d65cce77-f5b2-4a73-9baa-5b494bf121d7"
+        }
+      ],
+      "cartCount": 0,
+      "legacySalesCount": 0,
+      "fixtureMarkerPresent": false
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "capturedAt": "2026-12-02T15:47:43.550510+00:00",
+  "browser": "Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS",
+  "runs": {
+    "before": {
+      "head": "fd6a0c6a2c5139335435f229fefb56295630316f",
+      "headTree": "9ff5843ef3475593348a677979b0e71c99a89aa1",
+      "mergeHead": null,
+      "status": "?? src/test/checkoutLockFixture.ts\n?? src/test/components/F30BeforeProbe.test.tsx",
+      "unmerged": "",
+      "sourceSha256": {
+        "src/components/pos/CheckoutSidebar.tsx": "171abbfecb0b7bc613e3ed71320c9d1fe14789564569b4e2c72181a3b725b9b1",
+        "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+        "src/components/pos/TransactionSuccess.tsx": "c9916e2b4269195f38d340ce243f7623e98d74e9c73b47e1a86c8a89cbbab396",
+        "src/contexts/CartContext.tsx": "1ccb3a01558e6226b54d8aa69d13c17de1212b3899ed38b5c63b710cd2e8746d",
+        "src/repositories/saleRepository.ts": "f80561052ebb0b50368010f944cdfaf0a19b1e3c912f912c659d57ee3352e200",
+        "src/repositories/productRepository.ts": "3baa4864de18638f46db712ad96a33b925402dc7f8dd8ed48388646f7efab754",
+        "src/services/saleService.ts": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+        "src/data/walletsData.ts": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+        "src/lib/storageLock.ts": "d3074467645c21a4ad43138795163c8c82607051654d1e66ec25b61409dae622",
+        "sample_backup.json": "88e8cf48df0f5a2af971e98daedaa9615036b5a0d14a9ff6c54a991c4ca541e4",
+        "vite.config.mts": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b"
+      }
+    },
+    "repo": {
+      "head": "c0fe8aa357576820ed36c3b1680618f4d4d997a5",
+      "headTree": "f9edc05e4ca543fd0682b96323f644b600dfea10",
+      "mergeHead": null,
+      "status": "M e2e/pos-concurrent-checkout.spec.ts\n?? docs/qa/dec-2026/f30-browser/\n?? docs/qa/dec-2026/f30-desktop/",
+      "unmerged": "",
+      "sourceSha256": {
+        "src/components/pos/CheckoutSidebar.tsx": "2f7d027177c1b5489efd478330eb7d604efdf7edfcaecf20e717f49f4133403b",
+        "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+        "src/components/pos/TransactionSuccess.tsx": "c9916e2b4269195f38d340ce243f7623e98d74e9c73b47e1a86c8a89cbbab396",
+        "src/contexts/CartContext.tsx": "1ccb3a01558e6226b54d8aa69d13c17de1212b3899ed38b5c63b710cd2e8746d",
+        "src/repositories/saleRepository.ts": "f80561052ebb0b50368010f944cdfaf0a19b1e3c912f912c659d57ee3352e200",
+        "src/repositories/productRepository.ts": "3baa4864de18638f46db712ad96a33b925402dc7f8dd8ed48388646f7efab754",
+        "src/services/saleService.ts": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+        "src/data/walletsData.ts": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+        "src/lib/storageLock.ts": "d3074467645c21a4ad43138795163c8c82607051654d1e66ec25b61409dae622",
+        "src/lib/browserLock.ts": "07eee03af8258b3cf6282fc5ad2f18c5364bb4146e442fcca463f4c032530c3b",
+        "sample_backup.json": "88e8cf48df0f5a2af971e98daedaa9615036b5a0d14a9ff6c54a991c4ca541e4",
+        "vite.config.mts": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b"
+      }
+    }
+  },
+  "harnessSha256": {
+    "e2e/pos-concurrent-checkout.spec.ts": "b4c8bd0e125bbe820653310d9a1b7b92bb9c896462055d410ff2efa36db3f06b",
+    "e2e/support/app.ts": "2bd61f779f777f430b24d5163ddb3abfadd9254aff0c7b9e7b4a41c6a9c22a1e",
+    "docs/qa/dec-2026/f30-browser/fixtures.ts": "bd70e7eaad38c5bcb874b4283b90a7dd1e50bc277fe9604395e314baa612e9b7",
+    "docs/qa/dec-2026/f30-browser/playwright.config.ts": "37dafe06b12ec52c5fd21828fbaa39e78f2749aa02f1df7d7a47209d3adb04f2"
+  },
+  "verifiedAt": "2026-12-02T16:01:10.136914+00:00",
+  "notes": [
+    "Compiled with vite build --mode web to separate external outDirs, served with vite preview. Not demo; no Electron IPC.",
+    "BEFORE has unrelated untracked unit-test probes created by another task owner; tracked source remains fd6a0c6a unchanged. No QA harness was copied into before.",
+    "Initial dev-server pilots are invalid app outcomes (React dependency duplication). before-initial failed for missing optional ffmpeg; video disabled thereafter.",
+    "before-repeat/after-repeat used an overly broad settlement button matcher and are superseded by before-final/after-final. Their raw evidence is retained outside the deliverable folder at supersededDiagnosticsPath."
+  ],
+  "verifiedCurrentSources": {
+    "before": {
+      "head": "fd6a0c6a2c5139335435f229fefb56295630316f",
+      "headTree": "9ff5843ef3475593348a677979b0e71c99a89aa1",
+      "trackedDiff": "",
+      "matchesPrebuildFingerprint": true,
+      "status": "?? src/test/checkoutLockFixture.ts\n?? src/test/components/F30BeforeProbe.test.tsx",
+      "sha256": {
+        "src/components/pos/CheckoutSidebar.tsx": "171abbfecb0b7bc613e3ed71320c9d1fe14789564569b4e2c72181a3b725b9b1",
+        "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+        "src/components/pos/TransactionSuccess.tsx": "c9916e2b4269195f38d340ce243f7623e98d74e9c73b47e1a86c8a89cbbab396",
+        "src/contexts/CartContext.tsx": "1ccb3a01558e6226b54d8aa69d13c17de1212b3899ed38b5c63b710cd2e8746d",
+        "src/repositories/saleRepository.ts": "f80561052ebb0b50368010f944cdfaf0a19b1e3c912f912c659d57ee3352e200",
+        "src/repositories/productRepository.ts": "3baa4864de18638f46db712ad96a33b925402dc7f8dd8ed48388646f7efab754",
+        "src/services/saleService.ts": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+        "src/data/walletsData.ts": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+        "src/lib/storageLock.ts": "d3074467645c21a4ad43138795163c8c82607051654d1e66ec25b61409dae622",
+        "sample_backup.json": "88e8cf48df0f5a2af971e98daedaa9615036b5a0d14a9ff6c54a991c4ca541e4",
+        "vite.config.mts": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b"
+      },
+      "trackedSourceMatchesImmutableCommit": true
+    },
+    "repo": {
+      "head": "c0fe8aa357576820ed36c3b1680618f4d4d997a5",
+      "headTree": "f9edc05e4ca543fd0682b96323f644b600dfea10",
+      "trackedDiff": "",
+      "matchesPrebuildFingerprint": true,
+      "status": "M e2e/pos-concurrent-checkout.spec.ts\n?? docs/qa/dec-2026/f30-browser/\n?? docs/qa/dec-2026/f30-desktop/",
+      "sha256": {
+        "src/components/pos/CheckoutSidebar.tsx": "2f7d027177c1b5489efd478330eb7d604efdf7edfcaecf20e717f49f4133403b",
+        "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+        "src/components/pos/TransactionSuccess.tsx": "c9916e2b4269195f38d340ce243f7623e98d74e9c73b47e1a86c8a89cbbab396",
+        "src/contexts/CartContext.tsx": "1ccb3a01558e6226b54d8aa69d13c17de1212b3899ed38b5c63b710cd2e8746d",
+        "src/repositories/saleRepository.ts": "f80561052ebb0b50368010f944cdfaf0a19b1e3c912f912c659d57ee3352e200",
+        "src/repositories/productRepository.ts": "3baa4864de18638f46db712ad96a33b925402dc7f8dd8ed48388646f7efab754",
+        "src/services/saleService.ts": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+        "src/data/walletsData.ts": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+        "src/lib/storageLock.ts": "d3074467645c21a4ad43138795163c8c82607051654d1e66ec25b61409dae622",
+        "src/lib/browserLock.ts": "07eee03af8258b3cf6282fc5ad2f18c5364bb4146e442fcca463f4c032530c3b",
+        "sample_backup.json": "88e8cf48df0f5a2af971e98daedaa9615036b5a0d14a9ff6c54a991c4ca541e4",
+        "vite.config.mts": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b"
+      }
+    }
+  },
+  "builtBundles": {
+    "before": {
+      "path": "/home/ubuntu/retail-dec/f30-runtime/before-dist",
+      "manifest": "before-bundle-sha256.json",
+      "manifestSha256": "6503fe2c0663baefcdf08063af304e43bc2dce00e09bc6340939ab1d596a1286",
+      "fileCount": 130
+    },
+    "after": {
+      "path": "/home/ubuntu/retail-dec/f30-runtime/after-dist",
+      "manifest": "after-bundle-sha256.json",
+      "manifestSha256": "5007cbf2a73f4bb5f4b3a5e52db608fb63d70a2394a20045a3d431be6202cdb9",
+      "fileCount": 130
+    }
+  },
+  "finalHarnessSha256": {
+    "e2e/pos-concurrent-checkout.spec.ts": "815ea208cc42b0eb5708e240164ce4ac872b477e25892c8714b5b0ce5d3f6cb3",
+    "e2e/support/app.ts": "2bd61f779f777f430b24d5163ddb3abfadd9254aff0c7b9e7b4a41c6a9c22a1e",
+    "docs/qa/dec-2026/f30-browser/fixtures.ts": "95d1a74bc493944e3a1f54b4a230e63c355e16c0ac5ab8794952a68f1345dce7",
+    "docs/qa/dec-2026/f30-browser/playwright.config.ts": "6495a5fa1b9a8a97c711ea11a6398edd224325722346272bd07d92ce005ac48b"
+  },
+  "supersededDiagnosticsPath": "/home/ubuntu/retail-dec/f30-runtime/superseded-runs"
+}

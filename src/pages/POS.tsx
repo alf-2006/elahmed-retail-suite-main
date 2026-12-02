@@ -75,15 +75,18 @@ export default function POS() {
   const deferredSearchTerm                    = useDeferredValue(searchTerm);
   const [selectedCustomer, setSelectedCustomer] = useState<SelectedCustomer>(CASH_CUSTOMER);
 
-  // حالة شاشة الدفع — أثناءها شبكة المنتجات مقفولة
+  // لا تُفتح سلة العميل التالي قبل اختيار «بيع جديد».
   const [checkoutMode, setCheckoutMode] = useState<SidebarMode>('cart');
-  // أي إضافة للسلة (ضغط منتج أو باركود) ممنوعة أثناء الدفع
+  // نقطة واحدة للإضافة بالنقر أو الباركود أو الاختصار العددي.
   const addToCartGuarded = useCallback((product: Parameters<typeof addToCart>[0]) => {
-    if (checkoutMode === 'payment') {
-      toast({ title: 'أكمل الدفع الأول', description: 'اضغط «رجوع للسلة» لو عايز تعدل السلة قبل الدفع.' });
-      return;
+    if (checkoutMode !== 'cart') {
+      toast(checkoutMode === 'success'
+        ? { title: 'الفاتورة محفوظة', description: 'اضغط «بيع جديد» قبل إضافة صنف للعميل التالي.' }
+        : { title: 'أكمل الدفع الأول', description: 'اضغط «رجوع للسلة» لو عايز تعدل السلة قبل الدفع.' });
+      return false;
     }
     addToCart(product);
+    return true;
   }, [checkoutMode, addToCart, toast]);
   // Checkout trigger ref (injected by CheckoutSidebar)
   const checkoutTriggerRef = useRef<(() => void) | null>(null);
@@ -180,8 +183,7 @@ export default function POS() {
         if (num >= 1 && num <= 9) {
           e.preventDefault();
           const product = filteredProductsRef.current[num - 1];
-          if (product && product.quantity > 0) {
-            addToCartGuarded(product);
+          if (product && product.quantity > 0 && addToCartGuarded(product)) {
             toast({ title: `✅ تمت الإضافة`, description: product.name });
           }
         }
@@ -292,7 +294,7 @@ export default function POS() {
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, [cart, holdInvoice, applyInvoiceDiscount, addToCart, updateCartItemQty, removeFromCart, toggleTheme, navigate, toast, selectedCustomer]);
+  }, [cart, holdInvoice, applyInvoiceDiscount, addToCartGuarded, updateCartItemQty, removeFromCart, toggleTheme, navigate, toast, selectedCustomer]);
 
   // ── Products ────────────────────────────────────────────────
   const allProducts = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
@@ -586,7 +588,10 @@ export default function POS() {
                       e.preventDefault();
                       const result = resolvePosEnter(searchTerm, allProducts, filteredProducts);
                       if (result.action === 'add') {
-                        addToCartGuarded(result.product);
+                        if (!addToCartGuarded(result.product)) {
+                          setSearchTerm('');
+                          return;
+                        }
                         toast({
                           title: result.via === 'barcode' ? '✅ تمت الإضافة بالباركود' : '✅ تمت الإضافة',
                           description: result.product.name,
@@ -659,7 +664,7 @@ export default function POS() {
                 cartProductIds={cartProductIds}
                 selectedTab={selectedTab}
                 subMode={subMode}
-                locked={checkoutMode === 'payment'}
+                locked={checkoutMode !== 'cart'}
               />
             )}
           </div>

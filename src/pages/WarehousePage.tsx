@@ -9,6 +9,7 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { firstWarehouseError, validateWarehouseItem } from '@/domain/warehouseItem';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { WAREHOUSE_TEXT_LIMITS } from '@/domain/warehouseItem';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 const emptyForm: Omit<WarehouseItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', category: '', quantity: 1, costPrice: 0, notes: '', addedBy: '',
@@ -29,7 +30,7 @@ export default function WarehousePage() {
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
     const [newCategory, setNewCategory] = useState('');
-    const [showExcelRestore, setShowExcelRestore] = useState(false);
+    const [showExcelImport, setShowExcelImport] = useState(false);
 
     const refresh = () => {
         setItems(getWarehouseItems());
@@ -117,8 +118,8 @@ export default function WarehousePage() {
                     <button onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); }} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-md">
                         <Plus className="h-4 w-4" /> إضافة عنصر
                     </button>
-                    <button onClick={() => setShowExcelRestore(true)} className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 transition-all shadow-md">
-                        <FileSpreadsheet className="h-4 w-4" /> استرداد من Excel
+                    <button onClick={() => setShowExcelImport(true)} className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 transition-all shadow-md">
+                        <FileSpreadsheet className="h-4 w-4" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
                     </button>
                 </div>
             </div>
@@ -255,10 +256,10 @@ export default function WarehousePage() {
                 </div>
             )}
 
-            {/* Excel Restore Dialog */}
+            {/* Excel Import Dialog */}
             <ExcelColumnMappingDialog
-                open={showExcelRestore}
-                onOpenChange={setShowExcelRestore}
+                open={showExcelImport}
+                onOpenChange={setShowExcelImport}
                 inventoryType="warehouse"
                 onSuccess={() => {
                     refresh();
@@ -275,7 +276,7 @@ export default function WarehousePage() {
                         quantity: Number(row.quantity) || 0,
                         costPrice: Number(row.costPrice) || 0,
                         notes: row.notes || '',
-                        addedBy: user?.fullName || 'استرداد Excel',
+                        addedBy: user?.fullName || INVENTORY_SPREADSHEET_LABELS.importExcel,
                         createdAt: now,
                         updatedAt: now,
                         };

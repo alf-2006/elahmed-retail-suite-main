@@ -6,6 +6,10 @@ export const fmt = (n: number) =>
         ? (n / 1_000_000).toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' م'
         : n.toLocaleString('ar-EG', { maximumFractionDigits: 2 });
 
+// Accounting figures must not abbreviate millions or hide piastres.
+const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
+export const fmtMoney = (n: number) => moneyFormat.format(n);
+
 export const fmtFull = (n: number) => n.toLocaleString('ar-EG');
 
 export const pct = (a: number, b: number) => (b ? ((a / b) * 100).toFixed(1) : '0');

@@ -1,29 +1,33 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
 import "./index.css";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { ConfirmProvider } from "@/components/ConfirmDialog";
+import { isSafeDemoLocation } from './demo/demoRoute';
+
+const isSafeDemoRoute = isSafeDemoLocation(window.location);
 
 // --- Global Setup for Reactive LocalStorage ---
-const originalSetItem = localStorage.setItem;
-const originalRemoveItem = localStorage.removeItem;
-localStorage.setItem = function (key, value) {
-    originalSetItem.apply(this, [key, value]);
-    window.dispatchEvent(new CustomEvent('local-storage', { detail: { key } }));
-};
-localStorage.removeItem = function (key) {
-    originalRemoveItem.apply(this, [key]);
-    window.dispatchEvent(new CustomEvent('local-storage', { detail: { key } }));
-};
+if (!isSafeDemoRoute) {
+    const originalSetItem = localStorage.setItem;
+    const originalRemoveItem = localStorage.removeItem;
+    localStorage.setItem = function (key, value) {
+        originalSetItem.apply(this, [key, value]);
+        window.dispatchEvent(new CustomEvent('local-storage', { detail: { key } }));
+    };
+    localStorage.removeItem = function (key) {
+        originalRemoveItem.apply(this, [key]);
+        window.dispatchEvent(new CustomEvent('local-storage', { detail: { key } }));
+    };
+}
 // ----------------------------------------------
 
 // --- Apply saved font size immediately on startup ---
 // This runs BEFORE React renders so there's no flash of wrong size
-; (() => {
-    const saved = parseInt(localStorage.getItem('elos_font_size') || '75', 10);
-    const clamped = Math.max(60, Math.min(150, isNaN(saved) ? 75 : saved));
-    document.documentElement.style.fontSize = `${clamped}%`;
-})();
+if (!isSafeDemoRoute) {
+    ; (() => {
+        const saved = parseInt(localStorage.getItem('elos_font_size') || '75', 10);
+        const clamped = Math.max(60, Math.min(150, isNaN(saved) ? 75 : saved));
+        document.documentElement.style.fontSize = `${clamped}%`;
+    })();
+}
 // ---------------------------------------------------
 
 // --- Global Error Handlers (catches errors outside React) ---
@@ -93,10 +97,27 @@ document.addEventListener('focusin', (e) => {
 });
 // ---------------------------------------------------------
 
-createRoot(document.getElementById("root")!).render(
-    <ErrorBoundary>
-        <ConfirmProvider>
-            <App />
-        </ConfirmProvider>
-    </ErrorBoundary>
-);
+const renderApplication = async () => {
+    const root = createRoot(document.getElementById("root")!);
+    if (isSafeDemoRoute) {
+        // Keep live App/data modules out of the demo bundle and out of evaluation.
+        const { default: DemoPage } = await import('./demo/DemoPage');
+        root.render(<DemoPage />);
+        return;
+    }
+
+    const [{ default: App }, { ErrorBoundary }, { ConfirmProvider }] = await Promise.all([
+        import('./App.tsx'),
+        import('@/components/ErrorBoundary'),
+        import('@/components/ConfirmDialog'),
+    ]);
+    root.render(
+        <ErrorBoundary>
+            <ConfirmProvider>
+                <App />
+            </ConfirmProvider>
+        </ErrorBoundary>
+    );
+};
+
+void renderApplication();

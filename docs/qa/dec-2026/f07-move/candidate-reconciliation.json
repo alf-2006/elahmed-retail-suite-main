@@ -1,0 +1,382 @@
+{
+  "candidateCommit": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+  "result": "passed",
+  "checkedAt": "2026-12-02T17:04:43.383583+00:00",
+  "method": "Deterministic reconciliation of UI workflow evidence captured by mode=ro observer; no database or renderer writes",
+  "checks": [
+    {
+      "check": "source-before-backup: counts and total",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: product quantities",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "source-before-backup: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: counts and total",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: product quantities",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "restored-before-checkout: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-live: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-1-closed: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-restart-1: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-live: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-continuation-2-closed: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: counts and total",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: receipt sequence",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: active cash sales",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: product quantities",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: reference coverage",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: per-sale items cash stock audit agree",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: stock chain agrees",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: drawer agrees",
+      "passed": true
+    },
+    {
+      "check": "after-restart-2: sqlite checks",
+      "passed": true
+    },
+    {
+      "check": "continuation 1: UI acknowledgment",
+      "passed": true
+    },
+    {
+      "check": "continuation 1: persistence through process restart",
+      "passed": true
+    },
+    {
+      "check": "restart 1: all receipts visible",
+      "passed": true
+    },
+    {
+      "check": "continuation 2: UI acknowledgment",
+      "passed": true
+    },
+    {
+      "check": "continuation 2: persistence through process restart",
+      "passed": true
+    },
+    {
+      "check": "restart 2: all receipts visible",
+      "passed": true
+    },
+    {
+      "check": "restored original ledger unchanged",
+      "passed": true
+    },
+    {
+      "check": "fresh destination empty before restore",
+      "passed": true
+    },
+    {
+      "check": "product-created backup byte-identical copy",
+      "passed": true
+    },
+    {
+      "check": "candidate source frozen exact commit",
+      "passed": true
+    },
+    {
+      "check": "real candidate Electron launch",
+      "passed": true
+    },
+    {
+      "check": "baseline files preserved byte-identical",
+      "passed": true
+    }
+  ],
+  "final": {
+    "sales": 4,
+    "items": 4,
+    "total": 16000,
+    "drawerBalance": [
+      {
+        "walletId": "wallet_cash",
+        "balance": 16000
+      }
+    ],
+    "stock": [
+      {
+        "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+        "name": "Synthetic Move Expensive",
+        "quantity": 1,
+        "salePrice": 15700
+      },
+      {
+        "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+        "name": "Synthetic Move Small",
+        "quantity": 12,
+        "salePrice": 100
+      }
+    ],
+    "stockMovements": 4,
+    "auditSaleCompleted": 4,
+    "unmatchedDrawerReferences": []
+  },
+  "baselineFilesPreserved": {
+    "base-evidence.json": "24eb98b57703ed58083cb0b07b1fcd694c9b1f9d574067fdd2c40ffd153720f4",
+    "base-continuation-sale-1.png": "9cb280e6efa9f47752950ef372370dce8e3f6b15ef3832d4500a9d1b0ee69098",
+    "base-after-restart-1-history.png": "6e16e57cd6bf828735fad2700fe789a7a38e3e91c98f01395198ce9cb07ecc66",
+    "base-continuation-sale-2.png": "393f652c0997be66de739f6b8912ae981da2937b3b663148b875b2c84d7ab089",
+    "base-after-restart-2-history.png": "39af900f5cabe258ae2e544f87a780a47aa9c5f78a6ca98eccf7966b898dab61",
+    "move.cjs": "25d764cf25ece6036294b787629bc674a07b8cafec25c316483a0f4b0570ec54",
+    "observe.py": "64c0d267bc314107672cd9fe1cd431bf59d5c82713a5457f2dc6f111b15e4658",
+    "source-identity.json": "ebabccbd6497196aa121bb6701948ea29ee6e014cfcf095f387f6132730650d5"
+  }
+}

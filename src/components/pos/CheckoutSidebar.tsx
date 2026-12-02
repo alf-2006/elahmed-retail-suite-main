@@ -3,11 +3,11 @@
 // States: 'cart' → 'payment' → 'success' → back to 'cart'
 // ============================================================
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
-import { CartItem } from '@/domain/types';
+import { CartItem, Sale } from '@/domain/types';
 import { isStockBlockEnabled, processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -19,6 +19,7 @@ import { findBlacklistedProduct } from '@/data/blacklistData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
+import { POS_CHECKOUT_LOCK, withBrowserLock } from '@/lib/browserLock';
 import CartItemRow from './CartItemRow';
 import OrderSummaryPanel from './OrderSummaryPanel';
 import PaymentStep, { PaymentMethodChoice } from './PaymentStep';
@@ -29,6 +30,7 @@ import type { SelectedCustomer } from '@/domain/posCustomers';
 export type SidebarMode = 'cart' | 'payment' | 'success';
 
 interface SuccessData {
+    sale: Sale;
     invoiceNumber: string;
     grandTotal: number;
     paymentMethod: string;
@@ -88,13 +90,17 @@ export default function CheckoutSidebar({
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
+    const [uncertainSale, setUncertainSale] = useState<Sale | null>(null);
+    const uncertainWrite = useRef(false);
+    // React state is deferred: clicks/Enter in the same task must share an immediate lock.
+    const paymentInFlight = useRef(false);
     useEffect(() => {
         onModeChange?.(mode);
     }, [mode, onModeChange]);
 
     // Expose the "initiate checkout" trigger to parent for F9 shortcut
     const initiateCheckout = useCallback(() => {
-        if (cart.length === 0 || isProcessing || mode !== 'cart') return;
+        if (uncertainWrite.current || cart.length === 0 || isProcessing || mode !== 'cart') return;
         setMode('payment');
     }, [cart.length, isProcessing, mode]);
 
@@ -103,115 +109,124 @@ export default function CheckoutSidebar({
     }, [initiateCheckout, onCheckoutReady]);
 
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
-        if (isProcessing) return;
+        if (uncertainWrite.current || paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
+        paymentInFlight.current = true;
         setIsProcessing(true);
+        let saleWriteAttempted = false;
         let salePersisted = false;
+        let attemptedSale: Sale | null = null;
         try {
-            const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
-            const liveCart = cart.map((item) => {
-                const liveProduct = liveProducts.get(item.product.id);
-                if (!liveProduct) {
-                    throw new Error(`المنتج "${item.product.name}" لم يعد موجودًا في المخزون`);
+            let postSaleWarning: string | null = null;
+            const completedSale = await withBrowserLock(POS_CHECKOUT_LOCK, async () => {
+                // Every read that informs the sale must happen after the lock is
+                // acquired. This includes the live product quantities and FIFO.
+                const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
+                const liveCart = cart.map((item) => {
+                    const liveProduct = liveProducts.get(item.product.id);
+                    if (!liveProduct) {
+                        throw new Error(`المنتج "${item.product.name}" لم يعد موجودًا في المخزون`);
+                    }
+
+                    return {
+                        ...item,
+                        product: {
+                            ...item.product,
+                            quantity: liveProduct.quantity,
+                            warehouseId: liveProduct.warehouseId ?? item.product.warehouseId,
+                            updatedAt: liveProduct.updatedAt,
+                            deletedAt: liveProduct.deletedAt,
+                        },
+                    };
+                });
+
+                // حظر البيع: جهاز مدرج في القائمة السوداء (IMEI/سيريال) لا يُباع
+                const blacklisted = liveCart
+                    .map((item) => ({ item, hit: findBlacklistedProduct(item.product) }))
+                    .find((entry) => entry.hit);
+                if (blacklisted && blacklisted.hit) {
+                    const entry = blacklisted.hit;
+                    toast({
+                        title: '⛔ الجهاز في القائمة السوداء',
+                        description: `"${blacklisted.item.product.name}" — IMEI ${entry.imei} (${entry.deviceName}). احذفه من السلة أو راجع صفحة القائمة السوداء.`,
+                        variant: 'destructive',
+                    });
+                    setMode('cart');
+                    return null;
                 }
 
-                return {
-                    ...item,
-                    product: {
-                        ...item.product,
-                        quantity: liveProduct.quantity,
-                        warehouseId: liveProduct.warehouseId ?? item.product.warehouseId,
-                        updatedAt: liveProduct.updatedAt,
-                        deletedAt: liveProduct.deletedAt,
-                    },
-                };
-            });
+                const result = processSale(
+                    liveCart,
+                    invoiceDiscount,
+                    method,
+                    user?.id ?? 'user-1',
+                    user?.fullName ?? 'Admin',
+                    selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
+                    selectedCustomer.name,
+                    ...(method === 'cash' ? [amountTendered] : [])
+                );
+                if (method === 'split') {
+                    const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
+                    result.sale.cashAmount = cash;
+                    result.sale.cardAmount = Math.max(0, result.sale.total - cash);
+                }
+                attemptedSale = result.sale;
+                saleWriteAttempted = true;
+                saveSale(result.sale);
+                salePersisted = true;
+                try {
+                    saveMovements(result.stockMovements);
+                    saveAuditEntries(result.auditEntries);
 
-            // حظر البيع: جهاز مدرج في القائمة السوداء (IMEI/سيريال) لا يُباع
-            const blacklisted = liveCart
-                .map((item) => ({ item, hit: findBlacklistedProduct(item.product) }))
-                .find((entry) => entry.hit);
-            if (blacklisted && blacklisted.hit) {
-                const entry = blacklisted.hit;
-                toast({
-                    title: '⛔ الجهاز في القائمة السوداء',
-                    description: `"${blacklisted.item.product.name}" — IMEI ${entry.imei} (${entry.deviceName}). احذفه من السلة أو راجع صفحة القائمة السوداء.`,
-                    variant: 'destructive',
-                });
-                setMode('cart');
-                return;
-            }
+                    // Inventory, including all product quantity writes, stays in
+                    // the same critical section as the sale and its live reads.
+                    const allowOversell = !isStockBlockEnabled();
+                    result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
+                } catch (stockError) {
+                    // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
+                    // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
+                    console.error('Sale saved but stock/audit persistence failed', stockError);
+                    onClearCart();
+                    onCustomerReset?.();
+                    setMode('cart');
+                    toast({
+                        title: 'تم حفظ الفاتورة مع ملاحظة',
+                        description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
+                        variant: 'destructive',
+                    });
+                    return null;
+                }
 
-            const result = processSale(
-                liveCart,
-                invoiceDiscount,
-                method,
-                user?.id ?? 'user-1',
-                user?.fullName ?? 'Admin',
-                selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                selectedCustomer.name,
-                ...(method === 'cash' ? [amountTendered] : [])
-            );
-            if (method === 'split') {
-                const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
-                result.sale.cashAmount = cash;
-                result.sale.cardAmount = Math.max(0, result.sale.total - cash);
-            }
-            saveSale(result.sale);
-            salePersisted = true;
-            try {
-                saveMovements(result.stockMovements);
-                saveAuditEntries(result.auditEntries);
-
-                // FIX: Atomic inventory updates prevent data races
-                const allowOversell = !isStockBlockEnabled();
-                result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
-            } catch (stockError) {
-                // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
-                // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
-                console.error('Sale saved but stock/audit persistence failed', stockError);
+                // The sale is persisted and stock/audit are updated before the
+                // cart is cleared. Wallet posting is also serialized here.
                 onClearCart();
                 onCustomerReset?.();
-                setMode('cart');
-                toast({
-                    title: 'تم حفظ الفاتورة مع ملاحظة',
-                    description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
-                    variant: 'destructive',
-                });
-                return;
-            }
+                try {
+                    await recordSalePayment(result.sale);
+                } catch {
+                    postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
+                }
 
-            // The sale is persisted and the stock is updated, so the cart must be
-            // emptied *now* — not when the success panel is dismissed. The cart is
-            // saved to localStorage; if the page is reloaded (or the browser is
-            // closed, or the print dialog blocks the tab) while the success panel
-            // is still open, the old items used to come back and could be sold twice.
-            onClearCart();
-            // لا نترك عميل الفاتورة السابقة مختاراً للفاتورة التالية
-            onCustomerReset?.();
+                return result.sale;
+            });
 
-            let postSaleWarning: string | null = null;
+            if (!completedSale) return;
 
-            try {
-                await recordSalePayment(result.sale);
-            } catch {
-                postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
-            }
-
-            const change = method === 'cash' ? Math.max(0, amountTendered - result.sale.total) : 0;
+            const change = method === 'cash' ? Math.max(0, amountTendered - completedSale.total) : 0;
             setSuccessData({
-                invoiceNumber: result.sale.invoiceNumber,
-                grandTotal: result.sale.total,
+                sale: completedSale,
+                invoiceNumber: completedSale.invoiceNumber,
+                grandTotal: completedSale.total,
                 paymentMethod: method,
                 change,
             });
             setMode('success');
 
-            // Give React a tick to paint the success panel before the (blocking)
-            // print dialog opens, otherwise the cashier only sees the dialog.
+            // The lock is released before the (blocking) print dialog opens, so
+            // another cashier is never serialized behind printing.
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
             try {
-                printInvoice(result.sale);
+                printInvoice(completedSale);
             } catch (printError) {
                 const detail = printError instanceof Error && printError.message ? ` (${printError.message})` : '';
                 postSaleWarning = postSaleWarning
@@ -229,19 +244,75 @@ export default function CheckoutSidebar({
                 onClearCart();
                 onCustomerReset?.();
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
+            } else if (saleWriteAttempted && !message.includes('مساحة التخزين ممتلئة')) {
+                // A missing/mismatched acknowledgement is not proof of a failed
+                // write. FIFO may already be committed; do not generate another
+                // sale or show success, clear the cart, post money, or print.
+                uncertainWrite.current = true;
+                setUncertainSale(attemptedSale);
+                toast({
+                    title: 'تعذر تأكيد حفظ البيع',
+                    description: 'قد تكون الفاتورة محفوظة. راجع سجل المبيعات وقارن رقم الفاتورة والمبلغ والأصناف، وراجع المخزون والخزنة مع المسؤول. لا تعِد البيع أو الدفع قبل التحقق.',
+                    variant: 'destructive',
+                });
+                // Keep the parent product grid locked; inspection is the only
+                // action offered here. No blind retry/new-sale control.
+                setMode('payment');
+                return;
             } else {
-                toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
+                const recovery = message.includes('مساحة التخزين ممتلئة')
+                    ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
+                    : message;
+                toast({
+                    title: saleWriteAttempted ? 'تعذر حفظ البيع' : 'حدث خطأ',
+                    description: saleWriteAttempted
+                        ? `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`
+                        : message,
+                    variant: 'destructive',
+                });
             }
             setMode('cart');
         } finally {
+            paymentInFlight.current = false;
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart]);
+    }, [cart, invoiceDiscount, user, toast, isProcessing, mode, selectedCustomer, onClearCart, onCustomerReset]);
 
     const handleSuccessDismiss = useCallback(() => {
         setMode('cart');
         setSuccessData(null);
     }, []);
+
+    const handleSuccessReprint = useCallback(() => {
+        if (!successData) return;
+        try {
+            printInvoice(successData.sale);
+        } catch (error) {
+            const detail = error instanceof Error && error.message ? ` (${error.message})` : '';
+            toast({
+                title: 'تعذرت إعادة طباعة الفاتورة',
+                description: `الفاتورة ${successData.invoiceNumber} محفوظة ويمكن طباعتها من سجل المبيعات${detail}.`,
+                variant: 'destructive',
+            });
+        }
+    }, [successData, toast]);
+
+    if (uncertainSale) {
+        return (
+            <div className="flex w-[380px] shrink-0 flex-col gap-4 overflow-hidden bg-card rounded-2xl border border-destructive/50 p-5" dir="rtl">
+                <div role="alert" className="space-y-2">
+                    <h2 className="font-bold">تعذر تأكيد حفظ البيع</h2>
+                    <p>قد تكون الفاتورة محفوظة. لا تعِد البيع أو الدفع قبل التحقق من السجل مع المسؤول.</p>
+                    <p>الفاتورة: {uncertainSale.invoiceNumber} — المبلغ: {uncertainSale.total.toLocaleString('ar-EG')} ج.م</p>
+                    <p className="break-all text-xs">معرّف الفاتورة: {uncertainSale.id}</p>
+                    <p className="text-sm">قارن الأصناف والمبلغ وراجع المخزون والخزنة؛ قد تكون بعض الخطوات نُفذت بالفعل.</p>
+                </div>
+                <button className="rounded-xl border p-3 font-bold" onClick={() => navigate('/sales')}>
+                    فحص الفاتورة في سجل المبيعات
+                </button>
+            </div>
+        );
+    }
 
     // ── Success state ──
     if (mode === 'success' && successData) {
@@ -252,7 +323,8 @@ export default function CheckoutSidebar({
                     grandTotal={successData.grandTotal}
                     paymentMethod={successData.paymentMethod}
                     change={successData.change}
-                    onDismiss={handleSuccessDismiss}
+                    onReprint={handleSuccessReprint}
+                    onNextSale={handleSuccessDismiss}
                 />
             </div>
         );

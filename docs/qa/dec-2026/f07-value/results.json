@@ -1,0 +1,989 @@
+{
+  "schema": "F07-value-acceptance-v1",
+  "scope": "Actual Linux Electron 33.4.11, unpackaged built code; ordinary synthetic UI only; selected SQLite observations mode=ro; EGP amounts",
+  "conclusion": "Baseline fails financial acceptance; exact c633427 candidate passes this bounded restored-store value scenario. Not a historical receipt attribution.",
+  "protocol": {
+    "sourceBuildForBothRuns": "baseline 132cacaf9798341b5632b40df75e19ac4903e0f0",
+    "sourceCashSales": [
+      100,
+      100
+    ],
+    "firstDestinationCashSale": 15700,
+    "nextDestinationCashSale": 100,
+    "initialStock": {
+      "expensive": 2,
+      "small": 15
+    },
+    "backup": "Official full backup UI, unchanged file transfer, official restore into genuine first-run profile",
+    "isolation": "Dedicated f07-value-runtime compiled-only copies and fresh profiles; private Xvfb :107; first failed candidate attempt used :108; no other runtime, branch or document modified",
+    "prohibitedActionsNotUsed": [
+      "storage or SQL writes",
+      "counter reset",
+      "injected errors",
+      "auth bypass",
+      "backup edits"
+    ]
+  },
+  "builds": {
+    "base": {
+      "commit": "132cacaf9798341b5632b40df75e19ac4903e0f0",
+      "originalBuildDirectory": "app-base",
+      "sourceManifestVerifiedArtifactCount": 120,
+      "allRecordedArtifactsMatched": true,
+      "compiledFilesManifestSHA256": "a365004b1a86e11de7d2b6b7c2d16e1facd047f79ac4a14aa3e9d5a30026a760",
+      "keyFiles": {
+        "dist/index.html": {
+          "sha256": "8dfabec4680f0b3b1e018c474480ad4026bf7721723fbefa7f8b59b1899ad6fd",
+          "originalMtimeUTC": "2026-12-02T16:51:56.323963+00:00"
+        },
+        "dist-electron/main.js": {
+          "sha256": "b03ab016b37f7f1479db873e18fe9b2829037164f5b6e039842348cc71e8326b",
+          "originalMtimeUTC": "2026-12-02T16:51:56.661167+00:00"
+        },
+        "dist-electron/preload.js": {
+          "sha256": "0b436db155d9e06700bbd46e85cac89d41bb9808e6278b4fcd641c62897b5224",
+          "originalMtimeUTC": "2026-12-02T16:51:56.675963+00:00"
+        }
+      }
+    },
+    "candidate": {
+      "commit": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+      "originalBuildDirectory": "app-c633427a",
+      "sourceManifestVerifiedArtifactCount": 132,
+      "allRecordedArtifactsMatched": true,
+      "compiledFilesManifestSHA256": "1e8f7214b6d42b7e60752e40d5ddf0beb09920cc7e3fc8d5ce4ffe60bbc5105d",
+      "keyFiles": {
+        "dist/index.html": {
+          "sha256": "86e977b91eae37cb6e51ee56b2760213e30b8a4c70f552ad749f34b3fba3670c",
+          "originalMtimeUTC": "2026-12-02T17:02:59.218699+00:00"
+        },
+        "dist-electron/main.js": {
+          "sha256": "aa0b4054430cad9c27432dca7d7e20667e0fc0cea48745758f420b9508801852",
+          "originalMtimeUTC": "2026-12-02T17:02:59.790698+00:00"
+        },
+        "dist-electron/preload.js": {
+          "sha256": "0b436db155d9e06700bbd46e85cac89d41bb9808e6278b4fcd641c62897b5224",
+          "originalMtimeUTC": "2026-12-02T17:02:59.822698+00:00"
+        }
+      }
+    }
+  },
+  "runs": {
+    "base": {
+      "startedAt": "2026-12-02T17:04:25.826Z",
+      "finishedAt": "2026-12-02T17:04:52.796Z",
+      "status": "completed",
+      "financialAcceptance": "fail",
+      "genuineFirstRunSetupCount": 2,
+      "wholeProcessCloseCount": 4,
+      "fourDistinctProcessLaunchesVerified": true,
+      "unpackaged": true,
+      "appPathVerifiedForEveryLaunch": true,
+      "freshDestinationCounter": null,
+      "counterSettingsRowsAtRestore": [],
+      "backup": {
+        "sourceSHA256": "dd947b2834d917690ee7901d3b598100eb65f990a9ba14f371c92be6a0596fd0",
+        "transferredSHA256": "dd947b2834d917690ee7901d3b598100eb65f990a9ba14f371c92be6a0596fd0",
+        "unchanged": true,
+        "sourceRendererCounter": "2",
+        "restoredSelectedLedgerIdenticalToSource": true
+      },
+      "transactions": {
+        "source1": {
+          "confirmedInvoice": "ACC-000001",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": null,
+          "counterAfter": "1",
+          "sideEffectReferenceId": "9186f584-e1b6-4a33-a20b-a62d987525c7",
+          "persistedSaleRow": {
+            "id": "9186f584-e1b6-4a33-a20b-a62d987525c7",
+            "invoiceNumber": "ACC-000001",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "9186f584-e1b6-4a33-a20b-a62d987525c7"
+          },
+          "stockMovement": {
+            "productId": "bb920651-2976-4042-af32-3bb846b3a6b4",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "9186f584-e1b6-4a33-a20b-a62d987525c7"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "source2": {
+          "confirmedInvoice": "ACC-000002",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": "1",
+          "counterAfter": "2",
+          "sideEffectReferenceId": "5aba5c91-f260-4a55-9c67-443ba2e45b7c",
+          "persistedSaleRow": {
+            "id": "5aba5c91-f260-4a55-9c67-443ba2e45b7c",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "5aba5c91-f260-4a55-9c67-443ba2e45b7c"
+          },
+          "stockMovement": {
+            "productId": "bb920651-2976-4042-af32-3bb846b3a6b4",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "5aba5c91-f260-4a55-9c67-443ba2e45b7c"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "expensive": {
+          "confirmedInvoice": "ACC-000001",
+          "confirmedAmount": 15700,
+          "visibleSuccess": true,
+          "counterBefore": null,
+          "counterAfter": "1",
+          "sideEffectReferenceId": "f62dd9e9-59ce-46f7-8b8e-c9afb0452dff",
+          "persistedSaleRow": null,
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "f62dd9e9-59ce-46f7-8b8e-c9afb0452dff"
+          },
+          "stockMovement": {
+            "productId": "58db0407-036a-43ef-990b-262d7e23a714",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "f62dd9e9-59ce-46f7-8b8e-c9afb0452dff"
+          },
+          "saleItemRowCountForReference": 0,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "nextSmall": {
+          "confirmedInvoice": "ACC-000002",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": "1",
+          "counterAfter": "2",
+          "sideEffectReferenceId": "435bcf32-abb8-45d8-9de4-789242fe3fe7",
+          "persistedSaleRow": null,
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "435bcf32-abb8-45d8-9de4-789242fe3fe7"
+          },
+          "stockMovement": {
+            "productId": "bb920651-2976-4042-af32-3bb846b3a6b4",
+            "quantityChange": -1,
+            "previousQuantity": 13,
+            "newQuantity": 12,
+            "referenceId": "435bcf32-abb8-45d8-9de4-789242fe3fe7"
+          },
+          "saleItemRowCountForReference": 0,
+          "saleCompletedAuditCountForReference": 1
+        }
+      },
+      "snapshots": [
+        {
+          "stage": "source-before-sales",
+          "savedTransactions": [],
+          "salesCount": 0,
+          "salesTotal": 0,
+          "cashEntryCount": 0,
+          "cashTotal": 0,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 15
+          },
+          "stockMovementCount": 0,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "ec96fa76e3c10c719b0b6cc34efd6fdc489ae1e63ca258f7580be1e511c13edb"
+        },
+        {
+          "stage": "source-after-sale-1",
+          "savedTransactions": [
+            "source1"
+          ],
+          "salesCount": 1,
+          "salesTotal": 100,
+          "cashEntryCount": 1,
+          "cashTotal": 100,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 14
+          },
+          "stockMovementCount": 1,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "48250df4d03c209fae085b980745324061922a919e3077eafc76fa20aad97f14"
+        },
+        {
+          "stage": "source-before-backup",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 2,
+          "cashTotal": 200,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 13
+          },
+          "stockMovementCount": 2,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "3f8476829f0b843f1232046ceee2cf602412e55783a6f77ff067039ce038ca37"
+        },
+        {
+          "stage": "fresh-destination-before-restore",
+          "savedTransactions": [],
+          "salesCount": 0,
+          "salesTotal": 0,
+          "cashEntryCount": 0,
+          "cashTotal": 0,
+          "cashMinusSavedSales": 0,
+          "stock": {},
+          "stockMovementCount": 0,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "bfe5b976622762e75e879a47c0caf27fbc06f3a290a7f4f6d78f9d50e944f567"
+        },
+        {
+          "stage": "restored-before-checkout",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 2,
+          "cashTotal": 200,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 13
+          },
+          "stockMovementCount": 2,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "3f8476829f0b843f1232046ceee2cf602412e55783a6f77ff067039ce038ca37"
+        },
+        {
+          "stage": "after-expensive-live",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 15700,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [
+            "expensive"
+          ],
+          "ledgerSHA256": "9926ac9f6d25e183d6f60166351f4bd6627ae661d063b7e0f3a41f401b225b5b"
+        },
+        {
+          "stage": "after-expensive-closed",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 15700,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [
+            "expensive"
+          ],
+          "ledgerSHA256": "9926ac9f6d25e183d6f60166351f4bd6627ae661d063b7e0f3a41f401b225b5b"
+        },
+        {
+          "stage": "after-expensive-reopened",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 15700,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [
+            "expensive"
+          ],
+          "ledgerSHA256": "9926ac9f6d25e183d6f60166351f4bd6627ae661d063b7e0f3a41f401b225b5b"
+        },
+        {
+          "stage": "after-next-small-live",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 15800,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [
+            "expensive",
+            "nextSmall"
+          ],
+          "ledgerSHA256": "faf56bcb74aedf8ec6d196c0685a9554451c9214b38e14183ef139e1a0e994a3"
+        },
+        {
+          "stage": "after-next-small-closed",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 15800,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [
+            "expensive",
+            "nextSmall"
+          ],
+          "ledgerSHA256": "faf56bcb74aedf8ec6d196c0685a9554451c9214b38e14183ef139e1a0e994a3"
+        },
+        {
+          "stage": "after-next-small-reopened",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 15800,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [
+            "expensive",
+            "nextSmall"
+          ],
+          "ledgerSHA256": "faf56bcb74aedf8ec6d196c0685a9554451c9214b38e14183ef139e1a0e994a3"
+        }
+      ],
+      "salesUI": [
+        {
+          "stage": "restored-history",
+          "counter": null,
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-expensive-live-history",
+          "counter": "1",
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-expensive-reopened-history",
+          "counter": "1",
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-next-small-live-history",
+          "counter": "2",
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-next-small-reopened-history",
+          "counter": "2",
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        }
+      ],
+      "closeReopenComparisons": {
+        "expensive": {
+          "comparedStages": [
+            "after-expensive-live",
+            "after-expensive-closed",
+            "after-expensive-reopened"
+          ],
+          "allSelectedLedgerValuesEqual": true
+        },
+        "next-small": {
+          "comparedStages": [
+            "after-next-small-live",
+            "after-next-small-closed",
+            "after-next-small-reopened"
+          ],
+          "allSelectedLedgerValuesEqual": true
+        }
+      },
+      "allReadOnlyIntegrityChecksOK": true,
+      "afterFirstDestinationSale": {
+        "expectedSavedSales": 3,
+        "expectedSavedValue": 15900,
+        "actualSavedSales": 2,
+        "actualSavedValue": 200
+      },
+      "final": {
+        "expectedSavedSales": 4,
+        "expectedSavedValue": 16000,
+        "actualSavedSales": 2,
+        "actualSavedValue": 200,
+        "cashTotal": 16000,
+        "cashMinusSavedSales": 15800
+      }
+    },
+    "candidate": {
+      "startedAt": "2026-12-02T17:05:23.709Z",
+      "finishedAt": "2026-12-02T17:05:48.816Z",
+      "status": "completed",
+      "financialAcceptance": "pass",
+      "genuineFirstRunSetupCount": 2,
+      "wholeProcessCloseCount": 4,
+      "fourDistinctProcessLaunchesVerified": true,
+      "unpackaged": true,
+      "appPathVerifiedForEveryLaunch": true,
+      "freshDestinationCounter": null,
+      "counterSettingsRowsAtRestore": [],
+      "backup": {
+        "sourceSHA256": "87145e3ebbc5138d7591bb4210a1bafac1b27fc42b86f9951cf541fd662e5308",
+        "transferredSHA256": "87145e3ebbc5138d7591bb4210a1bafac1b27fc42b86f9951cf541fd662e5308",
+        "unchanged": true,
+        "sourceRendererCounter": "2",
+        "restoredSelectedLedgerIdenticalToSource": true
+      },
+      "transactions": {
+        "source1": {
+          "confirmedInvoice": "ACC-000001",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": null,
+          "counterAfter": "1",
+          "sideEffectReferenceId": "47b0aac1-6256-4df4-ae92-6727c7a57e03",
+          "persistedSaleRow": {
+            "id": "47b0aac1-6256-4df4-ae92-6727c7a57e03",
+            "invoiceNumber": "ACC-000001",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "47b0aac1-6256-4df4-ae92-6727c7a57e03"
+          },
+          "stockMovement": {
+            "productId": "d86ea774-9be3-4b1f-9a29-a49c579a5947",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "47b0aac1-6256-4df4-ae92-6727c7a57e03"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "source2": {
+          "confirmedInvoice": "ACC-000002",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": "1",
+          "counterAfter": "2",
+          "sideEffectReferenceId": "df1b6adf-3fc6-4f30-bf99-800bc7e0d303",
+          "persistedSaleRow": {
+            "id": "df1b6adf-3fc6-4f30-bf99-800bc7e0d303",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "df1b6adf-3fc6-4f30-bf99-800bc7e0d303"
+          },
+          "stockMovement": {
+            "productId": "d86ea774-9be3-4b1f-9a29-a49c579a5947",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "df1b6adf-3fc6-4f30-bf99-800bc7e0d303"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "expensive": {
+          "confirmedInvoice": "ACC-000003",
+          "confirmedAmount": 15700,
+          "visibleSuccess": true,
+          "counterBefore": null,
+          "counterAfter": "3",
+          "sideEffectReferenceId": "abef8744-efe7-46d8-a82f-c1be61b14d62",
+          "persistedSaleRow": {
+            "id": "abef8744-efe7-46d8-a82f-c1be61b14d62",
+            "invoiceNumber": "ACC-000003",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "abef8744-efe7-46d8-a82f-c1be61b14d62"
+          },
+          "stockMovement": {
+            "productId": "b004834b-5ba2-408c-a836-58e792b467a8",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "abef8744-efe7-46d8-a82f-c1be61b14d62"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        },
+        "nextSmall": {
+          "confirmedInvoice": "ACC-000004",
+          "confirmedAmount": 100,
+          "visibleSuccess": true,
+          "counterBefore": "3",
+          "counterAfter": "4",
+          "sideEffectReferenceId": "5658bb26-eaba-4283-accf-8abeb9561f19",
+          "persistedSaleRow": {
+            "id": "5658bb26-eaba-4283-accf-8abeb9561f19",
+            "invoiceNumber": "ACC-000004",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          "cashEntry": {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "5658bb26-eaba-4283-accf-8abeb9561f19"
+          },
+          "stockMovement": {
+            "productId": "d86ea774-9be3-4b1f-9a29-a49c579a5947",
+            "quantityChange": -1,
+            "previousQuantity": 13,
+            "newQuantity": 12,
+            "referenceId": "5658bb26-eaba-4283-accf-8abeb9561f19"
+          },
+          "saleItemRowCountForReference": 1,
+          "saleCompletedAuditCountForReference": 1
+        }
+      },
+      "snapshots": [
+        {
+          "stage": "source-before-sales",
+          "savedTransactions": [],
+          "salesCount": 0,
+          "salesTotal": 0,
+          "cashEntryCount": 0,
+          "cashTotal": 0,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 15
+          },
+          "stockMovementCount": 0,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "cc58cc1784d8b18354fdc35a385d89257d36d30b84c710875d0268324c80026c"
+        },
+        {
+          "stage": "source-after-sale-1",
+          "savedTransactions": [
+            "source1"
+          ],
+          "salesCount": 1,
+          "salesTotal": 100,
+          "cashEntryCount": 1,
+          "cashTotal": 100,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 14
+          },
+          "stockMovementCount": 1,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "d7bea02ce5d78845d57fa8c690d8a8540a3259a9722bd542d979cb6116a04293"
+        },
+        {
+          "stage": "source-before-backup",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 2,
+          "cashTotal": 200,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 13
+          },
+          "stockMovementCount": 2,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "8458b06ec4e2d02487ff442bc23d11514c4f918f0dcde326762fd786355f2b9b"
+        },
+        {
+          "stage": "fresh-destination-before-restore",
+          "savedTransactions": [],
+          "salesCount": 0,
+          "salesTotal": 0,
+          "cashEntryCount": 0,
+          "cashTotal": 0,
+          "cashMinusSavedSales": 0,
+          "stock": {},
+          "stockMovementCount": 0,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "bfe5b976622762e75e879a47c0caf27fbc06f3a290a7f4f6d78f9d50e944f567"
+        },
+        {
+          "stage": "restored-before-checkout",
+          "savedTransactions": [
+            "source1",
+            "source2"
+          ],
+          "salesCount": 2,
+          "salesTotal": 200,
+          "cashEntryCount": 2,
+          "cashTotal": 200,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 2,
+            "small": 13
+          },
+          "stockMovementCount": 2,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "8458b06ec4e2d02487ff442bc23d11514c4f918f0dcde326762fd786355f2b9b"
+        },
+        {
+          "stage": "after-expensive-live",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive"
+          ],
+          "salesCount": 3,
+          "salesTotal": 15900,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "8870390a8b8884f5403365902f9cc909197a5b29e4609002df40423eb217ccff"
+        },
+        {
+          "stage": "after-expensive-closed",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive"
+          ],
+          "salesCount": 3,
+          "salesTotal": 15900,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "8870390a8b8884f5403365902f9cc909197a5b29e4609002df40423eb217ccff"
+        },
+        {
+          "stage": "after-expensive-reopened",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive"
+          ],
+          "salesCount": 3,
+          "salesTotal": 15900,
+          "cashEntryCount": 3,
+          "cashTotal": 15900,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 13
+          },
+          "stockMovementCount": 3,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "8870390a8b8884f5403365902f9cc909197a5b29e4609002df40423eb217ccff"
+        },
+        {
+          "stage": "after-next-small-live",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive",
+            "nextSmall"
+          ],
+          "salesCount": 4,
+          "salesTotal": 16000,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "6376425afe0d8ecdb56528ce64c2361780345403d5c13448751eddcd92ba2484"
+        },
+        {
+          "stage": "after-next-small-closed",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive",
+            "nextSmall"
+          ],
+          "salesCount": 4,
+          "salesTotal": 16000,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "6376425afe0d8ecdb56528ce64c2361780345403d5c13448751eddcd92ba2484"
+        },
+        {
+          "stage": "after-next-small-reopened",
+          "savedTransactions": [
+            "source1",
+            "source2",
+            "expensive",
+            "nextSmall"
+          ],
+          "salesCount": 4,
+          "salesTotal": 16000,
+          "cashEntryCount": 4,
+          "cashTotal": 16000,
+          "cashMinusSavedSales": 0,
+          "stock": {
+            "expensive": 1,
+            "small": 12
+          },
+          "stockMovementCount": 4,
+          "unmatchedCashReferences": [],
+          "ledgerSHA256": "6376425afe0d8ecdb56528ce64c2361780345403d5c13448751eddcd92ba2484"
+        }
+      ],
+      "salesUI": [
+        {
+          "stage": "restored-history",
+          "counter": null,
+          "invoiceNumbers": [
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-expensive-live-history",
+          "counter": "3",
+          "invoiceNumbers": [
+            "ACC-000003",
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "15,700.00 ج.م",
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-expensive-reopened-history",
+          "counter": "3",
+          "invoiceNumbers": [
+            "ACC-000003",
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "15,700.00 ج.م",
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-next-small-live-history",
+          "counter": "4",
+          "invoiceNumbers": [
+            "ACC-000004",
+            "ACC-000003",
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "15,700.00 ج.م",
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        },
+        {
+          "stage": "after-next-small-reopened-history",
+          "counter": "4",
+          "invoiceNumbers": [
+            "ACC-000004",
+            "ACC-000003",
+            "ACC-000002",
+            "ACC-000001"
+          ],
+          "displayedAmounts": [
+            "100.00 ج.م",
+            "15,700.00 ج.م",
+            "100.00 ج.م",
+            "100.00 ج.م"
+          ]
+        }
+      ],
+      "closeReopenComparisons": {
+        "expensive": {
+          "comparedStages": [
+            "after-expensive-live",
+            "after-expensive-closed",
+            "after-expensive-reopened"
+          ],
+          "allSelectedLedgerValuesEqual": true
+        },
+        "next-small": {
+          "comparedStages": [
+            "after-next-small-live",
+            "after-next-small-closed",
+            "after-next-small-reopened"
+          ],
+          "allSelectedLedgerValuesEqual": true
+        }
+      },
+      "allReadOnlyIntegrityChecksOK": true,
+      "afterFirstDestinationSale": {
+        "expectedSavedSales": 3,
+        "expectedSavedValue": 15900,
+        "actualSavedSales": 3,
+        "actualSavedValue": 15900
+      },
+      "final": {
+        "expectedSavedSales": 4,
+        "expectedSavedValue": 16000,
+        "actualSavedSales": 4,
+        "actualSavedValue": 16000,
+        "cashTotal": 16000,
+        "cashMinusSavedSales": 0
+      }
+    }
+  },
+  "historicalLimit": "Synthetic value loss and duplicate ACC-000001/000002 are demonstrated on baseline. The unknown historical first receipt and the reported duplicated 7 are not established or attributed by these runs.",
+  "setupGap": {
+    "attempt": "candidate run1",
+    "startedAt": "2026-12-02T17:04:29.022Z",
+    "stage": "baseline source first launch, before setup or sale; candidate destination not yet launched",
+    "error": "page.waitForFunction: Timeout 20000ms exceeded.",
+    "cause": "Unknown; occurred while baseline acceptance was also starting. Concurrency is timing context, not a proven cause.",
+    "handling": "Stopped only own processes/display; one sequential retry in entirely new profiles completed with the same harness and compiled code.",
+    "countsTowardFinancialAcceptance": false
+  },
+  "reproducibility": {
+    "harnessOrigin": "Adapted accepted f07-move-runtime/move.cjs and observe.py; fixture value order and isolation changed; app source unchanged",
+    "harnessSHA256": "fc2364dd6ed08a003329d6182c276047aa3f6f92f433d76f7fab0ada8984bb4a",
+    "observerSHA256": "b8a78003b2c86eacabba5f25bb549b7577b78d24f7fdcba9a8c635bc567dd634",
+    "ledgerHashDefinition": "SHA256 of UTF-8 compact sorted-key JSON, recursively sorting list members by sorted-key JSON; selected observer fields only"
+  }
+}
