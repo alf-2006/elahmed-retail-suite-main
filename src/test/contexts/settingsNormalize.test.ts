@@ -15,6 +15,11 @@ describe('normalizeSettings', () => {
     expect(result.lowStockThreshold).toBe(5);
   });
 
+  it('leaves the legal suffix blank by default but preserves an explicit legacy choice', () => {
+    expect(normalizeSettings({ companyName: 'GLEAMEX' }).companySuffix).toBe('');
+    expect(normalizeSettings({ companySuffix: 'ش. ذ. م.م' }).companySuffix).toBe('ش. ذ. م.م');
+  });
+
   it('caps a 5000-char store name', () => {
     const result = normalizeSettings({ companyName: 'A'.repeat(5000) });
     expect(result.companyName.length).toBe(SETTINGS_TEXT_LIMITS.companyName);
