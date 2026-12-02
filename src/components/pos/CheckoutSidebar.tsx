@@ -26,7 +26,7 @@ import TransactionSuccess from './TransactionSuccess';
 import { HeldInvoice } from '@/contexts/CartContext';
 import type { SelectedCustomer } from '@/domain/posCustomers';
 
-type SidebarMode = 'cart' | 'payment' | 'success';
+export type SidebarMode = 'cart' | 'payment' | 'success';
 
 interface SuccessData {
     invoiceNumber: string;
@@ -56,6 +56,8 @@ interface CheckoutSidebarProps {
     selectedCustomer: SelectedCustomer;
     /** بعد إتمام البيع نرجّع العميل لـ«عميل نقدي» حتى لا تُسجَّل الفاتورة التالية باسمه */
     onCustomerReset?: () => void;
+    /** يبلغ الصفحة بحالة الدفع حتى نقفل شبكة المنتجات أثناء الدفع */
+    onModeChange?: (mode: SidebarMode) => void;
 }
 
 export default function CheckoutSidebar({
@@ -76,6 +78,7 @@ export default function CheckoutSidebar({
     onCheckoutReady,
     selectedCustomer,
     onCustomerReset,
+    onModeChange,
 }: CheckoutSidebarProps) {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -85,6 +88,9 @@ export default function CheckoutSidebar({
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
+    useEffect(() => {
+        onModeChange?.(mode);
+    }, [mode, onModeChange]);
 
     // Expose the "initiate checkout" trigger to parent for F9 shortcut
     const initiateCheckout = useCallback(() => {
