@@ -5,7 +5,7 @@ import {
     getPurchaseInvoices, addPurchaseInvoice, applyPayment, deletePurchaseInvoice, getTotalUnpaid, consumePurchaseWalletWarnings,
     type PurchaseInvoice, type PurchaseInvoiceItem, type InvoiceStatus, type PaymentMethod,
 } from '@/data/purchaseInvoicesData';
-import { getSuppliers } from '@/data/suppliersData';
+import { getSuppliers, getTotalOwedToSuppliers } from '@/data/suppliersData';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -41,6 +41,8 @@ export default function PurchaseInvoicesPage() {
     const [payAmount, setPayAmount] = useState(0);
 
     const suppliers = getSuppliers();
+    const unpaidPurchaseInvoices = getTotalUnpaid();
+    const supplierLedgerBalance = getTotalOwedToSuppliers();
     const [wForm, setWForm] = useState({
         supplierName: '', supplierId: '', invoiceDate: toLocalDateKey(new Date()),
         paymentMethod: 'cash' as PaymentMethod, paidAmount: 0, notes: '',
@@ -225,7 +227,8 @@ export default function PurchaseInvoicesPage() {
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/20"><FileText className="h-5 w-5 text-sky-600 dark:text-sky-400" /></div>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">فواتير الشراء</h1>
-                        <p className="text-xs text-muted-foreground">مستحقات: <span className="text-red-600 font-bold">{fmt(getTotalUnpaid())} ج.م</span></p>
+                        <p className="text-xs text-muted-foreground">المتبقي على فواتير الشراء: <span className="text-red-600 font-bold">{fmt(unpaidPurchaseInvoices)} ج.م</span></p>
+                        <p className="text-[11px] text-muted-foreground">رصيد دفتر الموردين (يشمل الأرصدة الافتتاحية): <span className="font-bold">{fmt(supplierLedgerBalance)} ج.م</span></p>
                     </div>
                 </div>
                 <button onClick={() => setStep(1)} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-sm">

@@ -112,7 +112,8 @@ export default function SuppliersPage() {
                     </div>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">الموردون</h1>
-                        <p className="text-xs text-muted-foreground">{suppliers.length} مورد • مستحقات: <span className="text-red-600 font-bold">{fmt(totalOwed)} ج.م</span></p>
+                        <p className="text-xs text-muted-foreground">{suppliers.length} مورد • رصيد دفتر الموردين: <span className="text-red-600 font-bold">{fmt(totalOwed)} ج.م</span></p>
+                        <p className="text-[11px] text-muted-foreground">يشمل الأرصدة الافتتاحية والمتبقي على فواتير الشراء</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -134,7 +135,7 @@ export default function SuppliersPage() {
                     <p className="text-2xl font-bold text-foreground mt-1">{suppliers.length}</p>
                 </div>
                 <div className="rounded-2xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-900/10 p-4">
-                    <p className="text-xs text-red-600 dark:text-red-400">مستحقات للموردين</p>
+                    <p className="text-xs text-red-600 dark:text-red-400">رصيد دفتر الموردين (يشمل الافتتاحي)</p>
                     <p className="text-2xl font-bold text-red-700 dark:text-red-400 mt-1">{fmt(totalOwed)} ج.م</p>
                 </div>
                 <div className="rounded-2xl border border-border bg-card p-4">
@@ -218,7 +219,7 @@ export default function SuppliersPage() {
                             <h2 className="text-lg font-bold">تسجيل دفعة للمورد</h2>
                             <button onClick={() => setShowPayDialog(null)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
                         </div>
-                        <p className="text-sm text-muted-foreground">{showPayDialog.name} • مستحق: <span className="font-bold text-red-600">{fmt(showPayDialog.balance)} ج.م</span></p>
+                        <p className="text-sm text-muted-foreground">{showPayDialog.name} • رصيد دفتر المورد: <span className="font-bold text-red-600">{fmt(showPayDialog.balance)} ج.م</span></p>
                         <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">المبلغ المدفوع (ج.م)</label>
                             <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={payAmount} onChange={e => setPayAmount(+e.target.value)} className={IC} /></div>
                         <div className="flex gap-2">
