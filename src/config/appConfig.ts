@@ -38,7 +38,7 @@ export const APP_CONFIG = {
     // ─── Default Company Settings ───────────────────────────────
     DEFAULT_COMPANY_NAME: 'GLEAMEX',
     DEFAULT_COMPANY_SUFFIX: 'ش. ذ. م.م',
-    DEFAULT_BRANCH_NAME: 'Main Branch',
+    DEFAULT_BRANCH_NAME: 'الفرع الرئيسي',
     DEFAULT_BRANCH_ADDRESS: 'Cairo, Egypt',
     DEFAULT_LOGO_URL: '/logo.png',
 
