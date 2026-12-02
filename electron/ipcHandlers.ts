@@ -1,4 +1,7 @@
 import { ipcMain } from 'electron';
+import { exportPurchaseReturnBackup, importPurchaseReturnBackup } from './purchaseReturnBackup';
+import { commitPurchaseReturn, returnedPurchaseDebt, purchaseDue, purchaseStatus, reconcilePurchaseReturnDues } from './purchaseReturnDb';
+import type { CreatePurchaseReturnInput } from '../src/data/purchaseReturnsData';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
@@ -134,7 +137,7 @@ function getBackupTableNames(db: DB): string[] {
   return rows.map((row) => row.name);
 }
 
-function exportDatabaseSnapshot(db: DB) {
+export function exportDatabaseSnapshot(db: DB) {
   const tables: Record<string, Array<Record<string, unknown>>> = {};
 
   for (const table of getBackupTableNames(db)) {
@@ -148,7 +151,7 @@ function exportDatabaseSnapshot(db: DB) {
   };
 }
 
-function importDatabaseSnapshot(db: DB, payload: unknown): boolean {
+export function importDatabaseSnapshot(db: DB, payload: unknown): boolean {
   if (!payload || typeof payload !== 'object') return false;
 
   const rawTables = (payload as { tables?: Record<string, unknown> }).tables;
@@ -342,6 +345,19 @@ function replySync<T>(event: Electron.IpcMainEvent, label: string, fallback: T, 
 }
 
 export function setupIpcHandlers(db: DB) {
+  reconcilePurchaseReturnDues(db);
+  ipcMain.on('db-sync:purchase_returns:backup', event => {
+    try { event.returnValue = { success: true, data: exportPurchaseReturnBackup(db) }; }
+    catch (error) { event.returnValue = { success: false, error: String(error) }; }
+  });
+  ipcMain.on('db-sync:purchase_returns:restore-backup', (event, data: unknown) => {
+    try { event.returnValue = { success: importPurchaseReturnBackup(db, data) }; }
+    catch (error) { event.returnValue = { success: false, error: String(error) }; }
+  });
+  ipcMain.on('db-sync:purchase_returns:commit', (event, input: CreatePurchaseReturnInput) => {
+    try { event.returnValue = { success: true, record: commitPurchaseReturn(db, input) }; }
+    catch (error) { event.returnValue = { success: false, error: error instanceof Error ? error.message : 'تعذر حفظ مرتجع الشراء' }; }
+  });
   ipcMain.on('db:installments:get', (event) => {
     try {
       event.returnValue = readInstallmentContracts(db);
@@ -1482,8 +1498,10 @@ export function setupIpcHandlers(db: DB) {
         };
         const totalAmount = Number(merged.totalAmount ?? 0);
         const paidAmount = Math.min(totalAmount, Number(merged.paidAmount ?? 0));
-        const remaining = Math.max(0, Math.round((totalAmount - paidAmount) * 100) / 100);
-        const status = derivePurchaseInvoiceStatus(totalAmount, paidAmount);
+        const debtReturned = returnedPurchaseDebt(db, id);
+        if (db.prepare('SELECT id FROM purchase_returns WHERE purchaseInvoiceId = ? LIMIT 1').get(id) && Object.keys(data).some(key => key !== 'paidAmount')) throw new Error('لا يمكن تعديل مصدر مرتجع شراء مسجل');
+        const remaining = purchaseDue(totalAmount, paidAmount, debtReturned);
+        const status = purchaseStatus(remaining, paidAmount);
         const supplierId = merged.supplierId
           ? (db.prepare('SELECT id FROM suppliers WHERE id = ?').get(merged.supplierId) as { id?: string } | undefined)?.id ?? null
           : null;
@@ -1543,9 +1561,12 @@ export function setupIpcHandlers(db: DB) {
         const current = db.prepare('SELECT * FROM purchase_invoices WHERE id = ?').get(id) as Record<string, unknown> | undefined;
         if (!current) return null;
         const totalAmount = Number(current.totalAmount ?? 0);
-        const nextPaidAmount = Math.min(totalAmount, Number(current.paidAmount ?? 0) + Math.max(0, Number(amount ?? 0)));
-        const remaining = Math.max(0, Math.round((totalAmount - nextPaidAmount) * 100) / 100);
-        const status = derivePurchaseInvoiceStatus(totalAmount, nextPaidAmount);
+        const debtReturned = returnedPurchaseDebt(db, id);
+        const due = purchaseDue(totalAmount, Number(current.paidAmount ?? 0), debtReturned);
+        if (!Number.isFinite(amount) || amount <= 0 || amount > due + 0.005) throw new Error('المبلغ أكبر من صافي المستحق أو غير صالح');
+        const nextPaidAmount = Number(current.paidAmount ?? 0) + amount;
+        const remaining = purchaseDue(totalAmount, nextPaidAmount, debtReturned);
+        const status = purchaseStatus(remaining, nextPaidAmount);
 
         db.prepare(`
           UPDATE purchase_invoices

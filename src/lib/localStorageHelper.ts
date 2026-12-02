@@ -1,3 +1,4 @@
+import { purchaseReturnStorageRaw } from './purchaseReturnStorage';
 // ============================================================
 // LocalStorage Helper — Type-safe get/set with error handling
 // ============================================================
@@ -16,13 +17,13 @@ export function getStorageItem<T>(key: string, fallback: T): T {
             return fallback;
         }
 
-        const raw = localStorage.getItem(key);
+        const raw = purchaseReturnStorageRaw(key);
         if (raw === null) return fallback;
         return JSON.parse(raw) as T;
     } catch (e) {
         // لا نمحو البيانات التالفة بصمت: نحتفظ بنسخة خام حتى يمكن استرجاعها يدويًا
         try {
-            const raw = localStorage.getItem(key);
+            const raw = purchaseReturnStorageRaw(key);
             if (raw !== null) {
                 localStorage.setItem(`${key}__corrupt_${Date.now()}`, raw);
             }

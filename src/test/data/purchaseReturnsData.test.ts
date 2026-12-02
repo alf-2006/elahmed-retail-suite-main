@@ -1,18 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-const incrementProductQuantity = vi.fn();
-
-vi.mock('@/repositories/productRepository', async () => {
-  const actual = await vi.importActual<typeof import('@/repositories/productRepository')>('@/repositories/productRepository');
-  return {
-    ...actual,
-    getAllInventoryProducts: () => [{
-      id: 'prod-1', name: 'شاحن اختبار', source: 'mobile_acc', quantity: 10, costPrice: 100, sellingPrice: 150,
-    }],
-    incrementProductQuantity: (...args: unknown[]) => incrementProductQuantity(...args),
-  };
-});
-
+import { STORAGE_KEYS } from '@/config';
 import { addPurchaseInvoice, deletePurchaseInvoice } from '@/data/purchaseInvoicesData';
 import { getBatches, invalidateBatchesCache } from '@/data/batchesData';
 import {
@@ -44,7 +32,8 @@ beforeEach(() => {
   window.dispatchEvent(new StorageEvent('storage', { key: null }));
   invalidateBatchesCache();
   invalidatePurchaseReturnsCache();
-  incrementProductQuantity.mockClear();
+  localStorage.setItem(STORAGE_KEYS.MOBILE_ACCESSORIES, JSON.stringify([{ id: 'prod-1', name: 'شاحن اختبار', quantity: 10, costPrice: 100, sellingPrice: 150 }]));
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: (_name: string, _options: unknown, work: () => unknown) => Promise.resolve().then(work) } });
 });
 
 describe('purchase returns', () => {
@@ -63,8 +52,7 @@ describe('purchase returns', () => {
     expect(record).toMatchObject({ totalAmount: 200, supplierDebtReduction: 200, cashRefund: 0 });
     expect(getPurchaseReturns(invoice.id)).toHaveLength(1);
     expect(getBatches().find((batch) => batch.id === batchId)?.remainingQty).toBe(1);
-    expect(incrementProductQuantity).toHaveBeenCalledWith('prod-1', 3);
-    expect(incrementProductQuantity).toHaveBeenCalledWith('prod-1', -2);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.MOBILE_ACCESSORIES)!)[0].quantity).toBe(11);
     expect(getSuppliers()[0].balance).toBe(100);
     expect(getSupplierTransactions().some((transaction) => transaction.type === 'return' && transaction.amount === 200)).toBe(true);
     expect(await getTransactions()).toHaveLength(0);

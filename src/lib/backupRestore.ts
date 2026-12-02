@@ -5,6 +5,8 @@
 // ============================================================
 
 import { STORAGE_KEYS } from '@/config';
+import { PURCHASE_RETURN_BACKUP_FIELD, readPurchaseReturnBackup, restorePurchaseReturnBackup } from './purchaseReturnBackupBridge';
+import { PURCHASE_RETURN_JOURNAL, purchaseReturnStorageRaw, purchaseReturnStorageKeys } from './purchaseReturnStorage';
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -56,6 +58,9 @@ const IMPORTANT_KEYS: (keyof typeof STORAGE_KEYS)[] = [
   'WALLETS', 'CUSTOMERS', 'SUPPLIERS',
   'EXPENSES', 'INSTALLMENTS',
   'MAINTENANCE', 'REPAIRS',
+  'PURCHASE_INVOICES', 'PURCHASE_RETURNS', 'BATCHES', 'SUPPLIER_TRANSACTIONS', 'WALLET_TRANSACTIONS',
+  'PRODUCTS', 'MOBILE_ACCESSORIES', 'COMPUTER_ACCESSORIES', 'DEVICE_ACCESSORIES',
+  'MOBILE_SPARE_PARTS', 'COMPUTER_SPARE_PARTS', 'DEVICE_SPARE_PARTS', 'CAR_OILS', 'CAR_SPARE_PARTS',
 ];
 
 // Settings/lookup data
@@ -104,7 +109,7 @@ export async function createBackup(options?: {
   for (const keyName of CRITICAL_KEYS) {
     const key = STORAGE_KEYS[keyName];
     if (key) {
-      const raw = localStorage.getItem(key);
+      const raw = purchaseReturnStorageRaw(key);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -121,7 +126,7 @@ export async function createBackup(options?: {
   for (const keyName of IMPORTANT_KEYS) {
     const key = STORAGE_KEYS[keyName];
     if (key) {
-      const raw = localStorage.getItem(key);
+      const raw = purchaseReturnStorageRaw(key);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -139,7 +144,7 @@ export async function createBackup(options?: {
   for (const keyName of SETTINGS_KEYS) {
     const key = STORAGE_KEYS[keyName];
     if (key) {
-      const raw = localStorage.getItem(key);
+      const raw = purchaseReturnStorageRaw(key);
       if (raw) {
         try {
           settings[keyName] = JSON.parse(raw);
@@ -170,10 +175,9 @@ export async function createBackup(options?: {
       'gx_recovery_code_v1',
       'gx_default_owner_password',
     ]);
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && !alreadyIncluded.has(key) && !neverExport.has(key)) {
-        const raw = localStorage.getItem(key);
+    for (const key of purchaseReturnStorageKeys()) {
+      if (key && key !== PURCHASE_RETURN_JOURNAL && !alreadyIncluded.has(key) && !neverExport.has(key)) {
+        const raw = purchaseReturnStorageRaw(key);
         if (raw) {
           try {
             data[key] = JSON.parse(raw);
@@ -185,6 +189,8 @@ export async function createBackup(options?: {
     }
   }
 
+  const purchaseReturnData = readPurchaseReturnBackup();
+  if (purchaseReturnData) data[PURCHASE_RETURN_BACKUP_FIELD] = purchaseReturnData;
   // Compute checksum
   const jsonString = JSON.stringify(data);
   manifest.checksum = await generateChecksum(jsonString);
@@ -333,6 +339,15 @@ export async function restoreBackup(
     return result;
   }
 
+  if (backup[PURCHASE_RETURN_BACKUP_FIELD]) {
+    try {
+      if (options?.skipExisting) throw new Error('لا يمكن تجزئة استعادة بيانات مرتجع الشراء');
+      restorePurchaseReturnBackup(backup[PURCHASE_RETURN_BACKUP_FIELD]);
+      result.success = true; result.imported = 10;
+      result.warnings.push('استعيدت حزمة مرتجع الشراء وتوابعها الفعلية من SQLite (10 جداول)؛ لا تمثل هذه العملية استعادة بقية أقسام النظام.');
+    } catch (error) { result.errors.push(error instanceof Error ? error.message : String(error)); }
+    return result;
+  }
   // Restore critical data
   const criticalRestore = async (keyName: string, data: unknown) => {
     const storageKey = STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS];
