@@ -1,0 +1,1584 @@
+{
+  "commit": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "run": "final1",
+  "startedAt": "2026-12-02T18:11:45.718Z",
+  "scope": "Linux unpackaged actual Electron/native SQLite, genuine fresh owner; public UI writes only; external SQLite mode=ro/query_only",
+  "events": [
+    {
+      "stage": "launch",
+      "at": "2026-12-02T18:11:46.855Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/final1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 98583,
+      "appPath": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T18:11:47.066Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after/dist/index.html#/login",
+      "fresh": true
+    },
+    {
+      "stage": "genuine-first-run-owner-setup",
+      "at": "2026-12-02T18:11:47.927Z"
+    },
+    {
+      "stage": "clean-startup",
+      "at": "2026-12-02T18:11:48.641Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [],
+        "batches": [],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "clean-report",
+      "at": "2026-12-02T18:11:49.884Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n0 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "opening-inventory-created-ui",
+      "at": "2026-12-02T18:11:52.813Z",
+      "name": "Synthetic F24 FIFO Computer",
+      "quantity": 2,
+      "cost": 25000,
+      "sale": 30000,
+      "note": "Opening inventory with paid unit cost, not a supplier cash purchase or payment."
+    },
+    {
+      "stage": "opening-ledger",
+      "at": "2026-12-02T18:11:52.862Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:52.770Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "opening-report",
+      "at": "2026-12-02T18:11:53.415Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٥٠٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 50000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "opening-stock",
+      "at": "2026-12-02T18:11:55.221Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t2\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "linked-writeoff-before-submit",
+      "at": "2026-12-02T18:11:57.641Z",
+      "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+      "writeoffDate": "2026-12-01",
+      "quantity": 2,
+      "cost": 25000,
+      "totalLoss": 50000,
+      "text": "إضافة عنصر هالك\nالتاريخ\nالتصنيف\nموبايل\nإكسسوار\nجهاز\nكمبيوتر\nكابل\nأخرى\nالمنتج (اختر من المخزون للخصم التلقائي)\n-- إدخال يدوي (بدون خصم من المخزون) --\nSynthetic F24 FIFO Computer (تكلفة: 25000 ج.م — 2 قطعة)\nاسم المنتج (مرتبط بالمخزون — تعديل الاسم لا يلغي الربط)\nسيتم خصم الكمية من مخزون: Synthetic F24 FIFO Computer\nفك الربط بالمخزون\nالكمية\nسعر التكلفة (ج.م)\nإجمالي الخسارة\n٥٠٬٠٠٠ ج.م\nالسبب والملاحظات\nإضافة الهالك\nإلغاء"
+    },
+    {
+      "stage": "created-ledger",
+      "at": "2026-12-02T18:11:58.564Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 0,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 2,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 2,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "created-exact-reconciliation-passed",
+      "at": "2026-12-02T18:11:58.566Z",
+      "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+      "originalBatchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+      "remainingQty": 0,
+      "damagedQuantity": 2,
+      "loss": 50000,
+      "compensatingMovements": [
+        -2
+      ]
+    },
+    {
+      "stage": "created-all-period",
+      "at": "2026-12-02T18:11:59.226Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٥٠٬٠٠٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 50000,
+      "expectedInventory": 0,
+      "expectedLoss": 50000
+    },
+    {
+      "stage": "created-outside-today",
+      "at": "2026-12-02T18:12:01.035Z",
+      "period": "اليوم",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "created-damage-row",
+      "at": "2026-12-02T18:12:01.293Z",
+      "text": "١ ديسمبر ٢٠٢٦\tSynthetic F24 FIFO Computer\tأخرى\t2\t٢٥٬٠٠٠ ج.م\t\n٥٠٬٠٠٠ ج.م\n\tSynthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.\tصاحب النظام\t"
+    },
+    {
+      "stage": "created-restart-before-close",
+      "at": "2026-12-02T18:12:01.682Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 0,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 2,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 2,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T18:12:01.773Z",
+      "pid": 98583,
+      "exitCode": 0
+    },
+    {
+      "stage": "created-restart-after-process-exit",
+      "at": "2026-12-02T18:12:01.820Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 0,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 2,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 2,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T18:12:02.539Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/final1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 98749,
+      "appPath": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T18:12:02.877Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "created-restart-after-new-process-launch",
+      "at": "2026-12-02T18:12:04.336Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 0,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 2,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 2,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "created-restart-all-period",
+      "at": "2026-12-02T18:12:05.598Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٥٠٬٠٠٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 50000,
+      "expectedInventory": 0,
+      "expectedLoss": 50000
+    },
+    {
+      "stage": "created-restart-stock",
+      "at": "2026-12-02T18:12:07.618Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t0\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "created-restart-damage",
+      "at": "2026-12-02T18:12:08.457Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t0\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "created-restart-after-ui-readback",
+      "at": "2026-12-02T18:12:08.963Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 0,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 2,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 2,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "created-restart-equality-passed",
+      "at": "2026-12-02T18:12:08.964Z"
+    },
+    {
+      "stage": "writeoff-edited-ui",
+      "at": "2026-12-02T18:12:10.197Z",
+      "quantity": 1,
+      "cost": 25000,
+      "totalLoss": 25000
+    },
+    {
+      "stage": "edited-ledger",
+      "at": "2026-12-02T18:12:10.265Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 1,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 1,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 1,
+            "costPrice": 25000,
+            "estimatedLoss": 25000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 1,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 1,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "edited-exact-reconciliation-passed",
+      "at": "2026-12-02T18:12:10.267Z",
+      "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+      "originalBatchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+      "remainingQty": 1,
+      "damagedQuantity": 1,
+      "loss": 25000,
+      "compensatingMovements": [
+        -2,
+        1
+      ]
+    },
+    {
+      "stage": "edited-all-period",
+      "at": "2026-12-02T18:12:10.859Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٢٥٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٢٥٬٠٠٠ ج.م",
+      "actualInventory": 25000,
+      "actualLoss": 25000,
+      "expectedInventory": 25000,
+      "expectedLoss": 25000
+    },
+    {
+      "stage": "edited-damage-row",
+      "at": "2026-12-02T18:12:12.701Z",
+      "text": "١ ديسمبر ٢٠٢٦\tSynthetic F24 FIFO Computer\tأخرى\t1\t٢٥٬٠٠٠ ج.م\t\n٢٥٬٠٠٠ ج.م\n\tSynthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.\tصاحب النظام\t"
+    },
+    {
+      "stage": "edited-restart-before-close",
+      "at": "2026-12-02T18:12:13.069Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 1,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 1,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 1,
+            "costPrice": 25000,
+            "estimatedLoss": 25000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 1,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 1,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T18:12:13.154Z",
+      "pid": 98749,
+      "exitCode": 0
+    },
+    {
+      "stage": "edited-restart-after-process-exit",
+      "at": "2026-12-02T18:12:13.200Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 1,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 1,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 1,
+            "costPrice": 25000,
+            "estimatedLoss": 25000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 1,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 1,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T18:12:13.856Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/final1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 98907,
+      "appPath": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T18:12:14.113Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "edited-restart-after-new-process-launch",
+      "at": "2026-12-02T18:12:15.646Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 1,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 1,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 1,
+            "costPrice": 25000,
+            "estimatedLoss": 25000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 1,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 1,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "edited-restart-all-period",
+      "at": "2026-12-02T18:12:16.937Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٢٥٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٢٥٬٠٠٠ ج.م",
+      "actualInventory": 25000,
+      "actualLoss": 25000,
+      "expectedInventory": 25000,
+      "expectedLoss": 25000
+    },
+    {
+      "stage": "edited-restart-stock",
+      "at": "2026-12-02T18:12:18.963Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "edited-restart-damage",
+      "at": "2026-12-02T18:12:19.840Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "edited-restart-after-ui-readback",
+      "at": "2026-12-02T18:12:20.335Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 1,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 1,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "damaged": [
+          {
+            "id": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "productName": "Synthetic F24 FIFO Computer",
+            "date": "2026-12-01",
+            "quantity": 1,
+            "costPrice": 25000,
+            "estimatedLoss": 25000,
+            "reason": "Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "inventoryType": "other",
+            "stockEffect": {
+              "version": 1,
+              "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+              "quantity": 1,
+              "allocations": [
+                {
+                  "batchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+                  "quantity": 1,
+                  "costPrice": 25000
+                }
+              ],
+              "unbatchedQuantity": 0
+            }
+          }
+        ],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "edited-restart-equality-passed",
+      "at": "2026-12-02T18:12:20.336Z"
+    },
+    {
+      "stage": "writeoff-deleted-confirmed-ui",
+      "at": "2026-12-02T18:12:21.469Z"
+    },
+    {
+      "stage": "deleted-ledger",
+      "at": "2026-12-02T18:12:21.514Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "deleted-exact-reconciliation-passed",
+      "at": "2026-12-02T18:12:21.515Z",
+      "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+      "originalBatchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+      "remainingQty": 2,
+      "damagedQuantity": 0,
+      "loss": 0,
+      "compensatingMovements": [
+        -2,
+        1,
+        1
+      ]
+    },
+    {
+      "stage": "deleted-all-period",
+      "at": "2026-12-02T18:12:21.975Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٥٠٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 50000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "deleted-restart-before-close",
+      "at": "2026-12-02T18:12:23.644Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T18:12:23.708Z",
+      "pid": 98907,
+      "exitCode": 0
+    },
+    {
+      "stage": "deleted-restart-after-process-exit",
+      "at": "2026-12-02T18:12:23.756Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T18:12:24.441Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/final1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 99064,
+      "appPath": "/home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T18:12:24.777Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-fifo-electron-runtime/app-after/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "deleted-restart-after-new-process-launch",
+      "at": "2026-12-02T18:12:26.241Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "deleted-restart-all-period",
+      "at": "2026-12-02T18:12:27.431Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٥٠٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 50000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "deleted-restart-stock",
+      "at": "2026-12-02T18:12:29.485Z",
+      "text": "\t\nSynthetic F24 FIFO Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t2\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "deleted-restart-after-ui-readback",
+      "at": "2026-12-02T18:12:30.884Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "deleted-restart-equality-passed",
+      "at": "2026-12-02T18:12:30.885Z"
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T18:12:30.965Z",
+      "pid": 99064,
+      "exitCode": 0
+    },
+    {
+      "stage": "final-closed",
+      "at": "2026-12-02T18:12:31.016Z",
+      "ledger": {
+        "readonly": true,
+        "queryOnly": true,
+        "products": [
+          {
+            "id": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "name": "Synthetic F24 FIFO Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "197bf000-090f-4690-8193-da17c1a93bcb",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2,
+            "purchaseDate": "2026-12-02T18:11:52.767Z",
+            "createdAt": "2026-12-02T18:11:52.770Z",
+            "updatedAt": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "damaged": [],
+        "stock": [
+          {
+            "id": "d1bc4182-dc5f-493f-bc94-ebfc8347755b",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:11:58.434Z"
+          },
+          {
+            "id": "aa96814a-693a-43ad-a67e-a6fc0057dd6c",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 0,
+            "newQuantity": 1,
+            "reason": "تعديل سجل هالك: Synthetic F24 FIFO: damaged opening stock; create 2, edit 1, then delete.",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:10.115Z"
+          },
+          {
+            "id": "7b4639c4-6e0c-423c-8674-f39d89bf902d",
+            "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+            "type": "manual_adjustment",
+            "quantityChange": 1,
+            "previousQuantity": 1,
+            "newQuantity": 2,
+            "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+            "referenceId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+            "timestamp": "2026-12-02T18:12:21.413Z"
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    }
+  ],
+  "findings": [],
+  "status": "passed",
+  "finishedAt": "2026-12-02T18:12:31.018Z"
+}

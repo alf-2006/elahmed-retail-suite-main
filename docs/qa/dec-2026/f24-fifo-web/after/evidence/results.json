@@ -1,0 +1,528 @@
+{
+  "sourceSha": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "startedAt": "2026-12-02T18:14:06.222Z",
+  "method": "Fresh ordinary first-run owner. All business/account writes via public UI; read-only business-store projections, passive CDP counts, no raw profile/database export.",
+  "status": "passed",
+  "scriptAssets": {
+    "/assets/index-CVUfu4a1.js": "35cde01099c0e62e72b26b01baebde925031ac5bccc4e4e1ac3c3b58597ccd93",
+    "/assets/ConfirmDialog-DQrnhvBb.js": "20efd83fcce3d3ceba14ca182f15950c8a2000bb25b5b85797214cc45aec308b",
+    "/assets/createLucideIcon-Cbj185Af.js": "7df33e70a93020ed06971b9c95ed5cebd19ed72ea012483ed4d28262513df0d7",
+    "/assets/ErrorBoundary-Cx9TAZm6.js": "23124e69923d782cbb028b67456429f0b24ca46787acbb2ca37f973fc4c5eaa5",
+    "/assets/DemoPage-CJMecdLw.js": "9ec778c0cccfb24b62ba4b6fafdfa20251865937c2cb96af63ed7f18e99b7be5",
+    "/assets/App-Coz_EE-p.js": "7c43bf2fe6c9ecc3398798434e35aa2872cda313c928e90d9c36623d6827ac02",
+    "/assets/maintenanceData-B8ga52rn.js": "cf375e344b54f66a10712325c4b3bca472c17ee6a915d11bb356063f1ec7427f",
+    "/assets/expensesData-DhQafH4k.js": "d748dc20b744f0acb34062fb60e7b44e2f4e1659fa9ce195f3393687be2126cd",
+    "/assets/installmentsData-B94WGe0g.js": "12cbf5a573843ef12ea6bf13575d2a345d83dcc97dc894ff2edef550a6a2b634",
+    "/assets/margins-BaQcfDiF.js": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+    "/assets/monthlyResetData-CkdePlan.js": "a306bb0485f02ca84b65e73aa79e2e7e0fe2d91d8b0dc09b75e55ddd27935ca6",
+    "/assets/Dashboard-BzslSQ93.js": "285a03dad51c59087351cce0602e8e33f8a4800c58bc3a1e740026835585bca7",
+    "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+    "/assets/damagedData-hySRU0VE.js": "45b99d3afe1100fe691a4727b91f8ede8c3cbedca08f547f3593be9c904cb746",
+    "/assets/stockRepository-DTgOM6Hk.js": "4998858fb4f8f6b3e1453e77cb807fd83e98b27b7cb8a523c97371caea928163",
+    "/assets/suppliersData-DfWLxmkc.js": "2a8465ef4dd09913d189200e8dca2d46ef204fc6aa861fff9a02b499306e8dcd",
+    "/assets/remindersData-BQdX8ho2.js": "23ab5c932e5593a72ff07890ab0c2de2464edbbc0d1fab2bf4899ada589d1807",
+    "/assets/purchaseInvoicesData-BD2yILft.js": "444724aaf378030056c48be6716aaa2a5f51c8371eaf10653dc9abb0fd8a50e8",
+    "/assets/search-DLx4Ylsz.js": "04df11443f87a1f25c822564f29cc4c7ce7ffebf1640d4295ede7c26c32362dc",
+    "/assets/batchStockSync-Bv0NNLpP.js": "5a1eedb9df49533854a24cc46a4f2304c3a64fda5564968d6056c593dec8b26b",
+    "/assets/trending-up-DL-NvhM7.js": "a9b57c7c0d7982664b5e3f7d936c884217888285f3e7851e4e578c520303c51a",
+    "/assets/format-B5--G5eg.js": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+    "/assets/useRefreshableMemo-DB4eM5qb.js": "70094232c4bd7250f8a285b47d6531dea0aefe17bf6445b7c0b4a4081500212b",
+    "/assets/arrow-left-mL4JL-GB.js": "b16dc4828880651ca1e62e5e2f632efff51749d81cf1a3f8d883bcf1ee0a7df0",
+    "/assets/percent-BM9blSZ0.js": "5ec8dfa525942229cf7d6c2c20dc54ab3e131a0fb2c0adaf261744a88d9c815b",
+    "/assets/credit-card-CAOrbr_P.js": "c7221d45488ae76eb4cff6ef91a94245ce38c9087123df6e9394289be78528d0",
+    "/assets/circle-alert-BcPiVTBj.js": "8a7a6e695b05d849eeb3a546d086b2021d07546e8582a74a0f532ba8068966b8",
+    "/assets/star-CO4XTg01.js": "6ed9a126d233478c338c96d757ff3882ecf5b2ed5365a5e9985609b0a6563604",
+    "/assets/circle-check-DBHWmaQ4.js": "cac3ae485cb879d32ede6a949f272841482b05ed5678cf51bbd2a3bd953e7baa",
+    "/assets/DamagedItemsPage-BGJGAuIo.js": "4f6c08458d9a4acad1eed7adc9a308dd0641f053e88a92264a806889df59f1a2",
+    "/assets/excelService-Cl2QLXwE.js": "9b45a7841f09220f249cedcb77a85e2c8f461ec3f25aa05725d0b4e6e8bfc2f9",
+    "/assets/browserLock-Cet9FrJY.js": "081b975255cc87cf6a9dad75fb7c2724109adbd93b6f87fd5156b90e0bf24338",
+    "/assets/PaginationBar-jhz6E1JK.js": "2481a0888405b142ce3d27e99bcf9b34087892a19bea067d8c9e6e0e55599c21",
+    "/assets/plus-DhuDb1bU.js": "090fb671e479b90d9ef89f86c1b0952a8a4013731433add6ed1465e25e298c03",
+    "/assets/trash-2-D1snrNeJ.js": "4238f9e70c2179e8d3ce0f215726e713cff4b6dd5cca4d1590043c18c9cee4a1",
+    "/assets/pencil-IFdjYngX.js": "d870e598bcc1ddebbab203149040635de797ff04fd2873a4c90445ff876df584",
+    "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+    "/assets/employeesData-B_fMXPLe.js": "94f4fadc1544910eb04276f059e326a44014f5386145720e0f547273f567af73",
+    "/assets/calendar-ChOQzGuU.js": "a62953a259e7abdb947d3b9f959885405b497505fe738efd375dae70115a189e",
+    "/assets/printer-Iz30o7tT.js": "0f55c9d1585271d377dbcab87909de8f46876a7a56b38410a77a44e8a6234bd0",
+    "/assets/ReportsPage-BANygaa5.js": "5a1ed49062478a4fb66476597a336353d520783bb665a7ee0759affd5d802016",
+    "/assets/SuppliersPage-Db4d-ZlF.js": "74d70925c090a592de98e70ca090036297324b8f33451a6387a27582e7f1414d",
+    "/assets/AccessibleModal-DN7FuNxg.js": "9d5f43ee2db8809eb1ce01163369ce50ff271e554b482df53a107fcc58c99cf5",
+    "/assets/phone-CxqcxREo.js": "0ff491ef5973dc76d60c608502e790d188d5e520dfe5ea8cf3ad3a956fdcac74",
+    "/assets/map-pin-ChaOJwzi.js": "ccce58bc02d3cb4f573f0b16d3573275a46b253c01e97352223b8b095c027c46",
+    "/assets/WalletsPage-BBtR0K66.js": "ef4ccadbc9c926bb4aed6c3b4af22c98ca8489af590af0c88ff23fb21dc2774d",
+    "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+    "/assets/transferSettingsData-CNv8FGIo.js": "a40b6c7f4c3d76818e939e6465b47c6a5354d1cea4fd903a5395a10ad1938128",
+    "/assets/save-B2GGEqyP.js": "69857ffafd523ff92680970631e170eff2f6a37cba7822d4f6f298be8ed6884e",
+    "/assets/MobileAccessoriesPage-CAFcrP6n.js": "41b653c21a07c037081ac06867dff6ebc76d24807e0bd2d04c1f0017cef18269",
+    "/assets/mobileSubInventoryConfig-D5rYRWj1.js": "484dfdb6fe6763041255344c8802dcbaf9fb249102718bd3022358078ced7149",
+    "/assets/useInventoryData-D1fPSdfK.js": "5cdc2f787b4760f91d9ba1cf9fe0bdc3e383dbeb79fa98cf619da7623e70892b",
+    "/assets/image-plus-BrMfQX2l.js": "888ee6a2415938e52bcab60a794030314c302b0a85711a989affcf34741d965c",
+    "/assets/ProductDetailsModal-C9fDqSdK.js": "ee0d07126b06863a110770c5d8382ad08956cffcc2b600d1a4260b9d7efd0342",
+    "/assets/tag-BeGXLhE8.js": "7eea97ac5ca3524a4ba41f1425d37ef6a5b0e75aa2a8f07b88d362641d5b3c9a",
+    "/assets/shield-obz_Qr9l.js": "a8b1ba6cd8046199c9649d6f79fdd4689ad2a19ddf0d749854a6aa343e01d183",
+    "/assets/hash-CoPNLlE9.js": "d314d2a75d79ec50479761772320b732befa583b1459295fdffdd231fee7225b",
+    "/assets/InventoryProductCard-CirM9Up1.js": "8baaf5ebe0efa4e03f955dc732b29566d0571b647d2e45d8ee0ea8dffdcb2b93",
+    "/assets/ExcelColumnMappingDialog-BD3b0RNL.js": "0c4d16ddb3592f8cc21f0444e645d79636d8b05de30dd8f8ec2e422150a20680",
+    "/assets/headphones-Dt6qX1hn.js": "df61ef507a2bebef9a22c1d8350fd35f6e30b7dca8196df00f9ef251da8385a9",
+    "/assets/upload-Cxv-jkR0.js": "3844d8c2e2c8ccc9a45231e1ba69066c4d9245fa23b63f3cf96a33e320d95263",
+    "/assets/sliders-horizontal-DPJiHKVJ.js": "c80b4f4704e154631b0d188ecf6eebde55e38689c6dc312797e6de84147e3d24",
+    "/assets/folder-open-Dip2TTiF.js": "3a024d44bea80311e1e19ee4f7ad1f8c71e48e17517de916297eec8460ce00d6",
+    "/assets/PurchaseInvoicesPage-CBlaMacS.js": "4b3eeabade93fdeeda3e944a256b6a1e82cea66315c1e0be39af790c7dc34365"
+  },
+  "observations": [
+    {
+      "name": "01-fresh-clean-report",
+      "expectedInventory": 0,
+      "inventory": 0,
+      "expectedLoss": 0,
+      "loss": 0,
+      "period": "All",
+      "screenshot": true
+    },
+    {
+      "name": "02-fully-paid-linked-invoice",
+      "expectedTotal": 100000,
+      "expectedPaid": 100000,
+      "expectedRemaining": 0,
+      "invoiceId": "61f1c672-8576-43b7-a537-8a6b3bc77209",
+      "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+      "batchId": "638b60f4-1bd6-4d26-96b8-bb55d2f3f0a7",
+      "screenshot": true
+    },
+    {
+      "name": "03-received-stock-and-fifo-four",
+      "expectedOnHand": 4,
+      "onHand": 4,
+      "expectedFifoRemaining": 4,
+      "fifoRemaining": 4,
+      "expectedDocumentQuantity": 0,
+      "expectedLoss": 0,
+      "screenshot": true
+    },
+    {
+      "name": "04-paid-inventory-100000",
+      "expectedInventory": 100000,
+      "inventory": 100000,
+      "expectedLoss": 0,
+      "loss": 0,
+      "period": "All",
+      "screenshot": false
+    },
+    {
+      "name": "05-official-linked-form-before-save",
+      "expectedLoss": 50000,
+      "selectedProductId": "362ee093-2063-4843-ab95-0e03b1298d24",
+      "screenshot": true
+    },
+    {
+      "name": "06-writeoff-stock-and-fifo-two",
+      "expectedOnHand": 2,
+      "onHand": 2,
+      "expectedFifoRemaining": 2,
+      "fifoRemaining": 2,
+      "expectedDocumentQuantity": 2,
+      "expectedLoss": 50000,
+      "screenshot": true
+    },
+    {
+      "name": "07-writeoff-reload-retained",
+      "expectedOnHand": 2,
+      "onHand": 2,
+      "expectedFifoRemaining": 2,
+      "fifoRemaining": 2,
+      "expectedDocumentQuantity": 2,
+      "expectedLoss": 50000,
+      "screenshot": false
+    },
+    {
+      "name": "08-writeoff-report-after-reload",
+      "expectedInventory": 50000,
+      "inventory": 50000,
+      "expectedLoss": 50000,
+      "loss": 50000,
+      "period": "All",
+      "screenshot": true
+    },
+    {
+      "name": "09-writeoff-new-tab-retained",
+      "expectedOnHand": 2,
+      "onHand": 2,
+      "expectedFifoRemaining": 2,
+      "fifoRemaining": 2,
+      "expectedDocumentQuantity": 2,
+      "expectedLoss": 50000,
+      "screenshot": false
+    },
+    {
+      "name": "10-edit-restores-original-lot-to-three",
+      "expectedOnHand": 3,
+      "onHand": 3,
+      "expectedFifoRemaining": 3,
+      "fifoRemaining": 3,
+      "expectedDocumentQuantity": 1,
+      "expectedLoss": 25000,
+      "screenshot": true
+    },
+    {
+      "name": "11-edit-reload-retained",
+      "expectedOnHand": 3,
+      "onHand": 3,
+      "expectedFifoRemaining": 3,
+      "fifoRemaining": 3,
+      "expectedDocumentQuantity": 1,
+      "expectedLoss": 25000,
+      "screenshot": false
+    },
+    {
+      "name": "12-edit-report",
+      "expectedInventory": 75000,
+      "inventory": 75000,
+      "expectedLoss": 25000,
+      "loss": 25000,
+      "period": "All",
+      "screenshot": false
+    },
+    {
+      "name": "13-edit-new-tab-retained",
+      "expectedOnHand": 3,
+      "onHand": 3,
+      "expectedFifoRemaining": 3,
+      "fifoRemaining": 3,
+      "expectedDocumentQuantity": 1,
+      "expectedLoss": 25000,
+      "screenshot": false
+    },
+    {
+      "name": "14-delete-restores-original-lot-to-four",
+      "expectedOnHand": 4,
+      "onHand": 4,
+      "expectedFifoRemaining": 4,
+      "fifoRemaining": 4,
+      "expectedDocumentQuantity": 0,
+      "expectedLoss": 0,
+      "screenshot": true
+    },
+    {
+      "name": "15-delete-reload-retained",
+      "expectedOnHand": 4,
+      "onHand": 4,
+      "expectedFifoRemaining": 4,
+      "fifoRemaining": 4,
+      "expectedDocumentQuantity": 0,
+      "expectedLoss": 0,
+      "screenshot": false
+    },
+    {
+      "name": "16-delete-new-tab-retained",
+      "expectedOnHand": 4,
+      "onHand": 4,
+      "expectedFifoRemaining": 4,
+      "fifoRemaining": 4,
+      "expectedDocumentQuantity": 0,
+      "expectedLoss": 0,
+      "screenshot": false
+    },
+    {
+      "name": "17-final-report-after-reopen",
+      "expectedInventory": 100000,
+      "inventory": 100000,
+      "expectedLoss": 0,
+      "loss": 0,
+      "period": "All",
+      "screenshot": true
+    }
+  ],
+  "storageAudit": [
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_suppliers",
+      "at": "2026-12-02T18:14:11.460Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_wallet_transactions",
+      "at": "2026-12-02T18:14:12.453Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_mobile_accessories_v1",
+      "at": "2026-12-02T18:14:13.520Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_suppliers",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_supplier_transactions",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_suppliers",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_supplier_transactions",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 2
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_purchase_invoices",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_mobile_accessories_v1",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_product_batches_v1",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_purchase_invoices",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_wallet_transactions",
+      "at": "2026-12-02T18:14:15.147Z",
+      "count": 2
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_mobile_accessories_v1",
+      "at": "2026-12-02T18:14:17.783Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemUpdated",
+      "key": "gx_product_batches_v1",
+      "at": "2026-12-02T18:14:17.794Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_stock_movements_v2",
+      "at": "2026-12-02T18:14:17.794Z",
+      "count": 1
+    },
+    {
+      "event": "domStorageItemAdded",
+      "key": "gx_damaged_items_v1",
+      "at": "2026-12-02T18:14:17.794Z",
+      "count": 1
+    }
+  ],
+  "pageErrors": [],
+  "blockedRequests": [
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    }
+  ],
+  "businessIds": {
+    "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+    "batchId": "638b60f4-1bd6-4d26-96b8-bb55d2f3f0a7",
+    "invoiceId": "61f1c672-8576-43b7-a537-8a6b3bc77209",
+    "damageId": "c565e8f7-8d6a-42ba-9cbc-13e07ee0465d"
+  },
+  "scriptAssetsVerified": 64,
+  "finishedAt": "2026-12-02T18:14:27.975Z"
+}

@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "validatedAt": "2026-12-02T18:16:01.330Z",
+  "sourceSha": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "loadedJavaScriptAssetsVerified": 64,
+  "owner": "Fresh ordinary first-run owner; ephemeral password excluded",
+  "product": "Normal public mobile-accessory cable product, no opening stock",
+  "paidReceipt": {
+    "quantity": 4,
+    "unitCost": 25000,
+    "total": 100000,
+    "paid": 100000,
+    "remaining": 0,
+    "linkedTreasuryPayment": true
+  },
+  "onHandAndFifo": [
+    4,
+    2,
+    3,
+    4
+  ],
+  "loss": [
+    0,
+    50000,
+    25000,
+    0
+  ],
+  "displayedInventory": [
+    100000,
+    50000,
+    75000,
+    100000
+  ],
+  "exactOriginalLotRestored": true,
+  "allocationsValidated": true,
+  "writeoffMovementTriples": [
+    [
+      4,
+      -2,
+      2
+    ],
+    [
+      2,
+      1,
+      3
+    ],
+    [
+      3,
+      1,
+      4
+    ]
+  ],
+  "reloadAndNewTabRetained": true,
+  "pageErrors": [],
+  "originalEvidenceManifestUnchanged": true,
+  "businessIds": {
+    "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+    "batchId": "638b60f4-1bd6-4d26-96b8-bb55d2f3f0a7",
+    "invoiceId": "61f1c672-8576-43b7-a537-8a6b3bc77209",
+    "damageId": "c565e8f7-8d6a-42ba-9cbc-13e07ee0465d"
+  },
+  "scope": "Compiled WEB only; normal UI happy paths, synthetic isolated data. No browser-process persistence claim, fault injection, or concurrent-writer crash-safety claim."
+}

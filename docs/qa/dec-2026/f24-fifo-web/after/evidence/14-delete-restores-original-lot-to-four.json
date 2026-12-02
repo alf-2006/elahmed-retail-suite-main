@@ -1,0 +1,137 @@
+{
+  "name": "14-delete-restores-original-lot-to-four",
+  "capturedAt": "2026-12-02T18:14:25.208Z",
+  "url": "http://127.0.0.1:5054/damaged",
+  "expectedOnHand": 4,
+  "onHand": 4,
+  "expectedFifoRemaining": 4,
+  "fifoRemaining": 4,
+  "expectedDocumentQuantity": 0,
+  "expectedLoss": 0,
+  "business": {
+    "storeCounts": {
+      "gx_products": 0,
+      "gx_mobiles_v2": 0,
+      "gx_mobile_accessories_v1": 1,
+      "gx_product_batches_v1": 1,
+      "gx_damaged_items_v1": 0,
+      "gx_sales_v2": 0,
+      "gx_purchase_invoices": 1,
+      "gx_stock_movements_v2": 3,
+      "gx_devices_v2": 0,
+      "gx_computers_v2": 0,
+      "gx_cars": 0,
+      "gx_car_oils": 0,
+      "gx_car_spare_parts": 0,
+      "gx_used_devices_v1": 0,
+      "gx_warehouse_items": 0,
+      "gx_computer_accessories_v1": 0,
+      "gx_device_accessories_v1": 0,
+      "gx_mobile_spare_parts_v1": 0,
+      "gx_computer_spare_parts_v1": 0,
+      "gx_device_spare_parts_v1": 0,
+      "gx_returns_v2": 0,
+      "gx_expenses_v1": 0,
+      "gx_other_revenue_v1": 0,
+      "gx_maintenance_orders_v1": 0,
+      "gx_installments_v1": 0,
+      "gx_repairs": 0,
+      "gx_customers": 0,
+      "gx_suppliers": 1,
+      "gx_supplier_transactions": 2,
+      "gx_wallet_transactions": 2
+    },
+    "products": [
+      {
+        "id": "362ee093-2063-4843-ab95-0e03b1298d24",
+        "name": "كابل قبول FIFO مدفوع",
+        "quantity": 4,
+        "newCostPrice": 25000,
+        "costPrice": 25000,
+        "updatedAt": "2026-12-02T18:14:25.138Z"
+      }
+    ],
+    "batches": [
+      {
+        "id": "638b60f4-1bd6-4d26-96b8-bb55d2f3f0a7",
+        "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+        "productName": "كابل قبول FIFO مدفوع",
+        "quantity": 4,
+        "remainingQty": 4,
+        "costPrice": 25000,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "createdAt": "2026-12-02T18:14:15.119Z",
+        "updatedAt": "2026-12-02T18:14:25.138Z"
+      }
+    ],
+    "documents": [],
+    "invoices": [
+      {
+        "id": "61f1c672-8576-43b7-a537-8a6b3bc77209",
+        "invoiceNumber": "PI-0001",
+        "totalAmount": 100000,
+        "paidAmount": 100000,
+        "remaining": 0,
+        "status": "paid",
+        "items": [
+          {
+            "id": "item-MX6G3C1X-10BC42",
+            "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+            "productName": "كابل قبول FIFO مدفوع",
+            "quantity": 4,
+            "unitPrice": 25000,
+            "totalPrice": 100000,
+            "batchIds": [
+              "638b60f4-1bd6-4d26-96b8-bb55d2f3f0a7"
+            ]
+          }
+        ]
+      }
+    ],
+    "movements": [
+      {
+        "id": "403d7317-fd6a-4dc8-b9b7-f8670717112f",
+        "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+        "type": "manual_adjustment",
+        "quantityChange": -2,
+        "previousQuantity": 4,
+        "newQuantity": 2,
+        "referenceId": "c565e8f7-8d6a-42ba-9cbc-13e07ee0465d",
+        "reason": "تسجيل سجل هالك: اختبار قبول اصطناعي: تلف وحدتين من دفعة شراء مدفوعة؛ ليس بيانات عميل",
+        "timestamp": "2026-12-02T18:14:17.779Z"
+      },
+      {
+        "id": "707542ad-981d-4984-8d95-2e61c1593394",
+        "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+        "type": "manual_adjustment",
+        "quantityChange": 1,
+        "previousQuantity": 2,
+        "newQuantity": 3,
+        "referenceId": "c565e8f7-8d6a-42ba-9cbc-13e07ee0465d",
+        "reason": "تعديل سجل هالك: اختبار قبول اصطناعي: تلف وحدتين من دفعة شراء مدفوعة؛ ليس بيانات عميل",
+        "timestamp": "2026-12-02T18:14:21.362Z"
+      },
+      {
+        "id": "21eb8a7d-8a1e-4794-849c-92e62a616f3f",
+        "productId": "362ee093-2063-4843-ab95-0e03b1298d24",
+        "type": "manual_adjustment",
+        "quantityChange": 1,
+        "previousQuantity": 3,
+        "newQuantity": 4,
+        "referenceId": "c565e8f7-8d6a-42ba-9cbc-13e07ee0465d",
+        "reason": "حذف سجل هالك: استرجاع الكمية الأصلية",
+        "timestamp": "2026-12-02T18:14:25.138Z"
+      }
+    ],
+    "payments": [
+      {
+        "id": "5d1258c2-319a-4f6e-9ffa-4f7a036c7207",
+        "subType": "purchase_payment",
+        "amount": 100000,
+        "reference": "61f1c672-8576-43b7-a537-8a6b3bc77209",
+        "date": "2026-12-02T18:14:15.136Z",
+        "type": "withdrawal"
+      }
+    ]
+  }
+}

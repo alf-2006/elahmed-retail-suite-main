@@ -1,0 +1,2 @@
+?? docs/qa/dec-2026/f24-fifo-electron/
+?? docs/qa/dec-2026/f24-fifo-web/
