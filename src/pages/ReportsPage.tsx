@@ -274,14 +274,14 @@ export default function ReportsPage() {
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
-    const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id) || m.newCostPrice), [mobiles]);
-    const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || c.newCostPrice), [computers]);
-    const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || d.newCostPrice), [devices]);
+    const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id, m.newCostPrice)), [mobiles]);
+    const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id, c.newCostPrice)), [computers]);
+    const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id, d.newCostPrice)), [devices]);
     const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
     // قيمة المخزون من كل المصادر (إكسسوارات/قطع غيار/زيوت أيضاً) وليس الأجهزة فقط
     const allInventory = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
     const totalInvValue = useMemo(
-        () => allInventory.reduce((sum, p) => sum + (getWeightedAvgCost(p.id) || p.costPrice || 0) * Math.max(0, p.quantity), 0),
+        () => allInventory.reduce((sum, p) => sum + getWeightedAvgCost(p.id, p.costPrice || 0) * Math.max(0, p.quantity), 0),
         [allInventory],
     );
     const salesByDay = useMemo(() => {

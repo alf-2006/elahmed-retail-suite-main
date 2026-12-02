@@ -260,10 +260,11 @@ export function getTotalAvailableQty(productId: string): number {
   return getBatchesForProduct(productId).reduce((sum, batch) => sum + batch.remainingQty, 0);
 }
 
-export function getWeightedAvgCost(productId: string): number {
+/** Use the fallback only when no available batch exists; a zero average is valid. */
+export function getWeightedAvgCost(productId: string, fallbackCost = 0): number {
   const batches = getBatchesForProduct(productId);
   const totalQty = batches.reduce((sum, batch) => sum + batch.remainingQty, 0);
-  if (totalQty === 0) return 0;
+  if (totalQty === 0) return fallbackCost;
   const totalCost = batches.reduce((sum, batch) => sum + (batch.costPrice * batch.remainingQty), 0);
   // تقريب لأقرب جنيه كان بيحوّل تكلفة 10.5 ج.م إلى 11 ويشوّه تقييم المخزون
   // وربح كل صنف؛ نقرّب لقرشين زي باقي المبالغ في البرنامج.

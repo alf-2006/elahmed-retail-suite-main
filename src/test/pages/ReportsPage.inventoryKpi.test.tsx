@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STORAGE_KEYS } from '@/config';
@@ -83,6 +83,16 @@ const kpiCard = (label: string): HTMLElement => {
   const card = labelNode.closest('.rounded-2xl');
   if (!card) throw new Error(`KPI card not found for ${label}`);
   return card as HTMLElement;
+};
+
+const kpiValue = (label: string): HTMLElement => {
+  const value = kpiCard(label).querySelector('p.tabular-nums');
+  if (!value) throw new Error(`KPI value not found for ${label}`);
+  return value as HTMLElement;
+};
+
+const expectAmount = (label: string, value: number): void => {
+  expect(kpiValue(label).textContent).toBe(`${amount(value)} ج.م`);
 };
 
 const inventoryProducts = [
@@ -182,9 +192,9 @@ describe('Reports overview inventory and damaged KPIs', () => {
     render(<ReportsPage />);
 
     await waitFor(() => {
-      expect(kpiCard('قيمة المخزون')).toHaveTextContent(amount(500));
+      expectAmount('قيمة المخزون', 500);
       expect(kpiCard('قيمة المخزون')).toHaveTextContent('3 صنف');
-      expect(kpiCard('خسائر الهالك')).toHaveTextContent(amount(50_000));
+      expectAmount('خسائر الهالك', 50_000);
     });
   });
 
@@ -194,8 +204,50 @@ describe('Reports overview inventory and damaged KPIs', () => {
     render(<ReportsPage />);
 
     await waitFor(() => {
-      expect(kpiCard('قيمة المخزون')).toHaveTextContent(amount(500));
-      expect(kpiCard('خسائر الهالك')).toHaveTextContent(amount(0));
+      expectAmount('قيمة المخزون', 500);
+      expectAmount('خسائر الهالك', 0);
+    });
+  });
+
+  it('rejects a phantom 50,000 when asserting an exact zero', async () => {
+    mocks.getDamagedItems.mockReturnValue([{
+      id: 'synthetic-phantom', date: localDateKey(), totalLoss: 50_000,
+    }]);
+    render(<ReportsPage />);
+    await waitFor(() => expectAmount('خسائر الهالك', 50_000));
+    // Demonstrate the original false-positive and the new assertion's rejection.
+    expect(kpiCard('خسائر الهالك')).toHaveTextContent(amount(0));
+    expect(() => expectAmount('خسائر الهالك', 0)).toThrow();
+  });
+
+  it('filters an older writeoff without removing it when the period changes', async () => {
+    const older = new Date();
+    older.setMonth(older.getMonth() - 2);
+    const records = [{ id: 'retained-50k', date: older.toISOString(), totalLoss: 50_000 }];
+    mocks.getDamagedItems.mockReturnValue(records);
+    render(<ReportsPage />);
+    await waitFor(() => expectAmount('خسائر الهالك', 0));
+    fireEvent.click(screen.getByRole('button', { name: 'هذا العام' }));
+    await waitFor(() => expectAmount('خسائر الهالك', 50_000));
+    fireEvent.click(screen.getByRole('button', { name: 'اليوم' }));
+    await waitFor(() => expectAmount('خسائر الهالك', 0));
+    expect(records).toEqual([{ id: 'retained-50k', date: older.toISOString(), totalLoss: 50_000 }]);
+  }, 20_000);
+
+  it('preserves an available zero-cost batch instead of falling back to the old price', async () => {
+    mocks.getDamagedItems.mockReturnValue([]);
+    mocks.getAllInventoryProducts.mockReturnValue(inventoryProducts.map(p =>
+      p.id === 'zero-cost-accessory' ? { ...p, costPrice: 888 } : p));
+    const batches = JSON.parse(localStorage.getItem(STORAGE_KEYS.BATCHES) ?? '[]');
+    localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify([...batches, {
+      id: 'zero-batch', productId: 'zero-cost-accessory', costPrice: 0,
+      quantity: 5, remainingQty: 5, purchaseDate: '2026-01-01', createdAt: '2026-01-01',
+    }]));
+    invalidateBatchesCache();
+    render(<ReportsPage />);
+    await waitFor(() => {
+      expectAmount('قيمة المخزون', 500);
+      expectAmount('خسائر الهالك', 0);
     });
   });
 });
