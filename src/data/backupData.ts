@@ -12,6 +12,8 @@ const BACKUP_SETTINGS_KEY = 'gx_backup_settings';
 
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { STORAGE_KEYS } from '@/config';
+import { PURCHASE_RETURN_BACKUP_FIELD, readPurchaseReturnBackup, restorePurchaseReturnBackup } from '@/lib/purchaseReturnBackupBridge';
+import { PURCHASE_RETURN_JOURNAL, purchaseReturnStorageRaw, purchaseReturnStorageKeys } from '@/lib/purchaseReturnStorage';
 import { toast } from 'sonner';
 
 export function getBackupSettings(): BackupSettings {
@@ -40,16 +42,18 @@ const SENSITIVE_EXPORT_KEYS = new Set<string>([
 ]);
 export function generateBackupData(): string {
     const data: Record<string, string> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+    for (const key of purchaseReturnStorageKeys()) {
         if (
             key
             && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')
+            && key !== PURCHASE_RETURN_JOURNAL
             && !SENSITIVE_EXPORT_KEYS.has(key)
         ) {
-            data[key] = localStorage.getItem(key) || '';
+            data[key] = purchaseReturnStorageRaw(key)!;
         }
     }
+    const purchaseReturnData = readPurchaseReturnBackup();
+    if (purchaseReturnData) data[PURCHASE_RETURN_BACKUP_FIELD] = JSON.stringify(purchaseReturnData);
     return JSON.stringify(data);
 }
 
@@ -140,6 +144,10 @@ export function restoreBackupData(jsonString: string): boolean {
         const parsed = JSON.parse(jsonString) as unknown;
         if (typeof parsed !== 'object' || parsed === null) return false;
         const parsedRecord = parsed as Record<string, unknown>;
+        if (parsedRecord[PURCHASE_RETURN_BACKUP_FIELD]) {
+            const value = parsedRecord[PURCHASE_RETURN_BACKUP_FIELD];
+            return restorePurchaseReturnBackup(typeof value === 'string' ? JSON.parse(value) : value);
+        }
 
         // ── Manifest-based format (produced by createBackup/fullBackup) ──
         // Shape: { manifest, users, sales, inventory: { MOBILES: [...] }, settings: { APP_SETTINGS: {...} } }
@@ -249,7 +257,7 @@ export function importManifestBackup(data: Record<string, unknown>): boolean {
                 if (STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS] && !Array.isArray(value)) return false;
             }
         }
-
+        if (data[PURCHASE_RETURN_BACKUP_FIELD]) return restorePurchaseReturnBackup(data[PURCHASE_RETURN_BACKUP_FIELD]);
         // Build the full list of entries first and only touch localStorage
         // after we know the file actually contains restorable data — a
         // manifest with a bad shape must never wipe the current data.

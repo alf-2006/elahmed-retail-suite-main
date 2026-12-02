@@ -2,6 +2,7 @@
 // Purchase Invoices Data Layer
 // ============================================================
 
+import { purchaseDue, purchaseStatus } from '@/domain/purchaseReturnCommit';
 import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { STORAGE_KEYS } from '@/config';
 import { normalizePurchaseHeaderText, normalizePurchaseItemText } from '@/domain/purchaseInvoiceText';
@@ -200,6 +201,11 @@ function normalizeItem(row: PurchaseInvoiceItemRow): PurchaseInvoiceItem {
 function normalizeInvoice(row: PurchaseInvoiceRow): PurchaseInvoice {
   const totalAmount = toNumber(row.totalAmount);
   const paidAmount = Math.min(totalAmount, toNumber(row.paidAmount));
+  const returns = hasElectronIpc()
+    ? readElectronSync<Array<{ purchaseInvoiceId: string; supplierDebtReduction: number }>>('db-sync:purchase_returns:get', [])
+    : getStorageItem<Array<{ purchaseInvoiceId: string; supplierDebtReduction: number }>>(STORAGE_KEYS.PURCHASE_RETURNS, []);
+  const returned = returns.filter(entry => entry.purchaseInvoiceId === row.id).reduce((sum, entry) => sum + toNumber(entry.supplierDebtReduction), 0);
+  const remaining = purchaseDue(totalAmount, paidAmount, returned);
   return normalizePurchaseHeaderText({
     id: String(row.id ?? crypto.randomUUID()),
     invoiceNumber: String(row.invoiceNumber ?? ''),
@@ -208,10 +214,10 @@ function normalizeInvoice(row: PurchaseInvoiceRow): PurchaseInvoice {
     invoiceDate: String(row.invoiceDate ?? toLocalDateKey(new Date())),
     totalAmount,
     paidAmount,
-    remaining: Math.max(0, toNumber(row.remaining) || (totalAmount - paidAmount)),
+    remaining,
     paymentMethod: (row.paymentMethod ?? 'cash') as PaymentMethod,
     items: Array.isArray(row.items) ? row.items.map(normalizeItem) : [],
-    status: (row.status ?? deriveStatus(totalAmount, paidAmount)) as InvoiceStatus,
+    status: returned > 0 ? purchaseStatus(remaining, paidAmount) : (row.status ?? deriveStatus(totalAmount, paidAmount)) as InvoiceStatus,
     notes: row.notes ? String(row.notes) : undefined,
     createdBy: String(row.createdBy ?? 'system'),
     createdAt: String(row.createdAt ?? new Date().toISOString()),
@@ -237,7 +243,6 @@ function refreshElectronInvoices(): PurchaseInvoice[] {
 
 export function getPurchaseInvoices(): PurchaseInvoice[] {
   if (hasElectronIpc()) {
-    if (invoicesCache) return invoicesCache;
     return refreshElectronInvoices();
   }
 
@@ -249,8 +254,10 @@ export function getPurchaseInvoices(): PurchaseInvoice[] {
 function saveInvoices(invoices: PurchaseInvoice[]): void {
   const normalized = sortInvoices(invoices.map(normalizeInvoice));
   if (hasElectronIpc()) {
+    const current = new Map(getPurchaseInvoices().map(invoice => [invoice.id, invoice]));
     for (const invoice of normalized) {
-      callElectronSync('db-sync:purchase_invoices:update', invoice.id, invoice);
+      if (JSON.stringify(current.get(invoice.id)) === JSON.stringify(invoice)) continue;
+      if (!callElectronSync('db-sync:purchase_invoices:update', invoice.id, invoice)) throw new Error('تعذر حفظ ربط فاتورة الشراء');
     }
     setInvoicesState(normalized);
     emitDataChange(KEY);
@@ -420,6 +427,10 @@ export function addPurchaseInvoice(
 
 export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>): void {
   const before = getPurchaseInvoices().find((invoice) => invoice.id === id);
+  const linkedReturns = hasElectronIpc()
+    ? readElectronSync<Array<{ purchaseInvoiceId: string }>>('db-sync:purchase_returns:get', [])
+    : getStorageItem<Array<{ purchaseInvoiceId: string }>>(STORAGE_KEYS.PURCHASE_RETURNS, []);
+  if (linkedReturns.some(row => row.purchaseInvoiceId === id) && Object.keys(data).some(key => key !== 'paidAmount')) throw new Error('لا يمكن تعديل مصدر مرتجع شراء مسجل؛ يُسمح بالسداد فقط');
   if (hasElectronIpc()) {
     callElectronSync('db-sync:purchase_invoices:update', id, data);
     refreshElectronInvoices();
@@ -431,8 +442,7 @@ export function updatePurchaseInvoice(id: string, data: Partial<PurchaseInvoice>
   saveInvoices(getPurchaseInvoices().map((invoice) => {
     if (invoice.id !== id) return invoice;
     const updated = normalizeInvoice({ ...invoice, ...data, updatedAt: new Date().toISOString() });
-    updated.remaining = updated.totalAmount - updated.paidAmount;
-    updated.status = deriveStatus(updated.totalAmount, updated.paidAmount);
+    updated.status = purchaseStatus(updated.remaining, updated.paidAmount);
     return updated;
   }));
   syncSupplierUpdateDeltas(before, getPurchaseInvoices().find((invoice) => invoice.id === id));
@@ -490,7 +500,7 @@ export function applyPayment(
   }
   amount = normalizedAmount;
   if (hasElectronIpc()) {
-    callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount);
+    if (!callElectronSync('db-sync:purchase_invoices:applyPayment', id, amount)) throw new Error('تعذر حفظ دفعة فاتورة الشراء');
     refreshElectronInvoices();
     emitDataChange(KEY);
     const after = getPurchaseInvoices().find((item) => item.id === id);
@@ -633,3 +643,5 @@ export function recordSupplierPayment(input: SupplierPaymentInput): SupplierPaym
     walletReference: plan.allocations.length === 1 ? plan.allocations[0].invoiceId : input.supplierId,
   };
 }
+
+if (typeof window !== 'undefined') window.addEventListener('storage', () => { invoicesCache = null; });

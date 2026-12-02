@@ -270,3 +270,5 @@ export function getWeightedAvgCost(productId: string, fallbackCost = 0): number 
   // وربح كل صنف؛ نقرّب لقرشين زي باقي المبالغ في البرنامج.
   return Math.round((totalCost / totalQty) * 100) / 100;
 }
+
+if (typeof window !== 'undefined') window.addEventListener('storage', event => { if (event.key === null || event.key === BATCHES_KEY) invalidateBatchesCache(); });
