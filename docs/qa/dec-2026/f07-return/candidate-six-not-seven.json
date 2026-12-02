@@ -1,0 +1,45 @@
+{
+  "counterBefore": 1,
+  "counterAfter": 1,
+  "stockBefore": 0,
+  "stockAfter": 1,
+  "drawerBefore": 15700,
+  "drawerAfter": 15100,
+  "statuses": [
+    [
+      "f07-legacy-7",
+      "active"
+    ],
+    [
+      "f07-legacy-6",
+      "returned"
+    ],
+    [
+      "f07-legacy-5",
+      "active"
+    ],
+    [
+      "f07-legacy-4",
+      "active"
+    ],
+    [
+      "f07-legacy-3",
+      "active"
+    ],
+    [
+      "f07-legacy-2",
+      "active"
+    ],
+    [
+      "f07-legacy-1",
+      "active"
+    ]
+  ],
+  "returns": [
+    {
+      "originalSaleId": "f07-legacy-6",
+      "originalInvoiceNumber": "ACC-000001",
+      "totalRefund": 600
+    }
+  ]
+}

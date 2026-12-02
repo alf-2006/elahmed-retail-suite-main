@@ -1,0 +1,1276 @@
+{
+  "mode": "candidate",
+  "scope": "Linux unpackaged Electron; normal synthetic backup/restore UI; read-only ledger observations",
+  "startedAt": "2026-12-02T17:03:52.390Z",
+  "events": [
+    {
+      "stage": "launch",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f07-move-runtime/candidate-source-profile-attempt4/user-data",
+      "electron": "33.4.11",
+      "pid": 49187,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f07-move-runtime/app-base",
+      "argv": [
+        "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+        "--inspect=0",
+        "--remote-debugging-port=0",
+        "/home/ubuntu/retail-dec/f07-move-runtime/app-base",
+        "--user-data-dir=/home/ubuntu/retail-dec/f07-move-runtime/candidate-source-profile-attempt4/user-data"
+      ]
+    },
+    {
+      "stage": "loaded-renderer",
+      "url": "file:///home/ubuntu/retail-dec/f07-move-runtime/app-base/dist/index.html#/login"
+    },
+    {
+      "stage": "source-sale-1",
+      "amount": 15700,
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000001\n\nالمبلغ\n١٥٬٧٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "invoiceNumber": "ACC-000001",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "1",
+        "store": "renderer Chromium localStorage"
+      }
+    },
+    {
+      "stage": "source-sale-2",
+      "amount": 100,
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000002\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "invoiceNumber": "ACC-000002",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "2",
+        "store": "renderer Chromium localStorage"
+      }
+    },
+    {
+      "stage": "source-before-backup",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 14,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 15800
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 49187
+    },
+    {
+      "stage": "launch",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data",
+      "electron": "33.4.11",
+      "pid": 50460,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f07-move-runtime/app",
+      "argv": [
+        "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+        "--inspect=0",
+        "--remote-debugging-port=0",
+        "/home/ubuntu/retail-dec/f07-move-runtime/app",
+        "--user-data-dir=/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data"
+      ]
+    },
+    {
+      "stage": "loaded-renderer",
+      "url": "file:///home/ubuntu/retail-dec/f07-move-runtime/app-c633427a/dist/index.html#/login"
+    },
+    {
+      "stage": "fresh-destination-before-restore",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "fresh-destination-counter",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "renderer Chromium localStorage"
+      }
+    },
+    {
+      "stage": "restored-before-checkout",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 14,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 15800
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "restored-history",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "renderer Chromium localStorage"
+      },
+      "uiSaleRows": "ACC-000002\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Expensive\n\n\t\n\n15,700.00 ج.م\n\nربح: +3,700.00 ج.م\n\n\tنقدي\tصاحب النظام\t"
+    },
+    {
+      "stage": "continuation-sale-1",
+      "amount": 100,
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000003\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "invoiceNumber": "ACC-000003",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "3",
+        "store": "renderer Chromium localStorage"
+      }
+    },
+    {
+      "stage": "after-continuation-1-live",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 13,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 15900
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 50460
+    },
+    {
+      "stage": "after-continuation-1-closed",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 13,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 15900
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data",
+      "electron": "33.4.11",
+      "pid": 51180,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f07-move-runtime/app",
+      "argv": [
+        "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+        "--inspect=0",
+        "--remote-debugging-port=0",
+        "/home/ubuntu/retail-dec/f07-move-runtime/app",
+        "--user-data-dir=/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data"
+      ]
+    },
+    {
+      "stage": "loaded-renderer",
+      "url": "file:///home/ubuntu/retail-dec/f07-move-runtime/app-c633427a/dist/index.html#/login"
+    },
+    {
+      "stage": "after-restart-1",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 13,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 15900
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "after-restart-1-history",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "3",
+        "store": "renderer Chromium localStorage"
+      },
+      "uiSaleRows": "ACC-000003\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000002\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Expensive\n\n\t\n\n15,700.00 ج.م\n\nربح: +3,700.00 ج.م\n\n\tنقدي\tصاحب النظام\t"
+    },
+    {
+      "stage": "continuation-sale-2",
+      "amount": 100,
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000004\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "invoiceNumber": "ACC-000004",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "4",
+        "store": "renderer Chromium localStorage"
+      }
+    },
+    {
+      "stage": "after-continuation-2-live",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "invoiceNumber": "ACC-000004",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 12,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 13,
+            "newQuantity": 12,
+            "referenceId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 16000
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 51180
+    },
+    {
+      "stage": "after-continuation-2-closed",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "invoiceNumber": "ACC-000004",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 12,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 13,
+            "newQuantity": 12,
+            "referenceId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 16000
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data",
+      "electron": "33.4.11",
+      "pid": 51769,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f07-move-runtime/app",
+      "argv": [
+        "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+        "--inspect=0",
+        "--remote-debugging-port=0",
+        "/home/ubuntu/retail-dec/f07-move-runtime/app",
+        "--user-data-dir=/home/ubuntu/retail-dec/f07-move-runtime/candidate-destination-profile-attempt4/user-data"
+      ]
+    },
+    {
+      "stage": "loaded-renderer",
+      "url": "file:///home/ubuntu/retail-dec/f07-move-runtime/app-c633427a/dist/index.html#/login"
+    },
+    {
+      "stage": "after-restart-2",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "invoiceNumber": "ACC-000001",
+            "total": 15700,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "invoiceNumber": "ACC-000002",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "invoiceNumber": "ACC-000003",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          },
+          {
+            "id": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "invoiceNumber": "ACC-000004",
+            "total": 100,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "saleId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "477f2f77-de65-4da0-a850-79c6a1a9492b",
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "qty": 1,
+            "price": 15700
+          },
+          {
+            "saleId": "969e7b03-045e-4e83-8b09-8c527ed856ac",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          },
+          {
+            "saleId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7",
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "qty": 1,
+            "price": 100
+          }
+        ],
+        "products": [
+          {
+            "id": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "name": "Synthetic Move Expensive",
+            "quantity": 1,
+            "salePrice": 15700
+          },
+          {
+            "id": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "name": "Synthetic Move Small",
+            "quantity": 12,
+            "salePrice": 100
+          }
+        ],
+        "stock": [
+          {
+            "productId": "1aff3cf7-f3f6-454b-94b2-3d4a16445138",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 13,
+            "newQuantity": 12,
+            "referenceId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 15,
+            "newQuantity": 14,
+            "referenceId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          },
+          {
+            "productId": "4aaa7447-8c39-437e-86d4-9515ed6fb89b",
+            "quantityChange": -1,
+            "previousQuantity": 14,
+            "newQuantity": 13,
+            "referenceId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          }
+        ],
+        "audit": [
+          {
+            "action": "sale_completed",
+            "entityId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "action": "sale_completed",
+            "entityId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer": [
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "969e7b03-045e-4e83-8b09-8c527ed856ac"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 15700,
+            "relatedId": "477f2f77-de65-4da0-a850-79c6a1a9492b"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "e1b99460-3bf9-4712-b4e2-373ba8a8d4b7"
+          },
+          {
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "amount": 100,
+            "relatedId": "27e1c56a-ecac-4319-be7f-dcfce2f7df2e"
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 16000
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "after-restart-2-history",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "4",
+        "store": "renderer Chromium localStorage"
+      },
+      "uiSaleRows": "ACC-000004\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000003\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000002\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Small\n\n\t\n\n100.00 ج.م\n\nربح: +40.00 ج.م\n\n\tنقدي\tصاحب النظام\t\n\nACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٠٤ م\t\n\n1× Synthetic Move Expensive\n\n\t\n\n15,700.00 ج.م\n\nربح: +3,700.00 ج.م\n\n\tنقدي\tصاحب النظام\t"
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 51769
+    }
+  ],
+  "backup": {
+    "filename": "manual_2026-12-02T17-04-17-034Z.sqlite",
+    "sha256": "2a1f365d8060a1d3bae151861944c9ffae56bd873ea99fbcca2a47be36c079fe",
+    "method": "product-created via Full database backup UI; unchanged user-style copy into fresh profile backup directory",
+    "sourceRendererCounter": {
+      "key": "gx_invoice_counter_sales",
+      "value": "2",
+      "store": "renderer Chromium localStorage"
+    }
+  },
+  "status": "completed",
+  "finishedAt": "2026-12-02T17:04:38.480Z"
+}
