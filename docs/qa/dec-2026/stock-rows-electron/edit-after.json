@@ -1,0 +1,173 @@
+{
+  "mode": "after",
+  "quant": "3",
+  "source": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "stages": [
+    {
+      "stage": "launch",
+      "pid": 111852,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": true
+    },
+    {
+      "stage": "first-run-setup"
+    },
+    {
+      "stage": "synthetic-product-created-via-ui",
+      "quantity": 8,
+      "cost": 100,
+      "salePrice": 180
+    },
+    {
+      "stage": "two-ordinary-scans-one-row",
+      "scan": [
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "stage": "restored-real-cashier-draft",
+      "held": [
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "qty": 5
+        },
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "stage": "before-sale",
+      "counter": null,
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+            "name": "QA Native Stock 264",
+            "quantity": 8,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "ce96fb27-30e4-4e33-a09c-a24f08efbb16",
+            "productId": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 8
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "before-row-changes",
+      "rows": [
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 180,
+          "qty": 5,
+          "discount": 0
+        },
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "decrement-first-only",
+      "rows": [
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 180,
+          "qty": 4,
+          "discount": 0
+        },
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 200,
+          "qty": 4,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "discount-first-only",
+      "rows": [
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 180,
+          "qty": 4,
+          "discount": 7
+        },
+        {
+          "id": "cd5bdadf-4c45-4959-82f6-44788f6e80ec",
+          "price": 200,
+          "qty": 4,
+          "discount": 7
+        }
+      ]
+    },
+    {
+      "stage": "delete-first-only",
+      "rows": []
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 111852,
+      "exitCode": 0
+    },
+    {
+      "stage": "launch",
+      "pid": 112172,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": false
+    },
+    {
+      "stage": "draft-and-ledger-after-full-restart",
+      "rows": [],
+      "counter": null
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 112172,
+      "exitCode": 0
+    }
+  ],
+  "status": "observed"
+}

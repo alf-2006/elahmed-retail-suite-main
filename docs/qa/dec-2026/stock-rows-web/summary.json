@@ -1,0 +1,2691 @@
+{
+  "scope": "Actual compiled production web POS acceptance; synthetic stores only; no service acceptance calls",
+  "fixSha": "79a13516dba9bcdbb5454674d30d19f9130f562e",
+  "builds": {
+    "before": {
+      "sha": "9645bf0ad46d0c8b52cfd72bba1b3fd2da41c19b",
+      "cleanWorktree": true,
+      "runs": [
+        {
+          "variant": "run1",
+          "browser": {
+            "version": "156.0.8078.73",
+            "executable": "/usr/bin/chromium",
+            "execution": "local sandbox Chromium; no remote browser or physical hardware"
+          },
+          "servedAssetsMatchCompiled": true,
+          "servedAssets": {
+            "/assets/index-UjOWzMlW.js": "d263bc920eeb00c25cfdd4e5b9cbe6133d53426c821add45b5fc9aefba53ce14",
+            "/assets/expensesData-D4hxklY-.js": "99f8c5e647f6efc9c357e3490b57cd91bf89aee113d8b2720f6a7b5826022f66",
+            "/assets/installmentsData-CGg4MFv7.js": "9afe19937ffce140bd2707e9f8c4602614c9e3cf44d890d1c5ddfa1be0ed8608",
+            "/assets/maintenanceData-BMa29A4w.js": "e1064869e8d525f1f703462fcd85d8ce5cff960aec02c30b10a0eab2c06ee3bb",
+            "/assets/returnsAnalytics-D6Q6-Hel.js": "c7e089cc4cc17ad28997101faf19aa85306c5001cb0108f6e1a7e54aba6a14a1",
+            "/assets/monthlyResetData-BupSsJ3f.js": "21a01f9223da86f0a262a39255ae816242b5990f626acfb1a53b25e439c2e14f",
+            "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+            "/assets/Dashboard-B-NK7FYJ.js": "116c68f4b491226247c8bd841a45dda6efe03e14609011ffb34f993f4f7ed3e6",
+            "/assets/damagedData-Dq3dSVed.js": "3617e35f7a06e1102acd4f2db001fdab03c2c9139395d4f4f268fabc45607195",
+            "/assets/suppliersData-DUw6p9qn.js": "03bc0533e124dd2bcdfccb104b4a519992394e484a4219ce0a8443e1177f69b8",
+            "/assets/remindersData-SOqP6JvF.js": "27a7965b6bcac9cd05b5598249153253cd35604df7a861969f884fcc55acb0b2",
+            "/assets/purchaseInvoicesData-nEd3yacd.js": "3019f41f727774fc0ee3837394d8c7cc5208f8633a649b09e5cfc858419b0028",
+            "/assets/batchStockSync-C3SHXUuw.js": "7a5ac6cc8a60329212ac14276db80b9b92625bea95147026f64bf1993418568b",
+            "/assets/format-JkB7uFCR.js": "1f24ac270b007af2945d5b40d6bb678a79b2212eb3b366638a76c06dda4c2f3b",
+            "/assets/search-Dv05y2ho.js": "38724afb4eb32e388300feaad1016816a1ed57a536abf8820783c2223c939934",
+            "/assets/trending-up-B66J1aB8.js": "49b048c973c951b660bad33b4d4679c85676bf1df2dbefa527d52606f1e5020f",
+            "/assets/arrow-left-BbAHACXp.js": "63925ddb7b3a0c01919ecbbc6d0722463fa7a6eff9cc2aa42be71777f0f405d9",
+            "/assets/percent-B1pG7Aq7.js": "b7f233b71e85e93bba78b9b1034fc07752923af5e486f7b9746d8c55d405f165",
+            "/assets/useRefreshableMemo-CbHbUGtX.js": "2afa2f619133a6924549528db2f17061b25a45c87986beae68a447699f8c8969",
+            "/assets/star-BRfD2UYx.js": "09a4ef12f256d9fc747d0c6e0167a0d3d1b76000b311b263fd21b7e5517cb60c",
+            "/assets/credit-card-BGSQRPit.js": "2fe44125f831358699dd0c410cc3751461891d2f4c380934ad52a72b0069008e",
+            "/assets/circle-check-DqRZZUvV.js": "d0247b084ad3d3e148f997ef041f3b12155ca19820169f93c3f4af90e6124cb1",
+            "/assets/circle-alert-KqAhkcCm.js": "84b39eaf256afe88370eea48c4d300f0e6c93fba2791267c81289f4b97e7ca85",
+            "/assets/SuppliersPage-CDQBwF6w.js": "6b043fbb1175710a116c6b75bb4535362b2ace0ff4b8d6dccef18c67011415f8",
+            "/assets/excelService-vP9Zdy7y.js": "c3291b9a0180af0c77c13670a0f730de5c50c6ec12c96c590ea7accc3d818470",
+            "/assets/plus-BATP8583.js": "452c8cd1e3258d02443bf06430dd58d359a7269ea097cd32401c2aa16924c9b8",
+            "/assets/AccessibleModal-BE3tp7y0.js": "8f58295c0a051d9307119c0330656c79555ebe6c6a11504527bdf1655e413ec3",
+            "/assets/map-pin-B8nNL907.js": "d97d4319eb3b0510af39f1fe3f0fedced809ada05fed742724e3c197f3973e9c",
+            "/assets/pencil-DsubHOlr.js": "b3a22efbbb7a81b30eab6ed5b041db2b915b65d55397d3a10d9264a3515adeb9",
+            "/assets/phone-DIoe6kM6.js": "85fe94122e96906471ba53df402705e5cd9a93dd7633bb3dbd99d46718c60016",
+            "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+            "/assets/trash-2-DEj3CIzf.js": "b945e273260799bd48da8964efa2e3fc945b8e33ad24a1b17d5a8147462b3dd2",
+            "/assets/MobileAccessoriesPage-CD258z8Y.js": "1971fdcfba7bda88774b6fbe4cc879987a562ac4bbf0a159dee01133a5a306ea",
+            "/assets/useInventoryData-BMmQYnPC.js": "8c88b2abc0dbf22ae833b770298b6ee21ef5241bbb07c0a0107f3e191b2b55b0",
+            "/assets/ProductDetailsModal-D-V6wb1J.js": "e1d88a09aca5a834a8aebcf380cb2b057e87c65dffb2f67232e9413aa2034c7c",
+            "/assets/mobileSubInventoryConfig-Dn6LMFjv.js": "d756a6506842c31488c40d18b84c678e9d66071d4f916913df100cddbb8a63ea",
+            "/assets/image-plus-BWv2GEYZ.js": "1cb90b66f91032a4fc3983436af38a914eeb6f21aa0382af65f75fc1a5ec3d59",
+            "/assets/tag-Dewdv_1b.js": "761bcd42d29ae8288e29dda6f99187863065df309adfc8a8f72ddc5081680efa",
+            "/assets/shield-mrAltPai.js": "79ca0524a35f140ab9c3140d8d6d8c976477510abae2ec34a1b6e176e96cc3b5",
+            "/assets/hash-DoKhPXuz.js": "364284e980038678cc460dcd6230d7188a09a73194d3dd5be3601a00506f11fb",
+            "/assets/PaginationBar-C7ZpvFeL.js": "c90d35d40b1639f8d166eefa0a9226d2ad2413f9e8945114fcf6e8c9fe427f4f",
+            "/assets/InventoryProductCard-DpPVyVfk.js": "5df5ebb9c8d332c12ff2625efd0bdac92a859ee364204849337cd56071e2947d",
+            "/assets/upload-DlEAYhZc.js": "a6cc2bc3c0bdaa685e9b6a20d514b17a556bd01a04a83120f5059fb5c46d9abe",
+            "/assets/ExcelColumnMappingDialog-mpuaJ4ZF.js": "f575465f513022556337f4afb8856bf4b26e3e5e82bd0e7f005eff3d4d9b8ccb",
+            "/assets/sliders-horizontal-Df6zqsBd.js": "7159da31a6f5e42367f70f7dc36c31f5949d18959e27c5b2e783876424b70e21",
+            "/assets/folder-open-DFhVK7sy.js": "7160aa8598f8e091d9270e8ad42f10d3f5d12222c69251bc829acf4c46b5bb0c",
+            "/assets/headphones-AxMR3Fw-.js": "cb771a4b50ab41270461565775a05e93c2b4308ac10f8522e72e9c2b29ace42b",
+            "/assets/PurchaseInvoicesPage-CcWqQFes.js": "502afdaf6d322a26cdf958d635e7225eb6f2089f5d68fefab1d32328b77ef08c",
+            "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+            "/assets/WalletsPage-CAGHu1lS.js": "5db49f3a57c8ec717f49e36faeb3b68d5ab58b2948309dc8bb74a70979343cfe",
+            "/assets/transferSettingsData-C4Sy-hrI.js": "c9a137513851acba80832b44af446a83c017bff0df2c21d7b3eb078243a31367",
+            "/assets/save-_oUzrydO.js": "cfb406e9e2bbf0f59b8edc7d1d353e99c6008a5c2a55748855aaa7df126a0aea",
+            "/assets/send-DgYt4rKT.js": "5f00595a6253c4d8740932f05410dd9b852afb8926136115a43e77e479a69070",
+            "/assets/stockRepository-Cem4NvoP.js": "8105191d50df6abd850f739b7cda98ff6c6f34738f20e7156d482574f8520ec7",
+            "/assets/auditRepository-tqjFpWak.js": "9b92e8979eb9281a246c35d3c1e400007b79465ce169ca68b67e8e0e04f1ea86",
+            "/assets/POS-C75D3jT_.js": "92996b7b89f55aa87d0e61d41ac6ba24de9e44c840b92bc9fad0f1f2b3016596",
+            "/assets/printHtml-V-Bt3PKq.js": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+            "/assets/invoicePrinter-JiPMTQb8.js": "bfc930c97f5ac8d0c41c3b4a0bdede6c30218da34820c4808451643d07533daf",
+            "/assets/blacklistData-Dx17XPlU.js": "d21087266a241abe3fd86d5265b71032a5776aeae69f913f97c2e47bcf9152bf",
+            "/assets/minus-CEVT7bBM.js": "4a4e6168d785a066b7e14cacf0fa60ec07d10888041a610fc5097331def2840b",
+            "/assets/circle-help-CFxTEhGm.js": "483e03fc87bc5dce42596d778075182e1ff6d3453bb9b384092d91a1c45cd31a",
+            "/assets/customersData-BP2H3Q0s.js": "b334bf011e61ec8a688958780472f8299612a5b98a16db70b6dcf55adc183add"
+          },
+          "startedAt": "2026-12-02T18:21:24.963Z",
+          "finishedAt": "2026-12-02T18:22:00.998Z"
+        },
+        {
+          "variant": "no-batches",
+          "browser": {
+            "version": "156.0.8078.73",
+            "executable": "/usr/bin/chromium",
+            "execution": "local sandbox Chromium; no remote browser or physical hardware"
+          },
+          "servedAssetsMatchCompiled": true,
+          "servedAssets": {
+            "/assets/index-UjOWzMlW.js": "d263bc920eeb00c25cfdd4e5b9cbe6133d53426c821add45b5fc9aefba53ce14",
+            "/assets/maintenanceData-BMa29A4w.js": "e1064869e8d525f1f703462fcd85d8ce5cff960aec02c30b10a0eab2c06ee3bb",
+            "/assets/expensesData-D4hxklY-.js": "99f8c5e647f6efc9c357e3490b57cd91bf89aee113d8b2720f6a7b5826022f66",
+            "/assets/installmentsData-CGg4MFv7.js": "9afe19937ffce140bd2707e9f8c4602614c9e3cf44d890d1c5ddfa1be0ed8608",
+            "/assets/returnsAnalytics-D6Q6-Hel.js": "c7e089cc4cc17ad28997101faf19aa85306c5001cb0108f6e1a7e54aba6a14a1",
+            "/assets/Dashboard-B-NK7FYJ.js": "116c68f4b491226247c8bd841a45dda6efe03e14609011ffb34f993f4f7ed3e6",
+            "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+            "/assets/monthlyResetData-BupSsJ3f.js": "21a01f9223da86f0a262a39255ae816242b5990f626acfb1a53b25e439c2e14f",
+            "/assets/damagedData-Dq3dSVed.js": "3617e35f7a06e1102acd4f2db001fdab03c2c9139395d4f4f268fabc45607195",
+            "/assets/suppliersData-DUw6p9qn.js": "03bc0533e124dd2bcdfccb104b4a519992394e484a4219ce0a8443e1177f69b8",
+            "/assets/purchaseInvoicesData-nEd3yacd.js": "3019f41f727774fc0ee3837394d8c7cc5208f8633a649b09e5cfc858419b0028",
+            "/assets/remindersData-SOqP6JvF.js": "27a7965b6bcac9cd05b5598249153253cd35604df7a861969f884fcc55acb0b2",
+            "/assets/format-JkB7uFCR.js": "1f24ac270b007af2945d5b40d6bb678a79b2212eb3b366638a76c06dda4c2f3b",
+            "/assets/batchStockSync-C3SHXUuw.js": "7a5ac6cc8a60329212ac14276db80b9b92625bea95147026f64bf1993418568b",
+            "/assets/search-Dv05y2ho.js": "38724afb4eb32e388300feaad1016816a1ed57a536abf8820783c2223c939934",
+            "/assets/trending-up-B66J1aB8.js": "49b048c973c951b660bad33b4d4679c85676bf1df2dbefa527d52606f1e5020f",
+            "/assets/useRefreshableMemo-CbHbUGtX.js": "2afa2f619133a6924549528db2f17061b25a45c87986beae68a447699f8c8969",
+            "/assets/arrow-left-BbAHACXp.js": "63925ddb7b3a0c01919ecbbc6d0722463fa7a6eff9cc2aa42be71777f0f405d9",
+            "/assets/credit-card-BGSQRPit.js": "2fe44125f831358699dd0c410cc3751461891d2f4c380934ad52a72b0069008e",
+            "/assets/circle-alert-KqAhkcCm.js": "84b39eaf256afe88370eea48c4d300f0e6c93fba2791267c81289f4b97e7ca85",
+            "/assets/percent-B1pG7Aq7.js": "b7f233b71e85e93bba78b9b1034fc07752923af5e486f7b9746d8c55d405f165",
+            "/assets/circle-check-DqRZZUvV.js": "d0247b084ad3d3e148f997ef041f3b12155ca19820169f93c3f4af90e6124cb1",
+            "/assets/star-BRfD2UYx.js": "09a4ef12f256d9fc747d0c6e0167a0d3d1b76000b311b263fd21b7e5517cb60c",
+            "/assets/SuppliersPage-CDQBwF6w.js": "6b043fbb1175710a116c6b75bb4535362b2ace0ff4b8d6dccef18c67011415f8",
+            "/assets/excelService-vP9Zdy7y.js": "c3291b9a0180af0c77c13670a0f730de5c50c6ec12c96c590ea7accc3d818470",
+            "/assets/AccessibleModal-BE3tp7y0.js": "8f58295c0a051d9307119c0330656c79555ebe6c6a11504527bdf1655e413ec3",
+            "/assets/plus-BATP8583.js": "452c8cd1e3258d02443bf06430dd58d359a7269ea097cd32401c2aa16924c9b8",
+            "/assets/phone-DIoe6kM6.js": "85fe94122e96906471ba53df402705e5cd9a93dd7633bb3dbd99d46718c60016",
+            "/assets/map-pin-B8nNL907.js": "d97d4319eb3b0510af39f1fe3f0fedced809ada05fed742724e3c197f3973e9c",
+            "/assets/pencil-DsubHOlr.js": "b3a22efbbb7a81b30eab6ed5b041db2b915b65d55397d3a10d9264a3515adeb9",
+            "/assets/trash-2-DEj3CIzf.js": "b945e273260799bd48da8964efa2e3fc945b8e33ad24a1b17d5a8147462b3dd2",
+            "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+            "/assets/MobileAccessoriesPage-CD258z8Y.js": "1971fdcfba7bda88774b6fbe4cc879987a562ac4bbf0a159dee01133a5a306ea",
+            "/assets/useInventoryData-BMmQYnPC.js": "8c88b2abc0dbf22ae833b770298b6ee21ef5241bbb07c0a0107f3e191b2b55b0",
+            "/assets/image-plus-BWv2GEYZ.js": "1cb90b66f91032a4fc3983436af38a914eeb6f21aa0382af65f75fc1a5ec3d59",
+            "/assets/ProductDetailsModal-D-V6wb1J.js": "e1d88a09aca5a834a8aebcf380cb2b057e87c65dffb2f67232e9413aa2034c7c",
+            "/assets/mobileSubInventoryConfig-Dn6LMFjv.js": "d756a6506842c31488c40d18b84c678e9d66071d4f916913df100cddbb8a63ea",
+            "/assets/shield-mrAltPai.js": "79ca0524a35f140ab9c3140d8d6d8c976477510abae2ec34a1b6e176e96cc3b5",
+            "/assets/tag-Dewdv_1b.js": "761bcd42d29ae8288e29dda6f99187863065df309adfc8a8f72ddc5081680efa",
+            "/assets/PaginationBar-C7ZpvFeL.js": "c90d35d40b1639f8d166eefa0a9226d2ad2413f9e8945114fcf6e8c9fe427f4f",
+            "/assets/hash-DoKhPXuz.js": "364284e980038678cc460dcd6230d7188a09a73194d3dd5be3601a00506f11fb",
+            "/assets/InventoryProductCard-DpPVyVfk.js": "5df5ebb9c8d332c12ff2625efd0bdac92a859ee364204849337cd56071e2947d",
+            "/assets/headphones-AxMR3Fw-.js": "cb771a4b50ab41270461565775a05e93c2b4308ac10f8522e72e9c2b29ace42b",
+            "/assets/sliders-horizontal-Df6zqsBd.js": "7159da31a6f5e42367f70f7dc36c31f5949d18959e27c5b2e783876424b70e21",
+            "/assets/ExcelColumnMappingDialog-mpuaJ4ZF.js": "f575465f513022556337f4afb8856bf4b26e3e5e82bd0e7f005eff3d4d9b8ccb",
+            "/assets/upload-DlEAYhZc.js": "a6cc2bc3c0bdaa685e9b6a20d514b17a556bd01a04a83120f5059fb5c46d9abe",
+            "/assets/folder-open-DFhVK7sy.js": "7160aa8598f8e091d9270e8ad42f10d3f5d12222c69251bc829acf4c46b5bb0c",
+            "/assets/WalletsPage-CAGHu1lS.js": "5db49f3a57c8ec717f49e36faeb3b68d5ab58b2948309dc8bb74a70979343cfe",
+            "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+            "/assets/transferSettingsData-C4Sy-hrI.js": "c9a137513851acba80832b44af446a83c017bff0df2c21d7b3eb078243a31367",
+            "/assets/save-_oUzrydO.js": "cfb406e9e2bbf0f59b8edc7d1d353e99c6008a5c2a55748855aaa7df126a0aea",
+            "/assets/send-DgYt4rKT.js": "5f00595a6253c4d8740932f05410dd9b852afb8926136115a43e77e479a69070",
+            "/assets/POS-C75D3jT_.js": "92996b7b89f55aa87d0e61d41ac6ba24de9e44c840b92bc9fad0f1f2b3016596",
+            "/assets/stockRepository-Cem4NvoP.js": "8105191d50df6abd850f739b7cda98ff6c6f34738f20e7156d482574f8520ec7",
+            "/assets/auditRepository-tqjFpWak.js": "9b92e8979eb9281a246c35d3c1e400007b79465ce169ca68b67e8e0e04f1ea86",
+            "/assets/invoicePrinter-JiPMTQb8.js": "bfc930c97f5ac8d0c41c3b4a0bdede6c30218da34820c4808451643d07533daf",
+            "/assets/printHtml-V-Bt3PKq.js": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+            "/assets/blacklistData-Dx17XPlU.js": "d21087266a241abe3fd86d5265b71032a5776aeae69f913f97c2e47bcf9152bf",
+            "/assets/minus-CEVT7bBM.js": "4a4e6168d785a066b7e14cacf0fa60ec07d10888041a610fc5097331def2840b",
+            "/assets/circle-help-CFxTEhGm.js": "483e03fc87bc5dce42596d778075182e1ff6d3453bb9b384092d91a1c45cd31a",
+            "/assets/customersData-BP2H3Q0s.js": "b334bf011e61ec8a688958780472f8299612a5b98a16db70b6dcf55adc183add"
+          },
+          "startedAt": "2026-12-02T18:23:34.404Z",
+          "finishedAt": "2026-12-02T18:23:55.130Z"
+        }
+      ]
+    },
+    "candidate": {
+      "sha": "9ba7f4343dddfe93fb386621c5ae06bbeb902c30",
+      "cleanWorktree": true,
+      "runs": [
+        {
+          "variant": "run1",
+          "browser": {
+            "version": "156.0.8078.73",
+            "executable": "/usr/bin/chromium",
+            "execution": "local sandbox Chromium; no remote browser or physical hardware"
+          },
+          "servedAssetsMatchCompiled": true,
+          "servedAssets": {
+            "/assets/index-CVUfu4a1.js": "35cde01099c0e62e72b26b01baebde925031ac5bccc4e4e1ac3c3b58597ccd93",
+            "/assets/ConfirmDialog-DQrnhvBb.js": "20efd83fcce3d3ceba14ca182f15950c8a2000bb25b5b85797214cc45aec308b",
+            "/assets/createLucideIcon-Cbj185Af.js": "7df33e70a93020ed06971b9c95ed5cebd19ed72ea012483ed4d28262513df0d7",
+            "/assets/App-Coz_EE-p.js": "7c43bf2fe6c9ecc3398798434e35aa2872cda313c928e90d9c36623d6827ac02",
+            "/assets/ErrorBoundary-Cx9TAZm6.js": "23124e69923d782cbb028b67456429f0b24ca46787acbb2ca37f973fc4c5eaa5",
+            "/assets/DemoPage-CJMecdLw.js": "9ec778c0cccfb24b62ba4b6fafdfa20251865937c2cb96af63ed7f18e99b7be5",
+            "/assets/maintenanceData-B8ga52rn.js": "cf375e344b54f66a10712325c4b3bca472c17ee6a915d11bb356063f1ec7427f",
+            "/assets/installmentsData-B94WGe0g.js": "12cbf5a573843ef12ea6bf13575d2a345d83dcc97dc894ff2edef550a6a2b634",
+            "/assets/expensesData-DhQafH4k.js": "d748dc20b744f0acb34062fb60e7b44e2f4e1659fa9ce195f3393687be2126cd",
+            "/assets/Dashboard-BzslSQ93.js": "285a03dad51c59087351cce0602e8e33f8a4800c58bc3a1e740026835585bca7",
+            "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+            "/assets/margins-BaQcfDiF.js": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+            "/assets/monthlyResetData-CkdePlan.js": "a306bb0485f02ca84b65e73aa79e2e7e0fe2d91d8b0dc09b75e55ddd27935ca6",
+            "/assets/stockRepository-DTgOM6Hk.js": "4998858fb4f8f6b3e1453e77cb807fd83e98b27b7cb8a523c97371caea928163",
+            "/assets/damagedData-hySRU0VE.js": "45b99d3afe1100fe691a4727b91f8ede8c3cbedca08f547f3593be9c904cb746",
+            "/assets/suppliersData-DfWLxmkc.js": "2a8465ef4dd09913d189200e8dca2d46ef204fc6aa861fff9a02b499306e8dcd",
+            "/assets/remindersData-BQdX8ho2.js": "23ab5c932e5593a72ff07890ab0c2de2464edbbc0d1fab2bf4899ada589d1807",
+            "/assets/purchaseInvoicesData-BD2yILft.js": "444724aaf378030056c48be6716aaa2a5f51c8371eaf10653dc9abb0fd8a50e8",
+            "/assets/batchStockSync-Bv0NNLpP.js": "5a1eedb9df49533854a24cc46a4f2304c3a64fda5564968d6056c593dec8b26b",
+            "/assets/format-B5--G5eg.js": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+            "/assets/search-DLx4Ylsz.js": "04df11443f87a1f25c822564f29cc4c7ce7ffebf1640d4295ede7c26c32362dc",
+            "/assets/trending-up-DL-NvhM7.js": "a9b57c7c0d7982664b5e3f7d936c884217888285f3e7851e4e578c520303c51a",
+            "/assets/arrow-left-mL4JL-GB.js": "b16dc4828880651ca1e62e5e2f632efff51749d81cf1a3f8d883bcf1ee0a7df0",
+            "/assets/percent-BM9blSZ0.js": "5ec8dfa525942229cf7d6c2c20dc54ab3e131a0fb2c0adaf261744a88d9c815b",
+            "/assets/useRefreshableMemo-DB4eM5qb.js": "70094232c4bd7250f8a285b47d6531dea0aefe17bf6445b7c0b4a4081500212b",
+            "/assets/credit-card-CAOrbr_P.js": "c7221d45488ae76eb4cff6ef91a94245ce38c9087123df6e9394289be78528d0",
+            "/assets/circle-alert-BcPiVTBj.js": "8a7a6e695b05d849eeb3a546d086b2021d07546e8582a74a0f532ba8068966b8",
+            "/assets/star-CO4XTg01.js": "6ed9a126d233478c338c96d757ff3882ecf5b2ed5365a5e9985609b0a6563604",
+            "/assets/circle-check-DBHWmaQ4.js": "cac3ae485cb879d32ede6a949f272841482b05ed5678cf51bbd2a3bd953e7baa",
+            "/assets/SuppliersPage-Db4d-ZlF.js": "74d70925c090a592de98e70ca090036297324b8f33451a6387a27582e7f1414d",
+            "/assets/excelService-Cl2QLXwE.js": "9b45a7841f09220f249cedcb77a85e2c8f461ec3f25aa05725d0b4e6e8bfc2f9",
+            "/assets/plus-DhuDb1bU.js": "090fb671e479b90d9ef89f86c1b0952a8a4013731433add6ed1465e25e298c03",
+            "/assets/AccessibleModal-DN7FuNxg.js": "9d5f43ee2db8809eb1ce01163369ce50ff271e554b482df53a107fcc58c99cf5",
+            "/assets/phone-CxqcxREo.js": "0ff491ef5973dc76d60c608502e790d188d5e520dfe5ea8cf3ad3a956fdcac74",
+            "/assets/map-pin-ChaOJwzi.js": "ccce58bc02d3cb4f573f0b16d3573275a46b253c01e97352223b8b095c027c46",
+            "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+            "/assets/trash-2-D1snrNeJ.js": "4238f9e70c2179e8d3ce0f215726e713cff4b6dd5cca4d1590043c18c9cee4a1",
+            "/assets/pencil-IFdjYngX.js": "d870e598bcc1ddebbab203149040635de797ff04fd2873a4c90445ff876df584",
+            "/assets/MobileAccessoriesPage-CAFcrP6n.js": "41b653c21a07c037081ac06867dff6ebc76d24807e0bd2d04c1f0017cef18269",
+            "/assets/mobileSubInventoryConfig-D5rYRWj1.js": "484dfdb6fe6763041255344c8802dcbaf9fb249102718bd3022358078ced7149",
+            "/assets/useInventoryData-D1fPSdfK.js": "5cdc2f787b4760f91d9ba1cf9fe0bdc3e383dbeb79fa98cf619da7623e70892b",
+            "/assets/image-plus-BrMfQX2l.js": "888ee6a2415938e52bcab60a794030314c302b0a85711a989affcf34741d965c",
+            "/assets/ProductDetailsModal-C9fDqSdK.js": "ee0d07126b06863a110770c5d8382ad08956cffcc2b600d1a4260b9d7efd0342",
+            "/assets/tag-BeGXLhE8.js": "7eea97ac5ca3524a4ba41f1425d37ef6a5b0e75aa2a8f07b88d362641d5b3c9a",
+            "/assets/shield-obz_Qr9l.js": "a8b1ba6cd8046199c9649d6f79fdd4689ad2a19ddf0d749854a6aa343e01d183",
+            "/assets/hash-CoPNLlE9.js": "d314d2a75d79ec50479761772320b732befa583b1459295fdffdd231fee7225b",
+            "/assets/upload-Cxv-jkR0.js": "3844d8c2e2c8ccc9a45231e1ba69066c4d9245fa23b63f3cf96a33e320d95263",
+            "/assets/PaginationBar-jhz6E1JK.js": "2481a0888405b142ce3d27e99bcf9b34087892a19bea067d8c9e6e0e55599c21",
+            "/assets/InventoryProductCard-CirM9Up1.js": "8baaf5ebe0efa4e03f955dc732b29566d0571b647d2e45d8ee0ea8dffdcb2b93",
+            "/assets/ExcelColumnMappingDialog-BD3b0RNL.js": "0c4d16ddb3592f8cc21f0444e645d79636d8b05de30dd8f8ec2e422150a20680",
+            "/assets/headphones-Dt6qX1hn.js": "df61ef507a2bebef9a22c1d8350fd35f6e30b7dca8196df00f9ef251da8385a9",
+            "/assets/sliders-horizontal-DPJiHKVJ.js": "c80b4f4704e154631b0d188ecf6eebde55e38689c6dc312797e6de84147e3d24",
+            "/assets/folder-open-Dip2TTiF.js": "3a024d44bea80311e1e19ee4f7ad1f8c71e48e17517de916297eec8460ce00d6",
+            "/assets/PurchaseInvoicesPage-CBlaMacS.js": "4b3eeabade93fdeeda3e944a256b6a1e82cea66315c1e0be39af790c7dc34365",
+            "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+            "/assets/WalletsPage-BBtR0K66.js": "ef4ccadbc9c926bb4aed6c3b4af22c98ca8489af590af0c88ff23fb21dc2774d",
+            "/assets/transferSettingsData-CNv8FGIo.js": "a40b6c7f4c3d76818e939e6465b47c6a5354d1cea4fd903a5395a10ad1938128",
+            "/assets/save-B2GGEqyP.js": "69857ffafd523ff92680970631e170eff2f6a37cba7822d4f6f298be8ed6884e",
+            "/assets/send-Cv5UmsO1.js": "2011ab23762096ce18e9d1b6c5f8855d510e79bd25aa162b274e51ef14f22394",
+            "/assets/auditRepository-BAL46AX4.js": "1df1385b8c69de236f80584150e988affabd93f4a1ebc789785ddb94dab01154",
+            "/assets/invoicePrinter-CRndVunK.js": "26234bbd6db46d79382d665d152de3dca4771d17196f9578a2e908fed420539e",
+            "/assets/POS-CP1hLY2G.js": "94764d987440da6ce4b4b28cf04763dba5ef84a4c86ea67b573129c6d28c6614",
+            "/assets/printHtml-V-Bt3PKq.js": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+            "/assets/browserLock-Cet9FrJY.js": "081b975255cc87cf6a9dad75fb7c2724109adbd93b6f87fd5156b90e0bf24338",
+            "/assets/blacklistData-DwV-5zBA.js": "da15b571eced0b83e4a1b85ee0c464127213a0f9f5f0e07469893c707ac5e341",
+            "/assets/receiptPaper-BT8wwkpD.js": "d98f6be50f988b5c5f57f3fadf916f39fdd04d7d90ed48e7e1bb721ac46352b1",
+            "/assets/minus-CjIP03xg.js": "a6931449cb5abfeba139faf811b76b2d1be584eed17300e1ea9532a896d6ce0d",
+            "/assets/circle-help-eC8Y1TIw.js": "2ef0bcad6d0fbda914ecd5bcb352abebc52b7bcc0b361376f1db426aa47072db",
+            "/assets/customersData-CwwXgYuL.js": "97de89243ffd2b6eba9dad44511e02a8db5137e12c7987e7561eefd0580a2c29"
+          },
+          "startedAt": "2026-12-02T18:21:25.368Z",
+          "finishedAt": "2026-12-02T18:22:01.563Z"
+        },
+        {
+          "variant": "no-batches",
+          "browser": {
+            "version": "156.0.8078.73",
+            "executable": "/usr/bin/chromium",
+            "execution": "local sandbox Chromium; no remote browser or physical hardware"
+          },
+          "servedAssetsMatchCompiled": true,
+          "servedAssets": {
+            "/assets/index-CVUfu4a1.js": "35cde01099c0e62e72b26b01baebde925031ac5bccc4e4e1ac3c3b58597ccd93",
+            "/assets/ConfirmDialog-DQrnhvBb.js": "20efd83fcce3d3ceba14ca182f15950c8a2000bb25b5b85797214cc45aec308b",
+            "/assets/DemoPage-CJMecdLw.js": "9ec778c0cccfb24b62ba4b6fafdfa20251865937c2cb96af63ed7f18e99b7be5",
+            "/assets/createLucideIcon-Cbj185Af.js": "7df33e70a93020ed06971b9c95ed5cebd19ed72ea012483ed4d28262513df0d7",
+            "/assets/ErrorBoundary-Cx9TAZm6.js": "23124e69923d782cbb028b67456429f0b24ca46787acbb2ca37f973fc4c5eaa5",
+            "/assets/App-Coz_EE-p.js": "7c43bf2fe6c9ecc3398798434e35aa2872cda313c928e90d9c36623d6827ac02",
+            "/assets/maintenanceData-B8ga52rn.js": "cf375e344b54f66a10712325c4b3bca472c17ee6a915d11bb356063f1ec7427f",
+            "/assets/installmentsData-B94WGe0g.js": "12cbf5a573843ef12ea6bf13575d2a345d83dcc97dc894ff2edef550a6a2b634",
+            "/assets/expensesData-DhQafH4k.js": "d748dc20b744f0acb34062fb60e7b44e2f4e1659fa9ce195f3393687be2126cd",
+            "/assets/Dashboard-BzslSQ93.js": "285a03dad51c59087351cce0602e8e33f8a4800c58bc3a1e740026835585bca7",
+            "/assets/margins-BaQcfDiF.js": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+            "/assets/monthlyResetData-CkdePlan.js": "a306bb0485f02ca84b65e73aa79e2e7e0fe2d91d8b0dc09b75e55ddd27935ca6",
+            "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+            "/assets/suppliersData-DfWLxmkc.js": "2a8465ef4dd09913d189200e8dca2d46ef204fc6aa861fff9a02b499306e8dcd",
+            "/assets/remindersData-BQdX8ho2.js": "23ab5c932e5593a72ff07890ab0c2de2464edbbc0d1fab2bf4899ada589d1807",
+            "/assets/stockRepository-DTgOM6Hk.js": "4998858fb4f8f6b3e1453e77cb807fd83e98b27b7cb8a523c97371caea928163",
+            "/assets/batchStockSync-Bv0NNLpP.js": "5a1eedb9df49533854a24cc46a4f2304c3a64fda5564968d6056c593dec8b26b",
+            "/assets/damagedData-hySRU0VE.js": "45b99d3afe1100fe691a4727b91f8ede8c3cbedca08f547f3593be9c904cb746",
+            "/assets/purchaseInvoicesData-BD2yILft.js": "444724aaf378030056c48be6716aaa2a5f51c8371eaf10653dc9abb0fd8a50e8",
+            "/assets/search-DLx4Ylsz.js": "04df11443f87a1f25c822564f29cc4c7ce7ffebf1640d4295ede7c26c32362dc",
+            "/assets/format-B5--G5eg.js": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+            "/assets/trending-up-DL-NvhM7.js": "a9b57c7c0d7982664b5e3f7d936c884217888285f3e7851e4e578c520303c51a",
+            "/assets/arrow-left-mL4JL-GB.js": "b16dc4828880651ca1e62e5e2f632efff51749d81cf1a3f8d883bcf1ee0a7df0",
+            "/assets/useRefreshableMemo-DB4eM5qb.js": "70094232c4bd7250f8a285b47d6531dea0aefe17bf6445b7c0b4a4081500212b",
+            "/assets/percent-BM9blSZ0.js": "5ec8dfa525942229cf7d6c2c20dc54ab3e131a0fb2c0adaf261744a88d9c815b",
+            "/assets/credit-card-CAOrbr_P.js": "c7221d45488ae76eb4cff6ef91a94245ce38c9087123df6e9394289be78528d0",
+            "/assets/circle-alert-BcPiVTBj.js": "8a7a6e695b05d849eeb3a546d086b2021d07546e8582a74a0f532ba8068966b8",
+            "/assets/star-CO4XTg01.js": "6ed9a126d233478c338c96d757ff3882ecf5b2ed5365a5e9985609b0a6563604",
+            "/assets/circle-check-DBHWmaQ4.js": "cac3ae485cb879d32ede6a949f272841482b05ed5678cf51bbd2a3bd953e7baa",
+            "/assets/SuppliersPage-Db4d-ZlF.js": "74d70925c090a592de98e70ca090036297324b8f33451a6387a27582e7f1414d",
+            "/assets/excelService-Cl2QLXwE.js": "9b45a7841f09220f249cedcb77a85e2c8f461ec3f25aa05725d0b4e6e8bfc2f9",
+            "/assets/plus-DhuDb1bU.js": "090fb671e479b90d9ef89f86c1b0952a8a4013731433add6ed1465e25e298c03",
+            "/assets/phone-CxqcxREo.js": "0ff491ef5973dc76d60c608502e790d188d5e520dfe5ea8cf3ad3a956fdcac74",
+            "/assets/map-pin-ChaOJwzi.js": "ccce58bc02d3cb4f573f0b16d3573275a46b253c01e97352223b8b095c027c46",
+            "/assets/AccessibleModal-DN7FuNxg.js": "9d5f43ee2db8809eb1ce01163369ce50ff271e554b482df53a107fcc58c99cf5",
+            "/assets/trash-2-D1snrNeJ.js": "4238f9e70c2179e8d3ce0f215726e713cff4b6dd5cca4d1590043c18c9cee4a1",
+            "/assets/pencil-IFdjYngX.js": "d870e598bcc1ddebbab203149040635de797ff04fd2873a4c90445ff876df584",
+            "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+            "/assets/MobileAccessoriesPage-CAFcrP6n.js": "41b653c21a07c037081ac06867dff6ebc76d24807e0bd2d04c1f0017cef18269",
+            "/assets/mobileSubInventoryConfig-D5rYRWj1.js": "484dfdb6fe6763041255344c8802dcbaf9fb249102718bd3022358078ced7149",
+            "/assets/useInventoryData-D1fPSdfK.js": "5cdc2f787b4760f91d9ba1cf9fe0bdc3e383dbeb79fa98cf619da7623e70892b",
+            "/assets/ProductDetailsModal-C9fDqSdK.js": "ee0d07126b06863a110770c5d8382ad08956cffcc2b600d1a4260b9d7efd0342",
+            "/assets/image-plus-BrMfQX2l.js": "888ee6a2415938e52bcab60a794030314c302b0a85711a989affcf34741d965c",
+            "/assets/tag-BeGXLhE8.js": "7eea97ac5ca3524a4ba41f1425d37ef6a5b0e75aa2a8f07b88d362641d5b3c9a",
+            "/assets/shield-obz_Qr9l.js": "a8b1ba6cd8046199c9649d6f79fdd4689ad2a19ddf0d749854a6aa343e01d183",
+            "/assets/PaginationBar-jhz6E1JK.js": "2481a0888405b142ce3d27e99bcf9b34087892a19bea067d8c9e6e0e55599c21",
+            "/assets/hash-CoPNLlE9.js": "d314d2a75d79ec50479761772320b732befa583b1459295fdffdd231fee7225b",
+            "/assets/InventoryProductCard-CirM9Up1.js": "8baaf5ebe0efa4e03f955dc732b29566d0571b647d2e45d8ee0ea8dffdcb2b93",
+            "/assets/upload-Cxv-jkR0.js": "3844d8c2e2c8ccc9a45231e1ba69066c4d9245fa23b63f3cf96a33e320d95263",
+            "/assets/ExcelColumnMappingDialog-BD3b0RNL.js": "0c4d16ddb3592f8cc21f0444e645d79636d8b05de30dd8f8ec2e422150a20680",
+            "/assets/headphones-Dt6qX1hn.js": "df61ef507a2bebef9a22c1d8350fd35f6e30b7dca8196df00f9ef251da8385a9",
+            "/assets/folder-open-Dip2TTiF.js": "3a024d44bea80311e1e19ee4f7ad1f8c71e48e17517de916297eec8460ce00d6",
+            "/assets/sliders-horizontal-DPJiHKVJ.js": "c80b4f4704e154631b0d188ecf6eebde55e38689c6dc312797e6de84147e3d24",
+            "/assets/WalletsPage-BBtR0K66.js": "ef4ccadbc9c926bb4aed6c3b4af22c98ca8489af590af0c88ff23fb21dc2774d",
+            "/assets/transferSettingsData-CNv8FGIo.js": "a40b6c7f4c3d76818e939e6465b47c6a5354d1cea4fd903a5395a10ad1938128",
+            "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+            "/assets/save-B2GGEqyP.js": "69857ffafd523ff92680970631e170eff2f6a37cba7822d4f6f298be8ed6884e",
+            "/assets/send-Cv5UmsO1.js": "2011ab23762096ce18e9d1b6c5f8855d510e79bd25aa162b274e51ef14f22394",
+            "/assets/auditRepository-BAL46AX4.js": "1df1385b8c69de236f80584150e988affabd93f4a1ebc789785ddb94dab01154",
+            "/assets/invoicePrinter-CRndVunK.js": "26234bbd6db46d79382d665d152de3dca4771d17196f9578a2e908fed420539e",
+            "/assets/POS-CP1hLY2G.js": "94764d987440da6ce4b4b28cf04763dba5ef84a4c86ea67b573129c6d28c6614",
+            "/assets/printHtml-V-Bt3PKq.js": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+            "/assets/receiptPaper-BT8wwkpD.js": "d98f6be50f988b5c5f57f3fadf916f39fdd04d7d90ed48e7e1bb721ac46352b1",
+            "/assets/blacklistData-DwV-5zBA.js": "da15b571eced0b83e4a1b85ee0c464127213a0f9f5f0e07469893c707ac5e341",
+            "/assets/browserLock-Cet9FrJY.js": "081b975255cc87cf6a9dad75fb7c2724109adbd93b6f87fd5156b90e0bf24338",
+            "/assets/minus-CjIP03xg.js": "a6931449cb5abfeba139faf811b76b2d1be584eed17300e1ea9532a896d6ce0d",
+            "/assets/circle-help-eC8Y1TIw.js": "2ef0bcad6d0fbda914ecd5bcb352abebc52b7bcc0b361376f1db426aa47072db",
+            "/assets/customersData-CwwXgYuL.js": "97de89243ffd2b6eba9dad44511e02a8db5137e12c7987e7561eefd0580a2c29"
+          },
+          "startedAt": "2026-12-02T18:23:34.399Z",
+          "finishedAt": "2026-12-02T18:23:57.077Z"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "build": "before",
+      "id": "ordinary-scan",
+      "status": "completed",
+      "fixture": null,
+      "ordinaryScan": {
+        "rows": 1,
+        "qty": 2,
+        "sameId": "be5a55d7-335d-45be-8719-43ecc0e45302",
+        "spontaneousTwoRows": false
+      },
+      "pageErrors": [],
+      "evidenceDirectory": "before-run1",
+      "evidence": [
+        "ordinary-scan-stock-eight-created-ui",
+        "ordinary-scan-ordinary-scan-twice",
+        "ordinary-scan-ordinary-scan-sale",
+        "ordinary-scan-ordinary-scan-sale-after-reload"
+      ],
+      "initialBatches": [
+        {
+          "id": "9f88d7fc-c797-4f9f-a008-848c9c4c0606",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:34.516Z"
+        },
+        {
+          "id": "432a5f39-39a9-4a1f-8a68-b221552d3db3",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:31.962Z",
+          "createdAt": "2026-12-02T18:21:31.963Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "ordinary-scan-sale",
+          "success": true,
+          "namedSuccessRegion": false,
+          "tendered": 24980,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:36.225Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_product_batches_v1",
+              "at": "2026-12-02T18:21:36.242Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:21:36.242Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:21:36.242Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:21:36.276Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:21:36.284Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:21:36.284Z"
+            }
+          ],
+          "alerts": [
+            "✅ تمت الإضافة بالباركودصنف مخزون اصطناعي ثنائي",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 6,
+          "batchesBefore": [
+            {
+              "id": "9f88d7fc-c797-4f9f-a008-848c9c4c0606",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "432a5f39-39a9-4a1f-8a68-b221552d3db3",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "9f88d7fc-c797-4f9f-a008-848c9c4c0606",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 3
+            },
+            {
+              "id": "432a5f39-39a9-4a1f-8a68-b221552d3db3",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": {
+            "id": "780cb5a9-9c91-4642-b510-2939c20e3a9c",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:21:36.205Z",
+            "items": [
+              {
+                "productId": "be5a55d7-335d-45be-8719-43ecc0e45302",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 2,
+                "price": 12490,
+                "cost": 1100,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "9f88d7fc-c797-4f9f-a008-848c9c4c0606",
+                    "qtyFromBatch": 2,
+                    "costPrice": 1100,
+                    "salePrice": 12490,
+                    "profit": 22780
+                  }
+                ]
+              }
+            ],
+            "subtotal": 24980,
+            "discount": 0,
+            "total": 24980,
+            "totalCost": 2200,
+            "grossProfit": 22780,
+            "marginPct": 91.2,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "b41c9208-7a92-43b8-805a-d4a390b19961",
+              "productId": "be5a55d7-335d-45be-8719-43ecc0e45302",
+              "type": "sale",
+              "quantityChange": -2,
+              "previousQuantity": 8,
+              "newQuantity": 6,
+              "reason": "Sale ACC-000001",
+              "referenceId": "780cb5a9-9c91-4642-b510-2939c20e3a9c",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:21:36.205Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:26.212Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 24980,
+              "reason": "Sale ACC-000001",
+              "reference": "780cb5a9-9c91-4642-b510-2939c20e3a9c",
+              "id": "8629668b-366a-4636-9165-cc4082056625",
+              "date": "2026-12-02T18:21:36.212Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 24980.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 6,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [
+          {
+            "id": "9f88d7fc-c797-4f9f-a008-848c9c4c0606",
+            "costPrice": 1100,
+            "remainingQty": 3
+          },
+          {
+            "id": "432a5f39-39a9-4a1f-8a68-b221552d3db3",
+            "costPrice": 900,
+            "remainingQty": 3
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:26.212Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "checks": {
+        "oneMergedRow": true,
+        "mergedQtyTwo": true,
+        "success": true,
+        "oneSale": true,
+        "stockSix": true,
+        "cash24980": true,
+        "fifoCost2200": true,
+        "reloadStable": true
+      },
+      "allChecksPass": true
+    },
+    {
+      "build": "before",
+      "id": "held-overstock",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "6693d68e-f6d9-45f6-8168-f7b56c6a88ef",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "6693d68e-f6d9-45f6-8168-f7b56c6a88ef",
+            "qty": 4,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "before-run1",
+      "evidence": [
+        "held-overstock-stock-eight-created-ui",
+        "held-overstock-restored-two-rows",
+        "held-overstock-restored-two-rows-after-reload",
+        "held-overstock-checkout-5-plus-4",
+        "held-overstock-checkout-after-reload",
+        "held-overstock-retry-after-reload",
+        "held-overstock-retry-after-reload-persisted"
+      ],
+      "initialBatches": [
+        {
+          "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:44.975Z"
+        },
+        {
+          "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:43.050Z",
+          "createdAt": "2026-12-02T18:21:43.051Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-4",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:47.687Z"
+            }
+          ],
+          "alerts": [
+            "حدث خطأالكمية المتاحة في الدفعة تغيرت. المتوفر: 0، المطلوب: 4. يرجى إعادة المحاولة.",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [
+            {
+              "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:38.615Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        },
+        {
+          "stage": "retry-after-reload",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:49.644Z"
+            }
+          ],
+          "alerts": [
+            "حدث خطأالكمية المتاحة في الدفعة تغيرت. المتوفر: 0، المطلوب: 4. يرجى إعادة المحاولة.",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": 1,
+          "counterAfter": 2,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [
+            {
+              "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:38.615Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 8,
+        "saleCount": 0,
+        "counter": 2,
+        "batches": [
+          {
+            "id": "e3704d09-0137-4f30-810d-d1bcd5d563d9",
+            "costPrice": 1100,
+            "remainingQty": 5
+          },
+          {
+            "id": "d152f369-6abf-4c43-b8be-eb776560e038",
+            "costPrice": 900,
+            "remainingQty": 3
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:38.615Z"
+          }
+        ],
+        "transactions": 0
+      },
+      "checks": {
+        "guardBeforeAllWrites": false,
+        "stockStill8": true,
+        "counterUnchanged": false,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": false
+      },
+      "allChecksPass": false
+    },
+    {
+      "build": "before",
+      "id": "held-exact-stock",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+            "qty": 3,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "before-run1",
+      "evidence": [
+        "held-exact-stock-stock-eight-created-ui",
+        "held-exact-stock-restored-two-rows",
+        "held-exact-stock-restored-two-rows-after-reload",
+        "held-exact-stock-checkout-5-plus-3",
+        "held-exact-stock-checkout-after-reload"
+      ],
+      "initialBatches": [
+        {
+          "id": "29103708-7494-405c-8f5d-92c350354495",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:56.702Z"
+        },
+        {
+          "id": "b50ae203-497a-4435-9a85-141ffcfed133",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:55.144Z",
+          "createdAt": "2026-12-02T18:21:55.146Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-3",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 98150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:59.257Z"
+            }
+          ],
+          "alerts": [
+            "حدث خطأالكمية المتاحة في الدفعة تغيرت. المتوفر: 0، المطلوب: 3. يرجى إعادة المحاولة.",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [
+            {
+              "id": "29103708-7494-405c-8f5d-92c350354495",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "b50ae203-497a-4435-9a85-141ffcfed133",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "29103708-7494-405c-8f5d-92c350354495",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "b50ae203-497a-4435-9a85-141ffcfed133",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:51.855Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 8,
+        "saleCount": 0,
+        "counter": 1,
+        "batches": [
+          {
+            "id": "29103708-7494-405c-8f5d-92c350354495",
+            "costPrice": 1100,
+            "remainingQty": 5
+          },
+          {
+            "id": "b50ae203-497a-4435-9a85-141ffcfed133",
+            "costPrice": 900,
+            "remainingQty": 3
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:51.855Z"
+          }
+        ],
+        "transactions": 0
+      },
+      "independentExpected": {
+        "total": 98150,
+        "cost": 8200,
+        "profit": 89950,
+        "fifo": "Purchase dated00:00 cost1100 qty5 precedes opening dated18:xx cost900 qty3; line1 takes5 at1100, line2 takes3 at900; no batch reuse",
+        "perLineFifoCosts": [
+          5500,
+          2700
+        ],
+        "movements": [
+          [
+            8,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "linePrices": [
+          12490,
+          12000
+        ],
+        "lineDiscounts": [
+          0,
+          300
+        ],
+        "secondLineNetUnit": 11900.0
+      },
+      "checks": {
+        "success": false,
+        "exactTotal": false,
+        "exactCost": false,
+        "exactProfit": false,
+        "stockZero": false,
+        "oneSale": false,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": false,
+        "linePricesPreserved": false,
+        "lineDiscountsPreserved": false,
+        "exactPerLineFifoCost": false,
+        "movementChain": false,
+        "fifoAllZero": false,
+        "oneCashExactly": false,
+        "drawerLedgerExactly": false,
+        "reloadStable": false
+      },
+      "allChecksPass": false
+    },
+    {
+      "build": "before",
+      "id": "held-overstock-no-batches",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+            "qty": 4,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "before-no-batches",
+      "evidence": [
+        "held-overstock-no-batches-stock-eight-created-ui",
+        "held-overstock-no-batches-restored-two-rows",
+        "held-overstock-no-batches-restored-two-rows-after-reload",
+        "held-overstock-no-batches-checkout-5-plus-4",
+        "held-overstock-no-batches-checkout-after-reload"
+      ],
+      "initialBatches": [],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-4",
+          "success": true,
+          "namedSuccessRegion": true,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:23:43.452Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:23:43.472Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:23:43.472Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:23:43.472Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:43.472Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:43.472Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:23:43.472Z"
+            }
+          ],
+          "alerts": [
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 0,
+          "batchesBefore": [],
+          "batchesAfter": [],
+          "sale": {
+            "id": "c090b038-0f7a-453c-859b-5ac7da24881f",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:23:43.427Z",
+            "items": [
+              {
+                "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 5,
+                "price": 12490,
+                "cost": 900,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "auto-55f6f086-de05-4081-a59f-e0a3e1b406e0",
+                    "qtyFromBatch": 5,
+                    "costPrice": 900,
+                    "salePrice": 12490,
+                    "profit": 57950
+                  }
+                ]
+              },
+              {
+                "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 4,
+                "price": 12000,
+                "cost": 900,
+                "lineDiscount": 300,
+                "batches": [
+                  {
+                    "batchId": "auto-55f6f086-de05-4081-a59f-e0a3e1b406e0",
+                    "qtyFromBatch": 4,
+                    "costPrice": 900,
+                    "salePrice": 11925,
+                    "profit": 44100
+                  }
+                ]
+              }
+            ],
+            "subtotal": 110150,
+            "discount": 0,
+            "total": 110150,
+            "totalCost": 8100,
+            "grossProfit": 102050,
+            "marginPct": 92.6,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "1e3215c9-5026-4217-81e9-49bc61b15997",
+              "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+              "type": "sale",
+              "quantityChange": -5,
+              "previousQuantity": 8,
+              "newQuantity": 3,
+              "reason": "Sale ACC-000001",
+              "referenceId": "c090b038-0f7a-453c-859b-5ac7da24881f",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:43.427Z"
+            },
+            {
+              "id": "c7dc1a58-d100-4e8a-813c-1eb37e423bb8",
+              "productId": "55f6f086-de05-4081-a59f-e0a3e1b406e0",
+              "type": "sale",
+              "quantityChange": -4,
+              "previousQuantity": 8,
+              "newQuantity": 4,
+              "reason": "Sale ACC-000001",
+              "referenceId": "c090b038-0f7a-453c-859b-5ac7da24881f",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:43.427Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:23:35.187Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 110150,
+              "reason": "Sale ACC-000001",
+              "reference": "c090b038-0f7a-453c-859b-5ac7da24881f",
+              "id": "6b8c5d8b-f219-4a0f-bd0b-6ebde60a219c",
+              "date": "2026-12-02T18:23:43.438Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 110150.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 0,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:23:35.187Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "checks": {
+        "guardBeforeAllWrites": false,
+        "stockStill8": false,
+        "counterUnchanged": false,
+        "noSale": false,
+        "noCash": false,
+        "fifoUnchanged": true,
+        "reloadNoSale": false,
+        "reloadStock8": false,
+        "retryAlsoNoWrites": false
+      },
+      "allChecksPass": false
+    },
+    {
+      "build": "before",
+      "id": "held-exact-stock-no-batches",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+            "qty": 3,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "before-no-batches",
+      "evidence": [
+        "held-exact-stock-no-batches-stock-eight-created-ui",
+        "held-exact-stock-no-batches-restored-two-rows",
+        "held-exact-stock-no-batches-restored-two-rows-after-reload",
+        "held-exact-stock-no-batches-checkout-5-plus-3",
+        "held-exact-stock-no-batches-checkout-after-reload"
+      ],
+      "initialBatches": [],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-3",
+          "success": true,
+          "namedSuccessRegion": true,
+          "tendered": 98150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:23:53.316Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:23:53.346Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:23:53.347Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:23:53.347Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:53.347Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:53.347Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:23:53.347Z"
+            }
+          ],
+          "alerts": [
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 0,
+          "batchesBefore": [],
+          "batchesAfter": [],
+          "sale": {
+            "id": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:23:53.295Z",
+            "items": [
+              {
+                "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 5,
+                "price": 12490,
+                "cost": 900,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "auto-c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                    "qtyFromBatch": 5,
+                    "costPrice": 900,
+                    "salePrice": 12490,
+                    "profit": 57950
+                  }
+                ]
+              },
+              {
+                "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 3,
+                "price": 12000,
+                "cost": 900,
+                "lineDiscount": 300,
+                "batches": [
+                  {
+                    "batchId": "auto-c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                    "qtyFromBatch": 3,
+                    "costPrice": 900,
+                    "salePrice": 11900,
+                    "profit": 33000
+                  }
+                ]
+              }
+            ],
+            "subtotal": 98150,
+            "discount": 0,
+            "total": 98150,
+            "totalCost": 7200,
+            "grossProfit": 90950,
+            "marginPct": 92.7,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "a6084f8f-6f01-48d0-85d1-0956710a2c15",
+              "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+              "type": "sale",
+              "quantityChange": -5,
+              "previousQuantity": 8,
+              "newQuantity": 3,
+              "reason": "Sale ACC-000001",
+              "referenceId": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:53.295Z"
+            },
+            {
+              "id": "bc91f716-5141-4751-a6e0-184fc104b05b",
+              "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+              "type": "sale",
+              "quantityChange": -3,
+              "previousQuantity": 8,
+              "newQuantity": 5,
+              "reason": "Sale ACC-000001",
+              "referenceId": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:53.296Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:23:45.715Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 98150,
+              "reason": "Sale ACC-000001",
+              "reference": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+              "id": "a2962bbd-9617-45cd-b591-8a3665ba833d",
+              "date": "2026-12-02T18:23:53.304Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 98150.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 0,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:23:45.715Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "independentExpected": {
+        "total": 98150,
+        "cost": 7200,
+        "profit": 90950,
+        "fifo": "No stored batches: automatic fallback at900 per unit",
+        "perLineFifoCosts": [
+          4500,
+          2700
+        ],
+        "movements": [
+          [
+            8,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "linePrices": [
+          12490,
+          12000
+        ],
+        "lineDiscounts": [
+          0,
+          300
+        ],
+        "secondLineNetUnit": 11900.0
+      },
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": false,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      },
+      "allChecksPass": false
+    },
+    {
+      "build": "candidate",
+      "id": "ordinary-scan",
+      "status": "completed",
+      "fixture": null,
+      "ordinaryScan": {
+        "rows": 1,
+        "qty": 2,
+        "sameId": "14299e5f-b416-43cf-8b15-1ffd557bf0a9",
+        "spontaneousTwoRows": false
+      },
+      "pageErrors": [],
+      "evidenceDirectory": "candidate-run1",
+      "evidence": [
+        "ordinary-scan-stock-eight-created-ui",
+        "ordinary-scan-ordinary-scan-twice",
+        "ordinary-scan-ordinary-scan-sale",
+        "ordinary-scan-ordinary-scan-sale-after-reload"
+      ],
+      "initialBatches": [
+        {
+          "id": "c29b84dd-e596-4594-a20c-22b77a973298",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:34.254Z"
+        },
+        {
+          "id": "0fb01aa2-b1e7-4c64-88e0-025ee5b8a861",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:32.376Z",
+          "createdAt": "2026-12-02T18:21:32.378Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "ordinary-scan-sale",
+          "success": true,
+          "namedSuccessRegion": true,
+          "tendered": 24980,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:36.016Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_product_batches_v1",
+              "at": "2026-12-02T18:21:36.110Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:21:36.110Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:21:36.110Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:21:36.110Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:21:36.110Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:21:36.110Z"
+            }
+          ],
+          "alerts": [
+            "✅ تمت الإضافة بالباركودصنف مخزون اصطناعي ثنائي",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 6,
+          "batchesBefore": [
+            {
+              "id": "c29b84dd-e596-4594-a20c-22b77a973298",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "0fb01aa2-b1e7-4c64-88e0-025ee5b8a861",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "c29b84dd-e596-4594-a20c-22b77a973298",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 3
+            },
+            {
+              "id": "0fb01aa2-b1e7-4c64-88e0-025ee5b8a861",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": {
+            "id": "58239f4f-573d-45f7-a880-e8068f300dca",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:21:36.011Z",
+            "items": [
+              {
+                "productId": "14299e5f-b416-43cf-8b15-1ffd557bf0a9",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 2,
+                "price": 12490,
+                "cost": 1100,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "c29b84dd-e596-4594-a20c-22b77a973298",
+                    "qtyFromBatch": 2,
+                    "costPrice": 1100,
+                    "salePrice": 12490,
+                    "profit": 22780
+                  }
+                ]
+              }
+            ],
+            "subtotal": 24980,
+            "discount": 0,
+            "total": 24980,
+            "totalCost": 2200,
+            "grossProfit": 22780,
+            "marginPct": 91.2,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "645982d8-038b-4393-9a42-e15c7663f39a",
+              "productId": "14299e5f-b416-43cf-8b15-1ffd557bf0a9",
+              "type": "sale",
+              "quantityChange": -2,
+              "previousQuantity": 8,
+              "newQuantity": 6,
+              "reason": "Sale ACC-000001",
+              "referenceId": "58239f4f-573d-45f7-a880-e8068f300dca",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:21:36.012Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:26.537Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 24980,
+              "reason": "Sale ACC-000001",
+              "reference": "58239f4f-573d-45f7-a880-e8068f300dca",
+              "id": "61d9b7d9-9de7-4f26-b50c-aa180b306761",
+              "date": "2026-12-02T18:21:36.015Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 24980.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 6,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [
+          {
+            "id": "c29b84dd-e596-4594-a20c-22b77a973298",
+            "costPrice": 1100,
+            "remainingQty": 3
+          },
+          {
+            "id": "0fb01aa2-b1e7-4c64-88e0-025ee5b8a861",
+            "costPrice": 900,
+            "remainingQty": 3
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:26.537Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "checks": {
+        "oneMergedRow": true,
+        "mergedQtyTwo": true,
+        "success": true,
+        "oneSale": true,
+        "stockSix": true,
+        "cash24980": true,
+        "fifoCost2200": true,
+        "reloadStable": true
+      },
+      "allChecksPass": true
+    },
+    {
+      "build": "candidate",
+      "id": "held-overstock",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "f8096cbc-fc15-47be-95e7-7091ffde8681",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "f8096cbc-fc15-47be-95e7-7091ffde8681",
+            "qty": 4,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "candidate-run1",
+      "evidence": [
+        "held-overstock-stock-eight-created-ui",
+        "held-overstock-restored-two-rows",
+        "held-overstock-restored-two-rows-after-reload",
+        "held-overstock-checkout-5-plus-4",
+        "held-overstock-checkout-after-reload",
+        "held-overstock-retry-after-reload",
+        "held-overstock-retry-after-reload-persisted"
+      ],
+      "initialBatches": [
+        {
+          "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:44.242Z"
+        },
+        {
+          "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:42.503Z",
+          "createdAt": "2026-12-02T18:21:42.506Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-4",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": true,
+          "effectWrites": [],
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": null,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [
+            {
+              "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:38.525Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        },
+        {
+          "stage": "retry-after-reload",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": true,
+          "effectWrites": [],
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": null,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [
+            {
+              "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:38.525Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 8,
+        "saleCount": 0,
+        "counter": null,
+        "batches": [
+          {
+            "id": "164d81d0-7a11-49cb-afd2-271e1aa6f781",
+            "costPrice": 1100,
+            "remainingQty": 5
+          },
+          {
+            "id": "fc29bacd-d3ee-4f89-b0f1-0d5a8b08665e",
+            "costPrice": 900,
+            "remainingQty": 3
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:38.525Z"
+          }
+        ],
+        "transactions": 0
+      },
+      "checks": {
+        "guardBeforeAllWrites": true,
+        "stockStill8": true,
+        "counterUnchanged": true,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": true
+      },
+      "allChecksPass": true
+    },
+    {
+      "build": "candidate",
+      "id": "held-exact-stock",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+            "qty": 3,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "candidate-run1",
+      "evidence": [
+        "held-exact-stock-stock-eight-created-ui",
+        "held-exact-stock-restored-two-rows",
+        "held-exact-stock-restored-two-rows-after-reload",
+        "held-exact-stock-checkout-5-plus-3",
+        "held-exact-stock-checkout-after-reload"
+      ],
+      "initialBatches": [
+        {
+          "id": "8f0b2427-8bfe-44e2-8b00-4c0e4ab4e10b",
+          "costPrice": 1100,
+          "quantity": 5,
+          "remainingQty": 5,
+          "purchaseDate": "2026-12-02T00:00:00.000Z",
+          "createdAt": "2026-12-02T18:21:56.895Z"
+        },
+        {
+          "id": "673447c4-5883-43bb-818b-d168ddac5c36",
+          "costPrice": 900,
+          "quantity": 3,
+          "remainingQty": 3,
+          "purchaseDate": "2026-12-02T18:21:54.166Z",
+          "createdAt": "2026-12-02T18:21:54.167Z"
+        }
+      ],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-3",
+          "success": true,
+          "namedSuccessRegion": true,
+          "tendered": 98150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:21:59.849Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_product_batches_v1",
+              "at": "2026-12-02T18:21:59.874Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:21:59.874Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:21:59.875Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:21:59.875Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:21:59.875Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:21:59.875Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:21:59.875Z"
+            }
+          ],
+          "alerts": [
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 0,
+          "batchesBefore": [
+            {
+              "id": "8f0b2427-8bfe-44e2-8b00-4c0e4ab4e10b",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 5
+            },
+            {
+              "id": "673447c4-5883-43bb-818b-d168ddac5c36",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 3
+            }
+          ],
+          "batchesAfter": [
+            {
+              "id": "8f0b2427-8bfe-44e2-8b00-4c0e4ab4e10b",
+              "costPrice": 1100,
+              "quantity": 5,
+              "remainingQty": 0
+            },
+            {
+              "id": "673447c4-5883-43bb-818b-d168ddac5c36",
+              "costPrice": 900,
+              "quantity": 3,
+              "remainingQty": 0
+            }
+          ],
+          "sale": {
+            "id": "bedb2e0f-1e9c-4576-834e-398cec9d79ee",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:21:59.828Z",
+            "items": [
+              {
+                "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 5,
+                "price": 12490,
+                "cost": 1100,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "8f0b2427-8bfe-44e2-8b00-4c0e4ab4e10b",
+                    "qtyFromBatch": 5,
+                    "costPrice": 1100,
+                    "salePrice": 12490,
+                    "profit": 56950
+                  }
+                ]
+              },
+              {
+                "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 3,
+                "price": 12000,
+                "cost": 900,
+                "lineDiscount": 300,
+                "batches": [
+                  {
+                    "batchId": "673447c4-5883-43bb-818b-d168ddac5c36",
+                    "qtyFromBatch": 3,
+                    "costPrice": 900,
+                    "salePrice": 11900,
+                    "profit": 33000
+                  }
+                ]
+              }
+            ],
+            "subtotal": 98150,
+            "discount": 0,
+            "total": 98150,
+            "totalCost": 8200,
+            "grossProfit": 89950,
+            "marginPct": 91.6,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "a2b41e51-606f-4715-93d9-869439664e22",
+              "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+              "type": "sale",
+              "quantityChange": -5,
+              "previousQuantity": 8,
+              "newQuantity": 3,
+              "reason": "Sale ACC-000001",
+              "referenceId": "bedb2e0f-1e9c-4576-834e-398cec9d79ee",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:21:59.829Z"
+            },
+            {
+              "id": "8fdc77a9-e4c8-49a5-bf03-ec6812492c95",
+              "productId": "10931223-e155-4965-a57c-e794e9edc03a",
+              "type": "sale",
+              "quantityChange": -3,
+              "previousQuantity": 3,
+              "newQuantity": 0,
+              "reason": "Sale ACC-000001",
+              "referenceId": "bedb2e0f-1e9c-4576-834e-398cec9d79ee",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:21:59.829Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:21:50.857Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 98150,
+              "reason": "Sale ACC-000001",
+              "reference": "bedb2e0f-1e9c-4576-834e-398cec9d79ee",
+              "id": "7949523a-79a4-4269-9870-c36fa7e89bf4",
+              "date": "2026-12-02T18:21:59.832Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 98150.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 0,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [
+          {
+            "id": "8f0b2427-8bfe-44e2-8b00-4c0e4ab4e10b",
+            "costPrice": 1100,
+            "remainingQty": 0
+          },
+          {
+            "id": "673447c4-5883-43bb-818b-d168ddac5c36",
+            "costPrice": 900,
+            "remainingQty": 0
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:21:50.857Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "independentExpected": {
+        "total": 98150,
+        "cost": 8200,
+        "profit": 89950,
+        "fifo": "Purchase dated00:00 cost1100 qty5 precedes opening dated18:xx cost900 qty3; line1 takes5 at1100, line2 takes3 at900; no batch reuse",
+        "perLineFifoCosts": [
+          5500,
+          2700
+        ],
+        "movements": [
+          [
+            8,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "linePrices": [
+          12490,
+          12000
+        ],
+        "lineDiscounts": [
+          0,
+          300
+        ],
+        "secondLineNetUnit": 11900.0
+      },
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": true,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      },
+      "allChecksPass": true
+    },
+    {
+      "build": "candidate",
+      "id": "held-overstock-no-batches",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+            "qty": 4,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "candidate-no-batches",
+      "evidence": [
+        "held-overstock-no-batches-stock-eight-created-ui",
+        "held-overstock-no-batches-restored-two-rows",
+        "held-overstock-no-batches-restored-two-rows-after-reload",
+        "held-overstock-no-batches-checkout-5-plus-4",
+        "held-overstock-no-batches-checkout-after-reload",
+        "held-overstock-no-batches-retry-after-reload",
+        "held-overstock-no-batches-retry-after-reload-persisted"
+      ],
+      "initialBatches": [],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-4",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": true,
+          "effectWrites": [],
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": null,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [],
+          "batchesAfter": [],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:23:35.316Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        },
+        {
+          "stage": "retry-after-reload",
+          "success": false,
+          "namedSuccessRegion": false,
+          "tendered": 110150,
+          "allEffectValuesUnchanged": true,
+          "effectWrites": [],
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 0,
+          "counterBefore": null,
+          "counterAfter": null,
+          "onhandBefore": 8,
+          "onhandAfter": 8,
+          "batchesBefore": [],
+          "batchesAfter": [],
+          "sale": null,
+          "movements": null,
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:23:35.316Z"
+            }
+          ],
+          "walletTransactions": null,
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 0.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 8,
+        "saleCount": 0,
+        "counter": null,
+        "batches": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:23:35.316Z"
+          }
+        ],
+        "transactions": 0
+      },
+      "checks": {
+        "guardBeforeAllWrites": true,
+        "stockStill8": true,
+        "counterUnchanged": true,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": true
+      },
+      "allChecksPass": true
+    },
+    {
+      "build": "candidate",
+      "id": "held-exact-stock-no-batches",
+      "status": "completed",
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+            "qty": 3,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "ordinaryScan": null,
+      "pageErrors": [],
+      "evidenceDirectory": "candidate-no-batches",
+      "evidence": [
+        "held-exact-stock-no-batches-stock-eight-created-ui",
+        "held-exact-stock-no-batches-restored-two-rows",
+        "held-exact-stock-no-batches-restored-two-rows-after-reload",
+        "held-exact-stock-no-batches-checkout-5-plus-3",
+        "held-exact-stock-no-batches-checkout-after-reload"
+      ],
+      "initialBatches": [],
+      "payments": [
+        {
+          "stage": "checkout-5-plus-3",
+          "success": true,
+          "namedSuccessRegion": true,
+          "tendered": 98150,
+          "allEffectValuesUnchanged": false,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:23:55.332Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:23:55.396Z"
+            }
+          ],
+          "alerts": [
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ],
+          "saleCount": 1,
+          "counterBefore": null,
+          "counterAfter": 1,
+          "onhandBefore": 8,
+          "onhandAfter": 0,
+          "batchesBefore": [],
+          "batchesAfter": [],
+          "sale": {
+            "id": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+            "invoiceNumber": "ACC-000001",
+            "date": "2026-12-02T18:23:55.293Z",
+            "items": [
+              {
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 5,
+                "price": 12490,
+                "cost": 900,
+                "lineDiscount": 0,
+                "batches": [
+                  {
+                    "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "qtyFromBatch": 5,
+                    "costPrice": 900,
+                    "salePrice": 12490,
+                    "profit": 57950
+                  }
+                ]
+              },
+              {
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "qty": 3,
+                "price": 12000,
+                "cost": 900,
+                "lineDiscount": 300,
+                "batches": [
+                  {
+                    "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "qtyFromBatch": 3,
+                    "costPrice": 900,
+                    "salePrice": 11900,
+                    "profit": 33000
+                  }
+                ]
+              }
+            ],
+            "subtotal": 98150,
+            "discount": 0,
+            "total": 98150,
+            "totalCost": 7200,
+            "grossProfit": 90950,
+            "marginPct": 92.7,
+            "paymentMethod": "cash",
+            "employee": "صاحب النظام",
+            "customerName": "عميل نقدي",
+            "status": "active",
+            "voidedAt": null,
+            "voidReason": null,
+            "voidedBy": null
+          },
+          "movements": [
+            {
+              "id": "8ec601c0-d04f-44be-bd67-e7c918a08269",
+              "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+              "type": "sale",
+              "quantityChange": -5,
+              "previousQuantity": 8,
+              "newQuantity": 3,
+              "reason": "Sale ACC-000001",
+              "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:55.294Z"
+            },
+            {
+              "id": "c47a448a-5533-4264-9510-9044c0b4060d",
+              "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+              "type": "sale",
+              "quantityChange": -3,
+              "previousQuantity": 3,
+              "newQuantity": 0,
+              "reason": "Sale ACC-000001",
+              "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+              "userId": "owner-1",
+              "timestamp": "2026-12-02T18:23:55.294Z"
+            }
+          ],
+          "wallets": [
+            {
+              "id": "wallet_cash",
+              "name": "الصندوق",
+              "balance": 0,
+              "icon": "💵",
+              "color": "bg-emerald-100 text-emerald-700",
+              "isDefault": true,
+              "createdAt": "2026-12-02T18:23:48.381Z"
+            }
+          ],
+          "walletTransactions": [
+            {
+              "walletId": "wallet_cash",
+              "type": "deposit",
+              "subType": "sale_cash",
+              "amount": 98150,
+              "reason": "Sale ACC-000001",
+              "reference": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+              "id": "af05862f-7de3-4f45-9fa5-cfde23ea0c37",
+              "date": "2026-12-02T18:23:55.300Z"
+            }
+          ],
+          "drawerLedgerBalanceBefore": 0.0,
+          "drawerLedgerBalanceAfter": 98150.0
+        }
+      ],
+      "persistentAfterReload": {
+        "onhand": 0,
+        "saleCount": 1,
+        "counter": 1,
+        "batches": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0,
+            "icon": "💵",
+            "color": "bg-emerald-100 text-emerald-700",
+            "isDefault": true,
+            "createdAt": "2026-12-02T18:23:48.381Z"
+          }
+        ],
+        "transactions": 1
+      },
+      "independentExpected": {
+        "total": 98150,
+        "cost": 7200,
+        "profit": 90950,
+        "fifo": "No stored batches: automatic fallback at900 per unit",
+        "perLineFifoCosts": [
+          4500,
+          2700
+        ],
+        "movements": [
+          [
+            8,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "linePrices": [
+          12490,
+          12000
+        ],
+        "lineDiscounts": [
+          0,
+          300
+        ],
+        "secondLineNetUnit": 11900.0
+      },
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": true,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      },
+      "allChecksPass": true
+    }
+  ],
+  "gaps": [
+    "Two same-id rows were not spontaneously generated by scan UI: normal scans merge. A documented supported-schema synthetic legacy held draft was initialized, then public Restore and Checkout used.",
+    "The only initialized business fixture was held draft; product and stock supply were created through UI. Stale draft quantity99 was intentional; live stock8 was authoritative at checkout.",
+    "Local preinstalled sandbox Chromium /usr/bin/chromium 156 was used, not downloaded Playwright-branded bundled Chromium. No remote browser, hardware, real accounts or customer snapshots.",
+    "No claim about prior incidents or deployment; results apply only to pinned SHAs and local production web builds.",
+    "Differing unit prices and line discount were retained in legacy draft; current ordinary cart has discount editing but no direct unit-price editor.",
+    "Same-day purchase date defaults to midnight and therefore precedes the opening-balance timestamp. FIFO expectations use the actual persisted dates, not creation-click order.",
+    "Old success component lacked the current named ARIA region; visible success was independently recognized from persisted UI text/screenshot. Original raw monitor flag is retained."
+  ],
+  "candidateAllPass": true,
+  "walletBalanceMethod": "The wallet definition stores balance0 by design. Cash balance is independently summed from persisted wallet_cash deposits minus withdrawals in cents, matching the product ledger model; no service call used."
+}

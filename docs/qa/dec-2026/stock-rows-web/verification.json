@@ -1,0 +1,201 @@
+{
+  "candidateAllPass": true,
+  "cases": [
+    {
+      "build": "before",
+      "id": "ordinary-scan",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "oneMergedRow": true,
+        "mergedQtyTwo": true,
+        "success": true,
+        "oneSale": true,
+        "stockSix": true,
+        "cash24980": true,
+        "fifoCost2200": true,
+        "reloadStable": true
+      }
+    },
+    {
+      "build": "before",
+      "id": "held-overstock",
+      "status": "completed",
+      "allChecksPass": false,
+      "checks": {
+        "guardBeforeAllWrites": false,
+        "stockStill8": true,
+        "counterUnchanged": false,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": false
+      }
+    },
+    {
+      "build": "before",
+      "id": "held-exact-stock",
+      "status": "completed",
+      "allChecksPass": false,
+      "checks": {
+        "success": false,
+        "exactTotal": false,
+        "exactCost": false,
+        "exactProfit": false,
+        "stockZero": false,
+        "oneSale": false,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": false,
+        "linePricesPreserved": false,
+        "lineDiscountsPreserved": false,
+        "exactPerLineFifoCost": false,
+        "movementChain": false,
+        "fifoAllZero": false,
+        "oneCashExactly": false,
+        "drawerLedgerExactly": false,
+        "reloadStable": false
+      }
+    },
+    {
+      "build": "before",
+      "id": "held-overstock-no-batches",
+      "status": "completed",
+      "allChecksPass": false,
+      "checks": {
+        "guardBeforeAllWrites": false,
+        "stockStill8": false,
+        "counterUnchanged": false,
+        "noSale": false,
+        "noCash": false,
+        "fifoUnchanged": true,
+        "reloadNoSale": false,
+        "reloadStock8": false,
+        "retryAlsoNoWrites": false
+      }
+    },
+    {
+      "build": "before",
+      "id": "held-exact-stock-no-batches",
+      "status": "completed",
+      "allChecksPass": false,
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": false,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      }
+    },
+    {
+      "build": "candidate",
+      "id": "ordinary-scan",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "oneMergedRow": true,
+        "mergedQtyTwo": true,
+        "success": true,
+        "oneSale": true,
+        "stockSix": true,
+        "cash24980": true,
+        "fifoCost2200": true,
+        "reloadStable": true
+      }
+    },
+    {
+      "build": "candidate",
+      "id": "held-overstock",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "guardBeforeAllWrites": true,
+        "stockStill8": true,
+        "counterUnchanged": true,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": true
+      }
+    },
+    {
+      "build": "candidate",
+      "id": "held-exact-stock",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": true,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      }
+    },
+    {
+      "build": "candidate",
+      "id": "held-overstock-no-batches",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "guardBeforeAllWrites": true,
+        "stockStill8": true,
+        "counterUnchanged": true,
+        "noSale": true,
+        "noCash": true,
+        "fifoUnchanged": true,
+        "reloadNoSale": true,
+        "reloadStock8": true,
+        "retryAlsoNoWrites": true
+      }
+    },
+    {
+      "build": "candidate",
+      "id": "held-exact-stock-no-batches",
+      "status": "completed",
+      "allChecksPass": true,
+      "checks": {
+        "success": true,
+        "exactTotal": true,
+        "exactCost": true,
+        "exactProfit": true,
+        "stockZero": true,
+        "oneSale": true,
+        "counterOnce": true,
+        "lineQuantitiesPreserved": true,
+        "linePricesPreserved": true,
+        "lineDiscountsPreserved": true,
+        "exactPerLineFifoCost": true,
+        "movementChain": true,
+        "fifoAllZero": true,
+        "oneCashExactly": true,
+        "drawerLedgerExactly": true,
+        "reloadStable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "mode": "after",
+  "quant": "3",
+  "source": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "stages": [
+    {
+      "stage": "launch",
+      "pid": 109214,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": true
+    },
+    {
+      "stage": "first-run-setup"
+    },
+    {
+      "stage": "synthetic-product-created-via-ui",
+      "quantity": 8,
+      "cost": 100,
+      "salePrice": 180
+    },
+    {
+      "stage": "two-ordinary-scans-one-row",
+      "scan": [
+        {
+          "id": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "stage": "restored-real-cashier-draft",
+      "held": [
+        {
+          "id": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+          "qty": 5
+        },
+        {
+          "id": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "stage": "before-sale",
+      "counter": null,
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "name": "QA Native Stock 264",
+            "quantity": 8,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "83ad9b5b-9dff-4e14-81ca-8701d7f903f5",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 8
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "ordinary-confirm",
+      "counter": "1",
+      "words": [
+        "تمت العملية!",
+        "ACC-000001"
+      ],
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "ae64e28f-9146-43b8-a369-397dacae3086",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 1440,
+            "discount": 0,
+            "total": 1440,
+            "totalCost": 800,
+            "grossProfit": 640,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "17a9a4b5-40f3-4adf-b82c-7458362a9861",
+            "saleId": "ae64e28f-9146-43b8-a369-397dacae3086",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "name": "QA Native Stock 264",
+            "qty": 5,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"83ad9b5b-9dff-4e14-81ca-8701d7f903f5\",\"qtyFromBatch\":5,\"costPrice\":100,\"salePrice\":180,\"profit\":400}]"
+          },
+          {
+            "id": "dcf3b130-5be8-4941-bf6a-c7fb7c53e4c0",
+            "saleId": "ae64e28f-9146-43b8-a369-397dacae3086",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "name": "QA Native Stock 264",
+            "qty": 3,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"83ad9b5b-9dff-4e14-81ca-8701d7f903f5\",\"qtyFromBatch\":3,\"costPrice\":100,\"salePrice\":180,\"profit\":240}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "name": "QA Native Stock 264",
+            "quantity": 0,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "83ad9b5b-9dff-4e14-81ca-8701d7f903f5",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 0
+          }
+        ],
+        "stock": [
+          {
+            "id": "85d05b51-ede1-48b7-a1b9-defe9c2ffce1",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "type": "sale",
+            "quantityChange": -3,
+            "previousQuantity": 3,
+            "newQuantity": 0,
+            "referenceId": "ae64e28f-9146-43b8-a369-397dacae3086"
+          },
+          {
+            "id": "cd7ab29a-4ead-4959-beb6-0b7ee17a2c14",
+            "productId": "0819155c-0c9c-4633-a87e-b2635bf2df47",
+            "type": "sale",
+            "quantityChange": -5,
+            "previousQuantity": 8,
+            "newQuantity": 3,
+            "referenceId": "ae64e28f-9146-43b8-a369-397dacae3086"
+          }
+        ],
+        "audit": [
+          {
+            "id": "e9e8050c-21b5-462c-ab43-fb86796e3aef",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "ae64e28f-9146-43b8-a369-397dacae3086"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "45e6635c-9436-48bd-840f-bf2354d78cea",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 1440,
+            "relatedId": "ae64e28f-9146-43b8-a369-397dacae3086"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 1440
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 109214,
+      "exitCode": 0
+    },
+    {
+      "stage": "launch",
+      "pid": 109752,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": false
+    },
+    {
+      "stage": "reopened-identical-financial-ledger",
+      "counter": "1"
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 109752,
+      "exitCode": 0
+    }
+  ],
+  "status": "observed"
+}

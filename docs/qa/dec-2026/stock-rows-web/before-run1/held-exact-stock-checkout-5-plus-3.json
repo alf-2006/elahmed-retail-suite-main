@@ -1,0 +1,137 @@
+{
+  "stage": "checkout-5-plus-3",
+  "tendered": "98150",
+  "state": {
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+        "inventoryType": "mobile_accessory",
+        "name": "صنف مخزون اصطناعي ثنائي",
+        "category": "كابلات",
+        "barcode": "MOB-MX6GD83S9D44",
+        "quantity": 8,
+        "oldCostPrice": 900,
+        "newCostPrice": 900,
+        "costPrice": 900,
+        "salePrice": 12490,
+        "profitMargin": 11590,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T18:21:55.144Z",
+        "updatedAt": "2026-12-02T18:21:56.702Z"
+      }
+    ],
+    "gx_product_batches_v1": [
+      {
+        "id": "29103708-7494-405c-8f5d-92c350354495",
+        "productId": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+        "inventoryType": "mobile_accessory",
+        "productName": "صنف مخزون اصطناعي ثنائي",
+        "costPrice": 1100,
+        "salePrice": 12490,
+        "quantity": 5,
+        "remainingQty": 5,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار مخزون اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T18:21:56.702Z",
+        "updatedAt": "2026-12-02T18:21:56.702Z"
+      },
+      {
+        "id": "b50ae203-497a-4435-9a85-141ffcfed133",
+        "productId": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+        "inventoryType": "mobile_accessory",
+        "productName": "صنف مخزون اصطناعي ثنائي",
+        "costPrice": 900,
+        "salePrice": 12490,
+        "quantity": 3,
+        "remainingQty": 3,
+        "purchaseDate": "2026-12-02T18:21:55.144Z",
+        "supplier": "",
+        "notes": "رصيد افتتاحي (إضافة جديدة)",
+        "createdAt": "2026-12-02T18:21:55.146Z",
+        "updatedAt": "2026-12-02T18:21:55.146Z"
+      }
+    ],
+    "gx_sales_v2": null,
+    "gx_stock_movements_v2": null,
+    "gx_wallets": [
+      {
+        "id": "wallet_cash",
+        "name": "الصندوق",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-12-02T18:21:51.855Z"
+      }
+    ],
+    "gx_wallet_transactions": null,
+    "gx_invoice_counter_sales": 1,
+    "gx_audit_logs_v2": null,
+    "gx_current_cart": [
+      {
+        "product": {
+          "id": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+          "name": "صنف مخزون اصطناعي ثنائي",
+          "model": "",
+          "barcode": "MOB-MX6GD83S9D44",
+          "category": "إكسسوارات موبايل",
+          "categoryId": "كابلات",
+          "source": "mobile_acc",
+          "condition": "new",
+          "supplier": "",
+          "costPrice": 900,
+          "sellingPrice": 12490,
+          "quantity": 99,
+          "minimumMarginPct": 0,
+          "createdAt": "2026-12-02T18:21:55.144Z",
+          "updatedAt": "2026-12-02T18:21:56.702Z",
+          "deletedAt": null
+        },
+        "qty": 5,
+        "lineDiscount": 0
+      },
+      {
+        "product": {
+          "id": "26de78d2-be17-4fbe-810e-6438fa6f39bd",
+          "name": "صنف مخزون اصطناعي ثنائي",
+          "model": "",
+          "barcode": "MOB-MX6GD83S9D44",
+          "category": "إكسسوارات موبايل",
+          "categoryId": "كابلات",
+          "source": "mobile_acc",
+          "condition": "new",
+          "supplier": "",
+          "costPrice": 900,
+          "sellingPrice": 12000,
+          "quantity": 99,
+          "minimumMarginPct": 0,
+          "createdAt": "2026-12-02T18:21:55.144Z",
+          "updatedAt": "2026-12-02T18:21:56.702Z",
+          "deletedAt": null
+        },
+        "qty": 3,
+        "lineDiscount": 300
+      }
+    ],
+    "gx_held_invoices": [],
+    "gx_invoice_discount": 0,
+    "app_settings": {
+      "companyName": "GLEAMEX",
+      "companySuffix": "",
+      "branchName": "Main Branch",
+      "branchAddress": "Cairo, Egypt",
+      "shopPhone": "",
+      "printerName": "80mm Thermal Printer",
+      "logoUrl": "/logo.png",
+      "lowStockThreshold": 5,
+      "blockSaleWithoutStock": true
+    }
+  }
+}

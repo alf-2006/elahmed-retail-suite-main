@@ -1,0 +1,163 @@
+{
+  "mode": "after",
+  "quant": "4",
+  "source": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "stages": [
+    {
+      "stage": "launch",
+      "pid": 111225,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": true
+    },
+    {
+      "stage": "first-run-setup"
+    },
+    {
+      "stage": "synthetic-product-created-via-ui",
+      "quantity": 8,
+      "cost": 100,
+      "salePrice": 180
+    },
+    {
+      "stage": "two-ordinary-scans-one-row",
+      "scan": [
+        {
+          "id": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "stage": "restored-real-cashier-draft",
+      "held": [
+        {
+          "id": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+          "qty": 5
+        },
+        {
+          "id": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "stage": "before-sale",
+      "counter": null,
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+            "name": "QA Native Stock 264",
+            "quantity": 8,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "fe2b3175-022a-49a9-9752-7c1dd6e6623b",
+            "productId": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 8
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "ordinary-confirm",
+      "counter": null,
+      "words": [
+        "الكمية غير متوفرة من \"QA Native Stock 264\". المتاح: 8، المطلوب: 9",
+        "Notification حدث خطأالكمية غير متوفرة من \"QA Native Stock 264\". المتاح: 8، المطلوب: 9"
+      ],
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+            "name": "QA Native Stock 264",
+            "quantity": 8,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "fe2b3175-022a-49a9-9752-7c1dd6e6623b",
+            "productId": "a3c88a46-95a6-45ff-91eb-46965ad366dc",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 8
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 111225,
+      "exitCode": 0
+    },
+    {
+      "stage": "launch",
+      "pid": 111394,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": false
+    },
+    {
+      "stage": "reopened-identical-financial-ledger",
+      "counter": null
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 111394,
+      "exitCode": 0
+    }
+  ],
+  "status": "observed"
+}

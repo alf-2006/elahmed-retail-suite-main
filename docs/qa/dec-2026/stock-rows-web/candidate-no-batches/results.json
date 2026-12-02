@@ -1,0 +1,2055 @@
+{
+  "label": "candidate",
+  "sourceSha": "9ba7f4343dddfe93fb386621c5ae06bbeb902c30",
+  "attempt": "no-batches",
+  "method": "Compiled npm run build:web served on loopback; isolated synthetic store per case; first-run owner UI; stock UI; only held-draft fixture initialized with existing CartItem schema; normal public restore+checkout; read-only localStorage observations and CDP event monitor, no direct service calls.",
+  "startedAt": "2026-12-02T18:23:34.399Z",
+  "cases": [
+    {
+      "id": "held-overstock-no-batches",
+      "status": "completed",
+      "observations": [
+        {
+          "stage": "stock-eight-created-ui",
+          "evidence": "held-overstock-no-batches-stock-eight-created-ui",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": null,
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "restored-two-rows",
+          "evidence": "held-overstock-no-batches-restored-two-rows",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "restored-two-rows-after-reload",
+          "evidence": "held-overstock-no-batches-restored-two-rows-after-reload",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "checkout-5-plus-4",
+          "evidence": "held-overstock-no-batches-checkout-5-plus-4",
+          "tendered": "110150",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "checkout-after-reload",
+          "evidence": "held-overstock-no-batches-checkout-after-reload",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "retry-after-reload",
+          "evidence": "held-overstock-no-batches-retry-after-reload",
+          "tendered": "110150",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "retry-after-reload-persisted",
+          "evidence": "held-overstock-no-batches-retry-after-reload-persisted",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFGNSD8C9",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:39.545Z",
+                  "updatedAt": "2026-12-02T18:23:40.462Z",
+                  "deletedAt": null
+                },
+                "qty": 4,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        }
+      ],
+      "storageEvents": [
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:35.706Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "app_settings",
+          "at": "2026-12-02T18:23:35.706Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallets",
+          "at": "2026-12-02T18:23:36.870Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:39.568Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:40.492Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:41.719Z"
+        },
+        {
+          "event": "domStorageItemRemoved",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:41.863Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:41.864Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:41.913Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:42.480Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:42.480Z"
+        }
+      ],
+      "pageErrors": [],
+      "setup": "Fresh browser context; UI-created owner; random password omitted",
+      "productId": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+      "batches": [],
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+            "qty": 4,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "payments": [
+        {
+          "stage": "checkout-5-plus-4",
+          "tendered": 110150,
+          "effectWrites": [],
+          "allEffectValuesUnchanged": true,
+          "before": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null
+          },
+          "after": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null
+          },
+          "success": false,
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ]
+        },
+        {
+          "stage": "retry-after-reload",
+          "tendered": 110150,
+          "effectWrites": [],
+          "allEffectValuesUnchanged": true,
+          "before": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null
+          },
+          "after": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFGNSD8C9",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:39.545Z",
+                "updatedAt": "2026-12-02T18:23:40.462Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:35.316Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null
+          },
+          "success": false,
+          "alerts": [
+            "حدث خطأالكمية غير متوفرة من \"صنف مخزون اصطناعي ثنائي\". المتاح: 8، المطلوب: 9",
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ]
+        }
+      ],
+      "acceptance": "pass-blocked"
+    },
+    {
+      "id": "held-exact-stock-no-batches",
+      "status": "completed",
+      "observations": [
+        {
+          "stage": "stock-eight-created-ui",
+          "evidence": "held-exact-stock-no-batches-stock-eight-created-ui",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:52.744Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": null,
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "restored-two-rows",
+          "evidence": "held-exact-stock-no-batches-restored-two-rows",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:52.744Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFQ831D50",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:51.940Z",
+                  "updatedAt": "2026-12-02T18:23:52.744Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFQ831D50",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:51.940Z",
+                  "updatedAt": "2026-12-02T18:23:52.744Z",
+                  "deletedAt": null
+                },
+                "qty": 3,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "restored-two-rows-after-reload",
+          "evidence": "held-exact-stock-no-batches-restored-two-rows-after-reload",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:52.744Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null,
+            "gx_current_cart": [
+              {
+                "product": {
+                  "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFQ831D50",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12490,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:51.940Z",
+                  "updatedAt": "2026-12-02T18:23:52.744Z",
+                  "deletedAt": null
+                },
+                "qty": 5,
+                "lineDiscount": 0
+              },
+              {
+                "product": {
+                  "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                  "name": "صنف مخزون اصطناعي ثنائي",
+                  "model": "",
+                  "barcode": "MOB-MX6GFQ831D50",
+                  "category": "إكسسوارات موبايل",
+                  "categoryId": "كابلات",
+                  "source": "mobile_acc",
+                  "condition": "new",
+                  "supplier": "",
+                  "costPrice": 900,
+                  "sellingPrice": 12000,
+                  "quantity": 99,
+                  "minimumMarginPct": 0,
+                  "createdAt": "2026-12-02T18:23:51.940Z",
+                  "updatedAt": "2026-12-02T18:23:52.744Z",
+                  "deletedAt": null
+                },
+                "qty": 3,
+                "lineDiscount": 300
+              }
+            ],
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "checkout-5-plus-3",
+          "evidence": "held-exact-stock-no-batches-checkout-5-plus-3",
+          "tendered": "98150",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 0,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:55.299Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": [
+              {
+                "id": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "invoiceNumber": "ACC-000001",
+                "date": "2026-12-02T18:23:55.293Z",
+                "items": [
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 5,
+                    "price": 12490,
+                    "cost": 900,
+                    "lineDiscount": 0,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 5,
+                        "costPrice": 900,
+                        "salePrice": 12490,
+                        "profit": 57950
+                      }
+                    ]
+                  },
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 3,
+                    "price": 12000,
+                    "cost": 900,
+                    "lineDiscount": 300,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 3,
+                        "costPrice": 900,
+                        "salePrice": 11900,
+                        "profit": 33000
+                      }
+                    ]
+                  }
+                ],
+                "subtotal": 98150,
+                "discount": 0,
+                "total": 98150,
+                "totalCost": 7200,
+                "grossProfit": 90950,
+                "marginPct": 92.7,
+                "paymentMethod": "cash",
+                "employee": "صاحب النظام",
+                "customerName": "عميل نقدي",
+                "status": "active",
+                "voidedAt": null,
+                "voidReason": null,
+                "voidedBy": null
+              }
+            ],
+            "gx_stock_movements_v2": [
+              {
+                "id": "8ec601c0-d04f-44be-bd67-e7c918a08269",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -5,
+                "previousQuantity": 8,
+                "newQuantity": 3,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              },
+              {
+                "id": "c47a448a-5533-4264-9510-9044c0b4060d",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -3,
+                "previousQuantity": 3,
+                "newQuantity": 0,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ],
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": [
+              {
+                "walletId": "wallet_cash",
+                "type": "deposit",
+                "subType": "sale_cash",
+                "amount": 98150,
+                "reason": "Sale ACC-000001",
+                "reference": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "id": "af05862f-7de3-4f45-9fa5-cfde23ea0c37",
+                "date": "2026-12-02T18:23:55.300Z"
+              }
+            ],
+            "gx_invoice_counter_sales": 1,
+            "gx_audit_logs_v2": [
+              {
+                "id": "3b8c5b5a-90c2-48ff-b9e0-92ccaff2fc3e",
+                "userId": "owner-1",
+                "action": "sale_completed",
+                "entityType": "sale",
+                "entityId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "beforeState": null,
+                "afterState": {
+                  "invoiceNumber": "ACC-000001",
+                  "total": 98150,
+                  "grossProfit": 90950,
+                  "marginPct": 92.7,
+                  "itemCount": 2
+                },
+                "machineId": "ff3b59b8-1730-45a5-b7df-f7a68c223826",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ],
+            "gx_current_cart": null,
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        },
+        {
+          "stage": "checkout-after-reload",
+          "evidence": "held-exact-stock-no-batches-checkout-after-reload",
+          "state": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 0,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:55.299Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": [
+              {
+                "id": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "invoiceNumber": "ACC-000001",
+                "date": "2026-12-02T18:23:55.293Z",
+                "items": [
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 5,
+                    "price": 12490,
+                    "cost": 900,
+                    "lineDiscount": 0,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 5,
+                        "costPrice": 900,
+                        "salePrice": 12490,
+                        "profit": 57950
+                      }
+                    ]
+                  },
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 3,
+                    "price": 12000,
+                    "cost": 900,
+                    "lineDiscount": 300,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 3,
+                        "costPrice": 900,
+                        "salePrice": 11900,
+                        "profit": 33000
+                      }
+                    ]
+                  }
+                ],
+                "subtotal": 98150,
+                "discount": 0,
+                "total": 98150,
+                "totalCost": 7200,
+                "grossProfit": 90950,
+                "marginPct": 92.7,
+                "paymentMethod": "cash",
+                "employee": "صاحب النظام",
+                "customerName": "عميل نقدي",
+                "status": "active",
+                "voidedAt": null,
+                "voidReason": null,
+                "voidedBy": null
+              }
+            ],
+            "gx_stock_movements_v2": [
+              {
+                "id": "8ec601c0-d04f-44be-bd67-e7c918a08269",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -5,
+                "previousQuantity": 8,
+                "newQuantity": 3,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              },
+              {
+                "id": "c47a448a-5533-4264-9510-9044c0b4060d",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -3,
+                "previousQuantity": 3,
+                "newQuantity": 0,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ],
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": [
+              {
+                "walletId": "wallet_cash",
+                "type": "deposit",
+                "subType": "sale_cash",
+                "amount": 98150,
+                "reason": "Sale ACC-000001",
+                "reference": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "id": "af05862f-7de3-4f45-9fa5-cfde23ea0c37",
+                "date": "2026-12-02T18:23:55.300Z"
+              }
+            ],
+            "gx_invoice_counter_sales": 1,
+            "gx_audit_logs_v2": [
+              {
+                "id": "3b8c5b5a-90c2-48ff-b9e0-92ccaff2fc3e",
+                "userId": "owner-1",
+                "action": "sale_completed",
+                "entityType": "sale",
+                "entityId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "beforeState": null,
+                "afterState": {
+                  "invoiceNumber": "ACC-000001",
+                  "total": 98150,
+                  "grossProfit": 90950,
+                  "marginPct": 92.7,
+                  "itemCount": 2
+                },
+                "machineId": "ff3b59b8-1730-45a5-b7df-f7a68c223826",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ],
+            "gx_current_cart": null,
+            "gx_held_invoices": [],
+            "gx_invoice_discount": null,
+            "app_settings": {
+              "companyName": "GLEAMEX",
+              "companySuffix": "",
+              "branchName": "الفرع الرئيسي",
+              "branchAddress": "Cairo, Egypt",
+              "shopPhone": "",
+              "printerName": "80mm Thermal Printer",
+              "logoUrl": "/logo.png",
+              "lowStockThreshold": 5,
+              "blockSaleWithoutStock": true
+            }
+          }
+        }
+      ],
+      "storageEvents": [
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:48.555Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "app_settings",
+          "at": "2026-12-02T18:23:48.555Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallets",
+          "at": "2026-12-02T18:23:49.611Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:51.975Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:52.773Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:53.530Z"
+        },
+        {
+          "event": "domStorageItemRemoved",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:53.623Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:53.624Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:53.632Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:54.112Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_held_invoices",
+          "at": "2026-12-02T18:23:54.112Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_invoice_counter_sales",
+          "at": "2026-12-02T18:23:55.332Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_sales_v2",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_stock_movements_v2",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_audit_logs_v2",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T18:23:55.396Z"
+        },
+        {
+          "event": "domStorageItemRemoved",
+          "key": "gx_current_cart",
+          "at": "2026-12-02T18:23:55.396Z"
+        }
+      ],
+      "pageErrors": [],
+      "setup": "Fresh browser context; UI-created owner; random password omitted",
+      "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+      "batches": [],
+      "fixture": {
+        "key": "gx_held_invoices",
+        "base": "Genuine UI-held invoice replaced with documented supported legacy CartItem rows only",
+        "rows": [
+          {
+            "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+            "qty": 5,
+            "sellingPrice": 12490,
+            "lineDiscount": 0,
+            "staleQuantity": 99
+          },
+          {
+            "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+            "qty": 3,
+            "sellingPrice": 12000,
+            "lineDiscount": 300,
+            "staleQuantity": 99
+          }
+        ],
+        "noLedgerSeed": true
+      },
+      "payments": [
+        {
+          "stage": "checkout-5-plus-3",
+          "tendered": 98150,
+          "effectWrites": [
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_invoice_counter_sales",
+              "at": "2026-12-02T18:23:55.332Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_sales_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_stock_movements_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_audit_logs_v2",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemUpdated",
+              "key": "gx_mobile_accessories_v1",
+              "at": "2026-12-02T18:23:55.396Z"
+            },
+            {
+              "event": "domStorageItemAdded",
+              "key": "gx_wallet_transactions",
+              "at": "2026-12-02T18:23:55.396Z"
+            }
+          ],
+          "allEffectValuesUnchanged": false,
+          "before": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 8,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:52.744Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": null,
+            "gx_stock_movements_v2": null,
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": null,
+            "gx_invoice_counter_sales": null,
+            "gx_audit_logs_v2": null
+          },
+          "after": {
+            "gx_mobile_accessories_v1": [
+              {
+                "id": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "inventoryType": "mobile_accessory",
+                "name": "صنف مخزون اصطناعي ثنائي",
+                "category": "كابلات",
+                "barcode": "MOB-MX6GFQ831D50",
+                "quantity": 0,
+                "oldCostPrice": 900,
+                "newCostPrice": 900,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profitMargin": 11590,
+                "minStock": 0,
+                "condition": "new",
+                "taxExcluded": false,
+                "description": "",
+                "isArchived": false,
+                "deletedAt": null,
+                "notes": "",
+                "createdAt": "2026-12-02T18:23:51.940Z",
+                "updatedAt": "2026-12-02T18:23:55.299Z"
+              }
+            ],
+            "gx_product_batches_v1": null,
+            "gx_sales_v2": [
+              {
+                "id": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "invoiceNumber": "ACC-000001",
+                "date": "2026-12-02T18:23:55.293Z",
+                "items": [
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 5,
+                    "price": 12490,
+                    "cost": 900,
+                    "lineDiscount": 0,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 5,
+                        "costPrice": 900,
+                        "salePrice": 12490,
+                        "profit": 57950
+                      }
+                    ]
+                  },
+                  {
+                    "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                    "name": "صنف مخزون اصطناعي ثنائي",
+                    "qty": 3,
+                    "price": 12000,
+                    "cost": 900,
+                    "lineDiscount": 300,
+                    "batches": [
+                      {
+                        "batchId": "auto-7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                        "qtyFromBatch": 3,
+                        "costPrice": 900,
+                        "salePrice": 11900,
+                        "profit": 33000
+                      }
+                    ]
+                  }
+                ],
+                "subtotal": 98150,
+                "discount": 0,
+                "total": 98150,
+                "totalCost": 7200,
+                "grossProfit": 90950,
+                "marginPct": 92.7,
+                "paymentMethod": "cash",
+                "employee": "صاحب النظام",
+                "customerName": "عميل نقدي",
+                "status": "active",
+                "voidedAt": null,
+                "voidReason": null,
+                "voidedBy": null
+              }
+            ],
+            "gx_stock_movements_v2": [
+              {
+                "id": "8ec601c0-d04f-44be-bd67-e7c918a08269",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -5,
+                "previousQuantity": 8,
+                "newQuantity": 3,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              },
+              {
+                "id": "c47a448a-5533-4264-9510-9044c0b4060d",
+                "productId": "7f7a3645-3931-41cc-8be5-e1c0acbc2620",
+                "type": "sale",
+                "quantityChange": -3,
+                "previousQuantity": 3,
+                "newQuantity": 0,
+                "reason": "Sale ACC-000001",
+                "referenceId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "userId": "owner-1",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ],
+            "gx_wallets": [
+              {
+                "id": "wallet_cash",
+                "name": "الصندوق",
+                "balance": 0,
+                "icon": "💵",
+                "color": "bg-emerald-100 text-emerald-700",
+                "isDefault": true,
+                "createdAt": "2026-12-02T18:23:48.381Z"
+              }
+            ],
+            "gx_wallet_transactions": [
+              {
+                "walletId": "wallet_cash",
+                "type": "deposit",
+                "subType": "sale_cash",
+                "amount": 98150,
+                "reason": "Sale ACC-000001",
+                "reference": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "id": "af05862f-7de3-4f45-9fa5-cfde23ea0c37",
+                "date": "2026-12-02T18:23:55.300Z"
+              }
+            ],
+            "gx_invoice_counter_sales": 1,
+            "gx_audit_logs_v2": [
+              {
+                "id": "3b8c5b5a-90c2-48ff-b9e0-92ccaff2fc3e",
+                "userId": "owner-1",
+                "action": "sale_completed",
+                "entityType": "sale",
+                "entityId": "73141d93-4a24-4cd8-9fcc-992fb57f9de6",
+                "beforeState": null,
+                "afterState": {
+                  "invoiceNumber": "ACC-000001",
+                  "total": 98150,
+                  "grossProfit": 90950,
+                  "marginPct": 92.7,
+                  "itemCount": 2
+                },
+                "machineId": "ff3b59b8-1730-45a5-b7df-f7a68c223826",
+                "timestamp": "2026-12-02T18:23:55.294Z"
+              }
+            ]
+          },
+          "success": true,
+          "alerts": [
+            "نسخة تجريبية — باقي 14 يوم من 14إخفاء"
+          ]
+        }
+      ],
+      "acceptance": "pass-accepted"
+    }
+  ],
+  "assets": {
+    "/assets/index-CVUfu4a1.js": "35cde01099c0e62e72b26b01baebde925031ac5bccc4e4e1ac3c3b58597ccd93",
+    "/assets/ConfirmDialog-DQrnhvBb.js": "20efd83fcce3d3ceba14ca182f15950c8a2000bb25b5b85797214cc45aec308b",
+    "/assets/DemoPage-CJMecdLw.js": "9ec778c0cccfb24b62ba4b6fafdfa20251865937c2cb96af63ed7f18e99b7be5",
+    "/assets/createLucideIcon-Cbj185Af.js": "7df33e70a93020ed06971b9c95ed5cebd19ed72ea012483ed4d28262513df0d7",
+    "/assets/ErrorBoundary-Cx9TAZm6.js": "23124e69923d782cbb028b67456429f0b24ca46787acbb2ca37f973fc4c5eaa5",
+    "/assets/App-Coz_EE-p.js": "7c43bf2fe6c9ecc3398798434e35aa2872cda313c928e90d9c36623d6827ac02",
+    "/assets/maintenanceData-B8ga52rn.js": "cf375e344b54f66a10712325c4b3bca472c17ee6a915d11bb356063f1ec7427f",
+    "/assets/installmentsData-B94WGe0g.js": "12cbf5a573843ef12ea6bf13575d2a345d83dcc97dc894ff2edef550a6a2b634",
+    "/assets/expensesData-DhQafH4k.js": "d748dc20b744f0acb34062fb60e7b44e2f4e1659fa9ce195f3393687be2126cd",
+    "/assets/Dashboard-BzslSQ93.js": "285a03dad51c59087351cce0602e8e33f8a4800c58bc3a1e740026835585bca7",
+    "/assets/margins-BaQcfDiF.js": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+    "/assets/monthlyResetData-CkdePlan.js": "a306bb0485f02ca84b65e73aa79e2e7e0fe2d91d8b0dc09b75e55ddd27935ca6",
+    "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+    "/assets/suppliersData-DfWLxmkc.js": "2a8465ef4dd09913d189200e8dca2d46ef204fc6aa861fff9a02b499306e8dcd",
+    "/assets/remindersData-BQdX8ho2.js": "23ab5c932e5593a72ff07890ab0c2de2464edbbc0d1fab2bf4899ada589d1807",
+    "/assets/stockRepository-DTgOM6Hk.js": "4998858fb4f8f6b3e1453e77cb807fd83e98b27b7cb8a523c97371caea928163",
+    "/assets/batchStockSync-Bv0NNLpP.js": "5a1eedb9df49533854a24cc46a4f2304c3a64fda5564968d6056c593dec8b26b",
+    "/assets/damagedData-hySRU0VE.js": "45b99d3afe1100fe691a4727b91f8ede8c3cbedca08f547f3593be9c904cb746",
+    "/assets/purchaseInvoicesData-BD2yILft.js": "444724aaf378030056c48be6716aaa2a5f51c8371eaf10653dc9abb0fd8a50e8",
+    "/assets/search-DLx4Ylsz.js": "04df11443f87a1f25c822564f29cc4c7ce7ffebf1640d4295ede7c26c32362dc",
+    "/assets/format-B5--G5eg.js": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+    "/assets/trending-up-DL-NvhM7.js": "a9b57c7c0d7982664b5e3f7d936c884217888285f3e7851e4e578c520303c51a",
+    "/assets/arrow-left-mL4JL-GB.js": "b16dc4828880651ca1e62e5e2f632efff51749d81cf1a3f8d883bcf1ee0a7df0",
+    "/assets/useRefreshableMemo-DB4eM5qb.js": "70094232c4bd7250f8a285b47d6531dea0aefe17bf6445b7c0b4a4081500212b",
+    "/assets/percent-BM9blSZ0.js": "5ec8dfa525942229cf7d6c2c20dc54ab3e131a0fb2c0adaf261744a88d9c815b",
+    "/assets/credit-card-CAOrbr_P.js": "c7221d45488ae76eb4cff6ef91a94245ce38c9087123df6e9394289be78528d0",
+    "/assets/circle-alert-BcPiVTBj.js": "8a7a6e695b05d849eeb3a546d086b2021d07546e8582a74a0f532ba8068966b8",
+    "/assets/star-CO4XTg01.js": "6ed9a126d233478c338c96d757ff3882ecf5b2ed5365a5e9985609b0a6563604",
+    "/assets/circle-check-DBHWmaQ4.js": "cac3ae485cb879d32ede6a949f272841482b05ed5678cf51bbd2a3bd953e7baa",
+    "/assets/SuppliersPage-Db4d-ZlF.js": "74d70925c090a592de98e70ca090036297324b8f33451a6387a27582e7f1414d",
+    "/assets/excelService-Cl2QLXwE.js": "9b45a7841f09220f249cedcb77a85e2c8f461ec3f25aa05725d0b4e6e8bfc2f9",
+    "/assets/plus-DhuDb1bU.js": "090fb671e479b90d9ef89f86c1b0952a8a4013731433add6ed1465e25e298c03",
+    "/assets/phone-CxqcxREo.js": "0ff491ef5973dc76d60c608502e790d188d5e520dfe5ea8cf3ad3a956fdcac74",
+    "/assets/map-pin-ChaOJwzi.js": "ccce58bc02d3cb4f573f0b16d3573275a46b253c01e97352223b8b095c027c46",
+    "/assets/AccessibleModal-DN7FuNxg.js": "9d5f43ee2db8809eb1ce01163369ce50ff271e554b482df53a107fcc58c99cf5",
+    "/assets/trash-2-D1snrNeJ.js": "4238f9e70c2179e8d3ce0f215726e713cff4b6dd5cca4d1590043c18c9cee4a1",
+    "/assets/pencil-IFdjYngX.js": "d870e598bcc1ddebbab203149040635de797ff04fd2873a4c90445ff876df584",
+    "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+    "/assets/MobileAccessoriesPage-CAFcrP6n.js": "41b653c21a07c037081ac06867dff6ebc76d24807e0bd2d04c1f0017cef18269",
+    "/assets/mobileSubInventoryConfig-D5rYRWj1.js": "484dfdb6fe6763041255344c8802dcbaf9fb249102718bd3022358078ced7149",
+    "/assets/useInventoryData-D1fPSdfK.js": "5cdc2f787b4760f91d9ba1cf9fe0bdc3e383dbeb79fa98cf619da7623e70892b",
+    "/assets/ProductDetailsModal-C9fDqSdK.js": "ee0d07126b06863a110770c5d8382ad08956cffcc2b600d1a4260b9d7efd0342",
+    "/assets/image-plus-BrMfQX2l.js": "888ee6a2415938e52bcab60a794030314c302b0a85711a989affcf34741d965c",
+    "/assets/tag-BeGXLhE8.js": "7eea97ac5ca3524a4ba41f1425d37ef6a5b0e75aa2a8f07b88d362641d5b3c9a",
+    "/assets/shield-obz_Qr9l.js": "a8b1ba6cd8046199c9649d6f79fdd4689ad2a19ddf0d749854a6aa343e01d183",
+    "/assets/PaginationBar-jhz6E1JK.js": "2481a0888405b142ce3d27e99bcf9b34087892a19bea067d8c9e6e0e55599c21",
+    "/assets/hash-CoPNLlE9.js": "d314d2a75d79ec50479761772320b732befa583b1459295fdffdd231fee7225b",
+    "/assets/InventoryProductCard-CirM9Up1.js": "8baaf5ebe0efa4e03f955dc732b29566d0571b647d2e45d8ee0ea8dffdcb2b93",
+    "/assets/upload-Cxv-jkR0.js": "3844d8c2e2c8ccc9a45231e1ba69066c4d9245fa23b63f3cf96a33e320d95263",
+    "/assets/ExcelColumnMappingDialog-BD3b0RNL.js": "0c4d16ddb3592f8cc21f0444e645d79636d8b05de30dd8f8ec2e422150a20680",
+    "/assets/headphones-Dt6qX1hn.js": "df61ef507a2bebef9a22c1d8350fd35f6e30b7dca8196df00f9ef251da8385a9",
+    "/assets/folder-open-Dip2TTiF.js": "3a024d44bea80311e1e19ee4f7ad1f8c71e48e17517de916297eec8460ce00d6",
+    "/assets/sliders-horizontal-DPJiHKVJ.js": "c80b4f4704e154631b0d188ecf6eebde55e38689c6dc312797e6de84147e3d24",
+    "/assets/WalletsPage-BBtR0K66.js": "ef4ccadbc9c926bb4aed6c3b4af22c98ca8489af590af0c88ff23fb21dc2774d",
+    "/assets/transferSettingsData-CNv8FGIo.js": "a40b6c7f4c3d76818e939e6465b47c6a5354d1cea4fd903a5395a10ad1938128",
+    "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+    "/assets/save-B2GGEqyP.js": "69857ffafd523ff92680970631e170eff2f6a37cba7822d4f6f298be8ed6884e",
+    "/assets/send-Cv5UmsO1.js": "2011ab23762096ce18e9d1b6c5f8855d510e79bd25aa162b274e51ef14f22394",
+    "/assets/auditRepository-BAL46AX4.js": "1df1385b8c69de236f80584150e988affabd93f4a1ebc789785ddb94dab01154",
+    "/assets/invoicePrinter-CRndVunK.js": "26234bbd6db46d79382d665d152de3dca4771d17196f9578a2e908fed420539e",
+    "/assets/POS-CP1hLY2G.js": "94764d987440da6ce4b4b28cf04763dba5ef84a4c86ea67b573129c6d28c6614",
+    "/assets/printHtml-V-Bt3PKq.js": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+    "/assets/receiptPaper-BT8wwkpD.js": "d98f6be50f988b5c5f57f3fadf916f39fdd04d7d90ed48e7e1bb721ac46352b1",
+    "/assets/blacklistData-DwV-5zBA.js": "da15b571eced0b83e4a1b85ee0c464127213a0f9f5f0e07469893c707ac5e341",
+    "/assets/browserLock-Cet9FrJY.js": "081b975255cc87cf6a9dad75fb7c2724109adbd93b6f87fd5156b90e0bf24338",
+    "/assets/minus-CjIP03xg.js": "a6931449cb5abfeba139faf811b76b2d1be584eed17300e1ea9532a896d6ce0d",
+    "/assets/circle-help-eC8Y1TIw.js": "2ef0bcad6d0fbda914ecd5bcb352abebc52b7bcc0b361376f1db426aa47072db",
+    "/assets/customersData-CwwXgYuL.js": "97de89243ffd2b6eba9dad44511e02a8db5137e12c7987e7561eefd0580a2c29"
+  },
+  "browser": {
+    "version": "156.0.8078.73",
+    "executable": "/usr/bin/chromium",
+    "execution": "local sandbox Chromium; no remote browser or physical hardware"
+  },
+  "finishedAt": "2026-12-02T18:23:57.077Z"
+}

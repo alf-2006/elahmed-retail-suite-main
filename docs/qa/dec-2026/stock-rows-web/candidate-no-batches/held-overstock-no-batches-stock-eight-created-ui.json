@@ -1,0 +1,60 @@
+{
+  "stage": "stock-eight-created-ui",
+  "state": {
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "3a487420-1e8b-42ed-ac97-67d93f47395a",
+        "inventoryType": "mobile_accessory",
+        "name": "صنف مخزون اصطناعي ثنائي",
+        "category": "كابلات",
+        "barcode": "MOB-MX6GFGNSD8C9",
+        "quantity": 8,
+        "oldCostPrice": 900,
+        "newCostPrice": 900,
+        "costPrice": 900,
+        "salePrice": 12490,
+        "profitMargin": 11590,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T18:23:39.545Z",
+        "updatedAt": "2026-12-02T18:23:40.462Z"
+      }
+    ],
+    "gx_product_batches_v1": null,
+    "gx_sales_v2": null,
+    "gx_stock_movements_v2": null,
+    "gx_wallets": [
+      {
+        "id": "wallet_cash",
+        "name": "الصندوق",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-12-02T18:23:35.316Z"
+      }
+    ],
+    "gx_wallet_transactions": null,
+    "gx_invoice_counter_sales": null,
+    "gx_audit_logs_v2": null,
+    "gx_current_cart": null,
+    "gx_held_invoices": [],
+    "gx_invoice_discount": null,
+    "app_settings": {
+      "companyName": "GLEAMEX",
+      "companySuffix": "",
+      "branchName": "الفرع الرئيسي",
+      "branchAddress": "Cairo, Egypt",
+      "shopPhone": "",
+      "printerName": "80mm Thermal Printer",
+      "logoUrl": "/logo.png",
+      "lowStockThreshold": 5,
+      "blockSaleWithoutStock": true
+    }
+  }
+}
