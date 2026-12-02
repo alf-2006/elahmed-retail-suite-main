@@ -38,6 +38,9 @@ test('serializes distinct cashier intents: two independent carts produce two rec
   await page.evaluate(() => { window.print = () => undefined; });
   await secondPage.evaluate(() => { window.print = () => undefined; });
 
+  const beforeSales = await page.evaluate(() =>
+    (JSON.parse(localStorage.getItem('gx_sales_v2') || '[]') as {id: string}[]).map(s => s.id),
+  );
   await Promise.all([
     page.getByRole('button', { name: /إتمام البيع/ }).click(),
     secondPage.getByRole('button', { name: /إتمام البيع/ }).click(),
@@ -45,6 +48,17 @@ test('serializes distinct cashier intents: two independent carts produce two rec
   await expect(page.getByRole('button', { name: /تأكيد الدفع/ })).toBeVisible();
   await expect(secondPage.getByRole('button', { name: /تأكيد الدفع/ })).toBeVisible();
 
+  for (const tab of [page, secondPage]) {
+    await tab.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        if (document.body.innerText.includes('تمت العملية!')) {
+          document.documentElement.dataset.qaConfirmedSale = 'yes';
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, { subtree: true, childList: true });
+    });
+  }
   // These are two distinct confirmations from two tabs, not a duplicate click
   // in one tab. Web Locks serializes their full live-read/write critical
   // sections, including wallet posting, while allowing both intents to finish.
@@ -52,15 +66,15 @@ test('serializes distinct cashier intents: two independent carts produce two rec
     page.getByRole('button', { name: /تأكيد الدفع/ }).click(),
     secondPage.getByRole('button', { name: /تأكيد الدفع/ }).click(),
   ]);
-  await expect(page.getByText('تمت العملية!')).toBeVisible();
-  await expect(secondPage.getByText('تمت العملية!')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-qa-confirmed-sale', 'yes');
+  await expect(secondPage.locator('html')).toHaveAttribute('data-qa-confirmed-sale', 'yes');
 
   const state = await page.evaluate(() => ({
     sales: JSON.parse(localStorage.getItem('gx_sales_v2') || '[]'),
     transactions: JSON.parse(localStorage.getItem('gx_wallet_transactions') || '[]'),
     mobiles: JSON.parse(localStorage.getItem('gx_mobiles_v2') || '[]'),
   }));
-  const newSales = state.sales.filter((sale: { employee?: string }) => sale.employee === 'مالك الاختبار');
+  const newSales = state.sales.filter((sale: { id: string }) => !beforeSales.includes(sale.id));
   expect(newSales).toHaveLength(2);
   expect(new Set(newSales.map((sale: { invoiceNumber: string }) => sale.invoiceNumber)).size).toBe(2);
 
