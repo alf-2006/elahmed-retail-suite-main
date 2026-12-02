@@ -109,6 +109,7 @@ export default function CheckoutSidebar({
         if (paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
         paymentInFlight.current = true;
         setIsProcessing(true);
+        let saleWriteAttempted = false;
         let salePersisted = false;
         try {
             const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
@@ -159,6 +160,7 @@ export default function CheckoutSidebar({
                 result.sale.cashAmount = cash;
                 result.sale.cardAmount = Math.max(0, result.sale.total - cash);
             }
+            saleWriteAttempted = true;
             saveSale(result.sale);
             salePersisted = true;
             try {
@@ -238,8 +240,10 @@ export default function CheckoutSidebar({
                     ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
                     : message;
                 toast({
-                    title: 'تعذر حفظ البيع',
-                    description: `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`,
+                    title: saleWriteAttempted ? 'تعذر حفظ البيع' : 'حدث خطأ',
+                    description: saleWriteAttempted
+                        ? `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`
+                        : message,
                     variant: 'destructive',
                 });
             }
