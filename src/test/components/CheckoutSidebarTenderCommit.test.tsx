@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
 import { STORAGE_KEYS } from '@/config';
 import { invalidateBatchesCache } from '@/data/batchesData';
-import type { CartItem, Product } from '@/domain/types';
+import type { CartLine, Product } from '@/domain/types';
 import { withUncontendedCheckoutLock } from '@/test/checkoutLockFixture';
 
 withUncontendedCheckoutLock();
@@ -47,7 +47,7 @@ const product: Product = {
   createdAt: '2026-01-01', updatedAt: '2026-01-01', deletedAt: null,
 };
 function renderSidebar(grandTotal = 180) {
-  const cart: CartItem[] = [{ product, qty: 1, lineDiscount: 0 }];
+  const cart: CartLine[] = [{ lineId: 'test-line', product, qty: 1, lineDiscount: 0 }];
   render(<CheckoutSidebar cart={cart} onUpdateQty={vi.fn()} onRemove={vi.fn()}
     onLineDiscount={vi.fn()} onClearCart={effects.clearCart} onHoldInvoice={vi.fn()}
     onShowHeld={vi.fn()} invoiceDiscount={0} maxInvoiceDiscount={180}

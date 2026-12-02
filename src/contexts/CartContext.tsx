@@ -3,7 +3,8 @@
 // ============================================================
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { CartItem, Product } from '@/domain/types';
+import { CartItem, CartLine, Product } from '@/domain/types';
+import { identifyCartLines, sameScanSnapshot } from '@/domain/cartLine';
 import { getCartTotals } from '@/services/saleService';
 import { AUTH_LOGOUT_EVENT, STORAGE_KEYS } from '@/config';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
@@ -26,11 +27,11 @@ interface CartTotals {
 }
 
 interface CartContextType {
-    cart: CartItem[];
+    cart: CartLine[];
     addToCart: (product: Product, qty?: number) => void;
-    removeFromCart: (productId: string) => void;
-    updateCartItemQty: (productId: string, qty: number) => void;
-    updateLineDiscount: (productId: string, discount: number) => void;
+    removeFromCart: (lineId: string) => void;
+    updateCartItemQty: (lineId: string, qty: number) => void;
+    updateLineDiscount: (lineId: string, discount: number) => void;
     clearCart: () => void;
     invoiceDiscount: number;
     applyInvoiceDiscount: (discount: number) => void;
@@ -66,8 +67,11 @@ const INVOICE_DISCOUNT_KEY = STORAGE_KEYS.INVOICE_DISCOUNT;
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [cart, setCart] = useState<CartItem[]>(() => getStorageItem(CART_KEY, []));
-    const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() => getStorageItem(HELD_INVOICES_KEY, []));
+    const [cart, setCart] = useState<CartLine[]>(() => identifyCartLines(getStorageItem<CartItem[]>(CART_KEY, [])));
+    const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() =>
+        getStorageItem<HeldInvoice[]>(HELD_INVOICES_KEY, []).map(invoice => ({
+            ...invoice, cart: identifyCartLines(invoice.cart),
+        })));
     const [invoiceDiscount, setInvoiceDiscount] = useState(() => {
         const saved = Number(getStorageItem<number>(INVOICE_DISCOUNT_KEY, 0));
         return Number.isFinite(saved) && saved > 0 ? saved : 0;
@@ -80,7 +84,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     discountRef.current = invoiceDiscount;
     // كل تحديث للسلة يمر من هنا ويحدّث ref فورًا، لأن setCart لا يغيّر
     // ref.current قبل إعادة الرندر التالية (تعليق فاتورة في نفس اللحظة).
-    const applyCart = useCallback((updater: (prev: CartItem[]) => CartItem[]) => {
+    const applyCart = useCallback((updater: (prev: CartLine[]) => CartLine[]) => {
         const next = updater(cartRef.current);
         cartRef.current = next;
         setCart(next);
@@ -165,7 +169,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Never allow the cart to exceed the live stock quantity — unless the shop
     // turned the "block sale without stock" guard off.
-    const availableQty = (product: Product) => {
+    const availableQty = (product: Product, otherLineQty = 0) => {
         // الكمية في نسخة المنتج المضافة للسلة بتبقى قديمة بعد أي تعديل مخزون
         // من صفحة تانية؛ نقرأ الكمية الحقيقية من المخزون قبل تحديد السقف.
         let liveQuantity = product.quantity;
@@ -175,7 +179,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } catch {
             liveQuantity = product.quantity;
         }
-        const stockCap = Math.min(MAX_ITEM_QUANTITY, maxSellableQty(liveQuantity, isStockBlockEnabled()));
+        const stockCap = Math.min(MAX_ITEM_QUANTITY,
+            Math.max(0, maxSellableQty(liveQuantity, isStockBlockEnabled()) - otherLineQty));
         // حد قيمة الصنف: أقصى كمية يسمح بها سعر الوحدة دون تجاوز MAX_MONEY_AMOUNT
         // حتى لا تسقط الفاتورة عند الحفظ برسالة حد مالي غير مفهومة للكاشير.
         const price = Number(product.sellingPrice);
@@ -186,63 +191,64 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const addToCart = useCallback((product: Product, qty: number = 1) => {
-        const available = availableQty(product);
-        if (available <= 0) return;
         applyCart(prev => {
-            const existing = prev.find(item => item.product.id === product.id);
+            // A scan has no discount. Merge only a matching, undiscounted
+            // snapshot; never reprice or combine distinct historical discounts.
+            const existing = prev.find(item => !item.lineDiscount && sameScanSnapshot(item.product, product));
+            const others = prev.reduce((sum, item) => sum +
+                (item.product.id === product.id && item.lineId !== existing?.lineId ? item.qty : 0), 0);
+            const available = availableQty(product, others);
+            const requested = Math.max(1, Math.floor(Number.isFinite(qty) ? qty : 1));
+            const requestedTotal = (existing?.qty ?? 0) + requested;
+            if (requestedTotal > available) {
+                setCartWarning(`كمية "${product.name}" اتقيّدت عند ${available.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
+            }
+            // A scan cannot silently shrink a stale draft after stock changes.
+            if (available <= (existing?.qty ?? 0)) return prev;
             if (existing) {
-                const requestedTotal = existing.qty + Math.max(1, Math.floor(Number.isFinite(qty) ? qty : 1));
-                if (requestedTotal > available) {
-                    setCartWarning(`كمية "${product.name}" اتقيّدت عند ${available.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
-                }
                 return prev.map(item =>
-                    item.product.id === product.id
+                    item.lineId === existing.lineId
                         ? { ...item, qty: Math.min(available, requestedTotal) }
                         : item
                 );
             }
-            const requested = Math.max(1, Math.floor(Number.isFinite(qty) ? qty : 1));
-            if (requested > available) {
-                setCartWarning(`كمية "${product.name}" اتقيّدت عند ${available.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
-            }
-            return [...prev, { product, qty: Math.min(available, requested), lineDiscount: 0 }];
+            return identifyCartLines([...prev, { product: { ...product }, qty: Math.min(available, requested), lineDiscount: 0 }]);
         });
     }, [applyCart]);
 
-    const removeFromCart = useCallback((productId: string) => {
-        applyCart(prev => prev.filter(item => item.product.id !== productId));
-    }, []);
+    const removeFromCart = useCallback((lineId: string) => {
+        applyCart(prev => prev.filter(item => item.lineId !== lineId));
+    }, [applyCart]);
 
-    const updateCartItemQty = useCallback((productId: string, qty: number) => {
+    const updateCartItemQty = useCallback((lineId: string, qty: number) => {
+        if (!Number.isFinite(qty)) return;
         if (qty <= 0) {
-            applyCart(prev => prev.filter(item => item.product.id !== productId));
+            removeFromCart(lineId);
         } else {
-            applyCart(prev =>
-                prev.map(item => {
-                    if (item.product.id !== productId) return item;
-                    const cappedQty = Math.min(Math.floor(qty), availableQty(item.product));
-                    if (cappedQty < Math.floor(qty)) {
-                        setCartWarning(`كمية "${item.product.name}" اتقيّدت عند ${cappedQty.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
-                    }
-                    return {
-                            ...item,
-                            qty: cappedQty,
-                            // تقليل الكمية قد يجعل خصم السطر أكبر من قيمة السطر
-                            // → calcLineTotal كان يرمي استثناء ويسقط الصفحة.
-                            lineDiscount: clampLineDiscount(item.lineDiscount || 0, {
-                                product: item.product,
-                                qty: cappedQty,
-                            }),
-                        };
-                })
-            );
+            applyCart(prev => {
+                const selected = prev.find(item => item.lineId === lineId);
+                if (!selected) return prev;
+                const others = prev.reduce((sum, item) => sum +
+                    (item.product.id === selected.product.id && item.lineId !== lineId ? item.qty : 0), 0);
+                const requested = Math.max(1, Math.floor(qty));
+                const cappedQty = Math.min(requested, availableQty(selected.product, others));
+                if (cappedQty < requested) {
+                    setCartWarning(`كمية "${selected.product.name}" اتقيّدت عند ${cappedQty.toLocaleString('ar-EG')} — الحد الأقصى للمخزون أو لقيمة الفاتورة.`);
+                }
+                if (cappedQty <= 0) return prev.filter(item => item.lineId !== lineId);
+                return prev.map(item => item.lineId !== lineId ? item : {
+                    ...item,
+                    qty: cappedQty,
+                    lineDiscount: clampLineDiscount(item.lineDiscount || 0, { product: item.product, qty: cappedQty }),
+                });
+            });
         }
-    }, []);
+    }, [applyCart, removeFromCart]);
 
-    const updateLineDiscount = useCallback((productId: string, discount: number) => {
+    const updateLineDiscount = useCallback((lineId: string, discount: number) => {
         applyCart(prev =>
             prev.map(item => {
-                if (item.product.id === productId) {
+                if (item.lineId === lineId) {
                     const lineTotal = item.qty * item.product.sellingPrice;
                     const capped = enforceDiscountLimit(discount, lineTotal, 'line');
                     if (capped.warning) setDiscountWarning(capped.warning);
@@ -252,7 +258,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 return item;
             })
         );
-    }, []);
+    }, [applyCart]);
 
     const clearCart = useCallback(() => {
         applyCart(() => []);
@@ -337,7 +343,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 },
             ];
         });
-        applyCart(() => invoice.cart);
+        applyCart(() => identifyCartLines(invoice.cart));
         // فاتورة معلقة قديمة قد تحتوي خصماً أكبر من قيمة السلة الحالية
         setInvoiceDiscount(clampInvoiceDiscount(invoice.discount, invoice.cart));
         return invoice;

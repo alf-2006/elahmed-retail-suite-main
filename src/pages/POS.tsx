@@ -261,7 +261,7 @@ export default function POS() {
           if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
-            updateCartItemQty(first.product.id, first.qty + 1);
+            updateCartItemQty(first.lineId, first.qty + 1);
           }
           break;
         case '-':
@@ -269,7 +269,7 @@ export default function POS() {
           if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
-            updateCartItemQty(first.product.id, first.qty - 1);
+            updateCartItemQty(first.lineId, first.qty - 1);
           }
           break;
         case 'Delete':
@@ -277,7 +277,7 @@ export default function POS() {
           if (cart.length > 0 && !inInput && !inFocusedCartRow()) {
             e.preventDefault();
             const first = cart[0];
-            removeFromCart(first.product.id);
+            removeFromCart(first.lineId);
             toast({ title: '🗑️ تم حذف المنتج من السلة' });
           }
           break;

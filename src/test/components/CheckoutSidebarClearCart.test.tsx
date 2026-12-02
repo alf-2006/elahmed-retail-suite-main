@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
-import type { CartItem, Product } from '@/domain/types';
+import type { CartLine, Product } from '@/domain/types';
 
 // The sale completion path touches a lot of persistence layers; this test only
 // cares about the order of three events: sale persisted → cart cleared → print.
@@ -101,7 +101,7 @@ vi.mock('@/services/invoicePrinter', () => ({
 }));
 
 function renderSidebar(onClearCart: () => void, onModeChange?: (mode: 'cart' | 'payment' | 'success') => void) {
-  const cart: CartItem[] = [{ product: fakeProduct, qty: 1, lineDiscount: 0 }];
+  const cart: CartLine[] = [{ lineId: 'test-line', product: fakeProduct, qty: 1, lineDiscount: 0 }];
   return render(
     <CheckoutSidebar
       cart={cart}

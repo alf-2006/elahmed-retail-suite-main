@@ -7,7 +7,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
-import { CartItem, Sale } from '@/domain/types';
+import { CartLine, Sale } from '@/domain/types';
 import { isStockBlockEnabled, processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -38,11 +38,11 @@ interface SuccessData {
 }
 
 interface CheckoutSidebarProps {
-    cart: CartItem[];
+    cart: CartLine[];
     /** الكمية الجديدة المطلقة للسطر (وليست فرقًا) */
-    onUpdateQty: (productId: string, qty: number) => void;
-    onRemove: (productId: string) => void;
-    onLineDiscount: (productId: string, discount: number) => void;
+    onUpdateQty: (lineId: string, qty: number) => void;
+    onRemove: (lineId: string) => void;
+    onLineDiscount: (lineId: string, discount: number) => void;
     onClearCart: () => void;
     onHoldInvoice: () => void;
     onShowHeld: () => void;
@@ -452,7 +452,7 @@ export default function CheckoutSidebar({
                 ) : (
                     cart.map(item => (
                         <CartItemRow
-                            key={item.product.id}
+                            key={item.lineId}
                             item={item}
                             onUpdateQty={onUpdateQty}
                             onRemove={onRemove}
