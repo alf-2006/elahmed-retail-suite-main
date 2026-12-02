@@ -645,7 +645,8 @@ export function initializeDatabase() {
       reportedBy TEXT,
       date TEXT NOT NULL,
       notes TEXT,
-      createdAt TEXT
+      createdAt TEXT,
+      stockEffect TEXT
     );
 
     -- ==========================================

@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
+import { commitDamagedStockChange, type DamagedStockCommand } from './damagedStockDb';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.
@@ -858,13 +859,22 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:damaged_items:get', (event) => {
     replySync(event, 'db-sync:damaged_items:get', [], () => db.prepare('SELECT * FROM damaged_items ORDER BY date DESC, createdAt DESC').all());
   });
+  ipcMain.on('db-sync:damaged_items:commitStockChange', (event, command: DamagedStockCommand) => {
+    try {
+      event.returnValue = { ok: true, item: commitDamagedStockChange(db, command) };
+    } catch (error) {
+      console.error('db-sync:damaged_items:commitStockChange error:', error);
+      event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'تعذر حفظ الهالك' };
+    }
+  });
+  // Existing CRUD channels remain snapshot/import primitives, not stock commands.
   ipcMain.on('db-sync:damaged_items:add', (event, item: IpcPayload) => {
     replySync(event, 'db-sync:damaged_items:add', null, () => {
       const id = item.id || crypto.randomUUID();
       db.prepare(`
         INSERT INTO damaged_items (
-          id, productName, productId, inventoryType, quantity, costPrice, reason, estimatedLoss, reportedBy, date, notes, createdAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          id, productName, productId, inventoryType, quantity, costPrice, reason, estimatedLoss, reportedBy, date, notes, createdAt, stockEffect
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         id,
         item.productName ?? item.name,
@@ -878,6 +888,7 @@ export function setupIpcHandlers(db: DB) {
         item.date,
         item.notes ?? null,
         item.createdAt || new Date().toISOString(),
+        item.stockEffect == null ? null : typeof item.stockEffect === 'string' ? item.stockEffect : JSON.stringify(item.stockEffect),
       );
       return db.prepare('SELECT * FROM damaged_items WHERE id = ?').get(id);
     });

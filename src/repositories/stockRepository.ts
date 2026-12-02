@@ -12,6 +12,11 @@ const STORAGE_KEY = STORAGE_KEYS.STOCK_MOVEMENTS;
 
 let movementStore: StockMovement[] | null = null;
 
+/** Transaction-backed commands write the native log outside this repository. */
+export function invalidateMovementsCache(): void {
+  movementStore = null;
+}
+
 function toNumber(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
