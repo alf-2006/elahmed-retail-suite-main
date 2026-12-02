@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import LicenseGate from "@/components/license/LicenseGate";
 import { useEffect, lazy, Suspense } from 'react';
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -24,7 +24,8 @@ import { UserActivityProvider } from "@/contexts/UserActivityContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
-import type { Permission } from "@/data/usersData";
+import { AuthRedirect, OwnerGuard, PermGuard, ProtectedRoute } from '@/components/auth/RouteGuards';
+import { routePermission } from '@/rbac/routeAccess';
 import MainLayout from "@/layouts/MainLayout";
 import LoginPage from "@/pages/LoginPage";
 import NotFound from "./pages/NotFound";
@@ -84,31 +85,6 @@ function PageLoader() {
   );
 }
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  const location = useLocation();
-  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
-  return <>{children}</>;
-}
-
-function AuthRedirect({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  if (isAuthenticated) return <Navigate to="/" replace />;
-  return <>{children}</>;
-}
-
-function PermGuard({ perm, children }: { perm: Permission; children: React.ReactNode }) {
-  const { hasPermission } = useAuth();
-  if (!hasPermission(perm)) return <UnauthorizedPage />;
-  return <>{children}</>;
-}
-
-function OwnerGuard({ children }: { children: React.ReactNode }) {
-  const { isOwner } = useAuth();
-  if (!isOwner()) return <UnauthorizedPage />;
-  return <>{children}</>;
-}
-
 function AutoBackupRunner(): React.ReactElement | null {
   const { isAuthenticated } = useAuth();
   useEffect(() => {
@@ -156,49 +132,49 @@ const AppRoutes = () => (
     <Routes>
       <Route path="/login" element={<AuthRedirect><LoginPage /></AuthRedirect>} />
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-        <Route path="/" element={<PermGuard perm="dashboard"><Dashboard /></PermGuard>} />
-        <Route path="/pos" element={<PermGuard perm="pos"><POS /></PermGuard>} />
+        <Route path="/" element={<PermGuard perm={routePermission('/')}><Dashboard /></PermGuard>} />
+        <Route path="/pos" element={<PermGuard perm={routePermission('/pos')}><POS /></PermGuard>} />
         <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
-        <Route path="/sales" element={<PermGuard perm="sales"><Sales /></PermGuard>} />
-        <Route path="/returns" element={<PermGuard perm="returns"><ReturnsPage /></PermGuard>} />
-        <Route path="/mobiles" element={<PermGuard perm="mobiles"><MobilesInventory /></PermGuard>} />
-        <Route path="/mobiles/accessories" element={<PermGuard perm="mobiles"><MobileAccessoriesPage /></PermGuard>} />
-        <Route path="/mobiles/spare-parts" element={<PermGuard perm="mobiles"><MobileSparePartsPage /></PermGuard>} />
-        <Route path="/computers" element={<PermGuard perm="computers"><ComputersInventory /></PermGuard>} />
-        <Route path="/computers/accessories" element={<PermGuard perm="computers"><ComputerAccessoriesPage /></PermGuard>} />
-        <Route path="/computers/spare-parts" element={<PermGuard perm="computers"><ComputerSparePartsPage /></PermGuard>} />
-        <Route path="/devices" element={<PermGuard perm="devices"><DevicesInventory /></PermGuard>} />
-        <Route path="/devices/accessories" element={<PermGuard perm="devices"><DeviceAccessoriesPage /></PermGuard>} />
-        <Route path="/devices/spare-parts" element={<PermGuard perm="devices"><DeviceSparePartsPage /></PermGuard>} />
-        <Route path="/cars" element={<PermGuard perm="cars"><CarsInventory /></PermGuard>} />
-        <Route path="/cars/spare-parts" element={<PermGuard perm="cars"><CarSparePartsPage /></PermGuard>} />
-        <Route path="/cars/oils" element={<PermGuard perm="cars"><CarOilsPage /></PermGuard>} />
-        <Route path="/warehouse" element={<PermGuard perm="warehouse"><WarehousePage /></PermGuard>} />
-        <Route path="/used-inventory" element={<PermGuard perm="used"><UsedInventory /></PermGuard>} />
-        <Route path="/stocktake" element={<PermGuard perm="stocktake"><StocktakePage /></PermGuard>} />
+        <Route path="/sales" element={<PermGuard perm={routePermission('/sales')}><Sales /></PermGuard>} />
+        <Route path="/returns" element={<PermGuard perm={routePermission('/returns')}><ReturnsPage /></PermGuard>} />
+        <Route path="/mobiles" element={<PermGuard perm={routePermission('/mobiles')}><MobilesInventory /></PermGuard>} />
+        <Route path="/mobiles/accessories" element={<PermGuard perm={routePermission('/mobiles/accessories')}><MobileAccessoriesPage /></PermGuard>} />
+        <Route path="/mobiles/spare-parts" element={<PermGuard perm={routePermission('/mobiles/spare-parts')}><MobileSparePartsPage /></PermGuard>} />
+        <Route path="/computers" element={<PermGuard perm={routePermission('/computers')}><ComputersInventory /></PermGuard>} />
+        <Route path="/computers/accessories" element={<PermGuard perm={routePermission('/computers/accessories')}><ComputerAccessoriesPage /></PermGuard>} />
+        <Route path="/computers/spare-parts" element={<PermGuard perm={routePermission('/computers/spare-parts')}><ComputerSparePartsPage /></PermGuard>} />
+        <Route path="/devices" element={<PermGuard perm={routePermission('/devices')}><DevicesInventory /></PermGuard>} />
+        <Route path="/devices/accessories" element={<PermGuard perm={routePermission('/devices/accessories')}><DeviceAccessoriesPage /></PermGuard>} />
+        <Route path="/devices/spare-parts" element={<PermGuard perm={routePermission('/devices/spare-parts')}><DeviceSparePartsPage /></PermGuard>} />
+        <Route path="/cars" element={<PermGuard perm={routePermission('/cars')}><CarsInventory /></PermGuard>} />
+        <Route path="/cars/spare-parts" element={<PermGuard perm={routePermission('/cars/spare-parts')}><CarSparePartsPage /></PermGuard>} />
+        <Route path="/cars/oils" element={<PermGuard perm={routePermission('/cars/oils')}><CarOilsPage /></PermGuard>} />
+        <Route path="/warehouse" element={<PermGuard perm={routePermission('/warehouse')}><WarehousePage /></PermGuard>} />
+        <Route path="/used-inventory" element={<PermGuard perm={routePermission('/used-inventory')}><UsedInventory /></PermGuard>} />
+        <Route path="/stocktake" element={<PermGuard perm={routePermission('/stocktake')}><StocktakePage /></PermGuard>} />
 
-        <Route path="/maintenance" element={<PermGuard perm="maintenance"><Maintenance /></PermGuard>} />
-        <Route path="/maintenance/parts" element={<PermGuard perm="maintenance"><RepairPartsPage /></PermGuard>} />
+        <Route path="/maintenance" element={<PermGuard perm={routePermission('/maintenance')}><Maintenance /></PermGuard>} />
+        <Route path="/maintenance/parts" element={<PermGuard perm={routePermission('/maintenance/parts')}><RepairPartsPage /></PermGuard>} />
 
-        <Route path="/installments" element={<PermGuard perm="installments"><Installments /></PermGuard>} />
-        <Route path="/expenses" element={<PermGuard perm="expenses"><Expenses /></PermGuard>} />
-        <Route path="/damaged" element={<PermGuard perm="damaged"><DamagedItemsPage /></PermGuard>} />
-        <Route path="/other-revenue" element={<PermGuard perm="otherRevenue"><OtherRevenuePage /></PermGuard>} />
-        <Route path="/settings" element={<PermGuard perm="settings"><SettingsPage /></PermGuard>} />
+        <Route path="/installments" element={<PermGuard perm={routePermission('/installments')}><Installments /></PermGuard>} />
+        <Route path="/expenses" element={<PermGuard perm={routePermission('/expenses')}><Expenses /></PermGuard>} />
+        <Route path="/damaged" element={<PermGuard perm={routePermission('/damaged')}><DamagedItemsPage /></PermGuard>} />
+        <Route path="/other-revenue" element={<PermGuard perm={routePermission('/other-revenue')}><OtherRevenuePage /></PermGuard>} />
+        <Route path="/settings" element={<PermGuard perm={routePermission('/settings')}><SettingsPage /></PermGuard>} />
         <Route path="/users" element={<OwnerGuard><UsersManagement /></OwnerGuard>} />
-        <Route path="/barcodes" element={<PermGuard perm="inventory"><BarcodePrintPage /></PermGuard>} />
-        <Route path="/customers" element={<PermGuard perm="customers"><CustomersPage /></PermGuard>} />
-        <Route path="/wallets" element={<PermGuard perm="wallets"><WalletsPage /></PermGuard>} />
-        <Route path="/employees" element={<PermGuard perm="employees"><EmployeesPage /></PermGuard>} />
+        <Route path="/barcodes" element={<PermGuard perm={routePermission('/barcodes')}><BarcodePrintPage /></PermGuard>} />
+        <Route path="/customers" element={<PermGuard perm={routePermission('/customers')}><CustomersPage /></PermGuard>} />
+        <Route path="/wallets" element={<PermGuard perm={routePermission('/wallets')}><WalletsPage /></PermGuard>} />
+        <Route path="/employees" element={<PermGuard perm={routePermission('/employees')}><EmployeesPage /></PermGuard>} />
         <Route path="/help" element={<HelpPage />} />
-        <Route path="/suppliers" element={<PermGuard perm="suppliers"><SuppliersPage /></PermGuard>} />
-        <Route path="/blacklist" element={<PermGuard perm="blacklist"><BlacklistPage /></PermGuard>} />
-        <Route path="/reminders" element={<PermGuard perm="reminders"><RemindersPage /></PermGuard>} />
-        <Route path="/shift-closing" element={<PermGuard perm="shiftClosing"><ShiftClosingPage /></PermGuard>} />
-        <Route path="/purchase-invoices" element={<PermGuard perm="purchaseInvoices"><PurchaseInvoicesPage /></PermGuard>} />
-        <Route path="/reports" element={<PermGuard perm="dashboard"><ReportsPage /></PermGuard>} />
+        <Route path="/suppliers" element={<PermGuard perm={routePermission('/suppliers')}><SuppliersPage /></PermGuard>} />
+        <Route path="/blacklist" element={<PermGuard perm={routePermission('/blacklist')}><BlacklistPage /></PermGuard>} />
+        <Route path="/reminders" element={<PermGuard perm={routePermission('/reminders')}><RemindersPage /></PermGuard>} />
+        <Route path="/shift-closing" element={<PermGuard perm={routePermission('/shift-closing')}><ShiftClosingPage /></PermGuard>} />
+        <Route path="/purchase-invoices" element={<PermGuard perm={routePermission('/purchase-invoices')}><PurchaseInvoicesPage /></PermGuard>} />
+        <Route path="/reports" element={<PermGuard perm={routePermission('/reports')}><ReportsPage /></PermGuard>} />
         <Route path="/diagnostics" element={<OwnerGuard><DiagnosticsPage /></OwnerGuard>} />
-        <Route path="/partners" element={<PermGuard perm="partners"><PartnersPage /></PermGuard>} />
+        <Route path="/partners" element={<PermGuard perm={routePermission('/partners')}><PartnersPage /></PermGuard>} />
 
       </Route>
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
