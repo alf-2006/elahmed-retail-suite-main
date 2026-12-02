@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import {
-    BookOpen, ShoppingCart, Package, Wrench, Wallet,
+    BookOpen, ShoppingCart, Package, Wrench, Wallet, ClipboardCheck,
     Keyboard, HelpCircle, Zap, ChevronDown, ChevronUp, AlertTriangle, Lightbulb,
 } from 'lucide-react';
 
@@ -67,6 +67,12 @@ const TABS = [
     { id: 'wallets', label: 'المحافظ', icon: Wallet },
     { id: 'shortcuts', label: 'الاختصارات', icon: Keyboard },
     { id: 'faq', label: 'الأسئلة الشائعة', icon: HelpCircle },
+];
+
+const CASHIER_GUIDES = [
+    { id: 'handbook', label: 'كتيب تدريب صاحب المحل والكاشير', description: 'المسار اليومي من البحث عن المنتج إلى مراجعة البيع.', tab: 'pos', icon: BookOpen },
+    { id: 'faq', label: 'الأسئلة الشائعة واستكشاف الأعطال', description: 'ماذا تفعل قبل إعادة عملية غير واضحة أو طلب المساعدة.', tab: 'faq', icon: HelpCircle },
+    { id: 'checklist', label: 'قائمة فحص اليوم الأول', description: 'نقاط عملية للتدريب وتسليم الوردية مع المسؤول.', tab: 'start', icon: ClipboardCheck },
 ];
 
 // ─── Tab Content ─────────────────────────────────────────────
@@ -214,6 +220,33 @@ export default function HelpPage() {
                 </h1>
                 <p className="text-sm text-muted-foreground mt-1">دليل شامل لاستخدام جميع مميزات النظام</p>
             </div>
+
+            <section id="cashier-guides" aria-labelledby="cashier-guides-title" className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                <div className="mb-3">
+                    <h2 id="cashier-guides-title" className="font-black text-foreground">وثائق الكاشير</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">ثلاثة مراجع مترابطة للتدريب والتعامل مع الحالات غير الواضحة. بعض الصفحات والأزرار تعتمد على صلاحية حسابك.</p>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                    {CASHIER_GUIDES.map(guide => {
+                        const Icon = guide.icon;
+                        return (
+                            <button
+                                key={guide.id}
+                                type="button"
+                                onClick={() => setActiveTab(guide.tab)}
+                                className="flex min-h-20 items-start gap-2 rounded-xl border border-border/70 bg-card p-3 text-right transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                aria-label={`فتح ${guide.label}`}
+                            >
+                                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                                <span>
+                                    <span className="block text-xs font-black text-foreground">{guide.label}</span>
+                                    <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">{guide.description}</span>
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </section>
 
             {/* Tabs */}
             <div className="flex gap-1.5 flex-wrap">
