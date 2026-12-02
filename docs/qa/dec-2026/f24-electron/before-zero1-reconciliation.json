@@ -1,0 +1,364 @@
+{
+  "mode": "before",
+  "run": "zero1",
+  "startedAt": "2026-12-02T17:47:03.461Z",
+  "scope": "Linux unpackaged real Electron/native SQLite; synthetic first-run store; normal UI writes only; external SQLite mode=ro",
+  "events": [
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:47:06.026Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-desktop-runtime/before-zero1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 81363,
+      "appPath": "/home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:47:06.482Z",
+      "url": "file:///home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate/dist/index.html#/login",
+      "fresh": true
+    },
+    {
+      "stage": "genuine-first-run-owner-setup",
+      "at": "2026-12-02T17:47:08.235Z"
+    },
+    {
+      "stage": "optional-product-created-via-ui",
+      "at": "2026-12-02T17:47:12.716Z",
+      "productName": "Synthetic F24 Free Batch",
+      "quantity": 2,
+      "cost": 0
+    },
+    {
+      "stage": "genuine-zero-cost-opening-batch",
+      "at": "2026-12-02T17:47:12.827Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 0,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "optional-catalog-edit-via-ui",
+      "at": "2026-12-02T17:47:14.940Z",
+      "productName": "Synthetic F24 Free Batch",
+      "quantity": 2,
+      "cost": 25000
+    },
+    {
+      "stage": "positive-catalog-cost-zero-cost-batch",
+      "at": "2026-12-02T17:47:15.022Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "zero-batch-positive-catalog",
+      "at": "2026-12-02T17:47:27.878Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٥٠٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 50000,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "zero-cost-branch-demonstrated",
+      "at": "2026-12-02T17:47:37.144Z",
+      "catalogValue": 50000,
+      "actualBatchValue": 0,
+      "actualBatchQuantity": 2,
+      "expectedReportInventory": 0
+    },
+    {
+      "stage": "optional-product-created-via-ui",
+      "at": "2026-12-02T17:47:50.888Z",
+      "productName": "Synthetic F24 Absent Batch",
+      "quantity": 0,
+      "cost": 25000
+    },
+    {
+      "stage": "optional-catalog-edit-via-ui",
+      "at": "2026-12-02T17:47:56.253Z",
+      "productName": "Synthetic F24 Absent Batch",
+      "quantity": 2,
+      "cost": 25000
+    },
+    {
+      "stage": "no-batch-positive-catalog",
+      "at": "2026-12-02T17:47:56.405Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "5b956f3c-d7b4-4ecd-89f9-2e6e98d4bef2",
+            "name": "Synthetic F24 Absent Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          },
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "absent-batch-fallback-plus-free-batch",
+      "at": "2026-12-02T17:47:58.543Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n١٠٠٬٠٠٠ ج.م\n\n2 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 100000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:48:00.901Z",
+      "pid": 81363,
+      "exitCode": 0
+    },
+    {
+      "stage": "zero-branch-after-process-exit",
+      "at": "2026-12-02T17:48:00.992Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "5b956f3c-d7b4-4ecd-89f9-2e6e98d4bef2",
+            "name": "Synthetic F24 Absent Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          },
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:48:02.785Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-desktop-runtime/before-zero1-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 83250,
+      "appPath": "/home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:48:03.010Z",
+      "url": "file:///home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "zero-branch-after-full-restart",
+      "at": "2026-12-02T17:48:05.711Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "5b956f3c-d7b4-4ecd-89f9-2e6e98d4bef2",
+            "name": "Synthetic F24 Absent Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          },
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "zero-branch-restarted-total",
+      "at": "2026-12-02T17:48:07.705Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n١٠٠٬٠٠٠ ج.م\n\n2 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 100000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:48:10.198Z",
+      "pid": 83250,
+      "exitCode": 0
+    },
+    {
+      "stage": "zero-branch-final-closed",
+      "at": "2026-12-02T17:48:10.300Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "5b956f3c-d7b4-4ecd-89f9-2e6e98d4bef2",
+            "name": "Synthetic F24 Absent Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          },
+          {
+            "id": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "name": "Synthetic F24 Free Batch",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "07aef0b0-8d6f-463a-8b46-d39573947206",
+            "productId": "94b3616e-6f6d-4984-bbfd-8bd2725df7bd",
+            "costPrice": 0,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    }
+  ],
+  "findings": [
+    {
+      "code": "REPORT_INVENTORY_MISMATCH",
+      "detail": "zero-batch-positive-catalog: expected 0, actual 50000"
+    },
+    {
+      "code": "REPORT_INVENTORY_MISMATCH",
+      "detail": "absent-batch-fallback-plus-free-batch: expected 50000, actual 100000"
+    },
+    {
+      "code": "REPORT_INVENTORY_MISMATCH",
+      "detail": "zero-branch-restarted-total: expected 50000, actual 100000"
+    }
+  ],
+  "status": "completed-with-findings",
+  "scenario": "genuine-zero-cost-batch-vs-absent-batch",
+  "finishedAt": "2026-12-02T17:48:10.300Z"
+}

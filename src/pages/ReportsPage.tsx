@@ -15,7 +15,8 @@ import {
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
-import { inventoryValue } from '@/domain/inventoryQty';
+import { stockQty } from '@/domain/inventoryQty';
+import { makeInventoryValuer } from '@/domain/calculations/inventoryValuation';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { grossMarginPct, netMarginPct } from '@/domain/margins';
@@ -31,7 +32,7 @@ import { getExpenses } from '@/data/expensesData';
 import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
 import { getOtherRevenues, isRepairRevenueEntry } from '@/data/otherRevenueData';
-import { getWeightedAvgCost } from '@/data/batchesData';
+import { getBatches } from '@/data/batchesData';
 import { getReportDateRange, type ReportDateRange } from '@/domain/reportDateRange';
 import { fmtMoney as fmt } from '@/lib/format';
 // #18 FIX: New module data for extra report tabs
@@ -258,15 +259,16 @@ export default function ReportsPage() {
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
-    const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id) || m.newCostPrice), [mobiles]);
-    const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || c.newCostPrice), [computers]);
-    const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || d.newCostPrice), [devices]);
+    const valueOf = useRefreshableMemo(() => makeInventoryValuer(getBatches()), refreshKey);
+    const mobileInvValue = useMemo(() => mobiles.reduce((sum, m) => sum + valueOf(m.id, stockQty(m), m.newCostPrice), 0), [mobiles, valueOf]);
+    const computerInvValue = useMemo(() => computers.reduce((sum, c) => sum + valueOf(c.id, stockQty(c), c.newCostPrice), 0), [computers, valueOf]);
+    const deviceInvValue = useMemo(() => devices.reduce((sum, d) => sum + valueOf(d.id, stockQty(d), d.newCostPrice), 0), [devices, valueOf]);
     const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
     // قيمة المخزون من كل المصادر (إكسسوارات/قطع غيار/زيوت أيضاً) وليس الأجهزة فقط
     const allInventory = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
     const totalInvValue = useMemo(
-        () => allInventory.reduce((sum, p) => sum + (getWeightedAvgCost(p.id) || p.costPrice || 0) * Math.max(0, p.quantity), 0),
-        [allInventory],
+        () => allInventory.reduce((sum, p) => sum + valueOf(p.id, stockQty(p), p.costPrice), 0),
+        [allInventory, valueOf],
     );
     const salesByDay = useMemo(() => {
         const grouped = new Map<string, typeof sales>();

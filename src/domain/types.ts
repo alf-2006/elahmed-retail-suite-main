@@ -624,6 +624,15 @@ export interface Expense {
 
 export type DamagedItemCategory = 'mobile' | 'accessory' | 'device' | 'computer' | 'cable' | 'other';
 
+/** Exact effects of a new linked writeoff; absent on untouched historical records. */
+export interface DamagedStockEffect {
+  version: 1;
+  productId: string;
+  quantity: number;
+  allocations: Array<{ batchId: string; quantity: number; costPrice: number }>;
+  unbatchedQuantity: number;
+}
+
 export interface DamagedItem {
   id: string;
   date: string;
@@ -636,6 +645,7 @@ export interface DamagedItem {
   category: DamagedItemCategory;
   addedBy: string;
   createdAt: string;
+  stockEffect?: DamagedStockEffect;
 }
 
 // ============================================================

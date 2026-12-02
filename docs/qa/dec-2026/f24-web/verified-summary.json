@@ -1,0 +1,245 @@
+{
+  "validatedAt": "2026-12-02T17:56:14.726Z",
+  "revisions": {
+    "before": {
+      "sourceSha": "e90d40aba72b4655ef2a911e4cdbb7910d1f2fc3",
+      "scriptAssetsVerified": 59,
+      "businessWriteAuditEvents": 46,
+      "storageRemovals": 0,
+      "noUnexpectedBusinessRecords": true,
+      "scenarios": [
+        {
+          "id": "core-paid-writeoff",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "paid-stock-kpi",
+              "expectedInventory": 100000,
+              "inventory": 100000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "damage-default-month",
+              "expectedInventory": 50000,
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-today",
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-month",
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-year",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            },
+            {
+              "name": "period-all",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            },
+            {
+              "name": "reload-retains-real-50000",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            }
+          ]
+        },
+        {
+          "id": "zero-versus-missing",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "active-zero-batch-kpi",
+              "expectedInventory": 0,
+              "inventory": 4440,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "missing-fallback-plus-zero",
+              "expectedInventory": 500,
+              "inventory": 4940,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "zero-missing-reload",
+              "expectedInventory": 500,
+              "inventory": 4940
+            }
+          ]
+        },
+        {
+          "id": "mixed-fifo-precision",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "mixed-value-kpi",
+              "expectedInventory": 500,
+              "inventory": 499.99,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "mixed-value-reload",
+              "expectedInventory": 500,
+              "inventory": 499.99
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "sourceSha": "aa49a3ae8b43c6468032193c4e916aff11576b9c",
+      "scriptAssetsVerified": 63,
+      "businessWriteAuditEvents": 46,
+      "storageRemovals": 0,
+      "noUnexpectedBusinessRecords": true,
+      "scenarios": [
+        {
+          "id": "core-paid-writeoff",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "paid-stock-kpi",
+              "expectedInventory": 100000,
+              "inventory": 100000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "damage-default-month",
+              "expectedInventory": 50000,
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-today",
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-month",
+              "inventory": 50000,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "period-year",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            },
+            {
+              "name": "period-all",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            },
+            {
+              "name": "reload-retains-real-50000",
+              "inventory": 50000,
+              "expectedLoss": 50000,
+              "loss": 50000
+            }
+          ]
+        },
+        {
+          "id": "zero-versus-missing",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "active-zero-batch-kpi",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "missing-fallback-plus-zero",
+              "expectedInventory": 500,
+              "inventory": 500,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "zero-missing-reload",
+              "expectedInventory": 500,
+              "inventory": 500
+            }
+          ]
+        },
+        {
+          "id": "mixed-fifo-precision",
+          "observations": [
+            {
+              "name": "clean-report-reload",
+              "expectedInventory": 0,
+              "inventory": 0,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "mixed-value-kpi",
+              "expectedInventory": 500,
+              "inventory": 500,
+              "expectedLoss": 0,
+              "loss": 0
+            },
+            {
+              "name": "mixed-value-reload",
+              "expectedInventory": 500,
+              "inventory": 500
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -45,6 +45,11 @@ interface CarRow {
 
 let carsCache: CarItem[] | null = null;
 
+/** Transaction-backed stock commands can archive/restore a unique car directly. */
+export function invalidateCarsCache(): void {
+  carsCache = null;
+}
+
 function toNumber(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
