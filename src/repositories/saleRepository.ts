@@ -169,6 +169,7 @@ export function saveSale(sale: Sale): void {
   // قراءة/دمج/كتابة داخل قفل، مع إعادة المحاولة لو تبويب تاني كتب في النص.
   // قبل كده كان كل تبويب بيكتب نسخته من الذاكرة، ففاتورة التبويب التاني
   // بتضيع بصمت (lost update).
+  let verified = false;
   for (let attempt = 0; attempt < SALES_WRITE_ATTEMPTS; attempt += 1) {
     withStorageLock(SALES_LOCK_KEY, () => {
       const sales = loadSales();
@@ -191,8 +192,15 @@ export function saveSale(sale: Sale): void {
     const verify = loadSalesFromKey(STORAGE_KEY);
     if (verify.some((item) => item.id === normalized.id)) {
       setSalesState(verify);
+      verified = true;
       break;
     }
+  }
+  // Returning normally is the checkout's persistence acknowledgement. Exhausted
+  // retries must not acknowledge a sale that could not be read back. This does
+  // not recover data or protect against a later explicit overwrite of storage.
+  if (!verified) {
+    throw new Error('تعذر تأكيد حفظ الفاتورة — راجع سجل المبيعات قبل إعادة المحاولة.');
   }
   emitDataChange(STORAGE_KEY);
 }
