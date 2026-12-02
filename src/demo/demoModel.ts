@@ -55,7 +55,8 @@ export function demoCartTotal(state: DemoState): number {
 
 export function addDemoProduct(state: DemoState, productId: string): DemoState {
   const product = state.products.find((item) => item.id === productId);
-  if (!product || product.stock < 1) return state;
+  const reserved = state.cart.filter((id) => id === productId).length;
+  if (!product || !Number.isInteger(product.stock) || product.stock <= reserved) return state;
   return { ...state, cart: [...state.cart, productId] };
 }
 
@@ -67,9 +68,15 @@ export function checkoutDemo(state: DemoState, payment: DemoSale['payment'] = 'Ù
     counts[productId] = (counts[productId] ?? 0) + 1;
     return counts;
   }, {});
+  // Validate the entire cart against current stock before any invoice or deduction.
+  // Repeated lines must share one stock allowance; never hide overselling by clamping.
+  for (const [productId, quantity] of Object.entries(quantityById)) {
+    const product = state.products.find((item) => item.id === productId);
+    if (!product || !Number.isInteger(product.stock) || quantity > product.stock) return state;
+  }
   const products = state.products.map((product) => ({
     ...product,
-    stock: Math.max(0, product.stock - (quantityById[product.id] ?? 0)),
+    stock: product.stock - (quantityById[product.id] ?? 0),
   }));
   const sale: DemoSale = {
     id: `DEMO-${String(state.sales.length + 1).padStart(4, '0')}`,

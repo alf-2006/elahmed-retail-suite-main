@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer;border:0}.shell{max-width:1120px;margin:0 aut
     <section class="panel cart"><h2>سلة التجربة</h2><div class="cart-list" id="cart" aria-live="polite"></div><div class="cart-total"><span>الإجمالي</span><span id="cart-total">0 ج.م</span></div><button class="checkout" id="checkout" type="button" disabled>تأكيد بيع تجريبي</button></section>
   </div>
   <section class="panel sales"><h2>نشاط نموذجي</h2><div class="sale-row sale-head"><span>الفاتورة</span><span>الإجمالي</span><span>الدفع</span><span>الوقت</span></div><div id="sales"></div></section>
+  <p id="stock-error" role="alert" hidden></p>
   <div class="notice">هذا العرض لا يقرأ ولا يكتب LocalStorage أو IndexedDB أو SQLite، ولا يشغّل نسخًا احتياطية أو عدّادات أو جسر Electron. إعادة التحميل أو زر المسح يعيدان البيانات الوهمية فقط.</div>
   <div class="live-note">المحل الحقيقي محفوظ ولم يتم لمس بياناته — اخرج من هذا العرض لبدء إعداد محل جديد.</div>
 </main>
@@ -45,19 +46,33 @@ button{font:inherit;cursor:pointer;border:0}.shell{max-width:1120px;margin:0 aut
   function fresh(){return {products:initialProducts.map(function(p){return Object.assign({},p)}),cart:[],sales:initialSales.map(function(s){return Object.assign({},s)})}}
   function money(value){return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(value)+' ج.م'}
   function total(){return state.cart.reduce(function(sum,id){var p=state.products.find(function(item){return item.id===id});return sum+(p?p.price:0)},0)}
+  function reserved(id){return state.cart.filter(function(item){return item===id}).length}
+  function stockError(message){var error=document.getElementById('stock-error');error.textContent=message;error.hidden=!message}
   function render(){
-    document.getElementById('products').innerHTML=state.products.map(function(p){return '<button class="product" type="button" data-id="'+p.id+'" '+(p.stock<1?'disabled':'')+'><span class="product-name">'+p.name+'</span><span class="category">'+p.category+'</span><span class="product-meta"><span class="price">'+money(p.price)+'</span><span class="stock">المتاح '+p.stock+'</span></span></button>'}).join('');
-    document.getElementById('cart').innerHTML=state.cart.length?state.cart.map(function(id){var p=state.products.find(function(item){return item.id===id});return '<div class="cart-row"><span>'+p.name+'</span><strong>'+money(p.price)+'</strong></div>'}).join(''):'<p>السلة فارغة — اختر منتجًا للبدء.</p>';
+    document.getElementById('products').innerHTML=state.products.map(function(p){return '<button class="product" type="button" data-id="'+p.id+'" '+(!Number.isInteger(p.stock)||p.stock<=reserved(p.id)?'disabled':'')+'><span class="product-name">'+p.name+'</span><span class="category">'+p.category+'</span><span class="product-meta"><span class="price">'+money(p.price)+'</span><span class="stock">المتاح '+p.stock+'</span></span></button>'}).join('');
+    document.getElementById('cart').innerHTML=state.cart.length?state.cart.map(function(id){var p=state.products.find(function(item){return item.id===id});return '<div class="cart-row"><span>'+(p?p.name:'صنف غير متاح')+'</span><strong>'+money(p?p.price:0)+'</strong></div>'}).join(''):'<p>السلة فارغة — اختر منتجًا للبدء.</p>';
     document.getElementById('cart-total').textContent=money(total());
     document.getElementById('checkout').disabled=!state.cart.length;
     document.getElementById('sales').innerHTML=state.sales.map(function(s){return '<div class="sale-row"><span>'+s.id+'<br><small>'+s.productName+'</small></span><strong>'+money(s.total)+'</strong><span class="payment">'+s.payment+'</span><span>'+s.time+'</span></div>'}).join('');
     document.getElementById('sales-total').textContent=money(state.sales.reduce(function(sum,s){return sum+s.total},0));
     document.getElementById('sales-count').textContent=state.sales.length;
-    document.querySelectorAll('[data-id]').forEach(function(button){button.addEventListener('click',function(){var p=state.products.find(function(item){return item.id===button.dataset.id});if(p&&p.stock>0){state.cart.push(p.id);render()}})});
+    document.querySelectorAll('[data-id]').forEach(function(button){button.addEventListener('click',function(){var p=state.products.find(function(item){return item.id===button.dataset.id});if(p&&Number.isInteger(p.stock)&&p.stock>reserved(p.id)){state.cart.push(p.id);stockError('');render()}})});
   }
-  function reset(){state=fresh();render();window.parent.postMessage({type:'demo-cleared'},'*')}
+  function reset(){state=fresh();stockError('');render();window.parent.postMessage({type:'demo-cleared'},'*')}
   document.getElementById('reset').addEventListener('click',reset);
-  document.getElementById('checkout').addEventListener('click',function(){if(!state.cart.length)return;var counts={};state.cart.forEach(function(id){counts[id]=(counts[id]||0)+1});var first=state.products.find(function(p){return p.id===state.cart[0]});state.products=state.products.map(function(p){return Object.assign({},p,{stock:Math.max(0,p.stock-(counts[p.id]||0))})});state.sales.unshift({id:'DEMO-'+String(state.sales.length+1).padStart(4,'0'),productName:state.cart.length===1?first.name:first.name+' + '+(state.cart.length-1),total:total(),payment:'نقدي',time:'الآن'});state.cart=[];render()});
+  document.getElementById('checkout').addEventListener('click',function(){
+    if(!state.cart.length)return;
+    var counts=Object.create(null);
+    state.cart.forEach(function(id){counts[id]=(counts[id]||0)+1});
+    // Validate every repeated line against current stock before changing any state.
+    var invalid=Object.keys(counts).some(function(id){var p=state.products.find(function(item){return item.id===id});return !p||!Number.isInteger(p.stock)||counts[id]>p.stock});
+    if(invalid){stockError('لا يمكن إتمام البيع التجريبي: الكمية المطلوبة تتجاوز المخزون المتاح أو الصنف غير متاح. امسح السلة وأعد المحاولة.');return}
+    var first=state.products.find(function(p){return p.id===state.cart[0]});
+    var saleTotal=total();
+    state.products=state.products.map(function(p){return Object.assign({},p,{stock:p.stock-(counts[p.id]||0)})});
+    state.sales.unshift({id:'DEMO-'+String(state.sales.length+1).padStart(4,'0'),productName:state.cart.length===1?first.name:first.name+' + '+(state.cart.length-1),total:saleTotal,payment:'نقدي',time:'الآن'});
+    state.cart=[];stockError('');render();
+  });
   window.addEventListener('message',function(event){if(event.data&&event.data.type==='demo-reset')reset()});
   state=fresh();render();window.parent.postMessage({type:'demo-ready'},'*');
 })();
