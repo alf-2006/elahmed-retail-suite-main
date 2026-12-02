@@ -166,10 +166,14 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
     }
   }
 
-  const today = toLocalDateKey(new Date());
+  const now = new Date();
+  const closedAt = now.toISOString();
+  const today = toLocalDateKey(now);
   const lastClose = getLastShiftClosing();
   const lastClosedAt = lastClose?.closedAt ?? new Date(`${today}T00:00:00`).toISOString();
-  const currentSales = getAllSales().filter((sale) => !sale.voidedAt && sale.status !== 'deleted' && sale.date >= lastClosedAt);
+  // Adjacent shifts use [lastClosedAt, closedAt): an event exactly at the
+  // cutoff belongs to the next shift, never both (or neither).
+  const currentSales = getAllSales().filter((sale) => !sale.voidedAt && sale.status !== 'deleted' && sale.date >= lastClosedAt && sale.date < closedAt);
 
   let salesCash = 0;
   let salesCard = 0;
@@ -193,14 +197,14 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
   // sale refunds/voids) must be subtracted from the expected balance, and cash
   // collected outside the POS (installments, repair deposits/payments, other
   // revenue) must be added back.
-  const cash = shiftCashMovements(lastClosedAt);
+  const cash = shiftCashMovements(lastClosedAt, closedAt);
   // فلوس بداية الوردية موجودة في الدرج أصلاً؛ بدون إضافتها العجز يظهر
   // دائماً بقيمة العهدة حتى لو الحساب مضبوط.
   const expectedCash = safeOpeningCash + salesCash - cash.cashOut + cash.cashIn;
 
   return {
     shiftDate: today,
-    closedAt: new Date().toISOString(),
+    closedAt,
     closedBy,
     salesCount: currentSales.length,
     salesCash,
@@ -245,6 +249,8 @@ const CASH_IN_SUBTYPES = new Set(['installment_payment', 'installment_down_payme
 export interface ShiftCashOptions {
   /** معرف محفظة الكاش (الدرج) لحساب أثر التحويلات بين المحافظ. */
   cashWalletId?: string;
+  /** Exclusive cutoff matching the persisted closing timestamp. */
+  until?: string;
 }
 
 export function computeShiftCashMovements(
@@ -261,7 +267,8 @@ export function computeShiftCashMovements(
   const cashWalletId = options.cashWalletId ?? '';
   for (const row of rows) {
     if (!row || typeof row !== 'object') continue;
-    if (String(row.date ?? '') < since) continue;
+    const date = String(row.date ?? '');
+    if (date < since || (options.until && date >= options.until)) continue;
     const amount = toNumber(row.amount);
     const subType = String(row.subType ?? '');
     // سحب/إيداع يدوي على محفظة الدرج نفسها (بدون نوع فرعي) لازم يظهر في الوردية
@@ -332,12 +339,12 @@ function localCashWalletId(): string {
 }
 
 /** حركات النقد الفعلية بعد آخر إقفال، مفصلة حسب النوع. */
-export function shiftCashMovements(since: string): ShiftCashMovements {
+export function shiftCashMovements(since: string, until?: string): ShiftCashMovements {
   const rows = getStorageItem<WalletTransaction[]>(STORAGE_KEYS.WALLET_TRANSACTIONS, []);
   if (!Array.isArray(rows)) {
     return { expenses: 0, refunds: 0, supplierPayments: 0, cashIn: 0, transfersOut: 0, transfersIn: 0, cashOut: 0 };
   }
-  return computeShiftCashMovements(rows, since, { cashWalletId: localCashWalletId() });
+  return computeShiftCashMovements(rows, since, { cashWalletId: localCashWalletId(), until });
 }
 
 /** صافي المصروفات النقدية (مصروفات + رواتب + سلف - عكس مصروف) بعد آخر إقفال. */
