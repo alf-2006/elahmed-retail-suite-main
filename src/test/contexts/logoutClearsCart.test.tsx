@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { CartProvider, useCart } from '@/contexts/CartContext';
 import { STORAGE_KEYS } from '@/config';
-import { getUsers, saveUsers } from '@/data/usersData';
+import { saveUsers } from '@/data/usersData';
 
-type TrackLogin = (attempt: Promise<{ success: boolean }>) => void;
+type LoginResult = { success: boolean; error?: string; requiresPasswordChange?: boolean };
+type TrackLogin = (attempt: Promise<LoginResult>) => void;
 
 function SessionHarness({ trackLogin }: { trackLogin: TrackLogin }) {
   const { user, login, logout } = useAuth();
@@ -24,16 +25,8 @@ function SessionHarness({ trackLogin }: { trackLogin: TrackLogin }) {
 }
 
 describe('logout', () => {
-  beforeAll(async () => {
-    // usersData starts an async default-owner hash on import. Wait for that
-    // existing initialization before replacing users with the staff fixture;
-    // otherwise its late save can overwrite staff during the real login below.
-    await waitFor(() => expect(getUsers().find(user => user.role === 'owner')?.salt).toBeTruthy());
-  });
-
   beforeEach(() => {
     localStorage.clear();
-    window.sessionStorage.clear();
     saveUsers([
       {
         id: 'staff-1',
@@ -68,12 +61,14 @@ describe('logout', () => {
 
     // Login migrates these fixtures with real async PBKDF2. Await the specific
     // click's result instead of racing authentication against waitFor's 1s.
-    const attempts: Promise<{ success: boolean }>[] = [];
+    const attempts: Promise<LoginResult>[] = [];
     async function clickLogin(name: string) {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name }));
         expect(attempts).toHaveLength(1);
-        await expect(attempts.shift()!).resolves.toMatchObject({ success: true });
+        const result = await attempts.shift()!;
+        const phase = name === 'دخول الأول' ? 'first staff login' : 'second staff login';
+        expect(result.success, `${phase}: ${JSON.stringify(result)}`).toBe(true);
       });
     }
     render(
