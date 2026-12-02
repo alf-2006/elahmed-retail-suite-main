@@ -34,7 +34,10 @@ export function validateMappedRows(
 
     rows.forEach((row, index) => {
         const rowLabel = `صف ${rowNumbers?.[index] ?? index + 1}`;
-        const missingFields = requiredFields.filter(f => !row[f.key] || row[f.key] === '');
+        const missingFields = requiredFields.filter(f => {
+            const value = row[f.key];
+            return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+        });
         if (missingFields.length > 0) {
             flags.push(false);
             errors.push(`${rowLabel}: مفقود حقول مطلوبة - ${missingFields.map(f => f.label).join(', ')}`);
@@ -86,6 +89,8 @@ export interface FieldDefinition {
     label: string;
     type: FieldType;
     required?: boolean;
+    /** Additional spreadsheet headers that should map to this field. */
+    aliases?: string[];
     /** Optional per-cell validation; return an error message to mark the row invalid. */
     validate?: (value: unknown, row: Record<string, unknown>) => string | null;
 }
@@ -96,6 +101,7 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'name', label: 'اسم المنتج', type: 'text', required: true },
         { key: 'barcode', label: 'الباركود', type: 'text' },
         { key: 'deviceType', label: 'نوع الجهاز', type: 'text' },
+        { key: 'model', label: 'الموديل', type: 'text' },
         { key: 'category', label: 'الفئة', type: 'text' },
         { key: 'condition', label: 'الحالة', type: 'text' },
         { key: 'quantity', label: 'الكمية', type: 'number', validate: validateQuantity },
@@ -104,8 +110,22 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
         { key: 'color', label: 'اللون', type: 'text' },
         { key: 'supplier', label: 'المورد', type: 'text' },
         { key: 'oldCostPrice', label: 'سعر التكلفة القديم', type: 'number', validate: validateMoney },
-        { key: 'newCostPrice', label: 'سعر التكلفة الجديد', type: 'number', validate: validateMoney },
-        { key: 'salePrice', label: 'سعر البيع', type: 'number', validate: validateMoney },
+        {
+            key: 'newCostPrice',
+            label: 'سعر التكلفة الجديد',
+            type: 'number',
+            required: true,
+            aliases: ['سعر التكلفة', 'سعر التكلفه', 'التكلفة', 'التكلفه', 'سعر الشراء', 'cost', 'cost price', 'costprice', 'purchase price', 'purchaseprice'],
+            validate: validateMoney,
+        },
+        {
+            key: 'salePrice',
+            label: 'سعر البيع',
+            type: 'number',
+            required: true,
+            aliases: ['البيع', 'sale', 'sale price', 'saleprice', 'selling', 'selling price', 'sellingprice', 'price'],
+            validate: validateMoney,
+        },
         { key: 'serialNumber', label: 'الرقم التسلسلي', type: 'text' },
         { key: 'notes', label: 'ملاحظات', type: 'text' },
         { key: 'description', label: 'الوصف', type: 'text' },
@@ -210,6 +230,67 @@ const INVENTORY_FIELD_DEFINITIONS: Record<string, FieldDefinition[]> = {
     ],
 };
 
+const normalizeHeader = (value: string): string => value
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[._-]+/g, ' ')
+    .replace(/\s+/g, ' ');
+
+/** Return the field definitions used by the mapping dialog for an inventory type. */
+export function getInventoryFieldDefinitions(inventoryType: string): FieldDefinition[] {
+    return INVENTORY_FIELD_DEFINITIONS[inventoryType] || INVENTORY_FIELD_DEFINITIONS.product;
+}
+
+/**
+ * Map spreadsheet headers to fields, preferring explicit aliases and exact labels
+ * over the fuzzy fallback used for legacy templates.
+ */
+export function mapExcelHeadersToFields(
+    headers: string[],
+    fieldDefinitions: FieldDefinition[],
+): Record<string, string> {
+    const mapping: Record<string, string> = {};
+
+    headers.forEach((header) => {
+        const normalizedHeader = normalizeHeader(header);
+        if (!normalizedHeader) return;
+
+        let bestMatchKey: string | undefined;
+        let bestMatchScore = -1;
+        fieldDefinitions.forEach((field) => {
+            const candidates = [field.key, field.label, ...(field.aliases || [])]
+                .map(normalizeHeader)
+                .filter(Boolean);
+
+            candidates.forEach((candidate) => {
+                const exact = normalizedHeader === candidate;
+                const fuzzy = normalizedHeader.includes(candidate) || candidate.includes(normalizedHeader);
+                if (!exact && (normalizedHeader.length < 3 || !fuzzy)) return;
+
+                const score = exact ? 10000 + candidate.length : candidate.length;
+                if (score > bestMatchScore) {
+                    bestMatchKey = field.key;
+                    bestMatchScore = score;
+                }
+            });
+        });
+
+        if (bestMatchKey) mapping[header] = bestMatchKey;
+    });
+
+    return mapping;
+}
+
+/** Return required fields that have no mapped spreadsheet column yet. */
+export function getUnmappedRequiredFields(
+    fieldDefinitions: FieldDefinition[],
+    columnMapping: Record<string, string>,
+): FieldDefinition[] {
+    const mappedFieldKeys = new Set(Object.values(columnMapping).filter((value) => value && value !== 'ignore'));
+    return fieldDefinitions.filter((field) => field.required && !mappedFieldKeys.has(field.key));
+}
+
 interface ExcelColumnMappingDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -246,7 +327,7 @@ export function ExcelColumnMappingDialog({
     const [importing, setImporting] = useState(false);
     const [importResult, setImportResult] = useState<{ success: number; failed: number; errors: string[] }>({ success: 0, failed: 0, errors: [] });
 
-    const fieldDefinitions = INVENTORY_FIELD_DEFINITIONS[inventoryType] || INVENTORY_FIELD_DEFINITIONS.product;
+    const fieldDefinitions = getInventoryFieldDefinitions(inventoryType);
 
     const resetState = useCallback(() => {
         setFileName(null);
@@ -313,32 +394,7 @@ export function ExcelColumnMappingDialog({
 
                 setExcelData(rows);
 
-                // Auto-map columns based on similarity
-                const autoMapping: Record<string, string> = {};
-                headers.forEach(header => {
-                    const normalized = header.toLowerCase().trim();
-
-                    // Try to find matching field
-                    fieldDefinitions.forEach(field => {
-                        const fieldNormalized = field.key.toLowerCase();
-                        const fieldLabelNormalized = field.label.toLowerCase();
-
-                        const exactMatch = normalized === fieldNormalized || normalized === fieldLabelNormalized;
-                        // Fuzzy matching only for meaningful header names; a 1-2
-                        // character header would otherwise match almost every field.
-                        const fuzzyMatch = normalized.length >= 3 && (
-                            normalized.includes(fieldNormalized) ||
-                            fieldNormalized.includes(normalized) ||
-                            normalized.includes(fieldLabelNormalized) ||
-                            fieldLabelNormalized.includes(normalized)
-                        );
-                        if (exactMatch || fuzzyMatch) {
-                            autoMapping[header] = field.key;
-                        }
-                    });
-                });
-
-                setColumnMapping(autoMapping);
+                setColumnMapping(mapExcelHeadersToFields(headers, fieldDefinitions));
                 setStep('mapping');
             } catch (err) {
                 console.error(err);
@@ -369,7 +425,8 @@ export function ExcelColumnMappingDialog({
                     if (fieldDef) {
                         // Convert value based on field type
                         if (fieldDef.type === 'number') {
-                            value = parseFloat(String(value)) || 0;
+                            const isBlank = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+                            value = isBlank ? '' : parseFloat(String(value));
                         } else if (fieldDef.type === 'date') {
                             // Try to parse date
                             if (value instanceof Date) {
@@ -473,9 +530,7 @@ export function ExcelColumnMappingDialog({
     const mappedData = step === 'preview' ? getMappedData() : [];
     // Validate on every step so the preview keeps showing the real valid count
     const { validCount, errors, flags } = validateMappedData();
-    const requiredFields = fieldDefinitions.filter(f => f.required);
-    const mappedFieldKeys = Object.values(columnMapping);
-    const unmappedRequired = requiredFields.filter(f => !mappedFieldKeys.includes(f.key));
+    const unmappedRequired = getUnmappedRequiredFields(fieldDefinitions, columnMapping);
 
     return (
         <Dialog open={open} onOpenChange={(v) => { if (!v) resetState(); onOpenChange(v); }}>

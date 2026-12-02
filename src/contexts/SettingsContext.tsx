@@ -3,7 +3,7 @@ import { STORAGE_KEYS, APP_CONFIG } from '@/config';
 
 interface Settings {
     companyName: string;
-    companySuffix: string; // ش. ذ. م.م
+    companySuffix: string; // اختياري؛ لا نفترض شكلاً قانونياً
     branchName: string;
     branchAddress: string;
     shopPhone: string;
