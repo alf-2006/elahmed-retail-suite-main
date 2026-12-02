@@ -7,7 +7,7 @@ import type { CartItem, Product } from '@/domain/types';
 // cares about the order of three events: sale persisted → cart cleared → print.
 const order: string[] = [];
 const printedSales: unknown[] = [];
-const failures = vi.hoisted(() => ({ save: false, print: false, toast: vi.fn() }));
+const failures = vi.hoisted(() => ({ save: false as boolean | 'uncertain', print: false, toast: vi.fn() }));
 
 const fakeProduct: Product = {
   id: 'prod-1',
@@ -71,6 +71,10 @@ vi.mock('@/services/saleService', () => ({
 }));
 vi.mock('@/repositories/saleRepository', () => ({
   saveSale: () => {
+    if (failures.save === 'uncertain') {
+      order.push('unconfirmedWrite');
+      throw new Error('تعذر تأكيد حفظ الفاتورة — راجع سجل المبيعات قبل إعادة المحاولة.');
+    }
     if (failures.save) throw new Error('مساحة التخزين ممتلئة — لم يتم حفظ البيانات (gx_sales_v2).');
     order.push('saveSale');
   },
@@ -160,6 +164,31 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
     await waitFor(() => expect(order).toContain('print'));
     expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
     expect(order.filter((event) => event === 'clearCart')).toHaveLength(1);
+  });
+
+  it('offers receipt inspection, not retry or new sale, after an uncertain write', async () => {
+    const clear = vi.fn();
+    const modes: string[] = [];
+    renderSidebar(clear, mode => modes.push(mode));
+    failures.save = 'uncertain';
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('قد تكون الفاتورة محفوظة'));
+    expect(screen.getByRole('alert')).toHaveTextContent(fakeSale.invoiceNumber);
+    expect(screen.getByRole('alert')).toHaveTextContent(fakeSale.id);
+    expect(screen.getByRole('button', { name: /فحص الفاتورة في سجل المبيعات/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /إتمام البيع|تأكيد الدفع|بدء بيع جديد/ })).toBeNull();
+    expect(screen.queryByText('تمت العملية!')).toBeNull();
+    expect(clear).not.toHaveBeenCalled();
+    expect(printedSales).toEqual([]);
+    expect(failures.toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'تعذر تأكيد حفظ البيع', description: expect.stringContaining('لا تعِد البيع أو الدفع قبل التحقق'),
+    }));
+    expect(JSON.stringify(failures.toast.mock.calls)).not.toContain('لم تُسجل');
+    fireEvent.keyDown(window, { key: 'F9' });
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(order).toEqual(['unconfirmedWrite']);
+    expect(modes.at(-1)).toBe('payment');
   });
 
   it('keeps the cart on save failure, explains recovery in Arabic and unlocks retry', async () => {

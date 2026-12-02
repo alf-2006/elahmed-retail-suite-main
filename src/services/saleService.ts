@@ -23,46 +23,55 @@ import { createAuditEntry, createVoidAudit } from '@/domain/audit';
 import { bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
 import { getBatchesForProduct } from '@/data/batchesData';
 import { planFifoSale } from '@/domain/calculations/fifo';
-import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
-import { getStorageItem } from '@/lib/localStorageHelper';
+import { formatInvoiceNumber, getInvoiceNumbering, maxInvoiceSequence } from '@/lib/invoiceNumbering';
+import { callElectronSync, hasElectronIpc } from '@/lib/electronDataBridge';
+import { readBrowserSalesSource } from '@/lib/saleIntegrity';
 import { STORAGE_KEYS } from '@/config';
 import { getReturnsBySaleId } from '@/data/returnsData';
 
 // ============================================================
-// INVOICE NUMBER GENERATOR V2
-// Collision-safe, lock-free, multi-tab compatible
-// Format: INV-YYYY-MM-DD-HHMMSS-SSS-XXXXXXXX
-// - Timestamp: microsecond precision (date component)
-// - Random suffix: 8 hex chars = 2^32 combinations per ms
-// - No locks, no busy waiting, practically collision-free
+// Sequential sales numbering: configured prefix/padding + confirmed highwater.
+// POS serializes checkout; SQLite UNIQUE remains the final collision boundary.
+// This is not a reservation or an atomic checkout transaction.
 // ============================================================
 
 
 export function generateInvoiceNumber(): string {
   const counterKey = 'gx_invoice_counter_sales';
-  let stored = 0;
+  const numbering = getInvoiceNumbering('sales');
+  let stored: number;
+  let highwater: number;
   try {
-    stored = Number(localStorage.getItem(counterKey) || 0) || 0;
+    const value = Number(localStorage.getItem(counterKey) || 0);
+    stored = Number.isSafeInteger(value) && value > 0 ? value : 0;
+    if (hasElectronIpc()) {
+      // gx_sales_v2 is only a settings copy on desktop, NOT relational sales.
+      // Include all dates/statuses, but only digits after the active prefix.
+      const confirmed = callElectronSync<{ prefix: string; sequence: number }>(
+        'db-sync:sales:invoiceHighwater', numbering.prefix,
+      );
+      if (!confirmed || confirmed.prefix !== numbering.prefix
+          || !Number.isSafeInteger(confirmed.sequence) || confirmed.sequence < 0) throw new Error('Unconfirmed highwater');
+      highwater = confirmed.sequence;
+    } else {
+      const current = readBrowserSalesSource(STORAGE_KEYS.SALES);
+      const rows = current.length > 0 ? current : readBrowserSalesSource(STORAGE_KEYS.SALES_LEGACY);
+      highwater = maxInvoiceSequence('sales', rows.map(row => row.invoiceNumber), numbering);
+    }
   } catch {
-    stored = 0;
+    throw new Error('تعذر تأكيد مصدر ترقيم الفواتير — راجع سجل المبيعات قبل إتمام البيع.');
   }
-  const existing = getStorageItem<Array<{ invoiceNumber?: string }>>(STORAGE_KEYS.SALES, [])
-    .map((row) => row?.invoiceNumber)
-    .filter((value): value is string => Boolean(value));
-  // Prefix/padding come from Settings → Invoice numbering (default ACC-000001).
-  // The persisted counter keeps numbers unique even when several invoices are
-  // generated before any of them is saved (rapid POS sales, tests).
-  let sequence = Math.max(stored, maxInvoiceSequence('sales', existing)) + 1;
-  const used = new Set(existing);
-  let candidate = formatInvoiceNumber('sales', sequence);
-  while (used.has(candidate)) {
-    sequence += 1;
-    candidate = formatInvoiceNumber('sales', sequence);
+  // The counter may be ahead (generated-but-unsaved receipts); never rewind it.
+  const sequence = Math.max(stored, highwater) + 1;
+  if (!Number.isSafeInteger(sequence)) {
+    throw new Error('تعذر تأكيد مصدر ترقيم الفواتير — الرقم التسلسلي تجاوز الحد الآمن.');
   }
+  const candidate = formatInvoiceNumber('sales', sequence, numbering);
   try {
     localStorage.setItem(counterKey, String(sequence));
   } catch {
-    /* ignore quota errors — الرقم ما زال فريدًا داخل الجلسة */
+    // A failed counter write is not a receipt acknowledgement. Durable source
+    // highwater/UNIQUE still protect saved numbers; saveSale must confirm itself.
   }
   return candidate;
 }
@@ -166,7 +175,9 @@ export function processSale(
   // but we can ensure marginPct is neat.
   sale.marginPct = sale.total > 0 ? Math.round((sale.grossProfit / sale.total) * 1000) / 10 : 0;
 
-  // 3. Commit FIFO changes to batches
+  // 3. Commit FIFO changes to batches. Residual limitation: this happens BEFORE
+  // the caller saves the receipt. FIFO, receipt, stock/audit and wallet writes do
+  // not share a transaction; receipt verification cannot roll back partial work.
   bulkCommitFIFOSales(fifoResults);
 
   // 4. Keep each line's movement, but chain quantities for the same stock id.

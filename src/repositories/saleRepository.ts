@@ -10,6 +10,7 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 import { withStorageLock } from '@/lib/storageLock';
+import { matchesDurableSale, readBrowserSalesSource } from '@/lib/saleIntegrity';
 
 const STORAGE_KEY = STORAGE_KEYS.SALES;
 const LEGACY_STORAGE_KEY = STORAGE_KEYS.SALES_LEGACY;
@@ -48,6 +49,8 @@ interface SaleRow {
   voidReason?: string | null;
   voidedBy?: string | null;
   status?: string | null;
+  returnedAt?: string;
+  returnRecordId?: string;
 }
 
 let salesCache: Sale[] | null = null;
@@ -89,6 +92,8 @@ function normalizeSale(row: SaleRow): Sale {
     customerId: row.customerId ? String(row.customerId) : undefined,
     customerName: row.customerName ? String(row.customerName) : undefined,
     status: (row.status as Sale['status']) ?? 'active',
+    returnedAt: row.returnedAt,
+    returnRecordId: row.returnRecordId,
     voidedAt: row.voidedAt ? String(row.voidedAt) : null,
     voidReason: row.voidReason ? normalizeVoidReason(String(row.voidReason)) ?? null : null,
     voidedBy: row.voidedBy ? String(row.voidedBy) : null,
@@ -160,8 +165,18 @@ export function saveSale(sale: Sale): void {
   const normalized = normalizeSale(sale);
 
   if (hasElectronIpc()) {
-    callElectronSync('db-sync:sales:upsert', normalized);
-    refreshElectronSales(false);
+    const confirmed = callElectronSync<SaleRow>('db-sync:sales:upsert', normalized);
+    if (!confirmed || !matchesDurableSale(normalized, confirmed)) {
+      // Inspection must not show a pre-write cached list if the commit happened
+      // but its acknowledgement was lost or incomplete.
+      salesCache = null;
+      // Null IPC can mean failure OR loss of acknowledgement after a commit.
+      // Never retry with a new receipt or claim that it was not persisted.
+      throw new Error('تعذر تأكيد حفظ الفاتورة — راجع سجل المبيعات قبل إعادة المحاولة.');
+    }
+    // Upsert returns this receipt after commit. Avoid a full sales + items scan
+    // per checkout; an absent cache will be loaded lazily on the next read.
+    if (salesCache) setSalesState([...salesCache.filter(item => item.id !== normalized.id), normalizeSale(confirmed)]);
     emitDataChange(STORAGE_KEY);
     return;
   }
@@ -172,7 +187,8 @@ export function saveSale(sale: Sale): void {
   let verified = false;
   for (let attempt = 0; attempt < SALES_WRITE_ATTEMPTS; attempt += 1) {
     withStorageLock(SALES_LOCK_KEY, () => {
-      const sales = loadSales();
+      const current = readBrowserSalesSource(STORAGE_KEY);
+      const sales = sortSales((current.length > 0 ? current : readBrowserSalesSource(LEGACY_STORAGE_KEY)).map(normalizeSale));
       const index = sales.findIndex((item) => item.id === normalized.id);
       // رقم فاتورة مكرر (التبويبين ولّدوا نفس الرقم قبل أي حفظ) → نعيد الترقيم
       const clash = sales.some(
@@ -192,12 +208,18 @@ export function saveSale(sale: Sale): void {
       }
       persistSales(sales);
     });
-    const verify = loadSalesFromKey(STORAGE_KEY);
-    if (verify.some((item) => item.id === normalized.id)) {
-      setSalesState(verify);
+    const verify = readBrowserSalesSource(STORAGE_KEY);
+    const receipt = verify.find(item => item.id === normalized.id);
+    if (matchesDurableSale(normalized, receipt)
+        && receipt?.returnedAt === normalized.returnedAt
+        && receipt?.returnRecordId === normalized.returnRecordId) {
+      setSalesState(verify.map(normalizeSale));
       verified = true;
       break;
     }
+    // Keep bounded absent/lost-write retries, but do not overwrite a present
+    // conflicting receipt merely to force acknowledgement to pass.
+    if (receipt) break;
   }
   // Returning normally is the checkout's persistence acknowledgement. Exhausted
   // retries must not acknowledge a sale that could not be read back. This does

@@ -90,6 +90,8 @@ export default function CheckoutSidebar({
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
+    const [uncertainSale, setUncertainSale] = useState<Sale | null>(null);
+    const uncertainWrite = useRef(false);
     // React state is deferred: clicks/Enter in the same task must share an immediate lock.
     const paymentInFlight = useRef(false);
     useEffect(() => {
@@ -98,7 +100,7 @@ export default function CheckoutSidebar({
 
     // Expose the "initiate checkout" trigger to parent for F9 shortcut
     const initiateCheckout = useCallback(() => {
-        if (cart.length === 0 || isProcessing || mode !== 'cart') return;
+        if (uncertainWrite.current || cart.length === 0 || isProcessing || mode !== 'cart') return;
         setMode('payment');
     }, [cart.length, isProcessing, mode]);
 
@@ -107,11 +109,12 @@ export default function CheckoutSidebar({
     }, [initiateCheckout, onCheckoutReady]);
 
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
-        if (paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
+        if (uncertainWrite.current || paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
         paymentInFlight.current = true;
         setIsProcessing(true);
         let saleWriteAttempted = false;
         let salePersisted = false;
+        let attemptedSale: Sale | null = null;
         try {
             let postSaleWarning: string | null = null;
             const completedSale = await withBrowserLock(POS_CHECKOUT_LOCK, async () => {
@@ -165,6 +168,7 @@ export default function CheckoutSidebar({
                     result.sale.cashAmount = cash;
                     result.sale.cardAmount = Math.max(0, result.sale.total - cash);
                 }
+                attemptedSale = result.sale;
                 saleWriteAttempted = true;
                 saveSale(result.sale);
                 salePersisted = true;
@@ -239,6 +243,21 @@ export default function CheckoutSidebar({
                 onClearCart();
                 onCustomerReset?.();
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
+            } else if (saleWriteAttempted && !message.includes('مساحة التخزين ممتلئة')) {
+                // A missing/mismatched acknowledgement is not proof of a failed
+                // write. FIFO may already be committed; do not generate another
+                // sale or show success, clear the cart, post money, or print.
+                uncertainWrite.current = true;
+                setUncertainSale(attemptedSale);
+                toast({
+                    title: 'تعذر تأكيد حفظ البيع',
+                    description: 'قد تكون الفاتورة محفوظة. راجع سجل المبيعات وقارن رقم الفاتورة والمبلغ والأصناف، وراجع المخزون والخزنة مع المسؤول. لا تعِد البيع أو الدفع قبل التحقق.',
+                    variant: 'destructive',
+                });
+                // Keep the parent product grid locked; inspection is the only
+                // action offered here. No blind retry/new-sale control.
+                setMode('payment');
+                return;
             } else {
                 const recovery = message.includes('مساحة التخزين ممتلئة')
                     ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
@@ -276,6 +295,23 @@ export default function CheckoutSidebar({
             });
         }
     }, [successData, toast]);
+
+    if (uncertainSale) {
+        return (
+            <div className="flex w-[380px] shrink-0 flex-col gap-4 overflow-hidden bg-card rounded-2xl border border-destructive/50 p-5" dir="rtl">
+                <div role="alert" className="space-y-2">
+                    <h2 className="font-bold">تعذر تأكيد حفظ البيع</h2>
+                    <p>قد تكون الفاتورة محفوظة. لا تعِد البيع أو الدفع قبل التحقق من السجل مع المسؤول.</p>
+                    <p>الفاتورة: {uncertainSale.invoiceNumber} — المبلغ: {uncertainSale.total.toLocaleString('ar-EG')} ج.م</p>
+                    <p className="break-all text-xs">معرّف الفاتورة: {uncertainSale.id}</p>
+                    <p className="text-sm">قارن الأصناف والمبلغ وراجع المخزون والخزنة؛ قد تكون بعض الخطوات نُفذت بالفعل.</p>
+                </div>
+                <button className="rounded-xl border p-3 font-bold" onClick={() => navigate('/sales')}>
+                    فحص الفاتورة في سجل المبيعات
+                </button>
+            </div>
+        );
+    }
 
     // ── Success state ──
     if (mode === 'success' && successData) {
