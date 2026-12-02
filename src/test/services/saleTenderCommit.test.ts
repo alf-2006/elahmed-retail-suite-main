@@ -40,7 +40,7 @@ beforeEach(() => {
   invalidateBatchesCache();
 });
 
-describe('F24 cash validation at sale commit (real localStorage/FIFO)', () => {
+describe('F-19 cash validation at sale commit (real localStorage/FIFO)', () => {
   it.each([999999999, 999999999999, 180 + MAX_CASH_CHANGE + 0.01, 0, -1, 179.99, NaN, Infinity, -Infinity])(
     'rejects %s before invoice allocation, FIFO commit or any storage write', tendered => {
       const before = snapshot();

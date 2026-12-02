@@ -1,0 +1,1064 @@
+{
+  "mode": "candidate",
+  "run": "run3",
+  "startedAt": "2026-12-02T17:31:55.980Z",
+  "scope": "Actual Linux unpackaged Electron; genuine public UI; synthetic fresh store; allowlisted mode=ro SQLite observations",
+  "events": [
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:31:56.888Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f19-desktop-runtime/candidate-run3-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 68681,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:31:57.125Z",
+      "url": "file:///home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate/dist/index.html#/login",
+      "fresh": true
+    },
+    {
+      "stage": "genuine-first-run-setup",
+      "at": "2026-12-02T17:31:58.103Z"
+    },
+    {
+      "stage": "synthetic-product-created-via-ui",
+      "at": "2026-12-02T17:32:00.838Z",
+      "quantity": 2,
+      "cost": 100,
+      "salePrice": 180
+    },
+    {
+      "stage": "before-invalid-inputs",
+      "at": "2026-12-02T17:32:00.901Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 2,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "huge-9-digits-readonly",
+      "at": "2026-12-02T17:32:03.336Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 2,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "huge-9-digits-blocked",
+      "at": "2026-12-02T17:32:03.381Z",
+      "inputValue": "999999999",
+      "warning": [
+        "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+      ],
+      "confirmDisabled": true,
+      "ordinaryEnterKeyTested": true,
+      "successVisible": false,
+      "printFrameCount": 0,
+      "newFrameAttachments": 0,
+      "newElectronWindows": 0,
+      "nativeWindowsBefore": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "nativeWindowsAfter": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "counterBefore": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "counterAfter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "selectedLedgerUnchanged": true
+    },
+    {
+      "stage": "huge-12-digits-readonly",
+      "at": "2026-12-02T17:32:05.053Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 2,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "huge-12-digits-blocked",
+      "at": "2026-12-02T17:32:05.108Z",
+      "inputValue": "999999999999",
+      "warning": [
+        "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+      ],
+      "confirmDisabled": true,
+      "ordinaryEnterKeyTested": true,
+      "successVisible": false,
+      "printFrameCount": 0,
+      "newFrameAttachments": 0,
+      "newElectronWindows": 0,
+      "nativeWindowsBefore": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "nativeWindowsAfter": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "counterBefore": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "counterAfter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "selectedLedgerUnchanged": true
+    },
+    {
+      "stage": "cap-plus-one-cent-readonly",
+      "at": "2026-12-02T17:32:06.741Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 2,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "cap-plus-one-cent-blocked",
+      "at": "2026-12-02T17:32:06.778Z",
+      "inputValue": "100180.01",
+      "warning": [
+        "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+      ],
+      "confirmDisabled": true,
+      "ordinaryEnterKeyTested": true,
+      "successVisible": false,
+      "printFrameCount": 0,
+      "newFrameAttachments": 0,
+      "newElectronWindows": 0,
+      "nativeWindowsBefore": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "nativeWindowsAfter": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "counterBefore": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "counterAfter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "selectedLedgerUnchanged": true
+    },
+    {
+      "stage": "underpayment-readonly",
+      "at": "2026-12-02T17:32:08.307Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 2,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "underpayment-blocked",
+      "at": "2026-12-02T17:32:08.344Z",
+      "inputValue": "179.99",
+      "warning": [
+        "المبلغ غير كافٍ"
+      ],
+      "confirmDisabled": true,
+      "ordinaryEnterKeyTested": true,
+      "successVisible": false,
+      "printFrameCount": 0,
+      "newFrameAttachments": 0,
+      "newElectronWindows": 0,
+      "nativeWindowsBefore": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "nativeWindowsAfter": [
+        "‎‫نظام إدارة المحل‬‎"
+      ],
+      "counterBefore": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "counterAfter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "selectedLedgerUnchanged": true
+    },
+    {
+      "stage": "normal-before-confirm",
+      "at": "2026-12-02T17:32:08.972Z",
+      "tendered": 200,
+      "total": 180,
+      "changeText": "الفكة / الباقي\n\n٢٠٫٠٠ج.م",
+      "confirmDisabled": false,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": null,
+        "store": "Chromium renderer localStorage; read only"
+      }
+    },
+    {
+      "stage": "normal-sale-live",
+      "at": "2026-12-02T17:32:11.428Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "normal-confirmed",
+      "at": "2026-12-02T17:32:11.437Z",
+      "successText": "تمت العملية!\n\nACC-000001\n\nالمبلغ\n١٨٠ ج.م\nطريقة الدفع\nنقدي\nالفكة\n٢٠ ج.م\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "invoiceNumber": "ACC-000001",
+      "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+      "nativePrintWindows": [
+        "‎‫نظام إدارة المحل‬‎",
+        "Print"
+      ],
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "1",
+        "store": "Chromium renderer localStorage; read only"
+      },
+      "printObservations": [
+        {
+          "stage": "normal-200",
+          "at": "2026-12-02T17:32:09.240Z"
+        }
+      ]
+    },
+    {
+      "stage": "before-restart-history",
+      "at": "2026-12-02T17:32:12.301Z",
+      "text": "ACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٣٢ م\t\n\n1× Synthetic F19 Cash\n\n\t\n\n180.00 ج.م\n\nربح: +80.00 ج.م\n\n\tنقدي\tصاحب النظام\t",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "1",
+        "store": "Chromium renderer localStorage; read only"
+      }
+    },
+    {
+      "stage": "before-restart-stock",
+      "at": "2026-12-02T17:32:12.846Z",
+      "text": "\t\nSynthetic F19 Cash\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t١٠٠\t١٨٠\t٨٠ ج.م • 44.4%\t"
+    },
+    {
+      "stage": "before-restart-drawer",
+      "at": "2026-12-02T17:32:13.864Z",
+      "text": "إجمالي الرصيد الكلي المتاح\n\n١٨٠ج.م\n\nتشمل كل الحركات اليومية بما فيها المبيعات وعكس البيع والتحويلات.\n\nالإيداع اليوم\n\n+١٨٠ ج.م\n\nالسحب اليوم\n\n-٠ ج.م\n\nعدد المحافظ / الخزن\n\n1\n\nإيداع\nسحب"
+    },
+    {
+      "stage": "before-close",
+      "at": "2026-12-02T17:32:14.356Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:32:14.437Z",
+      "pid": 68681,
+      "exitCode": 0
+    },
+    {
+      "stage": "after-whole-process-exit",
+      "at": "2026-12-02T17:32:14.495Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:32:15.138Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f19-desktop-runtime/candidate-run3-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 69280,
+      "executablePath": "/home/ubuntu/retail-dec/desktop-work/app/node_modules/electron/dist/electron",
+      "appPath": "/home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:32:15.424Z",
+      "url": "file:///home/ubuntu/retail-dec/f19-desktop-runtime/app-candidate/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "after-full-restart",
+      "at": "2026-12-02T17:32:16.732Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "after-restart-history",
+      "at": "2026-12-02T17:32:17.075Z",
+      "text": "ACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٣٢ م\t\n\n1× Synthetic F19 Cash\n\n\t\n\n180.00 ج.م\n\nربح: +80.00 ج.م\n\n\tنقدي\tصاحب النظام\t",
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "value": "1",
+        "store": "Chromium renderer localStorage; read only"
+      }
+    },
+    {
+      "stage": "after-restart-stock",
+      "at": "2026-12-02T17:32:17.612Z",
+      "text": "ACC-000001\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٥:٣٢ م\t\n\n1× Synthetic F19 Cash\n\n\t\n\n180.00 ج.م\n\nربح: +80.00 ج.م\n\n\tنقدي\tصاحب النظام\t"
+    },
+    {
+      "stage": "after-restart-drawer",
+      "at": "2026-12-02T17:32:18.660Z",
+      "text": "إجمالي الرصيد الكلي المتاح\n\n١٨٠ج.م\n\nتشمل كل الحركات اليومية بما فيها المبيعات وعكس البيع والتحويلات.\n\nالإيداع اليوم\n\n+١٨٠ ج.م\n\nالسحب اليوم\n\n-٠ ج.م\n\nعدد المحافظ / الخزن\n\n1\n\nإيداع\nسحب"
+    },
+    {
+      "stage": "after-restart-ui-readback",
+      "at": "2026-12-02T17:32:19.165Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:32:19.228Z",
+      "pid": 69280,
+      "exitCode": 0
+    },
+    {
+      "stage": "final-closed",
+      "at": "2026-12-02T17:32:19.273Z",
+      "ledger": {
+        "readonly": true,
+        "sales": [
+          {
+            "id": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "invoiceNumber": "ACC-000001",
+            "subtotal": 180,
+            "discount": 0,
+            "total": 180,
+            "totalCost": 100,
+            "grossProfit": 80,
+            "paymentMethod": "cash",
+            "status": "active"
+          }
+        ],
+        "items": [
+          {
+            "id": "b9f83f09-ec97-4ea9-b5ea-f0903a07d161",
+            "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "qty": 1,
+            "price": 180,
+            "cost": 100,
+            "batches": "[{\"batchId\":\"69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f\",\"qtyFromBatch\":1,\"costPrice\":100,\"salePrice\":180,\"profit\":80}]"
+          }
+        ],
+        "products": [
+          {
+            "id": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "name": "Synthetic F19 Cash",
+            "quantity": 1,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 2,
+            "remainingQty": 1
+          }
+        ],
+        "stock": [
+          {
+            "id": "d356e428-2243-4a24-b47f-eeb1fd909e10",
+            "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+            "type": "sale",
+            "quantityChange": -1,
+            "previousQuantity": 2,
+            "newQuantity": 1,
+            "referenceId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "audit": [
+          {
+            "id": "430f9f51-7569-42e0-81d4-35ea11988883",
+            "action": "sale_completed",
+            "entityType": "sale",
+            "entityId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "drawer": [
+          {
+            "id": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+            "walletId": "wallet_cash",
+            "type": "deposit",
+            "subType": "sale_cash",
+            "amount": 180,
+            "relatedId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4"
+          }
+        ],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [
+          {
+            "walletId": "wallet_cash",
+            "balance": 180
+          }
+        ],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    }
+  ],
+  "status": "passed",
+  "checks": {
+    "allFourInvalidInputsBlockedWithoutBusinessMutation": true,
+    "warningAndDisabledSubmit": true,
+    "ordinaryEnterDidNotConfirmOrPrint": true,
+    "normalTender200Total180VisibleChange20": true,
+    "oneUniqueDurableReceipt": true,
+    "oneLinkedDrawerDeposit180": true,
+    "stockAndFifo2To1": true,
+    "wholeProcessRestartStable": true
+  },
+  "finishedAt": "2026-12-02T17:32:19.274Z"
+}

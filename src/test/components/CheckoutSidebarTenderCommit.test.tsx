@@ -4,6 +4,9 @@ import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
 import { STORAGE_KEYS } from '@/config';
 import { invalidateBatchesCache } from '@/data/batchesData';
 import type { CartItem, Product } from '@/domain/types';
+import { withUncontendedCheckoutLock } from '@/test/checkoutLockFixture';
+
+withUncontendedCheckoutLock();
 
 // Bypass setup.ts's plain-object localStorage mock with jsdom's Storage engine.
 Object.defineProperty(globalThis, 'localStorage', { value: window.sessionStorage, writable: true });
@@ -68,7 +71,7 @@ beforeEach(() => {
   effects.getAllInventoryProducts.mockReturnValue([product]);
   effects.recordSalePayment.mockResolvedValue(undefined);
 });
-describe('F24 CheckoutSidebar commit boundary', () => {
+describe('F-19 tender: CheckoutSidebar commit boundary', () => {
   it('rejects an invalid child callback before sale, stock, cash, audit, print and FIFO writes', async () => {
     const before = localStorage.getItem(STORAGE_KEYS.BATCHES);
     renderSidebar();
