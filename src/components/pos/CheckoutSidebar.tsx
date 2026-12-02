@@ -172,9 +172,8 @@ export default function CheckoutSidebar({
                 }
                 attemptedSale = result.sale;
                 saleWriteAttempted = true;
-                saveSale(result.sale);
-                salePersisted = true;
-                try {
+                const completed = await withSaleStorageTransaction(liveCart, async () => {
+                    saveSale(result.sale);
                     saveMovements(result.stockMovements);
                     saveAuditEntries(result.auditEntries);
 
@@ -182,42 +181,31 @@ export default function CheckoutSidebar({
                     // the same critical section as the sale and its live reads.
                     const allowOversell = !isStockBlockEnabled();
                     result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
-                } catch (stockError) {
-                    // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
-                    // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
-                    console.error('Sale saved but stock/audit persistence failed', stockError);
-                    onClearCart();
-                    onCustomerReset?.();
-                    setMode('cart');
-                    toast({
-                        title: 'تم حفظ الفاتورة مع ملاحظة',
-                        description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
-                        variant: 'destructive',
-                    });
-                    return null;
-                }
 
-                if (method === 'credit') {
-                    addCustomerDebt({
-                        saleId: result.sale.id,
-                        invoiceNumber: result.sale.invoiceNumber,
-                        customerId: selectedCustomer.id,
-                        customerName: selectedCustomer.name,
-                        amount: result.sale.total,
-                    });
-                }
+                    if (method === 'credit') {
+                        addCustomerDebt({
+                            saleId: result.sale.id,
+                            invoiceNumber: result.sale.invoiceNumber,
+                            customerId: selectedCustomer.id,
+                            customerName: selectedCustomer.name,
+                            amount: result.sale.total,
+                        });
+                    }
 
-                // The sale is persisted and stock/audit are updated before the
-                // cart is cleared. Wallet posting is also serialized here.
+                    // Wallet posting is part of the sale transaction for browser
+                    // storage; a failed posting is reported without pretending the
+                    // sale itself failed.
+                    try {
+                        if (method !== 'credit') await recordSalePayment(result.sale);
+                    } catch {
+                        postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
+                    }
+                    return result.sale;
+                });
+                salePersisted = true;
                 onClearCart();
                 onCustomerReset?.();
-                try {
-                    if (method !== 'credit') await recordSalePayment(result.sale);
-                } catch {
-                    postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
-                }
-
-                return result.sale;
+                return completed;
             });
 
             if (!completedSale) return;
