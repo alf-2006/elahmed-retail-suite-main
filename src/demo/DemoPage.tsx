@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { demoExitHref, exitFileDemo } from './demoRoute';
 import './demoPage.css';
 
 /**
@@ -28,7 +29,7 @@ button{font:inherit;cursor:pointer;border:0}.shell{max-width:1120px;margin:0 aut
   <section class="panel sales"><h2>نشاط نموذجي</h2><div class="sale-row sale-head"><span>الفاتورة</span><span>الإجمالي</span><span>الدفع</span><span>الوقت</span></div><div id="sales"></div></section>
   <p id="stock-error" role="alert" hidden></p>
   <div class="notice">هذا العرض لا يقرأ ولا يكتب LocalStorage أو IndexedDB أو SQLite، ولا يشغّل نسخًا احتياطية أو عدّادات أو جسر Electron. إعادة التحميل أو زر المسح يعيدان البيانات الوهمية فقط.</div>
-  <div class="live-note">المحل الحقيقي محفوظ ولم يتم لمس بياناته — اخرج من هذا العرض لبدء إعداد محل جديد.</div>
+  <div class="live-note">الخروج يعود لشاشة الدخول للمحل الموجود؛ لا ينشئ محلًا جديدًا ولا يمسح بياناته.</div>
 </main>
 <script>
 (function(){
@@ -100,10 +101,6 @@ export default function DemoPage() {
     setStatus('جارٍ إعادة العرض إلى البيانات النموذجية فقط…');
   };
 
-  const startRealClean = () => {
-    window.location.assign('/login?new-shop=1');
-  };
-
   return (
     <main className="demo-host" dir="rtl">
       <header className="demo-host-header">
@@ -114,7 +111,11 @@ export default function DemoPage() {
         </div>
         <div className="demo-host-actions">
           <button type="button" className="demo-button demo-button-secondary" onClick={clearDemo}>مسح بيانات التجربة</button>
-          <button type="button" className="demo-button demo-button-primary" onClick={startRealClean}>بدء محل حقيقي جديد</button>
+          <a className="demo-button demo-button-primary" href={demoExitHref(window.location)} onClick={(event) => {
+            if (window.location.protocol !== 'file:') return;
+            event.preventDefault();
+            exitFileDemo(window.location);
+          }}>الخروج إلى شاشة الدخول</a>
         </div>
       </header>
       <section className="demo-safety" aria-label="حدود العرض الآمن">
@@ -132,7 +133,7 @@ export default function DemoPage() {
       />
       <footer className="demo-host-footer">
         <span>بيانات النشاط الظاهرة وهمية ومحدودة للعرض.</span>
-        <span>بدء محل حقيقي جديد يفتح شاشة الإعداد فقط ولا يحذف محلًا موجودًا.</span>
+        <span>الخروج يعود للمحل الموجود ولا ينشئ محلًا جديدًا أو يمسحه. المسح يخص بيانات العرض، وليس ملفات التطبيق التي قد يخزنها المتصفح للعمل دون اتصال.</span>
       </footer>
     </main>
   );

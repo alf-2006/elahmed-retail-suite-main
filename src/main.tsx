@@ -1,7 +1,8 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { isSafeDemoLocation } from './demo/demoRoute';
 
-const isSafeDemoRoute = window.location.pathname === '/demo' || window.location.pathname === '/demo/';
+const isSafeDemoRoute = isSafeDemoLocation(window.location);
 
 // --- Global Setup for Reactive LocalStorage ---
 if (!isSafeDemoRoute) {

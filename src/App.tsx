@@ -29,6 +29,7 @@ import MainLayout from "@/layouts/MainLayout";
 import LoginPage from "@/pages/LoginPage";
 import NotFound from "./pages/NotFound";
 import DemoPage from '@/demo/DemoPage';
+import { isSafeDemoLocation } from '@/demo/demoRoute';
 // UnauthorizedPage is a tiny error screen — direct import so PermGuard
 // never triggers a Suspense boundary when redirecting unauthorized users.
 import UnauthorizedPage from '@/pages/UnauthorizedPage';
@@ -213,7 +214,7 @@ const AppRouter = typeof window !== 'undefined' && window.location.protocol === 
   : BrowserRouter;
 
 const isSafeDemoRoute = typeof window !== 'undefined'
-  && (window.location.pathname === '/demo' || window.location.pathname === '/demo/');
+  && isSafeDemoLocation(window.location);
 
 const App = () => {
   // Keep the demo outside every live-shop provider. This prevents auth, migrations,
