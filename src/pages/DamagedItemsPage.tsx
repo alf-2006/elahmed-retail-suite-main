@@ -8,12 +8,11 @@ import { useState, useMemo, useCallback } from 'react';
 import { Plus, Trash2, Pencil, X, Check, AlertTriangle, Search, TrendingDown, Package, Download } from 'lucide-react';
 import { exportToExcel, DAMAGED_COLUMNS, prepareDamagedForExport } from '@/services/excelService';
 import { DamagedItem, DamagedItemCategory } from '@/domain/types';
-import { resolveDamagedProductId } from '@/domain/damagedProductLink';
 import { getDamagedItems, addDamagedItem, updateDamagedItem, deleteDamagedItem, damagedItemError } from '@/data/damagedData';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
-import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
-import { saveMovements } from '@/repositories/stockRepository';
-import { createStockMovement, validateStock } from '@/domain/stock';
+import { getAllInventoryProducts } from '@/repositories/productRepository';
+import { hasElectronIpc } from '@/lib/electronDataBridge';
+import { POS_CHECKOUT_LOCK, withBrowserLock } from '@/lib/browserLock';
 import { damagedCategoryForProduct, totalLossInMonth } from '@/domain/damaged/damagedCategory';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -71,6 +70,7 @@ export default function DamagedItemsPage() {
     // ✅ FIX: real state instead of useInventoryData hook — refresh works correctly
     const [items, setItems] = useState<DamagedItem[]>(() => getDamagedItems());
     const [showForm, setShowForm] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
     const [form, setForm] = useState(emptyForm);
     const [search, setSearch] = useState('');
@@ -81,42 +81,6 @@ export default function DamagedItemsPage() {
 
     // ✅ FIX: refresh actually reloads from localStorage
     const refresh = useCallback(() => setItems(getDamagedItems()), []);
-
-    const planInventoryAdjustments = useCallback((changes: Array<{ productId: string; quantityChange: number; reason: string }>) => {
-        const inventoryById = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
-        const workingQuantities = new Map(
-            Array.from(inventoryById.entries()).map(([productId, product]) => [productId, product.quantity])
-        );
-
-        return changes.reduce<ReturnType<typeof createStockMovement>[]>((movements, change) => {
-            if (!change.productId || change.quantityChange === 0) return movements;
-
-            const product = inventoryById.get(change.productId);
-            if (!product) {
-                throw new Error(`المنتج "${change.productId}" لم يعد موجودًا في المخزون`);
-            }
-
-            const previousQuantity = workingQuantities.get(change.productId) ?? product.quantity;
-            if (change.quantityChange < 0) {
-                validateStock({ ...product, quantity: previousQuantity }, Math.abs(change.quantityChange));
-            }
-
-            const movement = createStockMovement(
-                product.id,
-                'manual_adjustment',
-                change.quantityChange,
-                previousQuantity,
-                change.reason,
-                user?.id || 'system',
-                null,
-                product.warehouseId
-            );
-
-            workingQuantities.set(change.productId, movement.newQuantity);
-            movements.push(movement);
-            return movements;
-        }, []);
-    }, [user?.id]);
 
     // ── Stats ────────────────────────────────────────────────
     const stats = useMemo(() => {
@@ -148,7 +112,8 @@ export default function DamagedItemsPage() {
     const { paginatedItems, page, totalPages, totalItems, pageSize, nextPage, prevPage, setPage } = usePagination(filtered, 20);
 
     // ── Form Submit ──────────────────────────────────────────
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        if (saving) return;
         if (!form.productName.trim()) {
             toast({ title: 'خطأ', description: 'اسم المنتج مطلوب', variant: 'destructive' });
             return;
@@ -164,85 +129,35 @@ export default function DamagedItemsPage() {
             return;
         }
 
-        // ربط تلقائي بالمخزون لو الاسم مطابق لصنف واحد (بدل التسجيل بدون خصم)
-        const linkedProductId = form.productId ?? resolveDamagedProductId(form.productName, inventory);
-        const effectiveForm = linkedProductId ? { ...form, productId: linkedProductId } : form;
+        // Only an explicit inventory selection links stock. Manual entry/unlink must
+        // remain unlinked, including when its name matches an inventory product.
+        const effectiveForm = form;
         const totalLoss = effectiveForm.quantity * effectiveForm.costPrice;
-        const movementReason = effectiveForm.reason || 'بدون سبب';
-
+        setSaving(true);
         try {
-            if (editId) {
-                const previousItem = items.find((item) => item.id === editId);
-                if (!previousItem) {
-                    toast({ title: 'خطأ', description: 'تعذر العثور على سجل الهالك المطلوب', variant: 'destructive' });
-                    return;
-                }
-
-                const stockChanges: Array<{ productId: string; quantityChange: number; reason: string }> = [];
-
-                if (previousItem.productId && previousItem.productId === effectiveForm.productId) {
-                    const delta = previousItem.quantity - effectiveForm.quantity;
-                    if (delta !== 0) {
-                        stockChanges.push({
-                            productId: previousItem.productId,
-                            quantityChange: delta,
-                            reason: `تعديل سجل هالك: ${movementReason}`,
-                        });
-                    }
+            const persist = async () => {
+                if (editId) {
+                    updateDamagedItem(editId, { ...effectiveForm, totalLoss }, user?.id || 'system');
                 } else {
-                    if (previousItem.productId) {
-                        stockChanges.push({
-                            productId: previousItem.productId,
-                            quantityChange: previousItem.quantity,
-                            reason: `إلغاء ربط هالك سابق: ${previousItem.reason || 'بدون سبب'}`,
-                        });
-                    }
-
-                    if (effectiveForm.productId) {
-                        stockChanges.push({
-                            productId: effectiveForm.productId,
-                            quantityChange: -effectiveForm.quantity,
-                            reason: `تعديل سجل هالك: ${movementReason}`,
-                        });
-                    }
+                    addDamagedItem({ ...effectiveForm, totalLoss, addedBy: user?.fullName || 'غير معروف' }, user?.id || 'system');
                 }
-
-                // المنتجات التي اختفت من المخزون لا يمكن تعديل كميتها: نتخطاها مع تنبيه
-                const existingIds = new Set(inventory.map((p) => p.id));
-                const applicable = stockChanges.filter((change) => existingIds.has(change.productId));
-                const skipped = stockChanges.length - applicable.length;
-                const movements = planInventoryAdjustments(applicable);
-                movements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-                if (movements.length > 0) saveMovements(movements);
-
-                updateDamagedItem(editId, { ...form, totalLoss });
-                if (skipped > 0) {
-                    toast({ title: 'ملاحظة', description: 'منتج واحد أو أكثر لم يعد موجودًا في المخزون؛ لم تُعدَّل كميته.' });
-                }
-                toast({ title: '✅ تم التعديل' });
-            } else {
-                const newItem = { ...form, totalLoss, addedBy: user?.fullName || 'غير معروف' };
-                const movements = planInventoryAdjustments(effectiveForm.productId ? [{
-                    productId: effectiveForm.productId,
-                    quantityChange: -effectiveForm.quantity,
-                    reason: `تسجيل هالك: ${movementReason}`,
-                }] : []);
-
-                movements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-                if (movements.length > 0) saveMovements(movements);
-
-                addDamagedItem(newItem);
-                toast({
-                    title: '✅ تمت الإضافة',
-                    description: effectiveForm.productId
-                        ? `${effectiveForm.productName} — تم خصم ${effectiveForm.quantity} قطعة من المخزون`
-                        : `${effectiveForm.productName} — تم تسجيل الهالك (بدون ربط بمخزون)`,
-                });
-            }
+            };
+            // Serialize with other damaged commands and participating POS checkouts.
+            // Desktop performs the full stock command in one SQLite transaction.
+            if (hasElectronIpc()) await persist();
+            else await withBrowserLock(POS_CHECKOUT_LOCK, persist);
+            toast({
+                title: editId ? '✅ تم التعديل' : '✅ تمت الإضافة',
+                description: effectiveForm.productId
+                    ? `${effectiveForm.productName} — تمت تسوية المخزون والدفعات`
+                    : `${effectiveForm.productName} — تم تسجيل الهالك (بدون ربط بمخزون)`,
+            });
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'حدث خطأ أثناء تسوية المخزون';
             toast({ title: 'خطأ في المخزون', description: msg, variant: 'destructive' });
             return;
+        } finally {
+            setSaving(false);
         }
 
         setForm(emptyForm);
@@ -262,32 +177,21 @@ export default function DamagedItemsPage() {
     };
 
     // ✅ FIX: confirm delete with state
-    const confirmDelete = () => {
-        if (!deleteTarget) return;
-
+    const confirmDelete = async () => {
+        if (!deleteTarget || saving) return;
+        setSaving(true);
         try {
-            const productStillExists = !!deleteTarget.productId && inventory.some((p) => p.id === deleteTarget.productId);
-            const movements = planInventoryAdjustments(productStillExists ? [{
-                productId: deleteTarget.productId as string,
-                quantityChange: deleteTarget.quantity,
-                reason: `حذف سجل هالك: ${deleteTarget.reason || 'بدون سبب'}`,
-            }] : []);
-
-            movements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
-            if (movements.length > 0) saveMovements(movements);
-
-            deleteDamagedItem(deleteTarget.id);
-            toast({
-                title: '🗑️ تم الحذف',
-                description: productStillExists
-                    ? deleteTarget.productName
-                    : `${deleteTarget.productName} — المنتج لم يعد في المخزون فلم تُرجع له كمية`,
-            });
+            const persist = async () => deleteDamagedItem(deleteTarget.id, user?.id || 'system');
+            if (hasElectronIpc()) await persist();
+            else await withBrowserLock(POS_CHECKOUT_LOCK, persist);
+            toast({ title: '🗑️ تم الحذف', description: deleteTarget.productName });
             setDeleteTarget(null);
             refresh();
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'تعذر إعادة الكمية إلى المخزون';
             toast({ title: 'خطأ في المخزون', description: msg, variant: 'destructive' });
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -456,7 +360,7 @@ export default function DamagedItemsPage() {
                         </div>
 
                         <div className="flex gap-2 pt-1">
-                            <button onClick={handleSubmit}
+                            <button disabled={saving} onClick={handleSubmit}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all">
                                 <Check className="h-4 w-4" /> {editId ? 'حفظ التعديل' : 'إضافة الهالك'}
                             </button>
@@ -485,7 +389,7 @@ export default function DamagedItemsPage() {
                         <p className="text-sm text-foreground mb-1">هل تريد حذف:</p>
                         <p className="text-sm font-bold text-red-600 mb-4">«{deleteTarget.productName}» — خسارة {deleteTarget.totalLoss.toLocaleString('ar-EG')} ج.م</p>
                         <div className="flex gap-2">
-                            <button onClick={confirmDelete}
+                            <button disabled={saving} onClick={confirmDelete}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 py-2.5 text-sm font-bold text-white transition-all">
                                 <Trash2 className="h-4 w-4" /> نعم، احذف
                             </button>

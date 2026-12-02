@@ -9,6 +9,8 @@ import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } from '@/lib/electronDataBridge';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { toLocalDateKey } from '@/domain/dateKeys';
+import { parseDamagedStockEffect } from '@/domain/damagedStock';
+import { persistDamagedStockChange } from './damagedStockPersistence';
 
 /** Returns an Arabic message when a damaged record is out of range, otherwise null. */
 export function damagedItemError(item: Pick<DamagedItem, 'quantity' | 'costPrice'>): string | null {
@@ -52,6 +54,7 @@ interface DamagedRow {
   addedBy?: string | null;
   reportedBy?: string | null;
   createdAt?: string | null;
+  stockEffect?: unknown;
 }
 
 function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
@@ -74,6 +77,7 @@ function normalizeDamagedItem(row: Partial<DamagedRow>): DamagedItem {
     category: (row.category ?? row.inventoryType ?? 'other') as DamagedItem['category'],
     addedBy: row.addedBy ? String(row.addedBy) : (row.reportedBy ? String(row.reportedBy) : ''),
     createdAt: String(row.createdAt ?? new Date().toISOString()),
+    stockEffect: parseDamagedStockEffect(row.stockEffect),
   });
 }
 
@@ -85,14 +89,12 @@ function toDamagedRow(item: DamagedItem): DamagedRow {
     productId: item.productId ?? null,
     quantity: item.quantity,
     costPrice: item.costPrice,
-    totalLoss: item.totalLoss,
     estimatedLoss: item.totalLoss,
     reason: item.reason,
-    category: item.category,
     inventoryType: item.category,
-    addedBy: item.addedBy || null,
     reportedBy: item.addedBy || null,
     createdAt: item.createdAt,
+    stockEffect: item.stockEffect ?? null,
   };
 }
 
@@ -143,69 +145,39 @@ export function saveDamagedItems(items: DamagedItem[]): void {
   setStorageItem(KEY, normalized);
 }
 
-export function addDamagedItem(item: Omit<DamagedItem, 'id' | 'createdAt'>): DamagedItem {
+/** Business writes own both the document and its stock effects. Snapshot import uses saveDamagedItems. */
+export function addDamagedItem(item: Omit<DamagedItem, 'id' | 'createdAt'>, userId = 'system'): DamagedItem {
   assertDamagedItem(item);
   const textError = damagedTextError(item);
   if (textError) throw new Error(textError);
   const newItem = normalizeDamagedItem({
     ...item,
+    stockEffect: undefined, // Only the planner can establish new stock provenance.
+    totalLoss: item.quantity * item.costPrice,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   });
-
-  if (hasElectronIpc()) {
-    const saved = callElectronSync<DamagedRow>('db-sync:damaged_items:add', toDamagedRow(newItem));
-    emitDataChange(KEY);
-    return normalizeDamagedItem(saved ?? newItem);
-  }
-
-  saveDamagedItems([...loadLocalDamagedItems(), newItem]);
-  return newItem;
+  return persistDamagedStockChange(null, newItem, userId)!;
 }
 
-export function updateDamagedItem(id: string, updates: Partial<DamagedItem>): void {
-  const current = loadLocalDamagedItems().find((item) => item.id === id);
-  if (current) {
-    assertDamagedItem({ quantity: updates.quantity ?? current.quantity, costPrice: updates.costPrice ?? current.costPrice });
-    const textError = damagedTextError({
-      productName: updates.productName ?? current.productName,
-      reason: updates.reason ?? current.reason,
-    });
-    if (textError) throw new Error(textError);
-  }
-  if (hasElectronIpc()) {
-    callElectronSync('db-sync:damaged_items:update', id, {
-      date: updates.date,
-      productName: updates.productName,
-      productId: updates.productId ?? null,
-      quantity: updates.quantity,
-      costPrice: updates.costPrice,
-      totalLoss: updates.totalLoss,
-      estimatedLoss: updates.totalLoss,
-      reason: updates.reason,
-      category: updates.category,
-      inventoryType: updates.category,
-      addedBy: updates.addedBy ?? null,
-      reportedBy: updates.addedBy ?? null,
-    });
-    emitDataChange(KEY);
-    return;
-  }
-
-  const next = loadLocalDamagedItems().map((item) =>
-    item.id === id ? normalizeDamagedItem({ ...item, ...updates }) : item,
-  );
-  setStorageItem(KEY, next);
+export function updateDamagedItem(id: string, updates: Partial<DamagedItem>, userId = 'system'): void {
+  const current = getDamagedItems().find(item => item.id === id);
+  if (!current) throw new Error('تعذر العثور على سجل الهالك المطلوب');
+  const next = { ...current, ...updates, id: current.id, createdAt: current.createdAt, stockEffect: current.stockEffect };
+  assertDamagedItem(next);
+  const textError = damagedTextError(next);
+  if (textError) throw new Error(textError);
+  // Metadata edits must not rewrite legacy financial facts (some old rows have
+  // an explicit loss but no usable unit-cost field). Recalculate only on a change.
+  next.totalLoss = next.quantity === current.quantity && next.costPrice === current.costPrice
+    ? current.totalLoss : next.quantity * next.costPrice;
+  persistDamagedStockChange(current, normalizeDamagedItem(next), userId);
 }
 
-export function deleteDamagedItem(id: string): void {
-  if (hasElectronIpc()) {
-    callElectronSync('db-sync:damaged_items:delete', id);
-    emitDataChange(KEY);
-    return;
-  }
-
-  setStorageItem(KEY, loadLocalDamagedItems().filter((item) => item.id !== id));
+export function deleteDamagedItem(id: string, userId = 'system'): void {
+  const current = getDamagedItems().find(item => item.id === id);
+  if (!current) throw new Error('تعذر العثور على سجل الهالك المطلوب');
+  persistDamagedStockChange(current, null, userId);
 }
 
 export function getTotalLossesThisMonth(): number {

@@ -1,0 +1,1394 @@
+{
+  "label": "after",
+  "sourceSha": "aa49a3ae8b43c6468032193c4e916aff11576b9c",
+  "startedAt": "2026-12-02T17:54:04.586Z",
+  "method": "All setup and business writes through ordinary public UI; page.evaluate is read-only.",
+  "scenarios": [
+    {
+      "id": "core-paid-writeoff",
+      "status": "completed",
+      "observations": [
+        {
+          "name": "clean-zero-count",
+          "setup": "Normal first-run owner setup; no seeded user or imported backup",
+          "evidence": "core-paid-writeoff-clean-zero-count"
+        },
+        {
+          "name": "clean-report-reload",
+          "expectedInventory": 0,
+          "inventory": 0,
+          "displayedInventory": "٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "core-paid-writeoff-clean-report-reload"
+        },
+        {
+          "name": "paid-purchase-invoice",
+          "expectedTotal": 100000,
+          "expectedPaid": 100000,
+          "expectedRemaining": 0,
+          "evidence": "core-paid-writeoff-paid-purchase-invoice"
+        },
+        {
+          "name": "stock-four",
+          "expectedQuantity": 4,
+          "expectedUnitCost": 25000,
+          "independentValue": 100000,
+          "evidence": "core-paid-writeoff-stock-four"
+        },
+        {
+          "name": "paid-stock-kpi",
+          "expectedInventory": 100000,
+          "inventory": 100000,
+          "displayedInventory": "١٠٠٬٠٠٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "core-paid-writeoff-paid-stock-kpi"
+        },
+        {
+          "name": "genuine-writeoff-created",
+          "damageDate": "2026-11-15",
+          "expectedLoss": 50000,
+          "expectedCount": 1,
+          "entry": "Public Damaged Items UI selected actual inventory product; quantity 2 at automatic unit cost 25000",
+          "evidence": "core-paid-writeoff-genuine-writeoff-created"
+        },
+        {
+          "name": "stock-two-after-damage",
+          "expectedQuantity": 2,
+          "expectedUnitCost": 25000,
+          "independentValue": 50000,
+          "evidence": "core-paid-writeoff-stock-two-after-damage"
+        },
+        {
+          "name": "damage-default-month",
+          "expectedInventory": 50000,
+          "inventory": 50000,
+          "displayedInventory": "٥٠٬٠٠٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "core-paid-writeoff-damage-default-month"
+        },
+        {
+          "name": "period-today",
+          "period": "اليوم",
+          "expectedLoss": 0,
+          "loss": 0,
+          "pass": true,
+          "inventory": 50000,
+          "evidence": "core-paid-writeoff-period-today"
+        },
+        {
+          "name": "period-month",
+          "period": "هذا الشهر",
+          "expectedLoss": 0,
+          "loss": 0,
+          "pass": true,
+          "inventory": 50000,
+          "evidence": "core-paid-writeoff-period-month"
+        },
+        {
+          "name": "period-year",
+          "period": "هذا العام",
+          "expectedLoss": 50000,
+          "loss": 50000,
+          "pass": true,
+          "inventory": 50000,
+          "evidence": "core-paid-writeoff-period-year"
+        },
+        {
+          "name": "period-all",
+          "period": "الكل",
+          "expectedLoss": 50000,
+          "loss": 50000,
+          "pass": true,
+          "inventory": 50000,
+          "evidence": "core-paid-writeoff-period-all"
+        },
+        {
+          "name": "reload-retains-real-50000",
+          "expectedLoss": 50000,
+          "loss": 50000,
+          "inventory": 50000,
+          "recordsUnchanged": true,
+          "evidence": "core-paid-writeoff-reload-retains-real-50000"
+        }
+      ],
+      "storageAudit": [
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:08.994Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "28c349f6-7b36-4db4-93cf-001748273b75",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:09.902Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "6eb061ef-28ae-428e-9ca7-5c7dcdd6ae90",
+              "subType": "deposit",
+              "amount": 200000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:11.003Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5449f7dd-083e-4682-bc84-8717ede665b9",
+              "name": "كابل اختبار مدفوع",
+              "quantity": 0,
+              "costPrice": 25000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "28c349f6-7b36-4db4-93cf-001748273b75",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "000bbb2d-e51e-4ee6-9362-64ad8520cc59",
+              "amount": 100000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "28c349f6-7b36-4db4-93cf-001748273b75",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "000bbb2d-e51e-4ee6-9362-64ad8520cc59",
+              "amount": 100000
+            },
+            {
+              "id": "cda62335-6ea1-4483-9ba6-55b0280f6897",
+              "amount": 100000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "c3994c16-39e5-4ce6-98dc-ded328ab902e",
+              "paidAmount": 100000,
+              "totalAmount": 100000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5449f7dd-083e-4682-bc84-8717ede665b9",
+              "name": "كابل اختبار مدفوع",
+              "quantity": 4,
+              "costPrice": 25000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_product_batches_v1",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "ded03c74-79a6-45e0-976b-c9b328e6745b",
+              "name": "كابل اختبار مدفوع",
+              "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+              "quantity": 4,
+              "remainingQty": 4,
+              "costPrice": 25000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "c3994c16-39e5-4ce6-98dc-ded328ab902e",
+              "paidAmount": 100000,
+              "totalAmount": 100000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:13.574Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "6eb061ef-28ae-428e-9ca7-5c7dcdd6ae90",
+              "subType": "deposit",
+              "amount": 200000
+            },
+            {
+              "id": "9f6a69f4-a0d2-4e7e-ba22-f56ebc5d4a8d",
+              "subType": "purchase_payment",
+              "amount": 100000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:16.776Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5449f7dd-083e-4682-bc84-8717ede665b9",
+              "name": "كابل اختبار مدفوع",
+              "quantity": 2,
+              "costPrice": 25000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_stock_movements_v2",
+          "at": "2026-12-02T17:54:16.776Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "d8f32824-dc99-4dff-b254-4089ce17eef9",
+              "productId": "5449f7dd-083e-4682-bc84-8717ede665b9"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_damaged_items_v1",
+          "at": "2026-12-02T17:54:16.776Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "95303ec8-b02e-4e36-8283-59c23ddfb29c",
+              "name": "كابل اختبار مدفوع",
+              "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+              "quantity": 2,
+              "costPrice": 25000,
+              "totalLoss": 50000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-versus-missing",
+      "status": "completed",
+      "observations": [
+        {
+          "name": "clean-zero-count",
+          "setup": "Normal first-run owner setup; no seeded user or imported backup",
+          "evidence": "zero-versus-missing-clean-zero-count"
+        },
+        {
+          "name": "clean-report-reload",
+          "expectedInventory": 0,
+          "inventory": 0,
+          "displayedInventory": "٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "zero-versus-missing-clean-report-reload"
+        },
+        {
+          "name": "zero-cost-receipt",
+          "note": "Invoice UI rejects a zero-total invoice, so a separate unlinked 1 EGP service allows the free stock receipt; service has no inventory quantity.",
+          "evidence": "zero-versus-missing-zero-cost-receipt"
+        },
+        {
+          "name": "active-zero-batch-kpi",
+          "expectedInventory": 0,
+          "inventory": 0,
+          "displayedInventory": "٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "zero-versus-missing-active-zero-batch-kpi"
+        },
+        {
+          "name": "ordinary-missing-batch-stock",
+          "method": "Create with zero opening quantity then public Edit quantity to 2; app makes no opening FIFO batch on edit.",
+          "fallbackCost": 250,
+          "quantity": 2,
+          "expectedValue": 500,
+          "evidence": "zero-versus-missing-ordinary-missing-batch-stock"
+        },
+        {
+          "name": "missing-fallback-plus-zero",
+          "expectedInventory": 500,
+          "inventory": 500,
+          "displayedInventory": "٥٠٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "zero-versus-missing-missing-fallback-plus-zero"
+        },
+        {
+          "name": "zero-missing-reload",
+          "expectedInventory": 500,
+          "inventory": 500,
+          "evidence": "zero-versus-missing-zero-missing-reload"
+        }
+      ],
+      "storageAudit": [
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:24.364Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "3e8a1bc4-aff8-4634-9ce2-5ab72ff2943f",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:25.331Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "dca5f7e9-00e0-45f2-a6cb-6f3ba2aa5204",
+              "subType": "deposit",
+              "amount": 200000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:26.326Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "ba74c71c-fb3d-4cfb-a2dd-ee3ce05ad0de",
+              "name": "دفعة مجانية اختبار",
+              "quantity": 0,
+              "costPrice": 888
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "3e8a1bc4-aff8-4634-9ce2-5ab72ff2943f",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "f5d5de72-a644-48c5-ac52-08edb5d9b41a",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "3e8a1bc4-aff8-4634-9ce2-5ab72ff2943f",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "f5d5de72-a644-48c5-ac52-08edb5d9b41a",
+              "amount": 1
+            },
+            {
+              "id": "c9fa8dc5-5f8c-4f5f-b866-2a871fa2d86b",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "eab00474-07e1-40c2-9ad0-9ce4a8411595",
+              "paidAmount": 1,
+              "totalAmount": 1
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "ba74c71c-fb3d-4cfb-a2dd-ee3ce05ad0de",
+              "name": "دفعة مجانية اختبار",
+              "quantity": 5,
+              "costPrice": 888
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_product_batches_v1",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "32c52db5-faab-4d94-a5bc-528f4bf3cf48",
+              "name": "دفعة مجانية اختبار",
+              "productId": "ba74c71c-fb3d-4cfb-a2dd-ee3ce05ad0de",
+              "quantity": 5,
+              "remainingQty": 5,
+              "costPrice": 0
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "eab00474-07e1-40c2-9ad0-9ce4a8411595",
+              "paidAmount": 1,
+              "totalAmount": 1
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:28.880Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "dca5f7e9-00e0-45f2-a6cb-6f3ba2aa5204",
+              "subType": "deposit",
+              "amount": 200000
+            },
+            {
+              "id": "f3f6a02d-4d1a-48cc-9912-b0a18d88457d",
+              "subType": "purchase_payment",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:31.114Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "ba74c71c-fb3d-4cfb-a2dd-ee3ce05ad0de",
+              "name": "دفعة مجانية اختبار",
+              "quantity": 5,
+              "costPrice": 888
+            },
+            {
+              "id": "cdc4f342-12cf-42b8-ad38-f22c2a197cf7",
+              "name": "رصيد يدوي بدون دفعة اختبار",
+              "quantity": 0,
+              "costPrice": 250
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:32.206Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "cdc4f342-12cf-42b8-ad38-f22c2a197cf7",
+              "name": "رصيد يدوي بدون دفعة اختبار",
+              "quantity": 2,
+              "costPrice": 250
+            },
+            {
+              "id": "ba74c71c-fb3d-4cfb-a2dd-ee3ce05ad0de",
+              "name": "دفعة مجانية اختبار",
+              "quantity": 5,
+              "costPrice": 888
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed-fifo-precision",
+      "status": "completed",
+      "observations": [
+        {
+          "name": "clean-zero-count",
+          "setup": "Normal first-run owner setup; no seeded user or imported backup",
+          "evidence": "mixed-fifo-precision-clean-zero-count"
+        },
+        {
+          "name": "clean-report-reload",
+          "expectedInventory": 0,
+          "inventory": 0,
+          "displayedInventory": "٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "mixed-fifo-precision-clean-report-reload"
+        },
+        {
+          "name": "mixed-paid-invoice",
+          "independentCalculation": "2*100 + 1*200 + 2*50 = 500",
+          "expectedTotal": 500,
+          "evidence": "mixed-fifo-precision-mixed-paid-invoice"
+        },
+        {
+          "name": "mixed-value-kpi",
+          "expectedInventory": 500,
+          "inventory": 500,
+          "displayedInventory": "٥٠٠ ج.م",
+          "expectedLoss": 0,
+          "loss": 0,
+          "displayedLoss": "٠ ج.م",
+          "inventoryPass": true,
+          "lossPass": true,
+          "evidence": "mixed-fifo-precision-mixed-value-kpi"
+        },
+        {
+          "name": "mixed-value-reload",
+          "expectedInventory": 500,
+          "inventory": 500,
+          "evidence": "mixed-fifo-precision-mixed-value-reload"
+        }
+      ],
+      "storageAudit": [
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:37.502Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5281d61d-3601-45e2-9c92-cf7b8d92d5f7",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:38.513Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "8c390917-806a-4dc6-8cb2-4b35f4f2d0de",
+              "subType": "deposit",
+              "amount": 200000
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:39.792Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "name": "تكاليف مختلطة اختبار",
+              "quantity": 0,
+              "costPrice": 999
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:40.857Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "name": "تكاليف مختلطة اختبار",
+              "quantity": 0,
+              "costPrice": 999
+            },
+            {
+              "id": "b1a9ac4c-5e07-4eeb-a126-bd108fe2ff7f",
+              "name": "تكلفة مساندة اختبار",
+              "quantity": 0,
+              "costPrice": 50
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5281d61d-3601-45e2-9c92-cf7b8d92d5f7",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5028fc3e-f1df-4f29-8e68-4b0dc62603b2",
+              "amount": 500
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_suppliers",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "5281d61d-3601-45e2-9c92-cf7b8d92d5f7",
+              "name": "مورد اختبار اصطناعي"
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_supplier_transactions",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "5028fc3e-f1df-4f29-8e68-4b0dc62603b2",
+              "amount": 500
+            },
+            {
+              "id": "25e0bb64-c16a-4a35-ba24-1f95a1e23717",
+              "amount": 500
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "f23153da-26b9-4863-8e34-3ab9adb776f7",
+              "paidAmount": 500,
+              "totalAmount": 500
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "b1a9ac4c-5e07-4eeb-a126-bd108fe2ff7f",
+              "name": "تكلفة مساندة اختبار",
+              "quantity": 0,
+              "costPrice": 50
+            },
+            {
+              "id": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "name": "تكاليف مختلطة اختبار",
+              "quantity": 2,
+              "costPrice": 999
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemAdded",
+          "key": "gx_product_batches_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "37ea51f4-e550-437d-951b-d398fbfb7b9b",
+              "name": "تكاليف مختلطة اختبار",
+              "productId": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "quantity": 2,
+              "remainingQty": 2,
+              "costPrice": 100
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "b1a9ac4c-5e07-4eeb-a126-bd108fe2ff7f",
+              "name": "تكلفة مساندة اختبار",
+              "quantity": 0,
+              "costPrice": 50
+            },
+            {
+              "id": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "name": "تكاليف مختلطة اختبار",
+              "quantity": 3,
+              "costPrice": 999
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_product_batches_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "37ea51f4-e550-437d-951b-d398fbfb7b9b",
+              "name": "تكاليف مختلطة اختبار",
+              "productId": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "quantity": 2,
+              "remainingQty": 2,
+              "costPrice": 100
+            },
+            {
+              "id": "99113161-c217-49f3-88bf-abdc91d03894",
+              "name": "تكاليف مختلطة اختبار",
+              "productId": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "quantity": 1,
+              "remainingQty": 1,
+              "costPrice": 200
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_mobile_accessories_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "b1a9ac4c-5e07-4eeb-a126-bd108fe2ff7f",
+              "name": "تكلفة مساندة اختبار",
+              "quantity": 2,
+              "costPrice": 50
+            },
+            {
+              "id": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "name": "تكاليف مختلطة اختبار",
+              "quantity": 3,
+              "costPrice": 999
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_product_batches_v1",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 3,
+          "records": [
+            {
+              "id": "37ea51f4-e550-437d-951b-d398fbfb7b9b",
+              "name": "تكاليف مختلطة اختبار",
+              "productId": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "quantity": 2,
+              "remainingQty": 2,
+              "costPrice": 100
+            },
+            {
+              "id": "99113161-c217-49f3-88bf-abdc91d03894",
+              "name": "تكاليف مختلطة اختبار",
+              "productId": "83302052-d883-4d24-a076-897b67a5e3eb",
+              "quantity": 1,
+              "remainingQty": 1,
+              "costPrice": 200
+            },
+            {
+              "id": "4eb8fd15-ec17-474b-a958-4c48f006a336",
+              "name": "تكلفة مساندة اختبار",
+              "productId": "b1a9ac4c-5e07-4eeb-a126-bd108fe2ff7f",
+              "quantity": 2,
+              "remainingQty": 2,
+              "costPrice": 50
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_purchase_invoices",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 1,
+          "records": [
+            {
+              "id": "f23153da-26b9-4863-8e34-3ab9adb776f7",
+              "paidAmount": 500,
+              "totalAmount": 500
+            }
+          ]
+        },
+        {
+          "event": "domStorageItemUpdated",
+          "key": "gx_wallet_transactions",
+          "at": "2026-12-02T17:54:43.512Z",
+          "count": 2,
+          "records": [
+            {
+              "id": "8c390917-806a-4dc6-8cb2-4b35f4f2d0de",
+              "subType": "deposit",
+              "amount": 200000
+            },
+            {
+              "id": "774ab13e-dd44-486f-be5f-fa3f6e36ba29",
+              "subType": "purchase_payment",
+              "amount": 500
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scriptAssets": {
+    "/assets/index-BWA3fuZn.js": "2e4ed1e48fd5871c2e8cb5198f03f475a313311ea73dd920989d6e0f761f6d21",
+    "/assets/ConfirmDialog-ISZiu-fD.js": "499eec34f8e10f2b786313ac914148b619bb038e3a2aa7c7eda5ae712351ebcb",
+    "/assets/createLucideIcon-va4XrbIB.js": "83072c5fc7ba881de1488c6c1e1c8c14a00ac45a3c00ea99320c93dea41d6b67",
+    "/assets/ErrorBoundary-D85if4lW.js": "92c0978723973c3e5e670eaf6bbe0b90d11ae851bdd70ced788350f9f27b065a",
+    "/assets/DemoPage-DheVVp-k.js": "6cac24bdd9a59c870f6f4294d6bf56921a8f14c8d5a521ca96ab76a2eef55312",
+    "/assets/App-BVdM0OTx.js": "a3fa161e1488bb65ce89e76e12ab8ca7fab3c75353ecb1215875104e45117fb8",
+    "/assets/damagedData-Ccwbn8Cs.js": "54022a9ed677c8e447e07ebbc4d5b57cc6cc150ef651aac2404cc0a63590241c",
+    "/assets/DamagedItemsPage-DwpUeXnF.js": "5432e31ab71247d4b0803097a6f1812b0af45904642e3b0b09795be377a9203a",
+    "/assets/excelService-D8I7SRgq.js": "98b0c9a44e921b10d1da40099babdce3b84b6b8495023d076d6b93ae6155846d",
+    "/assets/PaginationBar-opzMKdJt.js": "89d71dc20f73438ea1dac6549d2cae528db8cd18212bc6da024b876743828e5e",
+    "/assets/stockRepository-KYuje_qb.js": "56a7d9bc5c8c7e9a66a5e932684bb61666d4bd51fc03d1184a325f118b98974f",
+    "/assets/plus-C0NYqGoI.js": "2598d9f7fa8161eb0c25599cd83b661c4450e99383b738bacbec36557271ea84",
+    "/assets/search-DouBu8n5.js": "1623d05b50d5997ecf10aa14f6faa63da78de2c2114f1ae17bb19bef776b2813",
+    "/assets/pencil-B138jGw4.js": "b9c15d35f42ed644941517f44453e10339e38653f9f27ef940e86352d3c27da6",
+    "/assets/maintenanceData-45rh_TXe.js": "6d4cde3e288711a0a9c61b9814469122d8c08c8b9678244b2ef3050332f6f514",
+    "/assets/trash-2-CXfko_2i.js": "9fab40865e82f7a0a906bd36d4fc0da25c16985bf8fdc55a47b864ae8e82f003",
+    "/assets/installmentsData-DJFnjy5t.js": "9f38e02e7998af5fc9365e298c12c3d1c9b0bbd7950826883ead5fd27dc12ca1",
+    "/assets/expensesData-K1CsI6pD.js": "ce283e575a9fd5f6be97f6e7a0672a78e0874590883b80e67076227606f35ae9",
+    "/assets/xlsx-Cp5cRVoJ.js": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+    "/assets/salesAnalytics-BD-lU1e9.js": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+    "/assets/margins-BaQcfDiF.js": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+    "/assets/useRefreshableMemo-D0d6PVlP.js": "1f6b4806cb05be8a5efff4428e48aeb9cefa36afbde21595e42b9198c24e45a1",
+    "/assets/suppliersData-CC6wfS04.js": "d1b58f3f08db00422da91fdfff2c4cf481eb5c5320ed5a9e56b7dc046cbb5427",
+    "/assets/format-B5--G5eg.js": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+    "/assets/calendar-3U7V3FqC.js": "fd1bba05c5e8c08c17f18095cfb37e12513138cfd61080325ccfbd8c317a98e4",
+    "/assets/employeesData-BlTZQYAi.js": "a6cf0a7d1dcb85e94dadef8927693a6971404042afc88ce8c84f78e0bec973c9",
+    "/assets/trending-up-KoHPAXmT.js": "6e7a206cc1adc3724f479f1f0d876870fd463d6bdfdbdb799cbde0bf4c8239df",
+    "/assets/printer-BRIfAAkA.js": "4b91b2ea4e89223888de3c19bdaa4d7592295de37a9650b0d4d800511efc0245",
+    "/assets/percent-v6BOvM5s.js": "a5f3ea665824bf85812708167ed949175a9c3581616d2e57a306cb1c6a1f00f1",
+    "/assets/credit-card-CEoB4eHs.js": "4a4ce216bf78a4f72ff693e5e31a7c5dd8cb63344c884a9cf1d2599132c3e5fc",
+    "/assets/ReportsPage-CmDHZah6.js": "ca557ae7d24025b58194a8410da4d2cabd1c3589c1668110a669bec8345090d1",
+    "/assets/SuppliersPage-BY6-rt29.js": "17ccba2454ea3c27162e9d4f60c99bb50c10169e50003e272fc2a1ce8dcba88b",
+    "/assets/purchaseInvoicesData-Bh-8jwy4.js": "2e721c4f7addb94ea82d7adb2ee621f1ee5c721803cfff854e15d64daff651e9",
+    "/assets/batchStockSync-71CHruUx.js": "7a451eddf8fb31273e29ed1a22d58a34f321a86e268e1aa194003200972b7aa0",
+    "/assets/AccessibleModal-0_Rk8JKY.js": "23b8bae6fb45e679a741f9c7e6afe0f63a52dfe53f6c5dea28a2bd829e811042",
+    "/assets/circle-alert-CoIaMoP4.js": "28432f9714b83b6f149e4708fd337cdb187d43268e93667ed4bad02dd509bf6a",
+    "/assets/phone-dfka4ChK.js": "c3b648f2ea2c680a49a2515759f5d2107b78a018b8886b1b03e5221fb519ef21",
+    "/assets/map-pin-BS-_al3o.js": "f6a45cdedd43f5eab7444aae18ee970437f0d191af6efa1d72a5ac51775a855a",
+    "/assets/errors-CtYKTTTX.js": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+    "/assets/WalletsPage-ByjLlGLV.js": "47cbadd20f8b0331fab315989c13f34dd035cfb4270a62300849f41583b28ea7",
+    "/assets/transferSettingsData-CT5l0oG4.js": "9b96427cfe301de2951467fabffee13ddb2ebb4136584b66cd01aec8a5fa2160",
+    "/assets/star-nNbnOEX4.js": "af3efa3594a20dfb5a387d175d2e58f45fdcd53e5f13b1280d9ef1a9ba7a03a1",
+    "/assets/save-CfxepkLw.js": "dd2e2940ee32f0fc88649c23dcfdcc0eadca375182557402391cbebddf0530c9",
+    "/assets/MobileAccessoriesPage-DRNtvTFa.js": "06f3d690c7708d1a791595acebec9cb1c77fa6fdbd76957f42ed341b2b9b02f3",
+    "/assets/useInventoryData-Dg_bxyva.js": "27436347a4a78a85892d84b6bb992feea608645fd72e2403b7cc604f182702ef",
+    "/assets/ProductDetailsModal-hxCQqliM.js": "130a2818c0264bcf7c99447e3c0e9247530ee8acd818cdaacc990cf55bc897bb",
+    "/assets/mobileSubInventoryConfig-CKJ1yb9s.js": "b25b217f59d2a496dc3a510cb57075c4197f297c02f17fc961f0bf3d0af39923",
+    "/assets/image-plus-tUGP_PAX.js": "4c104ccd81c6c3c1cb9d90c43c595af175d4467a4b65773543726923623ce99b",
+    "/assets/tag-DhUxR0AO.js": "2f4d3d43d4df61fd6cdf3fc3af52869f034b3a850a13d2323fa748b1d8d39248",
+    "/assets/shield-CDS5Ws8n.js": "0933ae2354df2546bd2cc7e70e9240b8d3eb11f0ebd88901f1064faf74af487c",
+    "/assets/hash-DwIKojMS.js": "e072d1ef775cbe503417b926d99b9a63a59a7e4aa6f511647dd3c008ca2fcdd8",
+    "/assets/InventoryProductCard-DQQc4OG0.js": "669ed1e64967c8bff179e0f12407a6fd1fcdab8733dbea2722321fa242f3140e",
+    "/assets/ExcelColumnMappingDialog-CQ13KdNA.js": "d83938a4f129ac7b82f74e3d1855925e45fce7369f00a823812a8872d69e1b01",
+    "/assets/upload-_IOcl1U7.js": "62ecf501beabcbf03d717c623a97cd72c0cbfc94ea1847760b5bd3be00fea369",
+    "/assets/headphones-CdR5tXLa.js": "2800cad575db316cb7d8ccd448375c2e9ea65e5ed4c258fdb22e47eb73949a5a",
+    "/assets/circle-check-CJu4RBCr.js": "5d2db65c2f9aee71a77842a35fc6e44c72316e53ecceb5b2f6c6317e4ab31617",
+    "/assets/sliders-horizontal-CaY0fWyy.js": "17cc7fe982e3046ae40557ec655e54845c986ee8885b04ae326140b03c202473",
+    "/assets/folder-open-Dy30GPsp.js": "e7219aa561801c5d60b4105cd4935474b275f72a8c5a0be0a132c18894704e6e",
+    "/assets/PurchaseInvoicesPage-CFl75btF.js": "20bfedf3bff7f76bb819d87fa80c001bd4a34a5e9e0880c9f81790e2f996a6de",
+    "/assets/monthlyResetData-tE7QNIeY.js": "dda16beb6a53beef5ae59eeb89b31aa3467f93d6d2b1baf3410d56f12e88ac30",
+    "/assets/Dashboard-BNT62iVe.js": "7f579d9ec1fb89588ba0dcf015c7b2100633947961a8fa2aeac659b4fee9e107",
+    "/assets/remindersData-DborB86l.js": "d7cbd39d67f05b39224c53e3cf6bf5c1ab1fba7feeca091bc901e6dc5f6bf748",
+    "/assets/arrow-left-C4M2ObBP.js": "35ba16bc4a6c45c13bf08452925425ebbec48dbacf7d350bf7a3c6bfcea8d8ad"
+  },
+  "blockedRequests": [
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "core-paid-writeoff",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "zero-versus-missing",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    },
+    {
+      "scenario": "mixed-fifo-precision",
+      "origin": "https://fonts.googleapis.com",
+      "path": "/css2"
+    }
+  ],
+  "finishedAt": "2026-12-02T17:54:45.016Z"
+}

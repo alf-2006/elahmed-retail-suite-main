@@ -1,0 +1,643 @@
+{
+  "scenario": {
+    "id": "due180-blocked-then-normal",
+    "due": 180,
+    "tender": "200",
+    "boundary": false
+  },
+  "observedAt": "2026-12-02T17:31:45.381Z",
+  "buildLabel": "contemporary-269",
+  "sourceCommit": "e9ba42c87a7cabb63de9b8b1ed4f24c2c4370dab",
+  "status": "passed",
+  "method": "fixture once; ordinary login and POS; passive print observation; sanitized read-only business snapshots; new-tab public readback",
+  "before": {
+    "keyHashes": {
+      "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+      "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+      "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+      "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+      "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+    },
+    "invoiceCounter": "7",
+    "sales": [],
+    "movements": 0,
+    "completedAudits": 0,
+    "ledger": [],
+    "stock": [
+      {
+        "quantity": 2
+      }
+    ],
+    "batches": [
+      {
+        "remainingQty": 2
+      }
+    ],
+    "cartLines": 1
+  },
+  "blocked": [
+    {
+      "tender": "999999999",
+      "exactInput": "999999999",
+      "warning": "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع",
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\n\nالفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع\n\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    },
+    {
+      "tender": "999999999999",
+      "exactInput": "999999999999",
+      "warning": "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع",
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\n\nالفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع\n\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    },
+    {
+      "tender": "100180.01",
+      "exactInput": "100180.01",
+      "warning": "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع",
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\n\nالفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع\n\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    },
+    {
+      "tender": "0",
+      "exactInput": "0",
+      "warning": null,
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    },
+    {
+      "tender": "-1",
+      "exactInput": "-1",
+      "warning": null,
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    },
+    {
+      "tender": "179.99",
+      "exactInput": "179.99",
+      "warning": null,
+      "confirmDisabled": true,
+      "buttonAndEnterUnchanged": true,
+      "paymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\nالمبلغ الكامل\n50\n100\n200\n\nالمبلغ غير كافٍ\n\nناقص ٠٫٠١ ج.م\n\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+      "business": {
+        "keyHashes": {
+          "gx_sales_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_stock_movements_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_audit_logs_v2": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+          "gx_wallet_transactions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "gx_mobiles_v2": "df6efe5e810a0aa79030115372a37fbb560149e6f3e7c46f5174ac1270d68692",
+          "gx_product_batches_v1": "3cd289bea9c006da63d49792dea9290d78d35701e1393066fceb0b7c5a2df65a",
+          "gx_invoice_counter_sales": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+          "gx_current_cart": "4b78a8e9e5ebf506cce6324946c8eba0e23c15556ad1e581d476f81dee6f9dad"
+        },
+        "invoiceCounter": "7",
+        "sales": [],
+        "movements": 0,
+        "completedAudits": 0,
+        "ledger": [],
+        "stock": [
+          {
+            "quantity": 2
+          }
+        ],
+        "batches": [
+          {
+            "remainingQty": 2
+          }
+        ],
+        "cartLines": 1
+      },
+      "print": {
+        "frames": 0,
+        "beforePrint": 0
+      }
+    }
+  ],
+  "reopenedAfterBlocked": {
+    "sales": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nلا توجد فواتير",
+    "drawer": "💵\nF24 local cash\n\n٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (0)\n\nلا توجد عمليات",
+    "stock": "\t\nF24 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٨٠\t٨٠ ج.م • 44.4%\t",
+    "batch": "سجل الدفعات النشطة\n\nF24 synthetic phone\n\nدفعة #1\n\nالمورد: fixture\n\n١ يناير ٢٠٢٦\nالوقت: ٠٢:٠٠ ص\n\nالكمية المتبقية\n\n2 من أصل 2\n\nتكلفة الوحدة\n\n١٠٠ ج.م\n\nسعر البيع\n\n١٨٠ ج.م\n\nالربح المتوقع\n\n٨٠ ج.م"
+  },
+  "acceptedPaymentText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\n\nالمبلغ المدفوع\n\nج.م\nالمبلغ الكامل\n50\n100\n200\n\nالفكة / الباقي\n\n٢٠٫٠٠ج.م\n\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+  "successText": "تمت العملية!\n\nACC-000008\n\nالمبلغ\n١٨٠ ج.م\nطريقة الدفع\nنقدي\nالفكة\n٢٠ ج.م\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+  "after": {
+    "keyHashes": {
+      "gx_sales_v2": "e8a7c0a29cf3c1f7811a6da6245f74ce0f7060c4507d083c0db36441bce04f75",
+      "gx_stock_movements_v2": "46467062aabf0243da33231e98ed7efbc8e96bba9bf427ea0ae1d639fecaf91f",
+      "gx_audit_logs_v2": "c0f422db19bb0bfd4d145e6020ff2b97e1573c42b787d094a85025b39ce06256",
+      "gx_wallets": "6f3c48613c0ec9135bab2ca3a543a9451df1a26f154689cee5003661778b9112",
+      "gx_wallet_transactions": "ceef70e263271d01afa8ef976ed72e3adf75e7d879121cde44760e87dc4316d0",
+      "gx_mobiles_v2": "06e778659b3f5239b34641ddf3606bc09d6e98e539bb7b29e5c1c8726666fdfd",
+      "gx_product_batches_v1": "acc306aa0f614516dfad17f85bb99b506d2f93956164c75f198577f4a1dbe42b",
+      "gx_invoice_counter_sales": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+      "gx_current_cart": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da"
+    },
+    "invoiceCounter": "8",
+    "sales": [
+      {
+        "invoiceNumber": "ACC-000008",
+        "total": 180,
+        "paymentMethod": "cash"
+      }
+    ],
+    "movements": 1,
+    "completedAudits": 1,
+    "ledger": [
+      {
+        "amount": 180,
+        "type": "deposit",
+        "reference": "fc4afe19-4711-4d35-a208-554f3d2d0100"
+      }
+    ],
+    "stock": [
+      {
+        "quantity": 1
+      }
+    ],
+    "batches": [
+      {
+        "remainingQty": 1
+      }
+    ],
+    "cartLines": 0
+  },
+  "acceptedPrint": {
+    "frames": 1,
+    "beforePrint": 1
+  },
+  "emptyCartText": "السلة فارغة\n\nاضغط على منتج لإضافته",
+  "reopenedAfterSale": {
+    "sales": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nACC-000008\n\nعميل نقدي\n\n\t٢ ديسمبر ٢٠٢٦، ٠٧:٣١ م\t\n\n1× F24 synthetic phone\n\n\t\n\n180.00 ج.م\n\nربح: +80.00 ج.م\n\n\tنقدي\tمالك الاختبار\t",
+    "drawer": "💵\nF24 local cash\n\n١٨٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (1)\n\nتحصيل بيع\n\nSale ACC-000008\n\n+١٨٠\n\n٢‏/١٢‏/٢٠٢٦",
+    "stock": "\t\nF24 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t1\t١٨٠\t٨٠ ج.م • 44.4%\t",
+    "batch": "سجل الدفعات النشطة\n\nF24 synthetic phone\n\nدفعة #1\n\nالمورد: fixture\n\n١ يناير ٢٠٢٦\nالوقت: ٠٢:٠٠ ص\n\nالكمية المتبقية\n\n1 من أصل 2\n\nتكلفة الوحدة\n\n١٠٠ ج.م\n\nسعر البيع\n\n١٨٠ ج.م\n\nالربح المتوقع\n\n٨٠ ج.م"
+  },
+  "servedJavaScript": {
+    "/assets/index-DbtgSRX9.js": {
+      "sha256": "07c3b88333234c01ce4b24822d3f03fd1473365620a59f06e07de708f32661b1",
+      "matchesBuiltDisk": true
+    },
+    "/assets/createLucideIcon-BX7xD_Sb.js": {
+      "sha256": "c2b0450ea4edcfbb0abd67edcc0da3646b5bdd87a89b6e39b764c6eb712ca1ad",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ConfirmDialog-D45gABXy.js": {
+      "sha256": "c0aa288751a9a453eef585fef4c78c5374e0db438e4c17d50894762a743d3fe2",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ErrorBoundary-De4_YgL1.js": {
+      "sha256": "1aad979256ab81b2582d60cfdc10785809b509f2cfdeceb21e002082773ba183",
+      "matchesBuiltDisk": true
+    },
+    "/assets/DemoPage-CNdJTYQd.js": {
+      "sha256": "dfad1a99833487ddc2a72ef35e82ff829b019474b2b93879d0207647119bd274",
+      "matchesBuiltDisk": true
+    },
+    "/assets/App-C11v2Jin.js": {
+      "sha256": "2e8d5e83ee79d08099e85d8dfcea5bfb213ff584a1d70223e4675d955254476c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/maintenanceData-ByxMJpGy.js": {
+      "sha256": "6c4291bea38895973278b330c9d30a2e2ea2c62ec87cd1f73ca5646dc650b422",
+      "matchesBuiltDisk": true
+    },
+    "/assets/expensesData-DNUHmOwY.js": {
+      "sha256": "0bf9a0b23e0bc3d4b8ba975b6d6777ad6fe23cbdf745f3b816e7209f78ef261b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/installmentsData-eZLqK-Ay.js": {
+      "sha256": "231b60af4bcd3664d6627ea777c58cb8135eef203b58e1838d1a8d2ebe02dd0b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/monthlyResetData-D7O1AYu2.js": {
+      "sha256": "b3bd326e49c1fba7e0a5af2eb9f6d41241bb7e76c92d2d5d2c6643bea9bbbdc6",
+      "matchesBuiltDisk": true
+    },
+    "/assets/Dashboard-CPTvL7Rs.js": {
+      "sha256": "7b56cda95610978a9e84358df168d47cf6b9b3f7af5109075a30f253a570ca4d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/salesAnalytics-BD-lU1e9.js": {
+      "sha256": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+      "matchesBuiltDisk": true
+    },
+    "/assets/margins-BaQcfDiF.js": {
+      "sha256": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+      "matchesBuiltDisk": true
+    },
+    "/assets/damagedData-CHPuY_xK.js": {
+      "sha256": "9fc49f0859b7645d8c04fb03345ad1d9db1d5273c4063c56dc1c2b2891e1a3cf",
+      "matchesBuiltDisk": true
+    },
+    "/assets/suppliersData-BKeGtDPI.js": {
+      "sha256": "65529914c785328244d1ee0e589cb59fe00865cf6a2cde9c642cc554ceee8353",
+      "matchesBuiltDisk": true
+    },
+    "/assets/remindersData-CQ9hUQKd.js": {
+      "sha256": "c0cc6fa49e3ee4322e952b416ad6f88c59d783e8c8b21654b7a0b6a6f4ddae11",
+      "matchesBuiltDisk": true
+    },
+    "/assets/batchStockSync-Do-ka_vc.js": {
+      "sha256": "6a7ce951021bfd8af3600c7e601b1a1a1d40a182e3786367d38510f1689bf0d8",
+      "matchesBuiltDisk": true
+    },
+    "/assets/format-B5--G5eg.js": {
+      "sha256": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+      "matchesBuiltDisk": true
+    },
+    "/assets/search-RqWFnatj.js": {
+      "sha256": "40d3e082e8328ec79e8c25c70277fed9c60615e65ebac18df56b60947ffa4d8c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/purchaseInvoicesData-8Gf5zG_8.js": {
+      "sha256": "025959395b883512c1232050ad156aa90335a85a041ed430c1887c19cdd8a369",
+      "matchesBuiltDisk": true
+    },
+    "/assets/trending-up-gCalnII7.js": {
+      "sha256": "3fe1a356d528196e74bfa72f83de87e010da5c6df246987e80537a2075d87b02",
+      "matchesBuiltDisk": true
+    },
+    "/assets/arrow-left-DyEIk5La.js": {
+      "sha256": "42aef6d4da2778098f52d3ec130d89cd4fde5ddc0dfe8814b31f6f18b26466f0",
+      "matchesBuiltDisk": true
+    },
+    "/assets/useRefreshableMemo-2AlxPNNb.js": {
+      "sha256": "b145b65b3528daa32ccfbdebb3d75883defd4eb817af7f93ce307a3fee7be38a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/percent-CBbxjSTK.js": {
+      "sha256": "9faa0ffcd38436799ee0f38c7bd90608b8cb19fcbe579d07b467d8e3213314c8",
+      "matchesBuiltDisk": true
+    },
+    "/assets/credit-card-COEbsvAX.js": {
+      "sha256": "dfb29b702284205d821f99cbdfd2351bc91715668bfafdd3148a2f57497c445c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-alert-Bdr6-Ets.js": {
+      "sha256": "795c822d11bf91a78e76c5ae0cbeeda7174e901c681bcfeabfcd7fce0886bf19",
+      "matchesBuiltDisk": true
+    },
+    "/assets/star-DGEMOElu.js": {
+      "sha256": "bd4ebf77c8d4edf2456beb0996ed414b756c03f685e787791aaa1787bd9e20a9",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-check-BF7Hxy_H.js": {
+      "sha256": "53e94a40bb2228d1d792f95f4fa032247053123ca3c742fdc5da23476943e8e1",
+      "matchesBuiltDisk": true
+    },
+    "/assets/POS-fpN_sq4g.js": {
+      "sha256": "8e7ea93b0637d2e0fca995241b96bdafc7a4d50b63e8389ef11bf5188c0ff586",
+      "matchesBuiltDisk": true
+    },
+    "/assets/stockRepository-D5x46UW5.js": {
+      "sha256": "6c6904660192336e927d567fdddf3c1c205def36c823d5e23f32cc276ba6ce6e",
+      "matchesBuiltDisk": true
+    },
+    "/assets/auditRepository-q6cO-fCP.js": {
+      "sha256": "338b7c3d5861c1fa15ed4955943ce987a19c04d9e420693a6bfe6d17c46431ca",
+      "matchesBuiltDisk": true
+    },
+    "/assets/printHtml-V-Bt3PKq.js": {
+      "sha256": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+      "matchesBuiltDisk": true
+    },
+    "/assets/invoicePrinter-BWzoGo3P.js": {
+      "sha256": "1b775cae4454d335a6deade3c720b79d501f647a9b9f9137d48447b1b1228390",
+      "matchesBuiltDisk": true
+    },
+    "/assets/send-B0NQN0Ni.js": {
+      "sha256": "e7bdcaa1646efc88f0c1578880d1e4aa8b1448b7d713a459fda00fccbd8f7979",
+      "matchesBuiltDisk": true
+    },
+    "/assets/headphones-C4oChrT7.js": {
+      "sha256": "f6bfceb73bd66960b17d2fa6ec999281f1c802871ce2a3883f1a62eabef4316a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/receiptPaper-B1LXwgkU.js": {
+      "sha256": "87ee757b2caf4c822e70578e6a292d46136265074fc16d4e712b881e89680660",
+      "matchesBuiltDisk": true
+    },
+    "/assets/blacklistData-C1gFnRPP.js": {
+      "sha256": "c58f6c881074b80785c3583cf9b12d4b3ce4972f507f9adf498babc6ae1fcb99",
+      "matchesBuiltDisk": true
+    },
+    "/assets/trash-2-NpSnSEcA.js": {
+      "sha256": "0b92c0edfe04f28b8b41ebf16c2a218d9f6d8fda64cc0d989a48781a6b6cb11c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/plus-DV_oB1EL.js": {
+      "sha256": "06a8178aab37b15a3262dd7eacd13ad728ba4aea9c603e8d631392051aa571ab",
+      "matchesBuiltDisk": true
+    },
+    "/assets/minus-CdEJ0T6U.js": {
+      "sha256": "9b03d82012e9bddfdaf1c7ebf7b800f26f923a321c604a125ba1b5a58412ef55",
+      "matchesBuiltDisk": true
+    },
+    "/assets/errors-CtYKTTTX.js": {
+      "sha256": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-help-BBmNWuxL.js": {
+      "sha256": "d00f38288624c71dcfc96b1611b1950b05e9810011595e1548ea9b1a323bc9ce",
+      "matchesBuiltDisk": true
+    },
+    "/assets/customersData-D93vM1X-.js": {
+      "sha256": "3c9ea60ea7484f2411c22471f684ddf0b2a610379fa56d5a739e7d26b926aa40",
+      "matchesBuiltDisk": true
+    },
+    "/assets/phone-Dx4z5Jvl.js": {
+      "sha256": "2e8745ec19bd944069fbe29d9bbb3edb912755dcef4f5274902bb0ec5b5e3ef0",
+      "matchesBuiltDisk": true
+    },
+    "/assets/map-pin-C1JpMO79.js": {
+      "sha256": "6b0244be14e77c3ecccce0c0ebcd665fc478c07eb7f29f7d0b5505fc2c6e18f4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/Sales-qSSJNZsI.js": {
+      "sha256": "0f374a022340141b084033a712bc714f947d998652a5b1ef90a86c11bce3e1b4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/excelService-CHNxxSss.js": {
+      "sha256": "c66ec23d4c633f735697c478983ed4a60776b7340226142b3f4a6af08994ae3d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/returns-DzsJCgz_.js": {
+      "sha256": "05800f57f1593958d27add0bda455ab0a5453d9efb11341a5ae365534e6ba3b9",
+      "matchesBuiltDisk": true
+    },
+    "/assets/printer-B4-A4OBp.js": {
+      "sha256": "033ce642a485ade49211882a13116bccfddcd2251ad5729f5b3d1caf9ede9c1d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/external-link-pXdkQJK7.js": {
+      "sha256": "531d079950a4dc4c95158089f0ff66da21cafdc0b19d936a5864a085fe60b503",
+      "matchesBuiltDisk": true
+    },
+    "/assets/xlsx-Cp5cRVoJ.js": {
+      "sha256": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/AccessibleModal-D2_MH8HN.js": {
+      "sha256": "645edf84a48457f1eeb7b62e00c2541a69e351302e891c6348fa1da3d6e8606e",
+      "matchesBuiltDisk": true
+    },
+    "/assets/transferSettingsData-CoQDO6-r.js": {
+      "sha256": "afc3a38a347734230878428ee7174cb541a8faab04180fd7b41ffc0bafc63d4d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/WalletsPage-2HJGR50E.js": {
+      "sha256": "4a1bf424da9a43d463960998801328bb9879580503646900e4b0903dcc206afc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/save-_cN6GKUi.js": {
+      "sha256": "62565fd13841d20bdc017c2174a15c37b6aa60004c7ee53bf5f6202b1e0ecbce",
+      "matchesBuiltDisk": true
+    },
+    "/assets/MobilesInventory-D-I3pq0i.js": {
+      "sha256": "03cd05231596583beb85d645c289efe2f36cb5718c6008e72e76c924fe88218a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/tag-qC5_WVe0.js": {
+      "sha256": "83f0c9ef4139cc0e360b1165584d851f677f533978eec75ccdd4667dc345020c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/shield-De-LDfRo.js": {
+      "sha256": "0b5c00b2714583d5f28edc382ac7692f14a4422985320da0d52c1dd662e97e20",
+      "matchesBuiltDisk": true
+    },
+    "/assets/image-plus-CMZSa2S2.js": {
+      "sha256": "26f24c1fe61857481c649d07146dc84d977a8d18f608a3f6219a8df5510e425d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/hash-MEDWPBjU.js": {
+      "sha256": "38928eb7c4d023c06065c0564004c37a94f330b5abd31162c579d8161506e95a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ProductDetailsModal-CkpmetqR.js": {
+      "sha256": "992e88871925e98977f745e183dfcf965edb4268b76b31cd6149ac32b837a85c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/PaginationBar-C7rw6BJU.js": {
+      "sha256": "e74b235bd9c10e49d5abb0a4dbc83962d692cfc7ce21169e224876a69401ddfe",
+      "matchesBuiltDisk": true
+    },
+    "/assets/calendar-Da6F6dEI.js": {
+      "sha256": "e9a1f608a66bef0c5ea8a61a71ade7589eb0567dbea21ef65db4e67127c66b81",
+      "matchesBuiltDisk": true
+    },
+    "/assets/useInventoryData-DWYiTQxa.js": {
+      "sha256": "55859d2c5a21be1d188f7c844cae9416484c438d8208dd31a6a5b487e0e06a29",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ProductBatchesModal-BR893cXa.js": {
+      "sha256": "c23c1ef31aa6ad2e3336ba4e48f59bd882b26daf3051660772142ff71fc03464",
+      "matchesBuiltDisk": true
+    },
+    "/assets/InventoryProductCard-CNJrWmSu.js": {
+      "sha256": "7ddf2f4d7f2640d2aac9805c016a2e0398fc04815e877fed63eebda6e3188e82",
+      "matchesBuiltDisk": true
+    },
+    "/assets/pencil-py4bZ4_0.js": {
+      "sha256": "1146fb6a86c84b588661cf71b552c346a69ebea2eac303f6ab8be181752332a3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/upload-DRO341Wc.js": {
+      "sha256": "b6399245c6109155f74523f482349fc2427c2087ae0d2009cc3e09a417d09707",
+      "matchesBuiltDisk": true
+    },
+    "/assets/sliders-horizontal-CIbDUSHB.js": {
+      "sha256": "980a5d3e91c22578b19df904453ef1ecb31439cb0e01bfbf6fdeedfd7365ccbd",
+      "matchesBuiltDisk": true
+    },
+    "/assets/filter-DeE5MNAo.js": {
+      "sha256": "b5e92cb5b03e84625b7e6cc28bf553d0282316b257a59ed1e93769951effb9dc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ExcelColumnMappingDialog-BCH03NBs.js": {
+      "sha256": "f56e4dbfddd62b5ca4e296405b649b5d70c38d04f821abd1722526649e9785ae",
+      "matchesBuiltDisk": true
+    },
+    "/assets/align-left-CrfdQOWu.js": {
+      "sha256": "3841d554d0a29e119c4f8c62150d37dd712497ae630796629db77af56284cc19",
+      "matchesBuiltDisk": true
+    }
+  },
+  "blockedExternalHosts": [
+    "fonts.googleapis.com"
+  ]
+}

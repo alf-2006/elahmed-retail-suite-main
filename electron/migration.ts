@@ -764,6 +764,9 @@ function repairOperationalSchemas(db: DB): void {
 
   if (tableExists(db, 'damaged_items')) {
     ensureColumn(db, 'damaged_items', 'costPrice', 'REAL DEFAULT 0');
+    // Deliberately nullable: old writeoffs have no provable batch origin.
+    // Never infer or backfill stock effects from amounts, names or dates.
+    ensureColumn(db, 'damaged_items', 'stockEffect', 'TEXT');
 
     db.exec(`
       UPDATE damaged_items

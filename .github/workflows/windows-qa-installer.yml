@@ -1,0 +1,99 @@
+name: Windows QA installer (NOT FOR SALE)
+
+# Manual only. Never tags, releases, editor CI, or production deployments.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qa-installer:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'alf-2006/elahmed-retail-suite-main' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - name: Checkout exact dispatch SHA (not main)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, verified public tag
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify checkout and announce QA provenance
+        run: |
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -ne $env:GITHUB_SHA) { throw 'Dispatch SHA mismatch' }
+          "QA ONLY / NOT FOR SALE: $sha from $env:GITHUB_REF" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Setup Node 22 (rebuild requires >=22.12)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          # No dependency cache: do not mix Node and Electron native ABIs.
+
+      - name: Install locked dependencies for Node tests
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
+
+      - name: Typecheck application
+        run: |
+          npm run typecheck
+          if ($LASTEXITCODE -ne 0) { throw 'Typecheck failed' }
+
+      - name: Unit and SQLite tests under Node ABI (before Electron rebuild)
+        run: |
+          npm test -- --maxWorkers=2
+          if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed' }
+
+      - name: Set prerelease only in job (no Git tag)
+        run: |
+          npm version 3.1.2-rc.1 --no-git-tag-version --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { throw 'QA version change failed' }
+
+      - name: Build Electron main, preload and renderer with ephemeral QA value
+        run: |
+          node scripts/qa/build.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'QA Electron build failed' }
+
+      - name: Rebuild better-sqlite3 from source for locked Electron x64 ABI
+        run: |
+          $electron = node -p "require('./node_modules/electron/package.json').version"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read Electron version' }
+          & ./node_modules/.bin/electron-rebuild.cmd --force --which-module better-sqlite3 --version $electron --arch x64 --build-from-source
+          if ($LASTEXITCODE -ne 0) { throw 'Electron native rebuild failed' }
+
+      - name: Build unsigned QA NSIS only (never publish)
+        run: |
+          & ./node_modules/.bin/electron-builder.cmd --config electron-builder.qa.yml --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { throw 'QA NSIS packaging failed' }
+
+      - name: Smoke test actual installed executable on hosted Windows VM
+        run: |
+          node scripts/qa/windows-smoke.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Windows QA smoke failed; no installer upload allowed' }
+
+      - name: Measure installer, hash and write provenance manifest
+        run: |
+          node scripts/qa/manifest.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Artifact manifest failed' }
+          Get-Content release-qa/SHA256SUMS.txt | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content release-qa/QA-NOT-FOR-SALE.txt | Add-Content $env:GITHUB_STEP_SUMMARY
+
+          Get-Content release-qa/qa-manifest.json | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content release-qa/windows-smoke.json | Add-Content $env:GITHUB_STEP_SUMMARY

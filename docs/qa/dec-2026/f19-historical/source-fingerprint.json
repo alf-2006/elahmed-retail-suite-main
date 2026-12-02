@@ -1,0 +1,57 @@
+{
+  "repository": "https://github.com/alf-2006/elahmed-retail-suite-main.git",
+  "detachedHistoricalHead": "8b78cd6a3b0bbf69436e7c78a85088cbd77e6e02",
+  "gitTree": "3ef5f705861b15f93a84d8f536beb4aafbc93cae",
+  "patch230": {
+    "commit": "7f8b051051f37ff9ddd6cfbc1f51f1fac33eed93",
+    "soleParent": "8b78cd6a3b0bbf69436e7c78a85088cbd77e6e02",
+    "mergeBaseIsAncestorExit": 0,
+    "mergeCommit": "00f59338993bcd0a16549a3ebb687efb2a8e948a",
+    "mergeParents": "d498f5ef0d9ca154d17b018d141b24bc5efb0c82 7f8b051051f37ff9ddd6cfbc1f51f1fac33eed93"
+  },
+  "sourceStatusBeforeAndAfter": "clean; git status --porcelain empty; git diff and git diff --cached empty",
+  "reference268": {
+    "branch": "origin/fix/tender-validation-at-sale-commit",
+    "commit": "983b3c00323322d5d7573a1adfcc6f6aaf05c13e",
+    "path": "e2e/pos-cash-tender.F24.spec.ts",
+    "sha256": "06605b0c2fd0300bfd605d50c8d717a761b82b1b82c6e5928fb86f9d52922726",
+    "executed": false
+  },
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "npm run build:web",
+  "buildExit": 0,
+  "serveCommand": "vite preview --host 127.0.0.1 --port 4199 --strictPort",
+  "servedIndexEqualsCompiledDisk": true,
+  "servedIndexSha256": "22abfe03a7f19d1b3e9f89de62bc70c8fb378413b2948c2e02c63e0238b4775c",
+  "sourceAndBuildSha256": {
+    "e2e/support/app.ts": "2bd61f779f777f430b24d5163ddb3abfadd9254aff0c7b9e7b4a41c6a9c22a1e",
+    "src/components/pos/PaymentStep.tsx": "bbe24aef5fb396d4ea2d51240fd6e45914205b6acb3e5c0fe1ef53ed6c374cda",
+    "src/components/pos/CheckoutSidebar.tsx": "91f074a05aec5727885daf47872d8a200a7285d1b701ce32e0af9b6171bd33bf",
+    "src/data/walletsData.ts": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+    "vite.config.mts": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b",
+    "package-lock.json": "cf49464c0309ea24bb632ccf36bf6f5cb68d0d86a857c6008ca392e594d551ff",
+    "dist/index.html": "22abfe03a7f19d1b3e9f89de62bc70c8fb378413b2948c2e02c63e0238b4775c",
+    "dist/assets/POS-BF8Z8hw_.js": "c60c74357545475085e2e4d913b6fc5b4d56753d5076a6994f7c85895022c07a"
+  },
+  "browser": "Chromium 156.0.8078.73 (system /usr/bin/chromium, headless)",
+  "playwright": "1.58.2",
+  "node": "v22.23.4",
+  "npm": "10.9.9",
+  "serviceWorkers": "blocked in isolated browser",
+  "finalRun": {
+    "cases": 3,
+    "passed": 3,
+    "seconds": 21.8,
+    "eachFreshContext": true,
+    "reopen": "close original tab; new tab in same isolated context; ordinary UI login; no reseed"
+  },
+  "allCapturedCompiledJavaScriptResponsesMatched": true,
+  "capturedJavaScriptResponseCountByCase": {
+    "due150-tender999999999": 65,
+    "due180-tender999999999": 65,
+    "due180-tender999999999999": 65
+  },
+  "noProductionSourceModifications": true,
+  "noCommitsOrPushes": true,
+  "noAfterCandidateExecuted": true
+}

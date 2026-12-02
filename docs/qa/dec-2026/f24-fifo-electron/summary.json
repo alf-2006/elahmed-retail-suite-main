@@ -1,0 +1,83 @@
+{
+  "status": "passed",
+  "commit": "b64e98140c979f0f3e438f0853d0f3f2619e4dbf",
+  "run": "final1",
+  "startedAt": "2026-12-02T18:11:45.718Z",
+  "finishedAt": "2026-12-02T18:12:31.018Z",
+  "productId": "7af563eb-d337-4160-83d3-da2cfba66fa3",
+  "originalBatchId": "197bf000-090f-4690-8193-da17c1a93bcb",
+  "damageId": "d75a8fd2-3256-465d-8968-150eb3b1a685",
+  "openingQuantity": 2,
+  "openingUnitCost": 25000,
+  "openingValue": 50000,
+  "stages": [
+    {
+      "stage": "created",
+      "productQty": 0,
+      "batchRemainingQty": 0,
+      "batchValue": 0,
+      "damageQty": 2,
+      "damageLoss": 50000,
+      "movementDeltas": [
+        -2
+      ],
+      "exactRestartEquality": true,
+      "reportInventory": 0,
+      "reportLoss": 50000
+    },
+    {
+      "stage": "edited",
+      "productQty": 1,
+      "batchRemainingQty": 1,
+      "batchValue": 25000,
+      "damageQty": 1,
+      "damageLoss": 25000,
+      "movementDeltas": [
+        -2,
+        1
+      ],
+      "exactRestartEquality": true,
+      "reportInventory": 25000,
+      "reportLoss": 25000
+    },
+    {
+      "stage": "deleted",
+      "productQty": 2,
+      "batchRemainingQty": 2,
+      "batchValue": 50000,
+      "damageQty": 0,
+      "damageLoss": 0,
+      "movementDeltas": [
+        -2,
+        1,
+        1
+      ],
+      "exactRestartEquality": true,
+      "reportInventory": 50000,
+      "reportLoss": 0
+    }
+  ],
+  "wholeProcessPids": [
+    98583,
+    98749,
+    98907,
+    99064
+  ],
+  "fullProcessRestarts": 3,
+  "finalOriginalBatchesRestored": true,
+  "exactRestorationExcludes": [
+    "product_batches.updatedAt (expected mutation timestamp)"
+  ],
+  "readOnlyExternalSqlite": true,
+  "sqlIntegrity": "ok",
+  "foreignKeyViolations": [],
+  "salesOrDrawerRowsCreated": false,
+  "newRedFindings": [],
+  "limits": [
+    "Linux unpackaged Electron only",
+    "single original FIFO lot",
+    "no Windows/package/physical printing certification",
+    "no concurrency, crash recovery, forced-failure or legacy repair certification"
+  ],
+  "priorRedEvidence": "../f24-electron/FINDINGS.md (reference only, not overwritten or rerun)"
+}

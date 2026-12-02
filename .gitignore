@@ -51,6 +51,7 @@ resources_extracted/
 
 # Desktop build artifacts
 release/
+release-qa/
 dist-electron/*.jsc
 dist-electron/main-loader.cjs
 tsconfig.tsbuildinfo

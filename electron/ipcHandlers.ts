@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
+import { commitDamagedStockChange, type DamagedStockCommand } from './damagedStockDb';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.
@@ -197,13 +198,16 @@ function importDatabaseSnapshot(db: DB, payload: unknown): boolean {
   return true;
 }
 
-function readSales(db: DB, activeOnly = false) {
-  const sales = db.prepare(`
+function readSales(db: DB, activeOnly = false, saleId?: string) {
+  const salesSql = `
     SELECT * FROM sales
-    ${activeOnly ? 'WHERE voidedAt IS NULL' : ''}
+    ${saleId !== undefined ? 'WHERE id = ?' : activeOnly ? 'WHERE voidedAt IS NULL' : ''}
     ORDER BY date DESC, invoiceNumber DESC
-  `).all() as Array<Record<string, unknown>>;
-  const items = db.prepare('SELECT * FROM sale_items ORDER BY saleId ASC, id ASC').all() as Array<Record<string, unknown>>;
+  `;
+  const sales = (saleId !== undefined ? db.prepare(salesSql).all(saleId) : db.prepare(salesSql).all()) as Array<Record<string, unknown>>;
+  const items = (saleId !== undefined
+    ? db.prepare('SELECT * FROM sale_items WHERE saleId = ? ORDER BY id ASC').all(saleId)
+    : db.prepare('SELECT * FROM sale_items ORDER BY saleId ASC, id ASC').all()) as Array<Record<string, unknown>>;
   const itemsBySaleId = new Map<string, Array<Record<string, unknown>>>();
 
   for (const item of items) {
@@ -855,13 +859,22 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:damaged_items:get', (event) => {
     replySync(event, 'db-sync:damaged_items:get', [], () => db.prepare('SELECT * FROM damaged_items ORDER BY date DESC, createdAt DESC').all());
   });
+  ipcMain.on('db-sync:damaged_items:commitStockChange', (event, command: DamagedStockCommand) => {
+    try {
+      event.returnValue = { ok: true, item: commitDamagedStockChange(db, command) };
+    } catch (error) {
+      console.error('db-sync:damaged_items:commitStockChange error:', error);
+      event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'تعذر حفظ الهالك' };
+    }
+  });
+  // Existing CRUD channels remain snapshot/import primitives, not stock commands.
   ipcMain.on('db-sync:damaged_items:add', (event, item: IpcPayload) => {
     replySync(event, 'db-sync:damaged_items:add', null, () => {
       const id = item.id || crypto.randomUUID();
       db.prepare(`
         INSERT INTO damaged_items (
-          id, productName, productId, inventoryType, quantity, costPrice, reason, estimatedLoss, reportedBy, date, notes, createdAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          id, productName, productId, inventoryType, quantity, costPrice, reason, estimatedLoss, reportedBy, date, notes, createdAt, stockEffect
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         id,
         item.productName ?? item.name,
@@ -875,6 +888,7 @@ export function setupIpcHandlers(db: DB) {
         item.date,
         item.notes ?? null,
         item.createdAt || new Date().toISOString(),
+        item.stockEffect == null ? null : typeof item.stockEffect === 'string' ? item.stockEffect : JSON.stringify(item.stockEffect),
       );
       return db.prepare('SELECT * FROM damaged_items WHERE id = ?').get(id);
     });
@@ -1257,6 +1271,25 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:sales:get', (event, activeOnly = false) => {
     replySync(event, 'db-sync:sales:get', [], () => readSales(db, Boolean(activeOnly)));
   });
+  ipcMain.on('db-sync:sales:invoiceHighwater', (event, prefix: string) => {
+    // A separate confirmed response: the legacy max endpoint below uses the
+    // unrelated INV-yyyy pattern and returns 0 even when its database read fails.
+    replySync(event, 'db-sync:sales:invoiceHighwater', null, () => {
+      if (typeof prefix !== 'string' || !prefix || prefix.length > 10) throw new Error('Invalid invoice prefix');
+      // Range on the UNIQUE invoiceNumber index; read no items/settings sales
+      // copy. Only a nonempty all-digit suffix qualifies, across all dates and
+      // statuses (including imported future numbers and voided/deleted receipts).
+      const row = db.prepare(`
+        SELECT COALESCE(MAX(CAST(substr(invoiceNumber, length(?) + 1) AS INTEGER)), 0) AS sequence
+        FROM sales
+        WHERE invoiceNumber >= ? AND invoiceNumber < ?
+          AND substr(invoiceNumber, length(?) + 1) <> ''
+          AND substr(invoiceNumber, length(?) + 1) NOT GLOB '*[^0-9]*'
+      `).get(prefix, prefix, `${prefix}\uffff`, prefix, prefix) as { sequence: number };
+      if (!Number.isSafeInteger(row.sequence) || row.sequence < 0) throw new Error('Unsafe invoice highwater');
+      return { prefix, sequence: row.sequence };
+    });
+  });
   ipcMain.on('db-sync:sales:maxInvoiceSequence', (event) => {
     replySync(event, 'db-sync:sales:maxInvoiceSequence', 0, () => {
       const rows = db.prepare('SELECT invoiceNumber FROM sales').all() as Array<{ invoiceNumber?: string }>;
@@ -1337,7 +1370,9 @@ export function setupIpcHandlers(db: DB) {
           );
         }
 
-        return readSales(db).find((row) => row.id === sale.id) ?? null;
+        // The caller verifies this receipt, not an ID or an unrelated cache.
+        // Bound the read to its header/items instead of scanning every receipt.
+        return readSales(db, false, String(sale.id))[0] ?? null;
       });
 
       return persistSale();

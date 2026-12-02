@@ -1,0 +1,75 @@
+{
+  "test": "F-07 ordinary full SQLite backup/restore to fresh synthetic profile",
+  "base": "132cacaf",
+  "baseExecutionCompleted": true,
+  "baseContinuity": "failed",
+  "candidate": {
+    "commit": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+    "executionCompleted": true,
+    "continuity": "passed",
+    "sourceFingerprintsMatchedReadyMarker": true,
+    "privateExactCommitBuild": true,
+    "realElectronExecutableConfirmed": true,
+    "profiles": "new isolated candidate source/destination attempt4",
+    "originalSales": 2,
+    "originalSalesTotal": 15800,
+    "firstContinuation": {
+      "amount": 100,
+      "ack": "ACC-000003 saved-success",
+      "salesAfterRestart": 3,
+      "itemsAfterRestart": 3,
+      "drawerBalanceAfterRestart": 15900,
+      "smallStockAfterRestart": 13,
+      "unmatchedSaleReferences": 0
+    },
+    "secondContinuation": {
+      "amount": 100,
+      "ack": "ACC-000004 saved-success",
+      "salesAfterRestart": 4,
+      "itemsAfterRestart": 4,
+      "drawerBalanceAfterRestart": 16000,
+      "smallStockAfterRestart": 12,
+      "unmatchedSaleReferences": 0
+    },
+    "allPerSaleCashStockAuditReferencesReconciled": true,
+    "liveClosedRestartSnapshotsEqual": true,
+    "backupSHA256": "2a1f365d8060a1d3bae151861944c9ffae56bd873ea99fbcca2a47be36c079fe",
+    "backupCopiedByteIdentical": true,
+    "backupSource": "new valid product-created backup from unchanged baseline app with identical UI scenario",
+    "reconciliationChecks": 84,
+    "reconciliationPassed": true,
+    "baselineArtifactsPreserved": true,
+    "startedAt": "2026-12-02T17:03:52.390Z",
+    "finishedAt": "2026-12-02T17:04:38.480Z",
+    "limitations": [
+      "Linux unpackaged Electron 33, not packaged Windows",
+      "normal single-operator path only; no concurrency or failure/crash-atomicity test",
+      "preinstalled npm .bin shim failure resolved by direct same Vite CLI invocation",
+      "one source-only stopped harness attempt; accepted run used entirely new profiles"
+    ]
+  },
+  "originalSales": 2,
+  "originalSalesTotal": 15800,
+  "firstContinuation": {
+    "amount": 100,
+    "ack": "ACC-000001 saved-success",
+    "salesAfterRestart": 2,
+    "itemsAfterRestart": 2,
+    "drawerBalanceAfterRestart": 15900,
+    "smallStockAfterRestart": 13
+  },
+  "secondContinuation": {
+    "amount": 100,
+    "ack": "ACC-000002 saved-success",
+    "salesAfterRestart": 2,
+    "itemsAfterRestart": 2,
+    "drawerBalanceAfterRestart": 16000,
+    "smallStockAfterRestart": 12
+  },
+  "backupSHA256": "0e6af33d2174b130f7c7e905984c2b15d77c9095378a8cf95d974d73f9770c22",
+  "backupCopiedByteIdentical": true,
+  "directSQLWrites": false,
+  "manualStorageWrites": false,
+  "historicalCauseClaimed": false,
+  "scope": "Linux unpackaged Electron 33; supported ordinary UI; isolated synthetic profiles"
+}

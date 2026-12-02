@@ -15,12 +15,12 @@ import {
 import { getAllSales } from '@/repositories/saleRepository';
 import { getMobiles } from '@/data/mobilesData';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
-import { inventoryValue } from '@/domain/inventoryQty';
+import { stockQty } from '@/domain/inventoryQty';
+import { makeInventoryValuer } from '@/domain/calculations/inventoryValuation';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { EMPTY_RETURNS_IMPACT, summarizeReturns } from '@/domain/calculations/returnsAnalytics';
-import { addDays, buildChartBuckets, parseDateKey, toDateKey } from '@/domain/chartBuckets';
 import { grossMarginPct, netMarginPct } from '@/domain/margins';
-import { shiftMonthsClamped, toLocalDateKey, toLocalMonthKey } from '@/domain/dateKeys';
+import { CAIRO_TIME_ZONE, buildCairoChartBuckets, inCairoDateRange, shiftCairoDateKey, shiftCairoMonths, toCairoDateKey, toCairoMonthKey } from '@/domain/cairoCalendar';
 import { getReturnRecords } from '@/data/returnsData';
 import type { ReturnRecord } from '@/domain/types';
 import { getDevices } from '@/data/devicesData';
@@ -32,7 +32,9 @@ import { getExpenses } from '@/data/expensesData';
 import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
 import { getOtherRevenues, isRepairRevenueEntry } from '@/data/otherRevenueData';
-import { getWeightedAvgCost } from '@/data/batchesData';
+import { getBatches } from '@/data/batchesData';
+import { getReportDateRange, type ReportDateRange } from '@/domain/reportDateRange';
+import { fmtMoney as fmt } from '@/lib/format';
 // #18 FIX: New module data for extra report tabs
 import { getSuppliers, getSupplierTransactions, getTotalOwedToSuppliers } from '@/data/suppliersData';
 import {
@@ -47,7 +49,6 @@ import { cn } from '@/lib/utils';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 // ── Helpers ──────────────────────────────────────────────────
-const fmt = (n: number) => n.toLocaleString('ar-EG', { maximumFractionDigits: 0 });
 const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}ك` : fmt(n);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -59,7 +60,7 @@ const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 };
 
 // ── Types ─────────────────────────────────────────────────────
-type DateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
+type DateRange = ReportDateRange;
 // الفترات الطويلة بتتجمّع أسبوعيًا في المخطط اليومي
 const LONG_RANGE_CHART_SUB = 'حسب الفترة المحددة (أسبوعي للفترات الطويلة)';
 
@@ -68,29 +69,12 @@ const DATE_LABELS: Record<DateRange, string> = {
     '3months': 'آخر 3 أشهر', '6months': 'آخر 6 أشهر', year: 'هذا العام', all: 'الكل',
 };
 
-function getDateRange(range: DateRange): { from: string; to: string } {
-    const now = new Date();
-    const to = toLocalDateKey(now);
-    let from = new Date(now);
-    if (range === 'today') { /* same */ }
-    else if (range === 'week') from.setDate(from.getDate() - 7);
-    else if (range === 'month') from = shiftMonthsClamped(now, -1);
-    else if (range === '3months') from = shiftMonthsClamped(now, -3);
-    else if (range === '6months') from = shiftMonthsClamped(now, -6);
-    else if (range === 'year') from.setFullYear(from.getFullYear() - 1);
-    else from.setFullYear(2000);
-    return { from: toLocalDateKey(from), to };
-}
-
 function inRange(dateStr: string | undefined, from: string, to: string) {
-    if (!dateStr) return false;
-    // اليوم المحلي وليس يوم UTC المقتطع من نص ISO
-    const d = toLocalDateKey(dateStr);
-    return d >= from && d <= to;
+    return inCairoDateRange(dateStr, from, to);
 }
 
 // ── KPI Card ─────────────────────────────────────────────────
-function KPICard({ label, value, sub, icon: Icon, color, trend }:
+export function KPICard({ label, value, sub, icon: Icon, color, trend }:
     { label: string; value: string; sub?: string; icon: React.ElementType; color: string; trend?: 'up' | 'down' | null }) {
     return (
         <div className={`rounded-2xl border bg-card p-5 shadow-[0_2px_8px_rgba(0,0,0,0.05)] border-border/50 relative overflow-hidden`}>
@@ -229,7 +213,8 @@ export default function ReportsPage() {
     const employees = useRefreshableMemo(() => getEmployees(), refreshKey);
 
     // ── Date filtering ─────────────────────────────────────────
-    const { from, to } = useMemo(() => getDateRange(dateRange), [dateRange]);
+    const todayKey = toCairoDateKey(new Date());
+    const { from, to } = getReportDateRange(dateRange);
     const sales = useMemo(
         () => allSales.filter(s => !s.voidedAt && inRange(s.date, from, to)),
         [allSales, from, to]
@@ -274,20 +259,21 @@ export default function ReportsPage() {
     const avgInvoice = activeSales.length > 0 ? totalRevenue / activeSales.length : 0;
 
     // ── Inventory Values ──────────────────────────────────────
-    const mobileInvValue = useMemo(() => inventoryValue(mobiles, (m) => getWeightedAvgCost(m.id) || m.newCostPrice), [mobiles]);
-    const computerInvValue = useMemo(() => inventoryValue(computers, (c) => getWeightedAvgCost(c.id) || c.newCostPrice), [computers]);
-    const deviceInvValue = useMemo(() => inventoryValue(devices, (d) => getWeightedAvgCost(d.id) || d.newCostPrice), [devices]);
+    const valueOf = useRefreshableMemo(() => makeInventoryValuer(getBatches()), refreshKey);
+    const mobileInvValue = useMemo(() => mobiles.reduce((sum, m) => sum + valueOf(m.id, stockQty(m), m.newCostPrice), 0), [mobiles, valueOf]);
+    const computerInvValue = useMemo(() => computers.reduce((sum, c) => sum + valueOf(c.id, stockQty(c), c.newCostPrice), 0), [computers, valueOf]);
+    const deviceInvValue = useMemo(() => devices.reduce((sum, d) => sum + valueOf(d.id, stockQty(d), d.newCostPrice), 0), [devices, valueOf]);
     const carsInvValue = useMemo(() => cars.reduce((s, c) => s + c.purchasePrice, 0), [cars]);
     // قيمة المخزون من كل المصادر (إكسسوارات/قطع غيار/زيوت أيضاً) وليس الأجهزة فقط
     const allInventory = useRefreshableMemo(() => getAllInventoryProducts(), refreshKey);
     const totalInvValue = useMemo(
-        () => allInventory.reduce((sum, p) => sum + (getWeightedAvgCost(p.id) || p.costPrice || 0) * Math.max(0, p.quantity), 0),
-        [allInventory],
+        () => allInventory.reduce((sum, p) => sum + valueOf(p.id, stockQty(p), p.costPrice), 0),
+        [allInventory, valueOf],
     );
     const salesByDay = useMemo(() => {
         const grouped = new Map<string, typeof sales>();
         activeSales.forEach((sale) => {
-            const key = toLocalDateKey(sale.date);
+            const key = toCairoDateKey(sale.date);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -299,7 +285,7 @@ export default function ReportsPage() {
     const maintenanceByDay = useMemo(() => {
         const grouped = new Map<string, typeof filteredMaint>();
         filteredMaint.forEach((order) => {
-            const key = toLocalDateKey(order.createdAt);
+            const key = toCairoDateKey(order.createdAt);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -313,7 +299,7 @@ export default function ReportsPage() {
         allSales.forEach((sale) => {
             if (sale.voidedAt) return;
             if (!sale.date) return;
-            const key = toLocalMonthKey(sale.date);
+            const key = toCairoMonthKey(sale.date);
 
             const current = grouped.get(key);
             if (current) current.push(sale);
@@ -324,7 +310,7 @@ export default function ReportsPage() {
     const maintenanceByMonth = useMemo(() => {
         const grouped = new Map<string, typeof maintenance>();
         maintenance.forEach((order) => {
-            const key = toLocalMonthKey(order.createdAt);
+            const key = toCairoMonthKey(order.createdAt);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -336,7 +322,7 @@ export default function ReportsPage() {
     const expensesByMonth = useMemo(() => {
         const grouped = new Map<string, typeof expenses>();
         expenses.forEach((expense) => {
-            const key = toLocalMonthKey(expense.date);
+            const key = toCairoMonthKey(expense.date);
             if (!key) return;
 
             const current = grouped.get(key);
@@ -346,9 +332,8 @@ export default function ReportsPage() {
         return grouped;
     }, [expenses]);
     const todaySalesCount = useMemo(() => {
-        const today = toLocalDateKey(new Date());
-        return filterActiveSales(allSales).filter((sale) => toLocalDateKey(sale.date) === today).length;
-    }, [allSales]);
+        return filterActiveSales(allSales).filter((sale) => toCairoDateKey(sale.date) === todayKey).length;
+    }, [allSales, todayKey]);
     const owedToSuppliers = useRefreshableMemo(() => getTotalOwedToSuppliers(), suppliers);
     const sortedWallets = useMemo(() => [...wallets].sort((a, b) => b.balance - a.balance), [wallets]);
     const recentWalletTxns = useMemo(
@@ -366,7 +351,7 @@ export default function ReportsPage() {
     const returnsByDay = useMemo(() => {
         const buckets = new Map<string, typeof filteredReturns>();
         filteredReturns.forEach((r) => {
-            const key = toLocalDateKey(r.date);
+            const key = toCairoDateKey(r.date);
             if (!key) return;
             const list = buckets.get(key);
             if (list) list.push(r);
@@ -379,7 +364,7 @@ export default function ReportsPage() {
     const returnsByMonth = useMemo(() => {
         const buckets = new Map<string, ReturnRecord[]>();
         (Array.isArray(returnRecords) ? returnRecords : []).forEach((r) => {
-            const key = toLocalMonthKey(r.date);
+            const key = toCairoMonthKey(r.date);
             if (!key) return;
             const list = buckets.get(key);
             if (list) list.push(r);
@@ -399,44 +384,44 @@ export default function ReportsPage() {
             pick: (row: T) => number,
         ) => {
             let total = 0;
-            let cursor = parseDateKey(bucketStart);
-            const endDate = parseDateKey(bucketEnd);
+            let cursor = bucketStart;
+            const endDate = bucketEnd;
             if (!cursor || !endDate) return 0;
             while (cursor <= endDate) {
-                const list = map.get(toDateKey(cursor)) ?? [];
+                const list = map.get(cursor) ?? [];
                 total += list.reduce((sum, row) => sum + pick(row), 0);
-                cursor = addDays(cursor, 1);
+                cursor = shiftCairoDateKey(cursor, 1);
             }
             return total;
         };
         const sumProfitRange = (bucketStart: string, bucketEnd: string) => {
             let total = 0;
-            let cursor = parseDateKey(bucketStart);
-            const endDate = parseDateKey(bucketEnd);
+            let cursor = bucketStart;
+            const endDate = bucketEnd;
             if (!cursor || !endDate) return 0;
             while (cursor <= endDate) {
-                const list = salesByDay.get(toDateKey(cursor)) ?? [];
+                const list = salesByDay.get(cursor) ?? [];
                 total += list.reduce((sum, row) => sum + (row.grossProfit ?? 0), 0);
-                cursor = addDays(cursor, 1);
+                cursor = shiftCairoDateKey(cursor, 1);
             }
             return total;
         };
         const sumRefundRange = (bucketStart: string, bucketEnd: string) => {
             let refund = 0;
             let refundedProfit = 0;
-            let cursor = parseDateKey(bucketStart);
-            const endDate = parseDateKey(bucketEnd);
+            let cursor = bucketStart;
+            const endDate = bucketEnd;
             if (!cursor || !endDate) return { refund, refundedProfit };
             while (cursor <= endDate) {
-                const impact = returnsByDay.get(toDateKey(cursor)) ?? EMPTY_RETURNS_IMPACT;
+                const impact = returnsByDay.get(cursor) ?? EMPTY_RETURNS_IMPACT;
                 refund += impact.refund;
                 refundedProfit += impact.refundedProfit;
-                cursor = addDays(cursor, 1);
+                cursor = shiftCairoDateKey(cursor, 1);
             }
             return { refund, refundedProfit };
         };
 
-        return buildChartBuckets(from, to).map((bucket) => {
+        return buildCairoChartBuckets(from, to).map((bucket) => {
             const impact = sumRefundRange(bucket.start, bucket.end);
             return {
                 date: bucket.label,
@@ -449,20 +434,19 @@ export default function ReportsPage() {
 
     // ── Monthly for 12-month chart ────────────────────────────
     const monthlyData = useMemo(() => Array.from({ length: 12 }, (_, i) => {
-        const d = shiftMonthsClamped(new Date(), -(11 - i));
-        const prefix = toLocalMonthKey(d);
+        const prefix = shiftCairoMonths(todayKey, -(11 - i)).slice(0, 7);
         const mSales = salesByMonth.get(prefix) ?? [];
         const mMaint = maintenanceByMonth.get(prefix) ?? [];
         const mExp = expensesByMonth.get(prefix) ?? [];
         const impact = returnsByMonth.get(prefix) ?? EMPTY_RETURNS_IMPACT;
         return {
-            شهر: MONTHS_AR[d.getMonth()],
+            شهر: MONTHS_AR[Number(prefix.slice(5, 7)) - 1],
             مبيعات: Math.max(0, mSales.reduce((s, x) => s + x.total, 0) - impact.refund),
             ربح: Math.max(0, mSales.reduce((s, x) => s + (x.grossProfit ?? 0), 0) - impact.refundedProfit),
             صيانة: mMaint.reduce((s, m) => s + m.totalSale, 0),
             مصروفات: mExp.reduce((s, e) => s + e.amount, 0),
         };
-    }), [expensesByMonth, maintenanceByMonth, salesByMonth, returnsByMonth]);
+    }), [expensesByMonth, maintenanceByMonth, salesByMonth, returnsByMonth, todayKey]);
 
     // ── Revenue distribution pie ──────────────────────────────
     const revenuePie = useMemo(() => {
@@ -582,7 +566,7 @@ export default function ReportsPage() {
             {/* Print-only report header */}
             <div className="hidden print:block border-b-2 border-black pb-2 mb-4">
                 <p className="text-lg font-black">GLEAMEX — تقرير {TABS.find(t => t.id === activeTab)?.label ?? ''}</p>
-                <p className="text-xs">الفترة: {DATE_LABELS[dateRange]} — تاريخ الطباعة: {new Date().toLocaleString('ar-EG')}</p>
+                <p className="text-xs">الفترة: {DATE_LABELS[dateRange]} — تاريخ الطباعة: {new Date().toLocaleString('ar-EG', { timeZone: CAIRO_TIME_ZONE })}</p>
             </div>
 
             {/* ── Tabs ── */}
@@ -1122,7 +1106,7 @@ export default function ReportsPage() {
                                         <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border/30">
                                             <div>
                                                 <p className="text-xs font-semibold text-foreground">{t.type === 'purchase' ? '🛒 شراء' : t.type === 'payment' ? '💸 سداد' : '↩ مرتجع'}</p>
-                                                <p className="text-[10px] text-muted-foreground">{t.createdAt?.slice(0, 10)}</p>
+                                                <p className="text-[10px] text-muted-foreground">{toCairoDateKey(t.createdAt)}</p>
                                             </div>
                                             <span className={`text-sm font-black tabular-nums ${t.type === 'purchase' ? 'text-red-500' : 'text-emerald-500'}`}>
                                                 {t.type === 'purchase' ? '+' : '-'}{fmt(t.amount)} ج.م
@@ -1184,7 +1168,7 @@ export default function ReportsPage() {
                                         <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border/30">
                                             <div>
                                                 <p className="text-xs font-semibold text-foreground truncate max-w-[150px]">{t.reason}</p>
-                                                <p className="text-[10px] text-muted-foreground">{t.date?.slice(0, 10)} — {t.type === 'deposit' ? 'إيداع' : t.type === 'withdrawal' ? 'سحب' : 'تحويل'}</p>
+                                                <p className="text-[10px] text-muted-foreground">{toCairoDateKey(t.date)} — {t.type === 'deposit' ? 'إيداع' : t.type === 'withdrawal' ? 'سحب' : 'تحويل'}</p>
                                             </div>
                                             <span className={`text-sm font-black tabular-nums ${t.type === 'deposit' || t.type === 'transfer_in' ? 'text-emerald-500' : 'text-red-500'}`}>
                                                 {t.type === 'deposit' || t.type === 'transfer_in' ? '+' : '-'}{fmt(t.amount)} ج.م
