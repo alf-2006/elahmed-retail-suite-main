@@ -87,7 +87,7 @@ vi.mock('@/services/invoicePrinter', () => ({
   },
 }));
 
-function renderSidebar(onClearCart: () => void) {
+function renderSidebar(onClearCart: () => void, onModeChange?: (mode: 'cart' | 'payment' | 'success') => void) {
   const cart: CartItem[] = [{ product: fakeProduct, qty: 1, lineDiscount: 0 }];
   return render(
     <CheckoutSidebar
@@ -110,6 +110,7 @@ function renderSidebar(onClearCart: () => void) {
       heldInvoices={[]}
       onCheckoutReady={vi.fn()}
       selectedCustomer={{ id: '__cash__', name: 'عميل نقدي' }}
+      onModeChange={onModeChange}
     />
   );
 }
@@ -142,5 +143,14 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
       expect(screen.getByText('تمت العملية!')).toBeTruthy();
     });
     expect(order).toContain('clearCart');
+  });
+});
+
+describe('CheckoutSidebar — payment lockout', () => {
+  it('tells the page when the payment screen opens so the product grid can lock', async () => {
+    const modes: string[] = [];
+    renderSidebar(vi.fn(), (mode) => modes.push(mode));
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    await waitFor(() => expect(modes).toContain('payment'));
   });
 });

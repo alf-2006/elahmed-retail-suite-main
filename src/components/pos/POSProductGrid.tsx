@@ -26,6 +26,8 @@ interface POSProductGridProps {
     cartProductIds: Set<string>;
     selectedTab: TabId;
     subMode: SubMode;
+    /** أثناء شاشة الدفع: الشبكة مقفولة عشان السلة ما تتغيرش والمبلغ المدفوع ثابت */
+    locked?: boolean;
 }
 
 function EmptyState({ selectedTab, subMode }: { selectedTab: TabId; subMode: SubMode }) {
@@ -70,7 +72,7 @@ function getColCount(): number {
     return 2;
 }
 
-export default function POSProductGrid({ products, onAdd, cartProductIds, selectedTab, subMode }: POSProductGridProps) {
+export default function POSProductGrid({ products, onAdd, cartProductIds, selectedTab, subMode, locked = false }: POSProductGridProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [gridCols, setGridCols] = useState(getGridCols());
     const gridRef = useRef<HTMLDivElement>(null);
@@ -90,8 +92,12 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
             });
             return;
         }
+        if (locked) {
+            toast({ title: 'أكمل الدفع الأول', description: 'اضغط «رجوع للسلة» لو عايز تعدل السلة قبل الدفع.' });
+            return;
+        }
         onAdd(product);
-    }, [blockOutOfStock, onAdd, toast]);
+    }, [blockOutOfStock, locked, onAdd, toast]);
 
     // Update grid columns on resize
     useEffect(() => {
