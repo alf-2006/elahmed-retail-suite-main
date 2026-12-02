@@ -1,0 +1,191 @@
+{
+  "name": "reload-retains-real-50000",
+  "capturedAt": "2026-12-02T17:54:20.273Z",
+  "url": "http://127.0.0.1:5045/reports",
+  "expectedLoss": 50000,
+  "loss": 50000,
+  "inventory": 50000,
+  "recordsUnchanged": true,
+  "state": {
+    "gx_products": [],
+    "gx_mobiles_v2": [],
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "5449f7dd-083e-4682-bc84-8717ede665b9",
+        "inventoryType": "mobile_accessory",
+        "name": "كابل اختبار مدفوع",
+        "category": "كابلات",
+        "barcode": "MOB-MX6FDK1288FA",
+        "quantity": 2,
+        "oldCostPrice": 25000,
+        "newCostPrice": 25000,
+        "costPrice": 25000,
+        "salePrice": 30000,
+        "profitMargin": 5000,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T17:54:10.982Z",
+        "updatedAt": "2026-12-02T17:54:16.754Z"
+      }
+    ],
+    "gx_product_batches_v1": [
+      {
+        "id": "ded03c74-79a6-45e0-976b-c9b328e6745b",
+        "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+        "inventoryType": "mobile_accessory",
+        "productName": "كابل اختبار مدفوع",
+        "costPrice": 25000,
+        "salePrice": 30000,
+        "quantity": 4,
+        "remainingQty": 4,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T17:54:13.555Z",
+        "updatedAt": "2026-12-02T17:54:13.555Z"
+      }
+    ],
+    "gx_damaged_items_v1": [
+      {
+        "id": "95303ec8-b02e-4e36-8283-59c23ddfb29c",
+        "date": "2026-11-15",
+        "productName": "كابل اختبار مدفوع",
+        "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+        "quantity": 2,
+        "costPrice": 25000,
+        "totalLoss": 50000,
+        "reason": "سجل اختبار اصطناعي موثق؛ تلف وحدتين؛ لا يمثل بيانات عميل",
+        "category": "other",
+        "addedBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:16.754Z"
+      }
+    ],
+    "gx_sales_v2": [],
+    "gx_purchase_invoices": [
+      {
+        "id": "c3994c16-39e5-4ce6-98dc-ded328ab902e",
+        "invoiceNumber": "PI-0001",
+        "supplierId": "28c349f6-7b36-4db4-93cf-001748273b75",
+        "supplierName": "مورد اختبار اصطناعي",
+        "invoiceDate": "2026-12-02",
+        "totalAmount": 100000,
+        "paidAmount": 100000,
+        "remaining": 0,
+        "paymentMethod": "cash",
+        "items": [
+          {
+            "id": "item-MX6FDK6C-0C6AB7",
+            "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+            "productName": "كابل اختبار مدفوع",
+            "quantity": 4,
+            "unitPrice": 25000,
+            "totalPrice": 100000,
+            "batchIds": [
+              "ded03c74-79a6-45e0-976b-c9b328e6745b"
+            ]
+          }
+        ],
+        "status": "paid",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:13.551Z",
+        "updatedAt": "2026-12-02T17:54:13.551Z"
+      }
+    ],
+    "gx_stock_movements_v2": [
+      {
+        "id": "d8f32824-dc99-4dff-b254-4089ce17eef9",
+        "productId": "5449f7dd-083e-4682-bc84-8717ede665b9",
+        "type": "manual_adjustment",
+        "quantityChange": -2,
+        "previousQuantity": 4,
+        "newQuantity": 2,
+        "reason": "تسجيل هالك: سجل اختبار اصطناعي موثق؛ تلف وحدتين؛ لا يمثل بيانات عميل",
+        "referenceId": null,
+        "userId": "owner-1",
+        "timestamp": "2026-12-02T17:54:16.753Z"
+      }
+    ],
+    "gx_devices_v2": [],
+    "gx_computers_v2": [],
+    "gx_cars": [],
+    "gx_car_oils": [],
+    "gx_car_spare_parts": [],
+    "gx_used_devices_v1": [],
+    "gx_warehouse_items": [],
+    "gx_computer_accessories_v1": [],
+    "gx_device_accessories_v1": [],
+    "gx_mobile_spare_parts_v1": [],
+    "gx_computer_spare_parts_v1": [],
+    "gx_device_spare_parts_v1": [],
+    "gx_returns_v2": [],
+    "gx_expenses_v1": [],
+    "gx_other_revenue_v1": [],
+    "gx_maintenance_orders_v1": [],
+    "gx_installments_v1": [],
+    "gx_repairs": [],
+    "gx_customers": [],
+    "gx_suppliers": [
+      {
+        "id": "28c349f6-7b36-4db4-93cf-001748273b75",
+        "name": "مورد اختبار اصطناعي",
+        "balance": 0,
+        "isArchived": false,
+        "deletedAt": null,
+        "createdAt": "2026-12-02T17:54:08.977Z",
+        "updatedAt": "2026-12-02T17:54:13.552Z"
+      }
+    ],
+    "gx_supplier_transactions": [
+      {
+        "id": "000bbb2d-e51e-4ee6-9362-64ad8520cc59",
+        "supplierId": "28c349f6-7b36-4db4-93cf-001748273b75",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "purchase",
+        "amount": 100000,
+        "balanceBefore": 0,
+        "balanceAfter": 100000,
+        "notes": "فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:13.552Z"
+      },
+      {
+        "id": "cda62335-6ea1-4483-9ba6-55b0280f6897",
+        "supplierId": "28c349f6-7b36-4db4-93cf-001748273b75",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "payment",
+        "amount": 100000,
+        "balanceBefore": 100000,
+        "balanceAfter": 0,
+        "notes": "دفعة أولى فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:13.552Z"
+      }
+    ],
+    "gx_wallet_transactions": [
+      {
+        "id": "6eb061ef-28ae-428e-9ca7-5c7dcdd6ae90",
+        "walletId": "wallet_cash",
+        "type": "deposit",
+        "subType": "deposit",
+        "amount": 200000,
+        "reason": "تمويل اصطناعي معزول لاختبار شراء المخزون",
+        "date": "2026-12-02T17:54:09.887Z"
+      },
+      {
+        "walletId": "wallet_cash",
+        "type": "withdrawal",
+        "subType": "purchase_payment",
+        "amount": 100000,
+        "reason": "دفعة فاتورة شراء PI-0001 — مورد اختبار اصطناعي",
+        "reference": "c3994c16-39e5-4ce6-98dc-ded328ab902e",
+        "id": "9f6a69f4-a0d2-4e7e-ba22-f56ebc5d4a8d",
+        "date": "2026-12-02T17:54:13.566Z"
+      }
+    ]
+  }
+}

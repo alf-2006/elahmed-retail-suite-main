@@ -1,0 +1,236 @@
+{
+  "name": "mixed-paid-invoice",
+  "capturedAt": "2026-12-02T17:54:01.779Z",
+  "url": "http://127.0.0.1:5044/purchase-invoices",
+  "independentCalculation": "2*100 + 1*200 + 2*50 = 500",
+  "expectedTotal": 500,
+  "state": {
+    "gx_products": [],
+    "gx_mobiles_v2": [],
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "87037ee5-a158-478e-b069-de60769ecdf2",
+        "inventoryType": "mobile_accessory",
+        "name": "تكلفة مساندة اختبار",
+        "category": "كابلات",
+        "barcode": "MOB-MX6FDBAQ00B7",
+        "quantity": 2,
+        "oldCostPrice": 50,
+        "newCostPrice": 50,
+        "costPrice": 50,
+        "salePrice": 100,
+        "profitMargin": 50,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T17:53:59.667Z",
+        "updatedAt": "2026-12-02T17:54:01.743Z"
+      },
+      {
+        "id": "17e3ebf2-2ba2-466e-9fcc-fcc9ad545c7c",
+        "inventoryType": "mobile_accessory",
+        "name": "تكاليف مختلطة اختبار",
+        "category": "كابلات",
+        "barcode": "MOB-MX6FDAD0B848",
+        "quantity": 3,
+        "oldCostPrice": 999,
+        "newCostPrice": 999,
+        "costPrice": 999,
+        "salePrice": 1200,
+        "profitMargin": 201,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T17:53:58.452Z",
+        "updatedAt": "2026-12-02T17:54:01.742Z"
+      }
+    ],
+    "gx_product_batches_v1": [
+      {
+        "id": "c9cafcac-0ac2-41b1-8d19-dbb0b002533f",
+        "productId": "17e3ebf2-2ba2-466e-9fcc-fcc9ad545c7c",
+        "inventoryType": "mobile_accessory",
+        "productName": "تكاليف مختلطة اختبار",
+        "costPrice": 100,
+        "salePrice": 1200,
+        "quantity": 2,
+        "remainingQty": 2,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T17:54:01.741Z",
+        "updatedAt": "2026-12-02T17:54:01.741Z"
+      },
+      {
+        "id": "4e445eda-ae16-4a27-bae6-84ce80630923",
+        "productId": "17e3ebf2-2ba2-466e-9fcc-fcc9ad545c7c",
+        "inventoryType": "mobile_accessory",
+        "productName": "تكاليف مختلطة اختبار",
+        "costPrice": 200,
+        "salePrice": 1200,
+        "quantity": 1,
+        "remainingQty": 1,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T17:54:01.742Z",
+        "updatedAt": "2026-12-02T17:54:01.742Z"
+      },
+      {
+        "id": "4d9acac1-bd8d-4b05-96e2-2a7bb5c10fdf",
+        "productId": "87037ee5-a158-478e-b069-de60769ecdf2",
+        "inventoryType": "mobile_accessory",
+        "productName": "تكلفة مساندة اختبار",
+        "costPrice": 50,
+        "salePrice": 100,
+        "quantity": 2,
+        "remainingQty": 2,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T17:54:01.743Z",
+        "updatedAt": "2026-12-02T17:54:01.743Z"
+      }
+    ],
+    "gx_damaged_items_v1": [],
+    "gx_sales_v2": [],
+    "gx_purchase_invoices": [
+      {
+        "id": "34c66792-6798-4415-81f0-ceafab8ff7dc",
+        "invoiceNumber": "PI-0001",
+        "supplierId": "fad50b94-2586-4478-8cef-4ec1708c37f8",
+        "supplierName": "مورد اختبار اصطناعي",
+        "invoiceDate": "2026-12-02",
+        "totalAmount": 500,
+        "paidAmount": 500,
+        "remaining": 0,
+        "paymentMethod": "cash",
+        "items": [
+          {
+            "id": "item-MX6FDBGL-10DAF1",
+            "productId": "17e3ebf2-2ba2-466e-9fcc-fcc9ad545c7c",
+            "productName": "تكاليف مختلطة اختبار",
+            "quantity": 2,
+            "unitPrice": 100,
+            "totalPrice": 200,
+            "batchIds": [
+              "c9cafcac-0ac2-41b1-8d19-dbb0b002533f"
+            ]
+          },
+          {
+            "id": "item-MX6FDC9V-724E66",
+            "productId": "17e3ebf2-2ba2-466e-9fcc-fcc9ad545c7c",
+            "productName": "تكاليف مختلطة اختبار",
+            "quantity": 1,
+            "unitPrice": 200,
+            "totalPrice": 200,
+            "batchIds": [
+              "4e445eda-ae16-4a27-bae6-84ce80630923"
+            ]
+          },
+          {
+            "id": "item-MX6FDCH4-63BE58",
+            "productId": "87037ee5-a158-478e-b069-de60769ecdf2",
+            "productName": "تكلفة مساندة اختبار",
+            "quantity": 2,
+            "unitPrice": 50,
+            "totalPrice": 100,
+            "batchIds": [
+              "4d9acac1-bd8d-4b05-96e2-2a7bb5c10fdf"
+            ]
+          }
+        ],
+        "status": "paid",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:01.737Z",
+        "updatedAt": "2026-12-02T17:54:01.737Z"
+      }
+    ],
+    "gx_stock_movements_v2": [],
+    "gx_devices_v2": [],
+    "gx_computers_v2": [],
+    "gx_cars": [],
+    "gx_car_oils": [],
+    "gx_car_spare_parts": [],
+    "gx_used_devices_v1": [],
+    "gx_warehouse_items": [],
+    "gx_computer_accessories_v1": [],
+    "gx_device_accessories_v1": [],
+    "gx_mobile_spare_parts_v1": [],
+    "gx_computer_spare_parts_v1": [],
+    "gx_device_spare_parts_v1": [],
+    "gx_returns_v2": [],
+    "gx_expenses_v1": [],
+    "gx_other_revenue_v1": [],
+    "gx_maintenance_orders_v1": [],
+    "gx_installments_v1": [],
+    "gx_repairs": [],
+    "gx_customers": [],
+    "gx_suppliers": [
+      {
+        "id": "fad50b94-2586-4478-8cef-4ec1708c37f8",
+        "name": "مورد اختبار اصطناعي",
+        "balance": 0,
+        "isArchived": false,
+        "deletedAt": null,
+        "createdAt": "2026-12-02T17:53:56.053Z",
+        "updatedAt": "2026-12-02T17:54:01.738Z"
+      }
+    ],
+    "gx_supplier_transactions": [
+      {
+        "id": "7e1ad898-0edd-47af-8e54-c6252b44218a",
+        "supplierId": "fad50b94-2586-4478-8cef-4ec1708c37f8",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "purchase",
+        "amount": 500,
+        "balanceBefore": 0,
+        "balanceAfter": 500,
+        "notes": "فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:01.737Z"
+      },
+      {
+        "id": "cf432c7a-98bb-4a9f-8c4d-2ee91d44ca4f",
+        "supplierId": "fad50b94-2586-4478-8cef-4ec1708c37f8",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "payment",
+        "amount": 500,
+        "balanceBefore": 500,
+        "balanceAfter": 0,
+        "notes": "دفعة أولى فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:54:01.738Z"
+      }
+    ],
+    "gx_wallet_transactions": [
+      {
+        "id": "4129c759-2a1e-4def-a7d9-0103cd4b1a33",
+        "walletId": "wallet_cash",
+        "type": "deposit",
+        "subType": "deposit",
+        "amount": 200000,
+        "reason": "تمويل اصطناعي معزول لاختبار شراء المخزون",
+        "date": "2026-12-02T17:53:57.290Z"
+      },
+      {
+        "walletId": "wallet_cash",
+        "type": "withdrawal",
+        "subType": "purchase_payment",
+        "amount": 500,
+        "reason": "دفعة فاتورة شراء PI-0001 — مورد اختبار اصطناعي",
+        "reference": "34c66792-6798-4415-81f0-ceafab8ff7dc",
+        "id": "f04a0991-2815-4384-89e4-51dfb1173ea4",
+        "date": "2026-12-02T17:54:01.758Z"
+      }
+    ]
+  }
+}

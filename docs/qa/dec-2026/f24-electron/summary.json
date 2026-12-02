@@ -1,0 +1,188 @@
+{
+  "scope": "Actual Linux unpackaged Electron 33/native SQLite; UI-only business writes; no packaged Windows claim",
+  "beforeCommit": "3ba95a1b34a2f79f35271857cb921de3ffb3c42b",
+  "beforeInvariantReference": "e90d40a",
+  "afterCommit": "aa49a3ae8b43c6468032193c4e916aff11576b9c",
+  "paidAndWriteoff": {
+    "before": {
+      "status": "completed-with-finding",
+      "reports": {
+        "clean-startup-zero": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "الكل"
+        },
+        "paid-stock-no-writeoff": {
+          "inventory": 50000,
+          "writeoffLoss": 0,
+          "period": "الكل"
+        },
+        "writeoff-in-all-period": {
+          "inventory": 0,
+          "writeoffLoss": 50000,
+          "period": "الكل"
+        },
+        "writeoff-outside-today-period": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "اليوم"
+        },
+        "after-restart-all-period": {
+          "inventory": 0,
+          "writeoffLoss": 50000,
+          "period": "الكل"
+        },
+        "after-restart-today-period": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "اليوم"
+        }
+      },
+      "persistedDamage": {
+        "id": "b9dd2ea0-ccee-4f36-9f20-82f115ffd100",
+        "productId": "1f4f8490-20e0-4b84-b957-c2118ebcc2df",
+        "productName": "Synthetic F24 Paid Computer",
+        "date": "2026-12-01",
+        "quantity": 2,
+        "costPrice": 25000,
+        "estimatedLoss": 50000,
+        "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+        "inventoryType": "other"
+      },
+      "productQuantityAfterWriteoff": 0,
+      "fifoRemainingQuantityAfterWriteoff": 2,
+      "fifoRemainingValueAfterWriteoff": 50000,
+      "stockMovement": {
+        "id": "1df5c45f-34c4-4ed8-93af-3c8e56abf578",
+        "productId": "1f4f8490-20e0-4b84-b957-c2118ebcc2df",
+        "type": "manual_adjustment",
+        "quantityChange": -2,
+        "previousQuantity": 2,
+        "newQuantity": 0,
+        "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+        "referenceId": null
+      },
+      "differentWholeProcessPids": [
+        82062,
+        84842
+      ],
+      "restartSelectedLedgerStable": true,
+      "integrity": "ok",
+      "finding": {
+        "code": "LINKED_WRITEOFF_FIFO_NOT_CONSUMED",
+        "detail": "Product quantity is 0 after stock-linked writeoff qty 2; FIFO remains 2 units, value 50000. Persisted mismatch, no repair."
+      }
+    },
+    "after": {
+      "status": "completed-with-finding",
+      "reports": {
+        "clean-startup-zero": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "الكل"
+        },
+        "paid-stock-no-writeoff": {
+          "inventory": 50000,
+          "writeoffLoss": 0,
+          "period": "الكل"
+        },
+        "writeoff-in-all-period": {
+          "inventory": 0,
+          "writeoffLoss": 50000,
+          "period": "الكل"
+        },
+        "writeoff-outside-today-period": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "اليوم"
+        },
+        "after-restart-all-period": {
+          "inventory": 0,
+          "writeoffLoss": 50000,
+          "period": "الكل"
+        },
+        "after-restart-today-period": {
+          "inventory": 0,
+          "writeoffLoss": 0,
+          "period": "اليوم"
+        }
+      },
+      "persistedDamage": {
+        "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+        "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+        "productName": "Synthetic F24 Paid Computer",
+        "date": "2026-12-01",
+        "quantity": 2,
+        "costPrice": 25000,
+        "estimatedLoss": 50000,
+        "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+        "inventoryType": "other"
+      },
+      "productQuantityAfterWriteoff": 0,
+      "fifoRemainingQuantityAfterWriteoff": 2,
+      "fifoRemainingValueAfterWriteoff": 50000,
+      "stockMovement": {
+        "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+        "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+        "type": "manual_adjustment",
+        "quantityChange": -2,
+        "previousQuantity": 2,
+        "newQuantity": 0,
+        "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+        "referenceId": null
+      },
+      "differentWholeProcessPids": [
+        84067,
+        85840
+      ],
+      "restartSelectedLedgerStable": true,
+      "integrity": "ok",
+      "finding": {
+        "code": "LINKED_WRITEOFF_FIFO_NOT_CONSUMED",
+        "detail": "Product quantity is 0 after stock-linked writeoff qty 2; FIFO remains 2 units, value 50000. Persisted mismatch, no repair."
+      }
+    }
+  },
+  "zeroCostVersusAbsentBatch": {
+    "before": {
+      "status": "completed-with-findings",
+      "genuineZeroCostBatch": {
+        "quantity": 2,
+        "batchUnitCost": 0,
+        "editedCatalogUnitCost": 25000,
+        "expectedValue": 0,
+        "reportValue": 50000
+      },
+      "absentBatch": {
+        "quantity": 2,
+        "catalogCost": 25000,
+        "batchCount": 0,
+        "expectedFallbackValue": 50000
+      },
+      "combinedReportValue": 100000,
+      "expectedCombinedValue": 50000,
+      "wholeProcessRestartStable": true
+    },
+    "after": {
+      "status": "passed",
+      "genuineZeroCostBatch": {
+        "quantity": 2,
+        "batchUnitCost": 0,
+        "editedCatalogUnitCost": 25000,
+        "expectedValue": 0,
+        "reportValue": 0
+      },
+      "absentBatch": {
+        "quantity": 2,
+        "catalogCost": 25000,
+        "batchCount": 0,
+        "expectedFallbackValue": 50000
+      },
+      "combinedReportValue": 50000,
+      "expectedCombinedValue": 50000,
+      "wholeProcessRestartStable": true
+    }
+  },
+  "overall": "REPORTING CHECKS PASS; STOCK-LINKED FIFO CONSISTENCY FAILS ON BOTH BEFORE AND AFTER",
+  "branchSpecificDemonstration": "Actual zero-cost batches with positive catalog cost are wrongly valued at 50,000 before and correctly at zero after. No-batch fallback still contributes 50,000 after. Paid inventory and writeoff KPI/date behavior already worked before; FIFO mismatch is pre-existing and persists after."
+}

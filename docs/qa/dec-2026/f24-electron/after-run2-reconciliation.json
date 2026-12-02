@@ -1,0 +1,577 @@
+{
+  "mode": "after",
+  "run": "run2",
+  "startedAt": "2026-12-02T17:48:11.683Z",
+  "scope": "Linux unpackaged real Electron/native SQLite; synthetic first-run store; normal UI writes only; external SQLite mode=ro",
+  "events": [
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:48:14.428Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-desktop-runtime/after-run2-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 84067,
+      "appPath": "/home/ubuntu/retail-dec/f24-desktop-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:48:15.510Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-desktop-runtime/app-after/dist/index.html#/login",
+      "fresh": true
+    },
+    {
+      "stage": "genuine-first-run-owner-setup",
+      "at": "2026-12-02T17:48:17.994Z"
+    },
+    {
+      "stage": "clean-startup-readonly",
+      "at": "2026-12-02T17:48:20.119Z",
+      "ledger": {
+        "readonly": true,
+        "products": [],
+        "batches": [],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "clean-startup-zero",
+      "at": "2026-12-02T17:48:22.678Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n0 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "paid-product-created-via-ui",
+      "at": "2026-12-02T17:48:28.518Z",
+      "name": "Synthetic F24 Paid Computer",
+      "quantity": 2,
+      "cost": 25000,
+      "sale": 30000,
+      "note": "Opening inventory with paid unit cost; no supplier/cash purchase/payment is claimed."
+    },
+    {
+      "stage": "paid-inventory-readonly",
+      "at": "2026-12-02T17:48:28.581Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 2,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [],
+        "stock": [],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "independent-opening-reconciliation",
+      "at": "2026-12-02T17:48:28.582Z",
+      "productQuantity": 2,
+      "catalogCost": 25000,
+      "batchRemaining": 2,
+      "batchCost": 25000,
+      "batchValue": 50000
+    },
+    {
+      "stage": "paid-stock-no-writeoff",
+      "at": "2026-12-02T17:48:30.786Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٥٠٬٠٠٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 50000,
+      "actualLoss": 0,
+      "expectedInventory": 50000,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "paid-stock-row",
+      "at": "2026-12-02T17:48:33.812Z",
+      "text": "\t\nSynthetic F24 Paid Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t2\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "documented-linked-writeoff-before-submit",
+      "at": "2026-12-02T17:48:36.569Z",
+      "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+      "writeoffDate": "2026-12-01",
+      "quantity": 2,
+      "cost": 25000,
+      "totalLoss": 50000,
+      "text": "إضافة عنصر هالك\nالتاريخ\nالتصنيف\nموبايل\nإكسسوار\nجهاز\nكمبيوتر\nكابل\nأخرى\nالمنتج (اختر من المخزون للخصم التلقائي)\n-- إدخال يدوي (بدون خصم من المخزون) --\nSynthetic F24 Paid Computer (تكلفة: 25000 ج.م — 2 قطعة)\nاسم المنتج (مرتبط بالمخزون — تعديل الاسم لا يلغي الربط)\nسيتم خصم الكمية من مخزون: Synthetic F24 Paid Computer\nفك الربط بالمخزون\nالكمية\nسعر التكلفة (ج.م)\nإجمالي الخسارة\n٥٠٬٠٠٠ ج.م\nالسبب والملاحظات\nإضافة الهالك\nإلغاء"
+    },
+    {
+      "stage": "writeoff-row-visible",
+      "at": "2026-12-02T17:48:37.852Z",
+      "text": "١ ديسمبر ٢٠٢٦\tSynthetic F24 Paid Computer\tأخرى\t2\t٢٥٬٠٠٠ ج.م\t\n٥٠٬٠٠٠ ج.م\n\tSynthetic F24 damaged in transit; write off both opening units.\tصاحب النظام\t"
+    },
+    {
+      "stage": "after-writeoff-live",
+      "at": "2026-12-02T17:48:38.352Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "independent-writeoff-reconciliation",
+      "at": "2026-12-02T17:48:38.353Z",
+      "quantity": 0,
+      "batchRemaining": 2,
+      "batchRemainingValue": 50000,
+      "damagedQuantity": 2,
+      "unitCost": 25000,
+      "totalLoss": 50000,
+      "stockMovement": {
+        "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+        "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+        "type": "manual_adjustment",
+        "quantityChange": -2,
+        "previousQuantity": 2,
+        "newQuantity": 0,
+        "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+        "referenceId": null
+      }
+    },
+    {
+      "stage": "writeoff-in-all-period",
+      "at": "2026-12-02T17:48:39.210Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٥٠٬٠٠٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 50000,
+      "expectedInventory": 0,
+      "expectedLoss": 50000
+    },
+    {
+      "stage": "writeoff-outside-today-period",
+      "at": "2026-12-02T17:48:41.569Z",
+      "period": "اليوم",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "post-writeoff-stock-row",
+      "at": "2026-12-02T17:48:42.542Z",
+      "text": "\t\nSynthetic F24 Paid Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t0\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "before-whole-process-close",
+      "at": "2026-12-02T17:48:43.859Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:48:43.946Z",
+      "pid": 84067,
+      "exitCode": 0
+    },
+    {
+      "stage": "after-whole-process-exit",
+      "at": "2026-12-02T17:48:43.993Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "launch",
+      "at": "2026-12-02T17:48:45.115Z",
+      "packaged": false,
+      "userData": "/home/ubuntu/retail-dec/f24-desktop-runtime/after-run2-profile/user-data",
+      "electron": "33.4.11",
+      "node": "20.18.3",
+      "abi": "130",
+      "pid": 85840,
+      "appPath": "/home/ubuntu/retail-dec/f24-desktop-runtime/app-after"
+    },
+    {
+      "stage": "loaded-renderer",
+      "at": "2026-12-02T17:48:45.364Z",
+      "url": "file:///home/ubuntu/retail-dec/f24-desktop-runtime/app-after/dist/index.html#/login",
+      "fresh": false
+    },
+    {
+      "stage": "after-full-restart",
+      "at": "2026-12-02T17:48:47.161Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "after-restart-all-period",
+      "at": "2026-12-02T17:48:48.502Z",
+      "period": "الكل",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٥٠٬٠٠٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 50000,
+      "expectedInventory": 0,
+      "expectedLoss": 50000
+    },
+    {
+      "stage": "after-restart-today-period",
+      "at": "2026-12-02T17:48:50.375Z",
+      "period": "اليوم",
+      "inventoryText": "قيمة المخزون\n\n٠ ج.م\n\n1 صنف",
+      "lossText": "خسائر الهالك\n\n٠ ج.م",
+      "actualInventory": 0,
+      "actualLoss": 0,
+      "expectedInventory": 0,
+      "expectedLoss": 0
+    },
+    {
+      "stage": "after-restart-stock-row",
+      "at": "2026-12-02T17:48:51.389Z",
+      "text": "\t\nSynthetic F24 Paid Computer\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t0\t٢٥٬٠٠٠\t٣٠٬٠٠٠\t٥٬٠٠٠ ج.م • 16.7%\t"
+    },
+    {
+      "stage": "after-restarted-ui-readback",
+      "at": "2026-12-02T17:48:53.269Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "whole-process-closed",
+      "at": "2026-12-02T17:48:53.362Z",
+      "pid": 85840,
+      "exitCode": 0
+    },
+    {
+      "stage": "final-closed",
+      "at": "2026-12-02T17:48:53.410Z",
+      "ledger": {
+        "readonly": true,
+        "products": [
+          {
+            "id": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "name": "Synthetic F24 Paid Computer",
+            "quantity": 0,
+            "newCostPrice": 25000,
+            "salePrice": 30000
+          }
+        ],
+        "batches": [
+          {
+            "id": "4613ceec-50c6-4042-bb55-1ccb11ca5947",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "costPrice": 25000,
+            "salePrice": 30000,
+            "quantity": 2,
+            "remainingQty": 2
+          }
+        ],
+        "damaged": [
+          {
+            "id": "cbf5388e-ff83-4945-af1d-8d09c530a68d",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "productName": "Synthetic F24 Paid Computer",
+            "date": "2026-12-01",
+            "quantity": 2,
+            "costPrice": 25000,
+            "estimatedLoss": 50000,
+            "reason": "Synthetic F24 damaged in transit; write off both opening units.",
+            "inventoryType": "other"
+          }
+        ],
+        "stock": [
+          {
+            "id": "90b7a2cb-9501-4396-bccb-f4991fdf9853",
+            "productId": "ac3e8426-0615-4a25-81d2-eac5f120aaa7",
+            "type": "manual_adjustment",
+            "quantityChange": -2,
+            "previousQuantity": 2,
+            "newQuantity": 0,
+            "reason": "تسجيل هالك: Synthetic F24 damaged in transit; write off both opening units.",
+            "referenceId": null
+          }
+        ],
+        "sales": [],
+        "drawer": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    }
+  ],
+  "findings": [
+    {
+      "code": "LINKED_WRITEOFF_FIFO_NOT_CONSUMED",
+      "detail": "Product quantity is 0 after stock-linked writeoff qty 2; FIFO remains 2 units, value 50000. Persisted mismatch, no repair."
+    }
+  ],
+  "status": "completed-with-findings",
+  "finishedAt": "2026-12-02T17:48:53.410Z"
+}

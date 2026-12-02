@@ -1,0 +1,193 @@
+{
+  "name": "ordinary-missing-batch-stock",
+  "capturedAt": "2026-12-02T17:53:50.230Z",
+  "url": "http://127.0.0.1:5044/mobiles/accessories",
+  "method": "Create with zero opening quantity then public Edit quantity to 2; app makes no opening FIFO batch on edit.",
+  "fallbackCost": 250,
+  "quantity": 2,
+  "expectedValue": 500,
+  "state": {
+    "gx_products": [],
+    "gx_mobiles_v2": [],
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "5fa405ec-7a8a-4c91-bf93-c06109c62a16",
+        "inventoryType": "mobile_accessory",
+        "name": "رصيد يدوي بدون دفعة اختبار",
+        "category": "كابلات",
+        "barcode": "MOB-MX6FD34896B3",
+        "quantity": 2,
+        "oldCostPrice": 250,
+        "newCostPrice": 250,
+        "costPrice": 250,
+        "salePrice": 400,
+        "profitMargin": 150,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T17:53:49.064Z",
+        "updatedAt": "2026-12-02T17:53:50.202Z"
+      },
+      {
+        "id": "d68c0303-a243-41b7-8623-20641f426e64",
+        "inventoryType": "mobile_accessory",
+        "name": "دفعة مجانية اختبار",
+        "category": "كابلات",
+        "barcode": "MOB-MX6FCZZ8A51B",
+        "quantity": 5,
+        "oldCostPrice": 888,
+        "newCostPrice": 888,
+        "costPrice": 888,
+        "salePrice": 1000,
+        "profitMargin": 112,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T17:53:44.997Z",
+        "updatedAt": "2026-12-02T17:53:47.002Z"
+      }
+    ],
+    "gx_product_batches_v1": [
+      {
+        "id": "6aca9fe4-0d91-4b82-8281-843de0cecc92",
+        "productId": "d68c0303-a243-41b7-8623-20641f426e64",
+        "inventoryType": "mobile_accessory",
+        "productName": "دفعة مجانية اختبار",
+        "costPrice": 0,
+        "salePrice": 1000,
+        "quantity": 5,
+        "remainingQty": 5,
+        "purchaseDate": "2026-12-02T00:00:00.000Z",
+        "supplier": "مورد اختبار اصطناعي",
+        "notes": "فاتورة شراء PI-0001",
+        "createdAt": "2026-12-02T17:53:47.003Z",
+        "updatedAt": "2026-12-02T17:53:47.003Z"
+      }
+    ],
+    "gx_damaged_items_v1": [],
+    "gx_sales_v2": [],
+    "gx_purchase_invoices": [
+      {
+        "id": "61e70ed4-7734-49a0-b30e-cc513c2eeff1",
+        "invoiceNumber": "PI-0001",
+        "supplierId": "e1468a12-516c-4b04-9808-21e2a6fb75ef",
+        "supplierName": "مورد اختبار اصطناعي",
+        "invoiceDate": "2026-12-02",
+        "totalAmount": 1,
+        "paidAmount": 1,
+        "remaining": 0,
+        "paymentMethod": "cash",
+        "items": [
+          {
+            "id": "item-MX6FD04L-D73F78",
+            "productId": "d68c0303-a243-41b7-8623-20641f426e64",
+            "productName": "دفعة مجانية اختبار",
+            "quantity": 5,
+            "unitPrice": 0,
+            "totalPrice": 0,
+            "batchIds": [
+              "6aca9fe4-0d91-4b82-8281-843de0cecc92"
+            ]
+          },
+          {
+            "id": "item-MX6FD10I-28CE1C",
+            "productName": "خدمة اختبار مستقلة",
+            "quantity": 1,
+            "unitPrice": 1,
+            "totalPrice": 1
+          }
+        ],
+        "status": "paid",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:53:46.997Z",
+        "updatedAt": "2026-12-02T17:53:46.997Z"
+      }
+    ],
+    "gx_stock_movements_v2": [],
+    "gx_devices_v2": [],
+    "gx_computers_v2": [],
+    "gx_cars": [],
+    "gx_car_oils": [],
+    "gx_car_spare_parts": [],
+    "gx_used_devices_v1": [],
+    "gx_warehouse_items": [],
+    "gx_computer_accessories_v1": [],
+    "gx_device_accessories_v1": [],
+    "gx_mobile_spare_parts_v1": [],
+    "gx_computer_spare_parts_v1": [],
+    "gx_device_spare_parts_v1": [],
+    "gx_returns_v2": [],
+    "gx_expenses_v1": [],
+    "gx_other_revenue_v1": [],
+    "gx_maintenance_orders_v1": [],
+    "gx_installments_v1": [],
+    "gx_repairs": [],
+    "gx_customers": [],
+    "gx_suppliers": [
+      {
+        "id": "e1468a12-516c-4b04-9808-21e2a6fb75ef",
+        "name": "مورد اختبار اصطناعي",
+        "balance": 0,
+        "isArchived": false,
+        "deletedAt": null,
+        "createdAt": "2026-12-02T17:53:42.889Z",
+        "updatedAt": "2026-12-02T17:53:46.998Z"
+      }
+    ],
+    "gx_supplier_transactions": [
+      {
+        "id": "e6498021-31db-42a1-9d9e-b4411c2b8f3e",
+        "supplierId": "e1468a12-516c-4b04-9808-21e2a6fb75ef",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "purchase",
+        "amount": 1,
+        "balanceBefore": 0,
+        "balanceAfter": 1,
+        "notes": "فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:53:46.997Z"
+      },
+      {
+        "id": "0b25e8da-8bc0-436c-ac4c-839443b1d007",
+        "supplierId": "e1468a12-516c-4b04-9808-21e2a6fb75ef",
+        "supplierName": "مورد اختبار اصطناعي",
+        "type": "payment",
+        "amount": 1,
+        "balanceBefore": 1,
+        "balanceAfter": 0,
+        "notes": "دفعة أولى فاتورة شراء PI-0001",
+        "createdBy": "صاحب النظام",
+        "createdAt": "2026-12-02T17:53:46.998Z"
+      }
+    ],
+    "gx_wallet_transactions": [
+      {
+        "id": "9e48afaa-dd1c-49e6-af1c-1ab2ad3e327d",
+        "walletId": "wallet_cash",
+        "type": "deposit",
+        "subType": "deposit",
+        "amount": 200000,
+        "reason": "تمويل اصطناعي معزول لاختبار شراء المخزون",
+        "date": "2026-12-02T17:53:43.950Z"
+      },
+      {
+        "walletId": "wallet_cash",
+        "type": "withdrawal",
+        "subType": "purchase_payment",
+        "amount": 1,
+        "reason": "دفعة فاتورة شراء PI-0001 — مورد اختبار اصطناعي",
+        "reference": "61e70ed4-7734-49a0-b30e-cc513c2eeff1",
+        "id": "123c39a7-b6b6-4857-86b6-857b159ef5ac",
+        "date": "2026-12-02T17:53:47.021Z"
+      }
+    ]
+  }
+}
