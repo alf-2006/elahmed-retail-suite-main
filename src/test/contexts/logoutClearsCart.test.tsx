@@ -1,11 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { CartProvider, useCart } from '@/contexts/CartContext';
 import { STORAGE_KEYS } from '@/config';
 import { saveUsers } from '@/data/usersData';
 
-function SessionHarness() {
+type TrackLogin = (attempt: Promise<{ success: boolean }>) => void;
+
+function SessionHarness({ trackLogin }: { trackLogin: TrackLogin }) {
   const { user, login, logout } = useAuth();
   const { cart, invoiceDiscount } = useCart();
 
@@ -14,8 +16,8 @@ function SessionHarness() {
       <output data-testid="current-user">{user?.username ?? 'signed-out'}</output>
       <output data-testid="cart-size">{cart.length}</output>
       <output data-testid="invoice-discount">{invoiceDiscount}</output>
-      <button onClick={() => void login('staff-one', 'one-password')}>دخول الأول</button>
-      <button onClick={() => void login('staff-two', 'two-password')}>دخول الثاني</button>
+      <button onClick={() => trackLogin(login('staff-one', 'one-password'))}>دخول الأول</button>
+      <button onClick={() => trackLogin(login('staff-two', 'two-password'))}>دخول الثاني</button>
       <button onClick={logout}>تسجيل الخروج</button>
     </>
   );
@@ -56,17 +58,27 @@ describe('logout', () => {
     }]));
     localStorage.setItem(STORAGE_KEYS.INVOICE_DISCOUNT, JSON.stringify(25));
 
+    // Login migrates these fixtures with real async PBKDF2. Await the specific
+    // click's result instead of racing authentication against waitFor's 1s.
+    const attempts: Promise<{ success: boolean }>[] = [];
+    async function clickLogin(name: string) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name }));
+        expect(attempts).toHaveLength(1);
+        await expect(attempts.shift()!).resolves.toMatchObject({ success: true });
+      });
+    }
     render(
       <AuthProvider>
         <CartProvider>
-          <SessionHarness />
+          <SessionHarness trackLogin={attempt => attempts.push(attempt)} />
         </CartProvider>
       </AuthProvider>,
     );
 
     await waitFor(() => expect(screen.getByTestId('cart-size')).toHaveTextContent('1'));
-    fireEvent.click(screen.getByRole('button', { name: 'دخول الأول' }));
-    await waitFor(() => expect(screen.getByTestId('current-user')).toHaveTextContent('staff-one'));
+    await clickLogin('دخول الأول');
+    expect(screen.getByTestId('current-user')).toHaveTextContent('staff-one');
     expect(screen.getByTestId('cart-size')).toHaveTextContent('1');
     expect(screen.getByTestId('invoice-discount')).toHaveTextContent('25');
 
@@ -77,8 +89,8 @@ describe('logout', () => {
     expect(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)).toBeNull();
     expect(localStorage.getItem(STORAGE_KEYS.INVOICE_DISCOUNT)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'دخول الثاني' }));
-    await waitFor(() => expect(screen.getByTestId('current-user')).toHaveTextContent('staff-two'));
+    await clickLogin('دخول الثاني');
+    expect(screen.getByTestId('current-user')).toHaveTextContent('staff-two');
     expect(screen.getByTestId('cart-size')).toHaveTextContent('0');
     expect(screen.getByTestId('invoice-discount')).toHaveTextContent('0');
   });

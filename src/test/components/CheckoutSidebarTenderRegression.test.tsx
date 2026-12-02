@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
 import type { CartItem, Product, Sale } from '@/domain/types';
+import { withUncontendedCheckoutLock } from '../checkoutLockFixture';
+
+withUncontendedCheckoutLock();
 
 const doubles = vi.hoisted(() => ({
   processSale: vi.fn(),

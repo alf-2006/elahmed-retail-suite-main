@@ -54,6 +54,10 @@ vi.mock('@/hooks/use-toast', () => ({
 vi.mock('@/components/confirm/confirmContext', () => ({
   useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }),
 }));
+vi.mock('@/lib/browserLock', () => ({
+  POS_CHECKOUT_LOCK: 'test:checkout',
+  withBrowserLock: async (_name: string, fn: () => Promise<unknown>) => fn(),
+}));
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
 }));
@@ -139,7 +143,9 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
       expect(order).toContain('clearCart');
     });
 
-    expect(order).toEqual(['saveSale', 'clearCart', 'print']);
+    await waitFor(() => {
+      expect(order).toEqual(['saveSale', 'clearCart', 'print']);
+    });
   });
 
   it('persists only one sale for rapid click and Enter confirmations in the same task', async () => {

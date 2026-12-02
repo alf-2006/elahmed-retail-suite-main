@@ -1,0 +1,428 @@
+[
+  {
+    "run": "before-final",
+    "repeat": 0,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "3c22c402-278b-4f7e-9afc-aa349596fbef"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "before-final",
+    "repeat": 1,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier-repeat1/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "26178ed8-e50a-4804-b5f6-d48aab7864eb"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "before-final",
+    "repeat": 2,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier-repeat2/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "f6ac8d7c-86f2-49d4-9561-0120a4e724c7"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "before-final",
+    "repeat": 0,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 5,
+    "stockAfter": 4,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "16573ae1-37eb-4a84-9316-1fbf4b903209"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 4,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "before-final",
+    "repeat": 1,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units-repeat1/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 5,
+    "stockAfter": 4,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "248864cf-7e86-4c0e-8faa-2dde02d18c8d"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 4,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "before-final",
+    "repeat": 2,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/before-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units-repeat2/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 5,
+    "stockAfter": 4,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "70467382-32e2-4698-9db0-1314c98995d5"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 4,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "after-final",
+    "repeat": 0,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      false
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      null
+    ],
+    "persistedIds": [
+      "20d3201a-72d8-4b64-bced-b1579a4e1a6d"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "after-final",
+    "repeat": 1,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier-repeat1/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      false,
+      true
+    ],
+    "displayedReceipts": [
+      null,
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "89387403-d3b7-406c-b90f-ea0481bbc234"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "after-final",
+    "repeat": 2,
+    "scenario": "last unit allows one cash sale and rejects the second cashier",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-la-7979e--rejects-the-second-cashier-repeat2/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 22,
+    "newReceiptCount": 1,
+    "invoiceNumbers": [
+      "ACC-000001"
+    ],
+    "distinctInvoiceCount": 1,
+    "stockBefore": 1,
+    "stockAfter": 0,
+    "cashEntryCount": 1,
+    "actualSaleTotal": 43990,
+    "actualLedgerDepositTotal": 43990,
+    "drawerBalanceFromActualLedger": 43990,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      false
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      null
+    ],
+    "persistedIds": [
+      "2a33caa7-e389-4c70-9f18-83f93522f047"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 0,
+    "reloadDrawerBalance": 43990
+  },
+  {
+    "run": "after-final",
+    "repeat": 0,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 23,
+    "newReceiptCount": 2,
+    "invoiceNumbers": [
+      "ACC-000001",
+      "ACC-000002"
+    ],
+    "distinctInvoiceCount": 2,
+    "stockBefore": 5,
+    "stockAfter": 3,
+    "cashEntryCount": 2,
+    "actualSaleTotal": 87980,
+    "actualLedgerDepositTotal": 87980,
+    "drawerBalanceFromActualLedger": 87980,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000002",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "3f15cbcf-41f0-47fd-b861-6fa88dbbb490",
+      "0c50acd8-c07b-4bf8-affc-af4337fd7fd4"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 3,
+    "reloadDrawerBalance": 87980
+  },
+  {
+    "run": "after-final",
+    "repeat": 1,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units-repeat1/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 23,
+    "newReceiptCount": 2,
+    "invoiceNumbers": [
+      "ACC-000001",
+      "ACC-000002"
+    ],
+    "distinctInvoiceCount": 2,
+    "stockBefore": 5,
+    "stockAfter": 3,
+    "cashEntryCount": 2,
+    "actualSaleTotal": 87980,
+    "actualLedgerDepositTotal": 87980,
+    "drawerBalanceFromActualLedger": 87980,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000002",
+      "ACC-000001"
+    ],
+    "persistedIds": [
+      "e302431e-1c5b-4414-9c19-127fab781a75",
+      "8aee487e-12d5-4796-a568-4ef692e9296e"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 3,
+    "reloadDrawerBalance": 87980
+  },
+  {
+    "run": "after-final",
+    "repeat": 2,
+    "scenario": "two independent cash confirmations consume two stocked units",
+    "evidence": "runs/after-final/artifacts/pos-concurrent-checkout-tw-0370a-s-consume-two-stocked-units-repeat2/evidence.json",
+    "initialReceiptCount": 21,
+    "receiptCount": 23,
+    "newReceiptCount": 2,
+    "invoiceNumbers": [
+      "ACC-000001",
+      "ACC-000002"
+    ],
+    "distinctInvoiceCount": 2,
+    "stockBefore": 5,
+    "stockAfter": 3,
+    "cashEntryCount": 2,
+    "actualSaleTotal": 87980,
+    "actualLedgerDepositTotal": 87980,
+    "drawerBalanceFromActualLedger": 87980,
+    "persistedCartQty": 0,
+    "successPanels": [
+      true,
+      true
+    ],
+    "displayedReceipts": [
+      "ACC-000001",
+      "ACC-000002"
+    ],
+    "persistedIds": [
+      "fed2783c-43a0-42c8-b7e9-3a154cfbdba4",
+      "5fa876e7-9039-49ff-93a5-d287b37fb516"
+    ],
+    "reloadSalesUnchanged": true,
+    "reloadLedgerUnchanged": true,
+    "reloadStock": 3,
+    "reloadDrawerBalance": 87980
+  }
+]

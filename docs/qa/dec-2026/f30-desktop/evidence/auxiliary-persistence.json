@@ -1,0 +1,22 @@
+{
+  "wallets": [
+    {
+      "id": "wallet_cash",
+      "balance": 0.0,
+      "isDefault": 1
+    }
+  ],
+  "safe_transactions": [
+    {
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "amount": 100.0
+    },
+    {
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "amount": 100.0
+    }
+  ],
+  "settings_cart": []
+}
