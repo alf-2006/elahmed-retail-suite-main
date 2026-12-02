@@ -17,7 +17,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'alf-2006/elahmed-retail-suite-main' &&
       github.event.repository.private == false &&
-      github.ref == 'refs/heads/build/windows-qa-installer'
+      github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -95,16 +95,5 @@ jobs:
           Get-Content release-qa/SHA256SUMS.txt | Add-Content $env:GITHUB_STEP_SUMMARY
           Get-Content release-qa/QA-NOT-FOR-SALE.txt | Add-Content $env:GITHUB_STEP_SUMMARY
 
-      - name: Upload QA installer and evidence to Actions ONLY
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: windows-QA-NOT-FOR-SALE-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            release-qa/*-Setup.exe
-            release-qa/SHA256SUMS.txt
-            release-qa/qa-manifest.json
-            release-qa/windows-smoke.json
-            release-qa/QA-NOT-FOR-SALE.txt
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
+          Get-Content release-qa/qa-manifest.json | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content release-qa/windows-smoke.json | Add-Content $env:GITHUB_STEP_SUMMARY
