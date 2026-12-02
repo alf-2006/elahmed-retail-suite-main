@@ -180,6 +180,17 @@ export function buildInvoiceHtml(sale: Sale): string {
           padding-top: 5mm;
           font-size: 9pt;
         }
+        /* Keep thermal numeric cells readable, rather than breaking decimal amounts. */
+        .invoice-info { gap: 2mm; }
+        .invoice-info > div { flex: 1; min-width: 0; }
+        th:nth-child(1) { width: 28%; }
+        th:nth-child(2) { width: 14%; }
+        th:nth-child(3) { width: 28%; }
+        th:nth-child(4) { width: 30%; }
+        th, td { padding: ${paperMm === 58 ? 0.5 : 1}mm; font-size: ${paperMm === 58 ? 7 : 8}pt; }
+        th { white-space: nowrap; font-size: ${paperMm === 58 ? 6.5 : 8}pt; }
+        td:not(:first-child) { white-space: nowrap; direction: ltr; unicode-bidi: isolate; text-align: center; font-variant-numeric: tabular-nums; }
+        .total-row > span:last-child { direction: ltr; unicode-bidi: isolate; }
         @media print { body { width: ${paperMm}mm; } }
         .item-discount { font-size: 8pt; color: #b91c1c; }
         .status-badge {

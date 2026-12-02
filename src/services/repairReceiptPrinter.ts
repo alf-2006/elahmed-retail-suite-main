@@ -22,7 +22,12 @@ function escapeHtml(value: unknown): string {
 }
 
 export function formatRepairReceiptCurrency(value: number): string {
-  return `${(Number(value) || 0).toLocaleString()} ج.م`;
+  return `${(Number(value) || 0).toLocaleString('en-US')} ج.م`;
+}
+
+function currencyHtml(value: number): string {
+  const amount = formatRepairReceiptCurrency(value).replace(' ج.م', '');
+  return `<span class="amount">${amount}</span> <span class="currency">ج.م</span>`;
 }
 
 export function getRepairTicketDeviceLabel(ticket: Partial<RepairTicket>): string {
@@ -58,7 +63,7 @@ export function buildRepairReceiptHtml(
     const name = part.partName ?? part.name ?? part.part_id;
     const qty = Number(part.qty ?? part.quantity ?? 1) || 1;
     const unit = Number(part.unit_price ?? part.unit_cost ?? part.total_price ?? 0) || 0;
-    return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td><td>${formatRepairReceiptCurrency(unit * qty)}</td></tr>`;
+    return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td><td>${currencyHtml(unit * qty)}</td></tr>`;
   }).join('');
   const barcodeHtml = options.barcodeHtml || '';
   const deviceLabel = getRepairTicketDeviceLabel(ticket);
@@ -94,6 +99,22 @@ export function buildRepairReceiptHtml(
     .barcode{text-align:center;margin:12px 0;overflow:hidden;}
     .barcode svg{max-width:100%;height:auto;}
     .footer{margin-top:32px;text-align:center;font-size:.85em;color:#64748b;line-height:1.7;overflow-wrap:anywhere;}
+    /* Thermal density: wrap words/fields, never the digits of an amount. */
+    body{font-size:${paperMm === 58 ? 8.5 : 10}pt;}
+    td,th{padding:${paperMm === 58 ? 1 : 2}mm;}
+    th{word-break:normal;overflow-wrap:normal;}
+    .details-table th{font-size:${paperMm === 58 ? 8 : 10}pt;}
+    .parts-table th{font-size:${paperMm === 58 ? 7 : 9}pt;white-space:nowrap;}
+    .parts-table th:nth-child(1){width:41%;}
+    .parts-table th:nth-child(2){width:19%;}
+    .parts-table th:nth-child(3){width:40%;}
+    .parts-table td:last-child{font-size:${paperMm === 58 ? 7 : 9}pt;}
+    .amount,.currency{display:inline-block;white-space:nowrap;}
+    .amount{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;}
+    .total-box{padding:${paperMm === 58 ? 2 : 3}mm;}
+    .total-row > span:first-child{flex:1;}
+    .total-row > span:last-child{flex-shrink:0;text-align:left;}
+    .details-table tr:nth-child(2) td,.details-table tr:nth-child(5) td{direction:ltr;unicode-bidi:isolate;white-space:nowrap;}
     @media print { body { width: ${paperMm}mm; max-width: ${paperMm}mm; } }
   </style></head><body>
   <h2>إيصال استلام صيانة</h2>
@@ -111,10 +132,10 @@ export function buildRepairReceiptHtml(
   </table>
   ${partsRows ? `<table class="parts-table"><thead><tr><th>القطعة</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>${partsRows}</tbody></table>` : ''}
   <div class="total-box">
-    <div class="total-row"><span>التكلفة التقديرية:</span><span>${formatRepairReceiptCurrency(estimate)}</span></div>
-    <div class="total-row"><span>التكلفة النهائية:</span><span>${ticket.final_cost != null ? formatRepairReceiptCurrency(Number(ticket.final_cost)) : 'لم تحدد بعد'}</span></div>
-    <div class="total-row"><span>العربون المدفوع:</span><span>${formatRepairReceiptCurrency(deposit)}</span></div>
-    <div class="total-row"><span>المتبقي عند التسليم:</span><span>${formatRepairReceiptCurrency(remaining)}</span></div>
+    <div class="total-row"><span>التكلفة التقديرية:</span><span>${currencyHtml(estimate)}</span></div>
+    <div class="total-row"><span>التكلفة النهائية:</span><span>${ticket.final_cost != null ? currencyHtml(Number(ticket.final_cost)) : 'لم تحدد بعد'}</span></div>
+    <div class="total-row"><span>العربون المدفوع:</span><span>${currencyHtml(deposit)}</span></div>
+    <div class="total-row"><span>المتبقي عند التسليم:</span><span>${currencyHtml(remaining)}</span></div>
   </div>
   ${ticket.receipt_notes ? `<div class="footer" style="color:#334155">ملاحظات: ${escapeHtml(ticket.receipt_notes)}</div>` : ''}
   <div class="barcode">${barcodeHtml}</div>
