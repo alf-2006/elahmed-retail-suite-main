@@ -46,6 +46,7 @@ export default function ReturnsPage() {
   const [returnItems, setReturnItems] = useState<ReturnedItem[]>([]);
   const [returnDate, setReturnDate] = useState(toLocalDateKey(new Date()));
   const [notFound, setNotFound] = useState(false);
+  const [ambiguousInvoice, setAmbiguousInvoice] = useState(false);
 
   // NEW: history state
   const [returnHistory, setReturnHistory] = useState<StoredReturnRecord[]>([]);
@@ -62,16 +63,23 @@ export default function ReturnsPage() {
   }, [refreshHistory]);
 
   // FIX: wrap handleSearchFor in useCallback so useEffect dependency is stable
-  const handleSearchFor = useCallback((inv: string) => {
+  const handleSearchFor = useCallback((inv: string, idOnly = false) => {
     setNotFound(false);
+    setAmbiguousInvoice(false);
     setFoundSale(null);
     setSaleSnapshot(null);
     setReturnItems([]);
     const sales = getActiveSales();
-    const sale = sales.find(s =>
-      s.invoiceNumber.toLowerCase() === inv.trim().toLowerCase() ||
-      s.id === inv.trim()
-    );
+    const query = inv.trim();
+    // Historical/imported receipts may share a display number. Never choose
+    // the first match silently or fall back from an explicit sale ID.
+    const matches = sales.filter(s => s.id === query ||
+      (!idOnly && s.invoiceNumber.toLowerCase() === query.toLowerCase()));
+    if (matches.length > 1) {
+      setAmbiguousInvoice(true);
+      return;
+    }
+    const sale = matches[0];
     if (sale) {
       const returnedQuantities = getReturnedQuantitiesBySaleId(sale.id);
       // نفس المنتج ممكن يبقى في أكتر من سطر (سعر مختلف/ضمان مختلف): بنجمّع
@@ -119,10 +127,16 @@ export default function ReturnsPage() {
   // Read initial invoice from route state/query and trigger search
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    const initialSaleId = location.state?.saleId ?? params.get('saleId');
     const initialInvoice = location.state?.invoiceNumber || params.get('invoice');
-    if (initialInvoice) {
+    if (initialSaleId !== null && initialSaleId !== undefined) {
+      setInvoiceSearch(initialSaleId);
+      const timer = setTimeout(() => { handleSearchFor(initialSaleId, true); }, 0);
+      return () => clearTimeout(timer);
+    } else if (initialInvoice) {
       setInvoiceSearch(initialInvoice);
-      setTimeout(() => { handleSearchFor(initialInvoice); }, 0);
+      const timer = setTimeout(() => { handleSearchFor(initialInvoice); }, 0);
+      return () => clearTimeout(timer);
     }
   }, [location.state, location.search, handleSearchFor]);
 
@@ -155,10 +169,11 @@ export default function ReturnsPage() {
     return { sale: freshSale, returns: freshReturns };
   };
 
-  const abortStaleReturn = (invoiceNumber: string, message: string) => {
+  const abortStaleReturn = (saleId: string, message: string) => {
     toast({ title: 'الفاتورة اتغيرت', description: message, variant: 'destructive' });
     // تحديث الشاشة بالبيانات الجديدة بدل ما الكاشير يفضل شايف لقطة قديمة
-    handleSearchFor(invoiceNumber);
+    setInvoiceSearch(saleId);
+    handleSearchFor(saleId, true);
   };
 
   const handleReturn = async () => {
@@ -177,13 +192,12 @@ export default function ReturnsPage() {
       return;
     }
     const saleId = foundSale.id;
-    const invoiceNumber = foundSale.invoiceNumber;
 
     try {
       await withLockAsync(`gx_returns_lock_${saleId}`, async () => {
         const fresh = loadFreshReturnState(saleId);
         if ('error' in fresh) {
-          abortStaleReturn(invoiceNumber, fresh.error);
+          abortStaleReturn(saleId, fresh.error);
           return;
         }
         const sale = fresh.sale;
@@ -312,13 +326,12 @@ export default function ReturnsPage() {
     }
 
     const saleId = foundSale.id;
-    const invoiceNumber = foundSale.invoiceNumber;
 
     try {
       await withLockAsync(`gx_returns_lock_${saleId}`, async () => {
         const fresh = loadFreshReturnState(saleId);
         if ('error' in fresh) {
-          abortStaleReturn(invoiceNumber, fresh.error);
+          abortStaleReturn(saleId, fresh.error);
           return;
         }
         const sale = fresh.sale;
@@ -452,6 +465,11 @@ export default function ReturnsPage() {
         </button>
       </div>
 
+      {ambiguousInvoice && (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 dark:bg-red-500/10 p-4">
+          <p className="text-sm text-red-700 dark:text-red-400">رقم الفاتورة مكرر؛ افتح الفاتورة المحددة من سجل المبيعات أو ابحث بمعرّف البيع.</p>
+        </div>
+      )}
       {/* Not found */}
       {notFound && (
         <div className="flex items-center gap-3 rounded-2xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/10 p-4">

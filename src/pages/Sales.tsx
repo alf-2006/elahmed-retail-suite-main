@@ -161,7 +161,7 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
             <Check className="h-4 w-4" /> تأكيد الإرجاع
           </button>
           <button
-            onClick={() => { onClose(); navigate(`/returns?invoice=${sale.invoiceNumber}`); }}
+            onClick={() => { onClose(); navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`); }}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2.5 text-xs font-medium hover:bg-muted transition-colors"
             title="فتح في صفحة المرتجعات"
           >
@@ -361,7 +361,7 @@ const Sales = () => {
                           </button>
                           {/* NEW: Navigate to returns page */}
                           <button
-                            onClick={() => navigate(`/returns?invoice=${sale.invoiceNumber}`)}
+                            onClick={() => navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`)}
                             title="فتح في صفحة المرتجعات"
                             className="rounded-lg p-1.5 text-muted-foreground hover:text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/15 transition-all"
                           >
