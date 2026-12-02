@@ -112,7 +112,7 @@ export function buildInvoiceHtml(sale: Sale): string {
       <meta charset="UTF-8">
       <title>فاتورة - ${escapeHtml(sale.invoiceNumber)}</title>
       <style>
-        @page { size: ${paperMm}mm auto; margin: 0; }
+        @page { size: auto; margin: 0; }
         * { box-sizing: border-box; }
         body {
           font-family: 'Arial', 'Noto Sans Arabic', sans-serif;

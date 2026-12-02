@@ -73,7 +73,7 @@ function setPaperWidth(paperWidth: 58 | 80) {
 }
 
 function assertThermalWidth(html: string, width: 58 | 80) {
-  expect(html).toContain(`@page { size: ${width}mm auto; margin: 0; }`);
+  expect(html).toContain(`@page { size: auto; margin: 0; }`);
   expect(html).toContain(`width: ${width}mm;`);
   expect(html).toContain(`max-width: ${width}mm;`);
   expect(html).toContain('box-sizing: border-box');

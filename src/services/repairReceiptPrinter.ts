@@ -71,7 +71,7 @@ export function buildRepairReceiptHtml(
 
   return `<html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>إيصال صيانة</title>
   <style>
-    @page { size: ${paperMm}mm auto; margin: 0; }
+    @page { size: auto; margin: 0; }
     * { box-sizing: border-box; }
     body {
       font-family: 'Tajawal', 'Arial', sans-serif;

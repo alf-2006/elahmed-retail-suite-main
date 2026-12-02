@@ -12,7 +12,8 @@ fs.mkdirSync(out,{recursive:true});
  const page = await context.newPage();
  const external=[];
  await context.route('**/*', route => { const u = route.request().url(); if(u.startsWith('http') && !u.startsWith('http://127.0.0.1:4768')) { external.push(u); return route.abort(); } return route.continue(); });
- await page.goto('http://127.0.0.1:4768/');
+ await page.route('http://127.0.0.1:4768/__qa_receipt_fixture', route => route.fulfill({contentType:'text/html',body:'<!DOCTYPE html><html lang="ar"><body></body></html>'}));
+ await page.goto('http://127.0.0.1:4768/__qa_receipt_fixture',{waitUntil:'domcontentloaded'});
  await page.addScriptTag({content:fs.readFileSync(path.join(path.dirname(require.resolve('jsbarcode',{paths:[process.cwd()]})),'../dist/JsBarcode.all.min.js'),'utf8')});
  const templates = await page.evaluate(async () => {
   localStorage.clear();
@@ -51,7 +52,8 @@ fs.mkdirSync(out,{recursive:true});
     return {text:el.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size,inside:rects.every(x=>x.left>=r.left-.5&&x.right<=r.right+.5)};
    });
    const headers=[...document.querySelectorAll('thead th')].map(el=>{const range=document.createRange();range.selectNodeContents(el);return {text:el.textContent,lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size,inside:el.scrollWidth<=el.clientWidth+1};});
-   return {bodyWidth:body.width,height:body.height,overflow,textNodes,numeric,headers,bodyText:document.body.innerText,font:getComputedStyle(document.body).fontFamily};
+   const pageRule=[...document.styleSheets].flatMap(sheet=>[...sheet.cssRules]).find(rule=>rule.type===CSSRule.PAGE_RULE);
+   return {pageSize:pageRule?.style.getPropertyValue("size"),bodyWidth:body.width,height:body.height,overflow,textNodes,numeric,headers,bodyText:document.body.innerText,font:getComputedStyle(document.body).fontFamily};
   });
   await p.screenshot({path:`${out}/${name}.png`,fullPage:true});
   await p.pdf({path:`${out}/${name}.pdf`,width:`${width}mm`,height:`${Math.ceil(m.height*25.4/96)+2}mm`,margin:{top:'0',right:'0',bottom:'0',left:'0'},printBackground:true,preferCSSPageSize:false});
@@ -61,6 +63,7 @@ fs.mkdirSync(out,{recursive:true});
  console.log(JSON.stringify(metrics.map(({name,bodyWidth,height,overflow})=>({name,bodyWidth,height,overflow})),null,2));
  await browser.close();
  for(const m of metrics){
+  assert.equal(m.pageSize,"auto",`${m.name}: driver chooses actual roll; CSS must be accepted`);
   assert.ok(Math.abs(m.bodyWidth-Number(m.name.split('-')[1])*96/25.4)<.1,`${m.name}: paper width`);
   assert.equal(m.overflow.length,0,`${m.name}: body overflow`);
   assert.ok(m.numeric.length>0,`${m.name}: numeric evidence`);
