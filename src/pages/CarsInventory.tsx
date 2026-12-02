@@ -11,6 +11,7 @@ import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog'
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { partitionImportedCars } from '@/domain/cars/carImport';
 import { inventoryTextError } from '@/domain/inventoryText';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 const emptyForm: Omit<CarItem, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '', model: '', year: new Date().getFullYear(), color: '',
@@ -171,7 +172,7 @@ export default function CarsInventory() {
     const [form, setForm] = useState(emptyForm);
     const [search, setSearch] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-    const [showExcelRestore, setShowExcelRestore] = useState(false);
+    const [showExcelImport, setShowExcelImport] = useState(false);
     const { confirm } = useConfirm();
 
     // Read navigation state from Dashboard
@@ -307,8 +308,8 @@ export default function CarsInventory() {
                     <button onClick={() => { setShowForm(true); setEditId(null); setForm({ ...emptyForm, condition: tab }); }} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all shadow-md">
                         <Plus className="h-4 w-4" /> إضافة سيارة
                     </button>
-                    <button onClick={() => setShowExcelRestore(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all shadow-md">
-                        <FileSpreadsheet className="h-4 w-4" /> استرداد من Excel
+                    <button onClick={() => setShowExcelImport(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all shadow-md">
+                        <FileSpreadsheet className="h-4 w-4" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
                     </button>
                     <button onClick={() => exportToExcel({ data: prepareConditionForExport(items), columns: CAR_COLUMNS, fileName: 'السيارات' })} className="flex items-center gap-2 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all shadow-md">
                         <Download className="h-4 w-4" /> تصدير Excel
@@ -553,10 +554,10 @@ export default function CarsInventory() {
                 </div>
             )}
 
-            {/* Excel Restore Dialog */}
+            {/* Excel Import Dialog */}
             <ExcelColumnMappingDialog
-                open={showExcelRestore}
-                onOpenChange={setShowExcelRestore}
+                open={showExcelImport}
+                onOpenChange={setShowExcelImport}
                 inventoryType="car"
                 onSuccess={() => {
                     refresh();

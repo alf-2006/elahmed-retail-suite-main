@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isValidCarYear, maxCarYear } from '@/domain/cars/carImport';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 export interface MappedRowValidation {
     /** For each mapped row (same order) true when it can be imported. */
@@ -504,7 +505,7 @@ export function ExcelColumnMappingDialog({
                 });
             } else {
                 toast({
-                    title: 'تم الاسترداد بنجاح',
+                    title: INVENTORY_SPREADSHEET_LABELS.importSuccess,
                     description: totalSkipped > 0
                         ? `تم استيراد ${saved} سجل، وتم تجاهل ${totalSkipped} صف (مكرر أو غير صالح)`
                         : `تم استيراد ${saved} سجل بنجاح`,
@@ -537,7 +538,7 @@ export function ExcelColumnMappingDialog({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <FileSpreadsheet className="h-5 w-5 text-primary" />
-                        استرداد بيانات من Excel - {inventoryType === 'product' ? 'المنتجات' :
+                        {INVENTORY_SPREADSHEET_LABELS.importDataFromExcel} - {inventoryType === 'product' ? 'المنتجات' :
                             inventoryType === 'mobile' ? 'الموبايلات' :
                                 inventoryType === 'computer' ? 'الكمبيوتر' :
                                     inventoryType === 'device' ? 'الأجهزة' :
@@ -755,7 +756,7 @@ export function ExcelColumnMappingDialog({
                                 disabled={importing || validCount === 0}
                                 className="gap-1.5"
                             >
-                                {importing ? 'جاري الاسترداد...' : `استرداد ${validCount} سجل`}
+                                {importing ? INVENTORY_SPREADSHEET_LABELS.importing : INVENTORY_SPREADSHEET_LABELS.importRecords(validCount)}
                             </Button>
                         </div>
                     </div>
@@ -768,7 +769,7 @@ export function ExcelColumnMappingDialog({
                             <CheckCircle2 className="h-8 w-8 text-chart-3" />
                         </div>
                         <div className="text-center space-y-1">
-                            <p className="text-lg font-bold text-card-foreground">تم الاسترداد بنجاح!</p>
+                            <p className="text-lg font-bold text-card-foreground">{INVENTORY_SPREADSHEET_LABELS.importSuccess}!</p>
                             <p className="text-sm text-muted-foreground">
                                 {importResult.success} سجل تم استيراده
                                 {importResult.failed > 0 && ` · تم تجاهل ${importResult.failed} صف`}

@@ -6,7 +6,7 @@
 import { voidReasonError } from '@/domain/voidReason';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { restoreBatchQty } from '@/data/batchesData';
-import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
+import { CartItem, PaymentMethod, Product, ProductBatch, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
 import { validateStock, createStockMovement } from '@/domain/stock';
 /** «منع البيع بدون مخزون» setting — enabled by default. */
@@ -20,7 +20,7 @@ export function isStockBlockEnabled(): boolean {
   }
 }
 import { createAuditEntry, createVoidAudit } from '@/domain/audit';
-import { calculateFIFOSale, bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
+import { bulkCommitFIFOSales, BatchSaleResult } from '@/services/batchService';
 import { getBatchesForProduct } from '@/data/batchesData';
 import { planFifoSale } from '@/domain/calculations/fifo';
 import { formatInvoiceNumber, maxInvoiceSequence } from '@/lib/invoiceNumbering';
@@ -104,65 +104,58 @@ export function processSale(
     throw new Error(`إجمالي الفاتورة تجاوز الحد الأقصى ${moneyLimitLabel} ج.م — قلل الكميات قبل الحفظ`);
   }
 
-  // 1. Validate stock for all items (unless «منع البيع بدون مخزون» is disabled in settings)
-  if (isStockBlockEnabled()) {
-    for (const item of cart) {
-      validateStock(item.product, item.qty);
-    }
+  // Inventory reads/dedupe, FIFO and deductions all use product.id. Labels,
+  // prices, barcodes and warehouse metadata must not split that stock identity.
+  // Held invoices are carts, not stock reservations.
+  const blockWithoutStock = isStockBlockEnabled();
+  const stockByProduct = new Map<string, { product: Product; qty: number }>();
+  for (const item of cart) {
+    if (blockWithoutStock) validateStock(item.product, item.qty);
+    const existing = stockByProduct.get(item.product.id);
+    stockByProduct.set(item.product.id, {
+      product: existing
+        ? { ...existing.product, quantity: Math.min(existing.product.quantity, item.product.quantity) }
+        : item.product,
+      qty: (existing?.qty ?? 0) + item.qty,
+    });
+  }
+  if (blockWithoutStock) {
+    for (const { product, qty } of stockByProduct.values()) validateStock(product, qty);
   }
 
-  // Calculate FIFO for all items — with fallback when no batches exist
+  // Plan on private copies shared across lines, without touching storage. This
+  // preserves line prices/discounts and prevents a later line reusing a batch.
   const fifoResults: BatchSaleResult[] = [];
-  let totalFifoCost = 0;
-
+  const plannedBatches = new Map<string, ProductBatch[]>();
   for (const item of cart) {
-    let result: BatchSaleResult;
-    try {
-      // FIX: Calculate net unit price to ensure batch profit isn't inflated by ignoring line discounts
-      const netUnitPrice = Math.max(0, (item.product.sellingPrice * item.qty - (item.lineDiscount || 0)) / item.qty);
-      // Try FIFO from batches first
-      result = calculateFIFOSale(item.product.id, item.qty, netUnitPrice);
-    } catch {
-      // ── No / partial batches fallback ───────────────────────────────
-      // Products without purchase batches (imported stock, quick add) are sold
-      // from their own quantity record. If some batches do exist but do not
-      // cover the whole quantity, consume them FIFO first and only treat the
-      // remainder as a synthetic `auto-` batch.
+    const productId = item.product.id;
+    if (!plannedBatches.has(productId)) {
+      plannedBatches.set(productId, getBatchesForProduct(productId).map(batch => ({ ...batch })));
+    }
+    const availableBatches = plannedBatches.get(productId)!.filter(batch => batch.remainingQty > 0);
+    const availableQty = availableBatches.reduce((sum, batch) => sum + batch.remainingQty, 0);
+    const fromBatchesQty = Math.min(availableQty, item.qty);
+    const netUnitPrice = Math.max(0, (item.product.sellingPrice * item.qty - (item.lineDiscount || 0)) / item.qty);
+    const result: BatchSaleResult = fromBatchesQty > 0
+      ? planFifoSale(availableBatches, fromBatchesQty, netUnitPrice)
+      : { batches: [], totalCost: 0, totalProfit: 0 };
+    for (const entry of result.batches) {
+      const batch = availableBatches.find(batch => batch.id === entry.batchId)!;
+      batch.remainingQty -= entry.qtyFromBatch;
+    }
+    // Imported/quick-added stock, or an explicit backorder, may have no batches.
+    const remainder = item.qty - fromBatchesQty;
+    if (remainder > 0) {
       const costPerUnit = item.product.costPrice ?? 0;
-      const netUnitPrice = Math.max(0, (item.product.sellingPrice * item.qty - (item.lineDiscount || 0)) / item.qty);
-      const existingBatches = getBatchesForProduct(item.product.id);
-      const availableInBatches = existingBatches.reduce((sum, b) => sum + b.remainingQty, 0);
-      const fromBatchesQty = Math.min(availableInBatches, item.qty);
-
-      let batches: BatchSaleResult['batches'] = [];
-      let totalCost = 0;
-      let totalProfit = 0;
-
-      if (fromBatchesQty > 0) {
-        const partial = planFifoSale(existingBatches, fromBatchesQty, netUnitPrice);
-        batches = [...partial.batches];
-        totalCost += partial.totalCost;
-        totalProfit += partial.totalProfit;
-      }
-
-      const remainder = item.qty - batches.reduce((sum, b) => sum + b.qtyFromBatch, 0);
-      if (remainder > 0) {
-        const profit = (netUnitPrice - costPerUnit) * remainder;
-        batches.push({
-          batchId: `auto-${item.product.id}`,
-          qtyFromBatch: remainder,
-          costPrice: costPerUnit,
-          salePrice: netUnitPrice,
-          profit,
-        });
-        totalCost += costPerUnit * remainder;
-        totalProfit += profit;
-      }
-
-      result = { batches, totalCost, totalProfit };
+      const profit = (netUnitPrice - costPerUnit) * remainder;
+      result.batches.push({
+        batchId: `auto-${productId}`, qtyFromBatch: remainder,
+        costPrice: costPerUnit, salePrice: netUnitPrice, profit,
+      });
+      result.totalCost += costPerUnit * remainder;
+      result.totalProfit += profit;
     }
     fifoResults.push(result);
-    totalFifoCost += result.totalCost;
   }
 
   // 2. Build sale record with profit calculations using FIFO data
@@ -176,20 +169,24 @@ export function processSale(
   // 3. Commit FIFO changes to batches
   bulkCommitFIFOSales(fifoResults);
 
-  // 4. Create stock movements for each item
-  const stockMovements = cart.map(item =>
-    createStockMovement(
+  // 4. Keep each line's movement, but chain quantities for the same stock id.
+  const remainingStock = new Map([...stockByProduct].map(([id, entry]) => [id, entry.product.quantity]));
+  const stockMovements = cart.map(item => {
+    const previousQuantity = remainingStock.get(item.product.id)!;
+    const movement = createStockMovement(
       item.product.id,
       'sale',
       -item.qty,
-      item.product.quantity,
+      previousQuantity,
       `Sale ${invoiceNumber}`,
       employeeId,
       sale.id,
       item.product.warehouseId,
-      !isStockBlockEnabled()
-    )
-  );
+      !blockWithoutStock
+    );
+    remainingStock.set(item.product.id, movement.newQuantity);
+    return movement;
+  });
 
   // 5. Create audit entry
   const auditEntries = [

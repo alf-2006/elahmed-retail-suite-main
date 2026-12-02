@@ -20,6 +20,7 @@ import { loadCats, saveCats } from '@/data/categoriesData';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
 import { getWarehouses, Warehouse } from '@/data/warehousesData';
 import { cn } from '@/lib/utils';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 // ─── Types ────────────────────────────────────────────────────
 
@@ -300,7 +301,7 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
 
     const [showCatManager, setShowCatManager] = useState(false);
     const [activeBatchesModal, setActiveBatchesModal] = useState<{ id: string; name: string } | null>(null);
-    const [showExcelRestore, setShowExcelRestore] = useState(false);
+    const [showExcelImport, setShowExcelImport] = useState(false);
     const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
 
     useEffect(() => {
@@ -450,8 +451,8 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
                     <button onClick={openAdd} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 active:scale-95 transition-all shadow-md">
                         <Plus className="h-4 w-4" /> إضافة منتج
                     </button>
-                    <button onClick={() => setShowExcelRestore(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all shadow-md">
-                        <FileSpreadsheet className="h-4 w-4" /> استرداد من Excel
+                    <button onClick={() => setShowExcelImport(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all shadow-md">
+                        <FileSpreadsheet className="h-4 w-4" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
                     </button>
                     {config.exportColumns && (
                         <button
@@ -715,10 +716,10 @@ export default function SharedInventoryPage({ config }: { config: SharedInventor
                 />
             )}
 
-            {/* ── Excel Restore ── */}
+            {/* ── Excel Import ── */}
             <ExcelColumnMappingDialog
-                open={showExcelRestore}
-                onOpenChange={setShowExcelRestore}
+                open={showExcelImport}
+                onOpenChange={setShowExcelImport}
                 inventoryType={config.excelInventoryType}
                 onSuccess={() => undefined}
                 onDataSave={data => {
