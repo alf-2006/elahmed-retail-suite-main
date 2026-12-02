@@ -1,0 +1,246 @@
+{
+  "schema": "f19-actual-electron-acceptance-v1",
+  "scope": "Actual Linux Electron 33.4.11, unpackaged, native SQLite ABI 130; isolated synthetic UI stores; no Windows/package/physical-print claim",
+  "currency": "EGP",
+  "paymentTotal": 180,
+  "normalTendered": 200,
+  "expectedChange": 20,
+  "cashChangeCap": 100000,
+  "overCapTendered": "100180.01",
+  "initialProductQuantity": 2,
+  "costPerUnit": 100,
+  "salePrice": 180,
+  "attemptNotes": [
+    "run1 for each build passed four rejection checks and completed one normal sale, but the QA driver queried Playwright ElectronApplication.process() after close, which is unavailable after disposal; neither run1 was treated as completed restart acceptance.",
+    "Candidate run1 normal native Print dialog was cancelled by ordinary external Escape on its private Xvfb. Driver now starts OS Escape from an independent Node timer to avoid renderer/modal waits. Printing is never stubbed.",
+    "Candidate run2 passed rejection and normal sale checks, closed/restarted the entire process and matched the selected SQLite ledger. A transient React stock-row replacement detached the QA element during screenshot capture; the attempt stopped and is not counted as complete. Crops now use visible bounding geometry without holding an element screenshot handle.",
+    "run1/run2 profiles and incomplete evidence remain private. Published acceptance uses independent new run3 profiles; no existing profile was reset, repaired, reused or edited."
+  ],
+  "runs": {
+    "candidate": {
+      "commit": "3ba95a1b34a2f79f35271857cb921de3ffb3c42b",
+      "status": "passed",
+      "startedAt": "2026-12-02T17:31:55.980Z",
+      "finishedAt": "2026-12-02T17:32:19.274Z",
+      "blockedInputs": [
+        {
+          "input": "999999999",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "999999999999",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "100180.01",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "179.99",
+          "warning": [
+            "المبلغ غير كافٍ"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        }
+      ],
+      "normalReceipt": {
+        "invoiceNumber": "ACC-000001",
+        "saleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+        "total": 180,
+        "cost": 100,
+        "grossProfit": 80,
+        "itemCount": 1,
+        "itemQuantity": 1
+      },
+      "drawer": {
+        "transactionId": "1c84387a-3f68-4950-83c3-42591cdc72c7",
+        "walletId": "wallet_cash",
+        "amount": 180,
+        "linkedSaleId": "3d9529a9-e921-4650-af3e-6dd5670bcdb4",
+        "derivedBalance": 180,
+        "rawWalletBalance": 0
+      },
+      "stock": {
+        "productId": "6cebe611-df9a-44f7-962b-fb2a253dbf6a",
+        "initial": 2,
+        "final": 1,
+        "linkedSaleMovements": 1
+      },
+      "fifo": {
+        "batchId": "69ff5dcd-9aff-4f36-ba0e-f894f3b82e6f",
+        "initialRemaining": 2,
+        "finalRemaining": 1,
+        "linkedItemAllocations": 1
+      },
+      "saleCompletedAuditEntries": 1,
+      "counterBeforeBlockedInputs": null,
+      "counterAfterSaleAndRestart": "1",
+      "distinctMainProcessPids": [
+        68681,
+        69280
+      ],
+      "allMainProcessesExited": true,
+      "fiveRepeatedSelectedLedgerReadsIdenticalToLiveSale": true,
+      "integrity": "ok",
+      "foreignKeyViolations": 0,
+      "normalNativeWindowsObserved": [
+        "‎‫نظام إدارة المحل‬‎",
+        "Print"
+      ],
+      "uiEvidenceFiles": [
+        "candidate-run3-after-restart-drawer.png",
+        "candidate-run3-after-restart-history.png",
+        "candidate-run3-after-restart-stock.png",
+        "candidate-run3-before-restart-drawer.png",
+        "candidate-run3-before-restart-history.png",
+        "candidate-run3-before-restart-stock.png",
+        "candidate-run3-cap-plus-one-cent.png",
+        "candidate-run3-huge-12-digits.png",
+        "candidate-run3-huge-9-digits.png",
+        "candidate-run3-normal-payment-change20.png",
+        "candidate-run3-normal-sale-success.png",
+        "candidate-run3-underpayment.png"
+      ],
+      "checks": {
+        "allFourInvalidInputsBlockedWithoutBusinessMutation": true,
+        "warningAndDisabledSubmit": true,
+        "ordinaryEnterDidNotConfirmOrPrint": true,
+        "normalTender200Total180VisibleChange20": true,
+        "oneUniqueDurableReceipt": true,
+        "oneLinkedDrawerDeposit180": true,
+        "stockAndFifo2To1": true,
+        "wholeProcessRestartStable": true
+      }
+    },
+    "baseline": {
+      "commit": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+      "status": "passed",
+      "startedAt": "2026-12-02T17:32:20.289Z",
+      "finishedAt": "2026-12-02T17:32:41.004Z",
+      "blockedInputs": [
+        {
+          "input": "999999999",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "999999999999",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "100180.01",
+          "warning": [
+            "الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        },
+        {
+          "input": "179.99",
+          "warning": [
+            "المبلغ غير كافٍ"
+          ],
+          "confirmDisabled": true,
+          "ordinaryEnterDidNotConfirmOrPrint": true,
+          "selectedLedgerAndCounterUnchanged": true
+        }
+      ],
+      "normalReceipt": {
+        "invoiceNumber": "ACC-000001",
+        "saleId": "51b0f376-ae22-4013-97af-952566366052",
+        "total": 180,
+        "cost": 100,
+        "grossProfit": 80,
+        "itemCount": 1,
+        "itemQuantity": 1
+      },
+      "drawer": {
+        "transactionId": "b3b72787-551f-4b0d-81af-cb01339c1017",
+        "walletId": "wallet_cash",
+        "amount": 180,
+        "linkedSaleId": "51b0f376-ae22-4013-97af-952566366052",
+        "derivedBalance": 180,
+        "rawWalletBalance": 0
+      },
+      "stock": {
+        "productId": "16060728-7aed-4c40-baaa-75c9eed95d3a",
+        "initial": 2,
+        "final": 1,
+        "linkedSaleMovements": 1
+      },
+      "fifo": {
+        "batchId": "678d8d53-7b7c-42e2-8fe3-6e6779d8ca2b",
+        "initialRemaining": 2,
+        "finalRemaining": 1,
+        "linkedItemAllocations": 1
+      },
+      "saleCompletedAuditEntries": 1,
+      "counterBeforeBlockedInputs": null,
+      "counterAfterSaleAndRestart": "1",
+      "distinctMainProcessPids": [
+        69478,
+        69759
+      ],
+      "allMainProcessesExited": true,
+      "fiveRepeatedSelectedLedgerReadsIdenticalToLiveSale": true,
+      "integrity": "ok",
+      "foreignKeyViolations": 0,
+      "normalNativeWindowsObserved": [
+        "‎‫نظام إدارة المحل‬‎",
+        "Print"
+      ],
+      "uiEvidenceFiles": [
+        "baseline-run3-after-restart-drawer.png",
+        "baseline-run3-after-restart-history.png",
+        "baseline-run3-after-restart-stock.png",
+        "baseline-run3-before-restart-drawer.png",
+        "baseline-run3-before-restart-history.png",
+        "baseline-run3-before-restart-stock.png",
+        "baseline-run3-cap-plus-one-cent.png",
+        "baseline-run3-huge-12-digits.png",
+        "baseline-run3-huge-9-digits.png",
+        "baseline-run3-normal-payment-change20.png",
+        "baseline-run3-normal-sale-success.png",
+        "baseline-run3-underpayment.png"
+      ],
+      "checks": {
+        "allFourInvalidInputsBlockedWithoutBusinessMutation": true,
+        "warningAndDisabledSubmit": true,
+        "ordinaryEnterDidNotConfirmOrPrint": true,
+        "normalTender200Total180VisibleChange20": true,
+        "oneUniqueDurableReceipt": true,
+        "oneLinkedDrawerDeposit180": true,
+        "stockAndFifo2To1": true,
+        "wholeProcessRestartStable": true
+      }
+    }
+  },
+  "conclusion": "Both exact integrated candidate and freshly rebuilt actual c633427 baseline pass this ordinary-UI scenario. The baseline already rejects these large tender values; this is not evidence of a new candidate-only UI guard or historical incident reproduction."
+}

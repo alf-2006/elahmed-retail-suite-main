@@ -161,7 +161,8 @@ export default function CheckoutSidebar({
                     user?.id ?? 'user-1',
                     user?.fullName ?? 'Admin',
                     selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                    selectedCustomer.name
+                    selectedCustomer.name,
+                    ...(method === 'cash' ? [amountTendered] : [])
                 );
                 if (method === 'split') {
                     const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
