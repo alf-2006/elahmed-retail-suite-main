@@ -54,12 +54,13 @@ for (const paper of ['58', '80'] as const) {
 
         for (let pageNumber = 1; pageNumber <= count; pageNumber += 1) {
           const pageInfo = commandOutput('pdfinfo', ['-f', String(pageNumber), '-l', String(pageNumber), pdfPath]);
-          const match = pageInfo.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
+          const match = pageInfo.match(/Page\s+(?:\d+\s+)?size:\s+([\d.]+) x ([\d.]+) pts/);
           expect(match, `missing PDF geometry for page ${pageNumber}`).not.toBeNull();
           expect(Number(match?.[1])).toBeCloseTo(millimetresToPoints(profile.paperWidthMm), 0);
           expect(Number(match?.[2])).toBeCloseTo(millimetresToPoints(profile.paperHeightMm), 0);
         }
 
+        await test.info().attach(`roll-${paper}-${count}.pdf`, {path: pdfPath, contentType: 'application/pdf'});
         const text = commandOutput('pdftotext', ['-layout', pdfPath, '-']);
         const pages = text.split('\f').map((value) => value.trim()).filter(Boolean);
         expect(pages).toHaveLength(count);
