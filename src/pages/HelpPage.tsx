@@ -3,6 +3,7 @@
 // ============================================================
 
 import { useState } from 'react';
+import GuideDocument from '@/components/help/GuideDocument';
 import {
     BookOpen, ShoppingCart, Package, Wrench, Wallet, ClipboardCheck,
     Keyboard, HelpCircle, Zap, ChevronDown, ChevronUp, AlertTriangle, Lightbulb,
@@ -44,6 +45,7 @@ function FaqItem({ q, a }: FaqItem) {
     return (
         <div className="rounded-2xl border border-border bg-card overflow-hidden">
             <button onClick={() => setOpen(o => !o)}
+                aria-expanded={open}
                 className="flex items-center justify-between w-full px-5 py-4 text-sm font-bold text-foreground hover:bg-muted/40 transition-colors text-right">
                 <span>{q}</span>
                 {open ? <ChevronUp className="h-4 w-4 shrink-0 text-primary" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -70,9 +72,9 @@ const TABS = [
 ];
 
 const CASHIER_GUIDES = [
-    { id: 'handbook', label: 'كتيب تدريب صاحب المحل والكاشير', description: 'المسار اليومي من البحث عن المنتج إلى مراجعة البيع.', tab: 'pos', icon: BookOpen },
-    { id: 'faq', label: 'الأسئلة الشائعة واستكشاف الأعطال', description: 'ماذا تفعل قبل إعادة عملية غير واضحة أو طلب المساعدة.', tab: 'faq', icon: HelpCircle },
-    { id: 'checklist', label: 'قائمة فحص اليوم الأول', description: 'نقاط عملية للتدريب وتسليم الوردية مع المسؤول.', tab: 'start', icon: ClipboardCheck },
+    { id: 'handbook', label: 'كتيب تدريب صاحب المحل والكاشير', description: 'المسار اليومي من البحث عن المنتج إلى مراجعة البيع.', file: 'shopkeeper-handbook.md', icon: BookOpen },
+    { id: 'faq', label: 'الأسئلة الشائعة واستكشاف الأعطال', description: 'ماذا تفعل قبل إعادة عملية غير واضحة أو طلب المساعدة.', file: 'faq-troubleshooting.md', icon: HelpCircle },
+    { id: 'checklist', label: 'قائمة فحص اليوم الأول', description: 'نقاط عملية للتدريب وتسليم الوردية مع المسؤول.', file: 'first-day-checklist.md', icon: ClipboardCheck },
 ];
 
 // ─── Tab Content ─────────────────────────────────────────────
@@ -84,15 +86,15 @@ function TabContent({ tab }: { tab: string }) {
                 <p className="font-black text-foreground text-lg mb-4 flex items-center gap-2"><Zap className="h-5 w-5 text-primary" /> 🚀 البداية السريعة</p>
                 <div className="space-y-4">
                     {[
-                        { num: 1, title: 'إعداد الشركة', desc: 'أدخل اسم شركتك والشعار من الإعدادات. هذه البيانات تظهر في الفواتير.' },
-                        { num: 2, title: 'إضافة المنتجات', desc: 'أضف أجهزتك للمخزون مع الباركود والسعر. يمكنك الإضافة يدوياً أو بالاستيراد.' },
-                        { num: 3, title: 'تسجيل أول بيع', desc: 'اذهب لنقطة البيع، امسح الباركود، اختر العميل، وأتم البيع.' },
-                        { num: 4, title: 'متابعة التقارير', desc: 'راجع تقارير المبيعات والأرباح يومياً من لوحة التحكم.' },
+                        { num: 1, title: 'الحساب وبيئة التدريب', desc: 'استخدم حسابك المخصص. تدرب ببيانات خيالية في بيئة منفصلة يجهزها المسؤول؛ لا توجد في هذا الرأس نقطة بيع تدريبية معزولة.' },
+                        { num: 2, title: 'مراجعة المنتج', desc: 'تأكد مع المسؤول من المنتج والكمية والسعر؛ لا تضف مخزوناً لمجرد التدريب في بيانات المحل.' },
+                        { num: 3, title: 'التدرب قبل التأكيد', desc: 'ابحث عن المنتج، راجع السلة، افتح الدفع ثم استخدم رجوع للسلة. لا تؤكد بيعاً تدريبياً في بيانات المحل.' },
+                        { num: 4, title: 'التحقق والتسليم', desc: 'اعرف مسار المبيعات /sales للتحقق، والمرتجعات /returns وإقفال الوردية /shift-closing حسب صلاحيتك، قبل أول عملية فعلية.' },
                     ].map(s => <StepCard key={s.num} {...s} />)}
                 </div>
                 <div className="mt-4 flex items-start gap-2 rounded-xl bg-primary/10 border border-primary/20 px-4 py-3">
                     <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                    <p className="text-sm font-medium text-primary">نصيحة: من أي صفحة اضغط Ctrl + 2 لفتح نقطة البيع فوراً، أو Alt + H للعودة للرئيسية</p>
+                    <p className="text-sm font-medium text-primary">نصيحة: خارج حقول الكتابة اضغط Ctrl + 2 لفتح نقطة البيع فوراً، أو Alt + H للعودة للرئيسية</p>
                 </div>
             </div>
         </div>
@@ -112,7 +114,7 @@ function TabContent({ tab }: { tab: string }) {
             </div>
             <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 rounded-xl px-4 py-3">
                 <Keyboard className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <p className="text-sm text-blue-700 dark:text-blue-300">للوصول السريع: اضغط <kbd className="px-2 py-0.5 bg-blue-100 dark:bg-blue-500/20 rounded font-mono text-xs">Ctrl + 2</kbd> من أي صفحة</p>
+                <p className="text-sm text-blue-700 dark:text-blue-300">للوصول السريع: اضغط <kbd className="px-2 py-0.5 bg-blue-100 dark:bg-blue-500/20 rounded font-mono text-xs">Ctrl + 2</kbd> خارج حقول الكتابة</p>
             </div>
         </div>
     );
@@ -194,11 +196,12 @@ function TabContent({ tab }: { tab: string }) {
         <div className="space-y-3">
             <p className="font-black text-lg text-foreground flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary" /> ❓ الأسئلة الشائعة</p>
             {[
-                { q: 'كيف أعمل نسخة احتياطية من البيانات؟', a: 'النظام يعمل نسخ احتياطية تلقائية يومياً. للتصدير اليدوي، اذهب للإعدادات > النسخ الاحتياطي.' },
-                { q: 'كيف أطبع فاتورة سابقة؟', a: 'اذهب لصفحة المبيعات، ابحث عن الفاتورة المطلوبة، واضغط على زر الطباعة.' },
+                { q: 'كيف أعمل نسخة احتياطية من البيانات؟', a: 'من الإعدادات /settings > النسخ الاحتياطي استخدم إنشاء نسخة احتياطية الآن حسب صلاحيتك. النسخ التلقائي غير مفعّل افتراضياً؛ يحتاج تفعيل الإعداد والفاصل الزمني، وفي الويب مجلداً وإذناً يدعمه المتصفح. لا تفترض وجود نسخة ناجحة قبل التحقق مع المسؤول.' },
+                { q: 'كيف أطبع فاتورة سابقة؟', a: 'بعد حفظ البيع يحاول النظام الطباعة تلقائياً؛ فشلها لا يلغي الفاتورة. لطباعة نسخة سابقة يستخدم المالك زر طباعة الفاتورة في صف المبيعات /sales. إذا لم يظهر الزر أبلغ المسؤول، ولا تسجل بيعاً جديداً للطباعة.' },
                 { q: 'كيف أعدل سعر منتج؟', a: 'اذهب للمخزون، ابحث عن المنتج، اضغط عليه لفتح التفاصيل، ثم اضغط "تعديل". غيَّر السعر واحفظ.' },
-                { q: 'كيف أضيف مستخدم (كاشير) جديد؟', a: 'من الإعدادات > المستخدمون > إضافة مستخدم. حدد الصلاحيات المناسبة.' },
-                { q: 'كيف أرجع منتج (مرتجع)؟', a: 'من صفحة المبيعات، ابحث عن الفاتورة، واضغط "إرجاع". اختر المنتج وسيعود للمخزون تلقائياً.' },
+                { q: 'كيف أضيف مستخدم (كاشير) جديد؟', a: 'يضيف المالك المستخدم من صفحة المستخدمين /users > إضافة مستخدم ويحدد الصلاحيات. ليست تبويباً داخل الإعدادات؛ لا تستخدم حساب شخص آخر.' },
+                { q: 'كيف أرجع منتج (مرتجع)؟', a: 'في المبيعات /sales، إرجاع سريع للمالك يفتح نافذة؛ أو يستخدم المالك فتح في صفحة المرتجعات للوصول إلى /returns ثم ابحث برقم الفاتورة. حدد الكمية والسبب وراجع الاسترداد قبل تأكيد الإرجاع الجزئي أو الكامل، حسب الصلاحية والسياسة. لا تستخدم المرتجع لحل بيع غير مؤكد.' },
+                { q: 'ظهرت نتيجة غير واضحة بعد تأكيد الدفع، ماذا أفعل؟', a: 'انتظر ولا تضغط التأكيد مرة أخرى. راجع رقم الفاتورة وسجل المبيعات /sales؛ إن لم تحسم النتيجة أبلغ المسؤول بالوقت والرسالة دون أسرار أو بيانات عميل غير لازمة. لا تمسح التخزين ولا تعوّضها ببيع ثانٍ.' },
                 { q: 'كيف أستخدم قارئ الباركود؟', a: 'وصّل قارئ الباركود (USB/Bluetooth). في صفحة نقطة البيع، اضغط على حقل البحث ثم امسح الباركود مباشرة.' },
             ].map(f => <FaqItem key={f.q} {...f} />)}
         </div>
@@ -211,6 +214,7 @@ function TabContent({ tab }: { tab: string }) {
 
 export default function HelpPage() {
     const [activeTab, setActiveTab] = useState('start');
+    const [guide, setGuide] = useState<{ file: string; fragment?: string } | null>(null);
 
     return (
         <div className="max-w-3xl mx-auto space-y-6">
@@ -218,7 +222,7 @@ export default function HelpPage() {
                 <h1 className="text-2xl font-black text-foreground flex items-center gap-2">
                     <BookOpen className="h-6 w-6 text-primary" /> المساعدة والدليل
                 </h1>
-                <p className="text-sm text-muted-foreground mt-1">دليل شامل لاستخدام جميع مميزات النظام</p>
+                <p className="text-sm text-muted-foreground mt-1">إرشادات تشغيل وتدريب؛ الإجراءات المتاحة تعتمد على صلاحيات الحساب</p>
             </div>
 
             <section id="cashier-guides" aria-labelledby="cashier-guides-title" className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
@@ -233,7 +237,7 @@ export default function HelpPage() {
                             <button
                                 key={guide.id}
                                 type="button"
-                                onClick={() => setActiveTab(guide.tab)}
+                                onClick={() => setGuide({ file: guide.file })}
                                 className="flex min-h-20 items-start gap-2 rounded-xl border border-border/70 bg-card p-3 text-right transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 aria-label={`فتح ${guide.label}`}
                             >
@@ -253,7 +257,7 @@ export default function HelpPage() {
                 {TABS.map(t => {
                     const Icon = t.icon;
                     return (
-                        <button key={t.id} onClick={() => setActiveTab(t.id)}
+                        <button key={t.id} onClick={() => { setGuide(null); setActiveTab(t.id); }}
                             className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${activeTab === t.id
                                 ? 'bg-primary text-primary-foreground shadow-md'
                                 : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -267,7 +271,7 @@ export default function HelpPage() {
 
             {/* Tab content */}
             <div className="animate-fade-in">
-                <TabContent tab={activeTab} />
+                {guide ? <GuideDocument file={guide.file} fragment={guide.fragment} onNavigate={(file, fragment) => setGuide({ file, fragment })} /> : <TabContent tab={activeTab} />}
             </div>
         </div>
     );
