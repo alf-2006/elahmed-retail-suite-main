@@ -45,8 +45,23 @@ function parseJsonArray<T>(value: unknown): T[] {
   }
 }
 
+function parseJsonRecord(value: unknown): UnknownRecord | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as UnknownRecord : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function serializeJson(value: unknown): string | null {
   if (!Array.isArray(value) || value.length === 0) return null;
+  return JSON.stringify(value);
+}
+
+function serializeJsonRecord(value: unknown): string | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   return JSON.stringify(value);
 }
 
@@ -241,6 +256,7 @@ export function readInstallmentContracts(db: DB): UnknownRecord[] {
       firstInstallmentDate,
       notes,
       customFieldsJson,
+      deliveryAccountingJson,
       status,
       settledEarly,
       settlementDiscount,
@@ -278,6 +294,7 @@ export function readInstallmentContracts(db: DB): UnknownRecord[] {
     remaining: asNumber(row.remaining),
     notes: row.notes || '',
     customFields: parseJsonArray(row.customFieldsJson),
+    deliveryAccounting: parseJsonRecord(row.deliveryAccountingJson),
     status: normalizeStatus(row.status),
     settledEarly: Boolean(row.settledEarly),
     settlementDiscount: asNumber(row.settlementDiscount),
@@ -293,8 +310,8 @@ export function replaceInstallmentContracts(db: DB, contracts: UnknownRecord[]):
       customerIdCard, guarantorName, guarantorIdCard, guarantorPhone, guarantorAddress,
       productId, productName, transferType, cashPrice, installmentPrice, downPayment,
       months, monthlyInstallment, paidTotal, remaining, firstInstallmentDate, notes,
-      customFieldsJson, status, settledEarly, settlementDiscount, createdAt, updatedAt
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      customFieldsJson, deliveryAccountingJson, status, settledEarly, settlementDiscount, createdAt, updatedAt
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const insertSchedule = db.prepare(`
@@ -356,6 +373,7 @@ export function replaceInstallmentContracts(db: DB, contracts: UnknownRecord[]):
         asNullableText(contract.firstInstallmentDate),
         asNullableText(contract.notes),
         serializeJson(contract.customFields),
+        serializeJsonRecord(contract.deliveryAccounting),
         normalizeStatus(contract.status),
         asBooleanInt(contract.settledEarly),
         asNumber(contract.settlementDiscount),

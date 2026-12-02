@@ -533,6 +533,19 @@ export interface InstallmentCustomField {
   value: string;
 }
 
+export interface InstallmentDeliveryAccounting {
+  productId: string;
+  /** Cash/merchandise selling price recognized at physical delivery. */
+  merchandiseSellingPrice: number;
+  /** FIFO COGS captured once when the product leaves stock. */
+  fifoCost: number;
+  fifoBatches: BatchSaleResult['batches'];
+  /** Idempotency marker for the single stock issue. */
+  stockIssueReference: string;
+  stockIssueStatus: 'issued';
+  deliveredAt: string;
+}
+
 export interface InstallmentContract {
   id: string;
   contractNumber: string;
@@ -564,6 +577,8 @@ export interface InstallmentContract {
   remaining: number;
   notes?: string;
   customFields?: InstallmentCustomField[];
+  /** Optional by design: absent on old/cash-only contracts, which are not retroactive sales. */
+  deliveryAccounting?: InstallmentDeliveryAccounting;
   status: 'active' | 'completed' | 'overdue';
   settledEarly?: boolean;
   settlementDiscount?: number;

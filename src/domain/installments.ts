@@ -3,6 +3,7 @@ import { INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import type {
   InstallmentContract,
   InstallmentCustomField,
+  InstallmentDeliveryAccounting,
   InstallmentPayment,
   InstallmentScheduleItem,
 } from '@/domain/types';
@@ -34,6 +35,7 @@ export interface InstallmentDraftInput {
   notes?: string;
   customFields?: InstallmentCustomField[];
   schedule?: InstallmentScheduleItem[];
+  deliveryAccounting?: InstallmentDeliveryAccounting;
 }
 
 function toCurrency(value: number): number {
@@ -405,6 +407,7 @@ export function buildContractFromDraft(
     remaining,
     notes: input.notes || '',
     customFields: input.customFields || [],
+    deliveryAccounting: input.deliveryAccounting,
     status: remaining === 0 ? 'completed' : 'active',
     settledEarly: false,
     settlementDiscount: 0,

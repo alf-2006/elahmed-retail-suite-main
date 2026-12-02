@@ -584,6 +584,44 @@ export async function recordDefaultWalletMovement(
   return true;
 }
 
+/**
+ * Posts one installment cash receipt exactly once. A financed balance is never
+ * posted here: callers must pass only money actually received at the drawer.
+ */
+export async function recordInstallmentCashReceipt(
+  contractId: string,
+  amount: number,
+  reason: string,
+  reference: string,
+  subType: 'installment_down_payment' | 'installment_payment',
+): Promise<boolean> {
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  const existing = await getTransactions();
+  if (existing.some((transaction) => transaction.reference === reference && transaction.subType === subType && transaction.type === 'deposit')) {
+    return true;
+  }
+  const posted = await recordDefaultWalletMovement('deposit', amount, reason, reference, subType);
+  if (!posted) throw new Error(`تعذر تسجيل المقبوض النقدي للعقد ${contractId} في الخزنة`);
+  return true;
+}
+
+/** Returns net cash actually posted for a contract, never the scheduled debt. */
+export async function getInstallmentPostedCash(contractId: string): Promise<number> {
+  const transactions = await getTransactions();
+  const net = transactions.reduce((total, transaction) => {
+    const reference = transaction.reference || '';
+    if (transaction.type === 'deposit' && (reference === contractId || reference.startsWith(`${contractId}:`))
+      && (transaction.subType === 'installment_down_payment' || transaction.subType === 'installment_payment')) {
+      return total + transaction.amount;
+    }
+    if (transaction.type === 'withdrawal' && reference === contractId && transaction.subType === 'installment_receipt_reversal') {
+      return total - transaction.amount;
+    }
+    return total;
+  }, 0);
+  return Math.round(Math.max(0, net) * 100) / 100;
+}
+
 export async function deposit(
   walletId: string,
   amount: number,

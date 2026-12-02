@@ -150,6 +150,7 @@ function createInstallmentsTables(db: DB): void {
       firstInstallmentDate TEXT,
       notes TEXT,
       customFieldsJson TEXT,
+      deliveryAccountingJson TEXT,
       status TEXT NOT NULL DEFAULT 'active',
       settledEarly INTEGER DEFAULT 0,
       settlementDiscount REAL DEFAULT 0,
@@ -690,6 +691,10 @@ function repairProductBatchesSchema(db: DB): void {
 }
 
 function repairOperationalSchemas(db: DB): void {
+  if (tableExists(db, 'installments')) {
+    // F22 delivery accounting is optional; NULL preserves old/cash-only contracts.
+    ensureColumn(db, 'installments', 'deliveryAccountingJson', 'TEXT');
+  }
   if (tableExists(db, 'repair_tickets')) {
     // أعمدة البيع المفقودة: الدفع المختلط والعميل وحالة الفاتورة كانت تُحفظ
     // في الويب فقط، فتقارير Electron تفقدها بعد المزامنة.

@@ -179,4 +179,31 @@ describe('addPaymentToContract guards', () => {
     const updated = addPaymentToContract(contract.id, { amount: 100.005, date: '2026-01-05', note: '' });
     expect(updated?.payments[0].amount).toBe(100.01);
   });
+
+  it('does not fall back to localStorage after an Electron contract write fails', () => {
+    const sendSync = vi.fn((channel: string) => {
+      if (channel === 'db:installments:get') return [];
+      return { ok: false, error: 'write failed' };
+    });
+    Object.defineProperty(window, 'electron', {
+      configurable: true,
+      value: { ipcRenderer: { sendSync } },
+    });
+
+    expect(() => addContract(makeDraft())).toThrow(/تعذر حفظ عقود التقسيط/);
+    expect(JSON.parse(localStorage.getItem('gx_installments') || '[]')).toEqual([]);
+    expect(sendSync).toHaveBeenCalledWith('db:installments:replaceAll', expect.any(Array));
+  });
+
+  it('replays collections across three periods without double-counting the schedule', () => {
+    const contract = addContract(makeDraft({ downPayment: 0, installmentPrice: 300, cashPrice: 300, months: 3 }));
+    const first = addPaymentToContract(contract.id, { amount: 100, date: '2026-01-01', note: '' });
+    const second = addPaymentToContract(contract.id, { amount: 50, date: '2026-02-01', note: '' });
+    const third = addPaymentToContract(contract.id, { amount: 150, date: '2026-03-01', note: '' });
+    expect(first?.remaining).toBe(200);
+    expect(second?.remaining).toBe(150);
+    expect(third?.remaining).toBe(0);
+    expect(third?.schedule.map((item) => item.paidAmount)).toEqual([100, 100, 100]);
+    expect(third?.payments).toHaveLength(3);
+  });
 });

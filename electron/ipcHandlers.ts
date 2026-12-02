@@ -353,7 +353,7 @@ export function setupIpcHandlers(db: DB) {
       event.returnValue = replaceInstallmentContracts(db, rows);
     } catch (error) {
       console.error('db:installments:replaceAll error:', error);
-      event.returnValue = [];
+      event.returnValue = { ok: false, error: 'تعذر حفظ عقود التقسيط في قاعدة البيانات' };
     }
   });
 

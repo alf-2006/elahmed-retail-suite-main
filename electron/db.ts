@@ -303,6 +303,7 @@ export function initializeDatabase() {
       firstInstallmentDate TEXT,
       notes TEXT,
       customFieldsJson TEXT,
+      deliveryAccountingJson TEXT,
       status TEXT NOT NULL DEFAULT 'active',
       settledEarly INTEGER DEFAULT 0,
       settlementDiscount REAL DEFAULT 0,

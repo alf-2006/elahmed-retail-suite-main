@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { addWallet, getTransactions, getWallets, recordDefaultWalletMovement, reverseInstallmentContractPayments, updateWallet } from '@/data/walletsData';
+import { addWallet, getInstallmentPostedCash, getTransactions, getWallets, recordDefaultWalletMovement, recordInstallmentCashReceipt, reverseInstallmentContractPayments, updateWallet } from '@/data/walletsData';
 
 // Regression: deleting an installment contract used to restore the stock but
 // leave the down payment and every paid installment inside the cash drawer.
@@ -56,5 +56,16 @@ describe('installment contract wallet reversal', () => {
     expect(await reverseInstallmentContractPayments('c4', 'INS-4')).toBe(0);
     const [wallet] = await getWallets();
     expect(wallet.balance).toBe(0);
+  });
+
+  it('posts one receipt for a duplicate collection click and excludes financed balance', async () => {
+    await recordInstallmentCashReceipt('c6', 2000, 'مقدم', 'c6', 'installment_down_payment');
+    await recordInstallmentCashReceipt('c6', 2000, 'مقدم مكرر', 'c6', 'installment_down_payment');
+    await recordInstallmentCashReceipt('c6', 500, 'قسط', 'c6:p1', 'installment_payment');
+    const receipts = (await getTransactions()).filter((transaction) =>
+      transaction.subType === 'installment_down_payment' || transaction.subType === 'installment_payment');
+    expect(receipts).toHaveLength(2);
+    expect(await getInstallmentPostedCash('c6')).toBe(2500);
+    expect((await getWallets())[0].balance).toBe(2500);
   });
 });

@@ -4,20 +4,21 @@ import { createPortal } from 'react-dom';
 import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone, Monitor, Tv, Car, Layers, Send, Tag, Trash2, AlertTriangle, Download, Pencil, Plus } from 'lucide-react';
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
-import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
+import { getContracts, addContract, addPaymentToContract, deleteContract, removePaymentFromContract, updateContract } from '@/data/installmentsData';
 import { findOrCreateCustomerForInstallment } from '@/data/customersData';
-import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from '@/data/walletsData';
+import { getInstallmentPostedCash, recordInstallmentCashReceipt } from '@/data/walletsData';
 import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
 import { moneyAmountError } from '@/domain/money';
 import { installmentDraftError, MAX_INSTALLMENT_MONTHS } from '@/domain/installments';
+import { installmentReturnError } from '@/domain/installmentAccounting';
 import { installmentPartiesError, INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { addMonths, buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
 import { toLocalDateKey } from '@/domain/dateKeys';
 import { getAllInventoryProducts, updateProductQuantity } from '@/repositories/productRepository';
 import { saveMovements } from '@/repositories/stockRepository';
-import { validateStock } from '@/domain/stock';
+import { applyInstallmentDelivery, planInstallmentDelivery, restoreInstallmentDelivery, type InstallmentDeliveryPlan } from '@/services/installmentDeliveryService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'react-router-dom';
@@ -138,6 +139,9 @@ export default function Installments() {
     const [scheduleEdited, setScheduleEdited] = useState(false);
     const [form, setForm] = useState<ContractFormState>(() => emptyForm(initialType));
     const [payment, setPayment] = useState({ amount: 0, date: toLocalDateKey(new Date()), note: '' });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [processingPaymentId, setProcessingPaymentId] = useState<string | null>(null);
+    const [processingDeleteId, setProcessingDeleteId] = useState<string | null>(null);
     const [search, setSearch] = useState('');
     const [productCategory, setProductCategory] = useState<InventoryFilter>('all');
     const [deleteTarget, setDeleteTarget] = useState<InstallmentContract | null>(null); // confirm delete
@@ -184,6 +188,11 @@ export default function Installments() {
 
     const restoreReservedProductStock = (contract: InstallmentContract) => {
         if (contract.contractType !== 'product' || !contract.productId) return;
+
+        if (contract.deliveryAccounting) {
+            restoreInstallmentDelivery(contract.deliveryAccounting, contract.id, user?.id || 'system');
+            return;
+        }
 
         const linkedProduct = getAllInventoryProducts().find((item) => item.id === contract.productId);
         if (!linkedProduct) {
@@ -323,217 +332,206 @@ export default function Installments() {
     };
 
     const handleSubmit = async () => {
-        const partiesError = installmentPartiesError({ ...form, customFields: form.customFields });
-        if (partiesError) {
-            toast({ title: 'خطأ', description: partiesError, variant: 'destructive' });
-            return;
-        }
-        if (form.contractType !== 'transfer' && !form.productName.trim()) {
-            toast({ title: 'خطأ', description: 'اسم المنتج أو السيارة مطلوب', variant: 'destructive' });
-            return;
-        }
-        const draftError = installmentDraftError(form);
-        if (draftError) {
-            toast({ title: 'خطأ', description: draftError, variant: 'destructive' });
-            return;
-        }
-        if (form.downPayment < 0 || form.downPayment > form.installmentPrice) {
-            toast({ title: 'خطأ', description: 'المقدم يجب أن يكون بين صفر وإجمالي الأجل', variant: 'destructive' });
-            return;
-        }
-        if (financedAmount > 0 && previewSchedule.length === 0) {
-            toast({ title: 'خطأ', description: 'أنشئ جدول الأقساط أولًا', variant: 'destructive' });
-            return;
-        }
-        if (previewSchedule.some(item => !item.dueDate || item.amount <= 0)) {
-            toast({ title: 'خطأ', description: 'كل دفعة يجب أن تحتوي على تاريخ ومبلغ صالح', variant: 'destructive' });
-            return;
-        }
-        if (Math.abs(scheduleTotal - financedAmount) > 0.01) {
-            toast({ title: 'خطأ', description: 'إجمالي جدول الأقساط يجب أن يساوي المبلغ المتبقي بعد المقدم', variant: 'destructive' });
-            return;
-        }
-
-        if (editingContract) {
-            const conflict = getContractEditPaymentConflict(
-                financedAmount,
-                getPaymentsTotal(editingContract.payments || []),
-            );
-            if (conflict) {
-                toast({ title: 'خطأ', description: conflict, variant: 'destructive' });
-                return;
-            }
-        }
-
-        const selectedProduct = form.contractType === 'product' && form.productId ? inventory.find(p => p.id === form.productId) : null;
-        const shouldDeductSelectedProduct = Boolean(selectedProduct && (!editingContract || !editingContract.productId));
-        if (selectedProduct && shouldDeductSelectedProduct) {
-            try { validateStock(selectedProduct, 1); }
-            catch (err: unknown) {
-                const msg = err instanceof Error ? err.message : 'الكمية غير متوفرة';
-                toast({ title: 'خطأ في المخزون', description: msg, variant: 'destructive' });
-                return;
-            }
-        }
-
-        let linkedCustomerId = editingContract?.customerId;
+        if (isSubmitting) return;
+        setIsSubmitting(true);
         try {
-            linkedCustomerId = findOrCreateCustomerForInstallment({
-                name: form.customerName,
-                phone: form.customerPhone,
-                address: form.customerAddress,
-            }).id;
-        } catch (error: unknown) {
-            toast({
-                title: 'تعذر ربط العميل',
-                description: error instanceof Error ? error.message : 'تعذر حفظ بيانات العميل',
-                variant: 'destructive',
-            });
-            return;
-        }
+            const partiesError = installmentPartiesError({ ...form, customFields: form.customFields });
+            if (partiesError) { toast({ title: 'خطأ', description: partiesError, variant: 'destructive' }); return; }
+            if (form.contractType !== 'transfer' && !form.productName.trim()) {
+                toast({ title: 'خطأ', description: 'اسم المنتج أو السيارة مطلوب', variant: 'destructive' }); return;
+            }
+            const draftError = installmentDraftError(form);
+            if (draftError) { toast({ title: 'خطأ', description: draftError, variant: 'destructive' }); return; }
+            if (form.downPayment < 0 || form.downPayment > form.installmentPrice) {
+                toast({ title: 'خطأ', description: 'المقدم يجب أن يكون بين صفر وإجمالي الأجل', variant: 'destructive' }); return;
+            }
+            if (financedAmount > 0 && previewSchedule.length === 0) {
+                toast({ title: 'خطأ', description: 'أنشئ جدول الأقساط أولًا', variant: 'destructive' }); return;
+            }
+            if (previewSchedule.some(item => !item.dueDate || item.amount <= 0)) {
+                toast({ title: 'خطأ', description: 'كل دفعة يجب أن تحتوي على تاريخ ومبلغ صالح', variant: 'destructive' }); return;
+            }
+            if (Math.abs(scheduleTotal - financedAmount) > 0.01) {
+                toast({ title: 'خطأ', description: 'إجمالي جدول الأقساط يجب أن يساوي المبلغ المتبقي بعد المقدم', variant: 'destructive' }); return;
+            }
 
-        const payload = {
-            contractType: form.contractType,
-            customerName: form.customerName.trim(),
-            // كل عقد جديد ينشئ/يربط سجل CRM حتى تظهر العقود في صفحة العميل.
-            customerId: linkedCustomerId,
-            customerIdCard: form.customerIdCard.trim(),
-            guarantorName: form.guarantorName.trim(),
-            guarantorIdCard: form.guarantorIdCard.trim(),
-            guarantorPhone: form.guarantorPhone.trim(),
-            guarantorAddress: form.guarantorAddress.trim(),
-            customerPhone: form.customerPhone.trim(),
-            customerAddress: form.customerAddress.trim(),
-            productId: form.contractType === 'product'
-                ? (isInventoryLinkLocked ? editingContract?.productId : form.productId || undefined)
-                : undefined,
-            productName: form.contractType === 'transfer'
-                ? `تحويل ${form.transferType}`
-                : (isInventoryLinkLocked ? (editingContract?.productName || form.productName.trim()) : form.productName.trim()),
-            transferType: form.contractType === 'transfer' ? form.transferType : undefined,
-            cashPrice: form.cashPrice,
-            installmentPrice: form.installmentPrice,
-            downPayment: form.downPayment,
-            months: previewSchedule.length || Math.max(1, form.months),
-            firstInstallmentDate: form.firstInstallmentDate,
-            notes: form.notes.trim(),
-            customFields: form.customFields
-                .filter(field => field.label.trim() || field.value.trim())
-                .map(field => ({ ...field, label: field.label.trim(), value: field.value.trim() })),
-            schedule: previewSchedule,
-        };
-
-        const savedContract = editingId
-            ? updateContract(editingId, payload)
-            : addContract(payload as unknown as Omit<InstallmentContract, 'id' | 'createdAt' | 'updatedAt'>);
-
-        if (!savedContract) {
-            toast({ title: 'خطأ', description: 'تعذر حفظ العقد', variant: 'destructive' });
-            return;
-        }
-        try {
             if (editingContract) {
-                saveAuditEntry(createInstallmentUpdatedAudit(user?.id || 'system', editingContract, savedContract));
-            } else {
-                saveAuditEntry(createInstallmentCreatedAudit(user?.id || 'system', savedContract));
+                const conflict = getContractEditPaymentConflict(financedAmount, getPaymentsTotal(editingContract.payments || []));
+                if (conflict) { toast({ title: 'خطأ', description: conflict, variant: 'destructive' }); return; }
             }
-        } catch (err) {
-            console.error('Failed to write installment contract audit', err);
-        }
 
-        if (selectedProduct && shouldDeductSelectedProduct) {
-            updateProductQuantity(selectedProduct.id, selectedProduct.quantity - 1);
-            saveMovements([{
-                id: crypto.randomUUID(),
-                productId: selectedProduct.id,
-                type: 'sale',
-                quantityChange: -1,
-                previousQuantity: selectedProduct.quantity,
-                newQuantity: selectedProduct.quantity - 1,
-                reason: `عقد أجل: ${savedContract.contractNumber} (${savedContract.customerName})`,
-                referenceId: savedContract.id,
-                userId: user?.id || 'system',
-                timestamp: new Date().toISOString(),
-            }]);
-        }
+            const selectedProduct = form.contractType === 'product' && form.productId
+                ? inventory.find(p => p.id === form.productId) : null;
+            const shouldIssueProduct = Boolean(selectedProduct && (!editingContract || !editingContract.productId));
+            const newContractId = editingContract?.id || crypto.randomUUID();
+            let deliveryPlan: InstallmentDeliveryPlan | undefined;
+            if (selectedProduct && shouldIssueProduct) {
+                try {
+                    deliveryPlan = planInstallmentDelivery(
+                        selectedProduct,
+                        newContractId,
+                        user?.id || 'system',
+                        form.cashPrice > 0 ? form.cashPrice : selectedProduct.sellingPrice,
+                    );
+                } catch (err: unknown) {
+                    toast({ title: 'خطأ في المخزون', description: err instanceof Error ? err.message : 'الكمية غير متوفرة', variant: 'destructive' });
+                    return;
+                }
+            }
 
-        if (!editingId && savedContract.downPayment > 0) {
-            try {
-                await recordDefaultWalletMovement(
-                    'deposit',
+            // An existing explicit link wins. A blank phone on edit must never relink
+            // the contract or create a duplicate customer.
+            let linkedCustomerId = editingContract?.customerId;
+            const phoneChanged = Boolean(editingContract && form.customerPhone.trim()
+                && form.customerPhone.trim() !== editingContract.customerPhone.trim());
+            if (!editingContract || phoneChanged) {
+                try {
+                    if (form.customerPhone.trim()) {
+                        linkedCustomerId = findOrCreateCustomerForInstallment({
+                            name: form.customerName, phone: form.customerPhone, address: form.customerAddress,
+                        }).id;
+                    }
+                } catch (error: unknown) {
+                    toast({ title: 'تعذر ربط العميل', description: error instanceof Error ? error.message : 'تعذر حفظ بيانات العميل', variant: 'destructive' });
+                    return;
+                }
+            }
+
+            const payload = {
+                contractType: form.contractType,
+                customerName: form.customerName.trim(),
+                customerId: linkedCustomerId,
+                customerIdCard: form.customerIdCard.trim(),
+                guarantorName: form.guarantorName.trim(),
+                guarantorIdCard: form.guarantorIdCard.trim(),
+                guarantorPhone: form.guarantorPhone.trim(),
+                guarantorAddress: form.guarantorAddress.trim(),
+                customerPhone: form.customerPhone.trim(),
+                customerAddress: form.customerAddress.trim(),
+                productId: form.contractType === 'product'
+                    ? (isInventoryLinkLocked ? editingContract?.productId : form.productId || undefined) : undefined,
+                productName: form.contractType === 'transfer' ? `تحويل ${form.transferType}`
+                    : (isInventoryLinkLocked ? (editingContract?.productName || form.productName.trim()) : form.productName.trim()),
+                transferType: form.contractType === 'transfer' ? form.transferType : undefined,
+                cashPrice: form.cashPrice,
+                installmentPrice: form.installmentPrice,
+                downPayment: form.downPayment,
+                months: previewSchedule.length || Math.max(1, form.months),
+                firstInstallmentDate: form.firstInstallmentDate,
+                notes: form.notes.trim(),
+                customFields: form.customFields.filter(field => field.label.trim() || field.value.trim())
+                    .map(field => ({ ...field, label: field.label.trim(), value: field.value.trim() })),
+                schedule: previewSchedule,
+                deliveryAccounting: deliveryPlan?.accounting ?? editingContract?.deliveryAccounting,
+            };
+
+            let savedContract = editingId
+                ? updateContract(editingId, payload)
+                : addContract(payload as unknown as Omit<InstallmentContract, 'id' | 'createdAt' | 'updatedAt'>, newContractId);
+            if (!savedContract) { toast({ title: 'خطأ', description: 'تعذر حفظ العقد', variant: 'destructive' }); return; }
+
+            // If the contract was stored without a resolved CRM id, resolve the
+            // phone link only after persistence succeeds; a failed write cannot
+            // leave a newly-created duplicate customer behind.
+            if (!savedContract.customerId && form.customerPhone.trim()) {
+                const linked = findOrCreateCustomerForInstallment({ name: form.customerName, phone: form.customerPhone, address: form.customerAddress });
+                savedContract = updateContract(savedContract.id, { customerId: linked.id }) || savedContract;
+            }
+
+            if (deliveryPlan) applyInstallmentDelivery(deliveryPlan);
+            if (!editingId && savedContract.downPayment > 0) {
+                await recordInstallmentCashReceipt(
+                    savedContract.id,
                     savedContract.downPayment,
                     `مقدم عقد ${savedContract.contractNumber} — ${savedContract.customerName}`,
                     savedContract.id,
                     'installment_down_payment',
                 );
-            } catch (err) {
-                console.error('Failed to post installment down payment to wallet', err);
             }
-        }
-        // تعديل المقدم بعد إنشاء العقد كان بيغيّر أرقام العقد من غير ما يلمس الخزنة.
-        if (editingContract) {
-            const diff = Math.round((savedContract.downPayment - editingContract.downPayment) * 100) / 100;
-            if (Math.abs(diff) >= 0.01) {
-                try {
-                    await recordDefaultWalletMovement(
-                        diff > 0 ? 'deposit' : 'withdrawal',
-                        Math.abs(diff),
-                        `${diff > 0 ? 'زيادة' : 'تخفيض'} مقدم عقد ${savedContract.contractNumber} — ${savedContract.customerName}`,
-                        `${savedContract.id}:downpayment:${crypto.randomUUID()}`,
-                        'installment_down_payment_adjustment',
-                    );
-                } catch (err) {
-                    console.error('Failed to post installment down payment adjustment to wallet', err);
-                }
-            }
-        }
 
-        toast({
-            title: editingId ? '✅ تم تحديث العقد' : `✅ تم إنشاء عقد ${TYPE_LABELS[form.contractType]} بالأجل`,
-            description: savedContract.customerName,
-        });
-        closeForm();
-        refresh();
+            try {
+                saveAuditEntry(editingContract
+                    ? createInstallmentUpdatedAudit(user?.id || 'system', editingContract, savedContract)
+                    : createInstallmentCreatedAudit(user?.id || 'system', savedContract));
+            } catch (err) { console.error('Failed to write installment contract audit', err); }
+
+            toast({ title: editingId ? '✅ تم تحديث العقد' : `✅ تم إنشاء عقد ${TYPE_LABELS[form.contractType]} بالأجل`, description: savedContract.customerName });
+            closeForm();
+            refresh();
+        } catch (error: unknown) {
+            toast({ title: 'تعذر حفظ العقد', description: error instanceof Error ? error.message : 'لم يتم تغيير المخزون أو الخزنة تلقائيًا', variant: 'destructive' });
+            refresh();
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handlePayment = (contractId: string) => {
-        const amountError = moneyAmountError(payment.amount);
-        if (amountError) {
-            toast({ title: 'خطأ', description: amountError, variant: 'destructive' });
-            return;
-        }
-        const contract = contracts.find(item => item.id === contractId);
-        if (!contract) return;
-        if (payment.amount > contract.remaining + 0.01) {
-            toast({ title: 'خطأ', description: 'المبلغ أكبر من الرصيد المتبقي', variant: 'destructive' });
-            return;
-        }
-
-        let updated: ReturnType<typeof addPaymentToContract> = null;
+    const handlePayment = async (contractId: string) => {
+        if (processingPaymentId) return;
+        setProcessingPaymentId(contractId);
         try {
-            updated = addPaymentToContract(contractId, payment);
+            const amountError = moneyAmountError(payment.amount);
+            if (amountError) { toast({ title: 'خطأ', description: amountError, variant: 'destructive' }); return; }
+            const contract = contracts.find(item => item.id === contractId);
+            if (!contract) return;
+            if (payment.amount > contract.remaining + 0.01) {
+                toast({ title: 'خطأ', description: 'المبلغ أكبر من الرصيد المتبقي', variant: 'destructive' }); return;
+            }
+
+            const updated = addPaymentToContract(contractId, payment);
+            if (!updated) { toast({ title: 'تعذر العثور على العقد', description: 'حدّث الصفحة وحاول مرة أخرى', variant: 'destructive' }); return; }
+            const savedPayment = updated.payments[updated.payments.length - 1];
+            if (!savedPayment) throw new Error('تعذر إنشاء سجل الدفعة');
+            try {
+                await recordInstallmentCashReceipt(
+                    contractId,
+                    savedPayment.amount,
+                    `قسط عقد ${contract.contractNumber} — ${contract.customerName}`,
+                    `${contractId}:${savedPayment.id}`,
+                    'installment_payment',
+                );
+            } catch (error) {
+                removePaymentFromContract(contractId, savedPayment.id);
+                throw error;
+            }
+            toast({ title: '✅ تم تسجيل الدفعة', description: `${savedPayment.amount.toLocaleString()} ج.م` });
+            setShowPayment(null);
+            setPayment({ amount: 0, date: toLocalDateKey(new Date()), note: '' });
+            refresh();
         } catch (err: unknown) {
-            toast({ title: 'تعذر تسجيل الدفعة', description: err instanceof Error ? err.message : 'خطأ غير متوقع', variant: 'destructive' });
+            toast({ title: 'تعذر تسجيل الدفعة', description: err instanceof Error ? err.message : 'لم يتم تسجيل المقبوض النقدي', variant: 'destructive' });
             refresh();
-            return;
+        } finally {
+            setProcessingPaymentId(null);
         }
-        if (!updated) {
-            toast({ title: 'تعذر العثور على العقد', description: 'حدّث الصفحة وحاول مرة أخرى', variant: 'destructive' });
+    };
+
+    const handleDeleteContract = async (contract: InstallmentContract) => {
+        if (processingDeleteId) return;
+        setProcessingDeleteId(contract.id);
+        try {
+            const refusal = installmentReturnError(contract);
+            const postedCash = await getInstallmentPostedCash(contract.id);
+            if (refusal || postedCash > 0) {
+                toast({
+                    title: 'لا يمكن حذف عقد مُحصّل',
+                    description: refusal || `تم تحصيل ${postedCash.toLocaleString('ar-EG')} ج.م فعليًا. يلزم تسوية وإرجاع موثّق بإشراف مسؤول بدل عكس المقبوضات تلقائيًا.`,
+                    variant: 'destructive',
+                });
+                return;
+            }
+            restoreReservedProductStock(contract);
+            deleteContract(contract.id);
+            saveAuditEntry(createInstallmentDeletedAudit(user?.id || 'system', contract, 0));
+            setDeleteTarget(null);
             refresh();
-            return;
+            toast({ title: '🗑️ تم حذف العقد', description: contract.customerName });
+        } catch (error: unknown) {
+            toast({ title: 'تعذر حذف العقد', description: error instanceof Error ? error.message : 'لم يتم تغيير العقد أو المخزون', variant: 'destructive' });
+            refresh();
+        } finally {
+            setProcessingDeleteId(null);
         }
-        const paymentId = updated.payments?.[updated.payments.length - 1]?.id;
-        recordDefaultWalletMovement(
-            'deposit',
-            payment.amount,
-            `قسط عقد ${contract.contractNumber} — ${contract.customerName}`,
-            paymentId ? `${contractId}:${paymentId}` : contractId,
-            'installment_payment',
-        ).catch((err) => console.error('Failed to post installment payment to wallet', err));
-        toast({ title: '✅ تم تسجيل الدفعة', description: `${payment.amount.toLocaleString()} ج.م` });
-        setShowPayment(null);
-        setPayment({ amount: 0, date: toLocalDateKey(new Date()), note: '' });
-        refresh();
     };
 
     const buildScheduleTimeline = (contract: InstallmentContract) =>
@@ -1386,44 +1384,16 @@ export default function Installments() {
                             <p className="text-xs text-foreground font-semibold break-words bg-primary/10 text-primary py-1 px-2 rounded-md inline-block mt-1 mb-2">{deleteTarget.productName}</p>
                             <p className="text-[11px] text-muted-foreground flex items-center gap-1"><Layers className="h-3 w-3"/> رقم العقد: <span className="font-mono">{deleteTarget.contractNumber}</span></p>
                             {deleteTarget.paidTotal > 0 && (
-                                <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mt-2">
-                                    سيتم عكس {money(deleteTarget.paidTotal)} المسجلة على العقد من الخزنة.
+                                <p className="text-[11px] font-semibold text-red-700 dark:text-red-400 mt-2">
+                                    لا يمكن حذف عقد تم تحصيله تلقائيًا؛ يلزم إجراء تسوية وردّ موثّق بإشراف مسؤول.
                                 </p>
                             )}
                         </div>
 
                         <div className="flex gap-3">
-                            <button onClick={() => {
-                                try {
-                                    restoreReservedProductStock(deleteTarget);
-                                } catch (error: unknown) {
-                                    const description = error instanceof Error ? error.message : 'تعذر استرجاع الكمية المرتبطة بالعقد';
-                                    toast({ title: 'تعذر حذف العقد', description, variant: 'destructive' });
-                                    return;
-                                }
-
-                                deleteContract(deleteTarget.id);
-                                setDeleteTarget(null);
-                                refresh();
-                                reverseInstallmentContractPayments(deleteTarget.id, deleteTarget.contractNumber)
-                                    .then((reversed) => {
-                                        try {
-                                            saveAuditEntry(createInstallmentDeletedAudit(user?.id || 'system', deleteTarget, reversed));
-                                        } catch (err) {
-                                            console.error('Failed to write installment deletion audit', err);
-                                        }
-                                        if (reversed > 0) {
-                                            toast({
-                                                title: '🗑️ تم حذف العقد',
-                                                description: `${deleteTarget.customerName} — تم عكس ${reversed.toLocaleString()} ج.م من الخزنة`,
-                                            });
-                                        }
-                                    })
-                                    .catch((err) => console.error('Failed to reverse installment wallet payments', err));
-                                toast({ title: '🗑️ تم حذف العقد', description: deleteTarget.customerName });
-                            }}
+                            <button onClick={() => void handleDeleteContract(deleteTarget)} disabled={processingDeleteId === deleteTarget.id}
                                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 py-3 text-sm font-bold text-white shadow-md shadow-red-600/20 transition-all">
-                                <Trash2 className="h-4 w-4" /> نعم، احذف العقد
+                                <Trash2 className="h-4 w-4" /> {processingDeleteId === deleteTarget.id ? 'جارٍ التحقق...' : 'حذف العقد غير المُحصّل'}
                             </button>
                             <button onClick={() => setDeleteTarget(null)}
                                 className="px-5 rounded-xl border border-border/80 bg-background text-foreground py-3 text-sm font-semibold hover:bg-muted transition-colors">

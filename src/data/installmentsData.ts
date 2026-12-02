@@ -56,12 +56,11 @@ export function saveContracts(contracts: InstallmentContract[]): void {
 
   const electron = getElectronInstallmentsBridge();
   if (electron) {
-    try {
-      electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
-      return;
-    } catch {
-      // Fall back to legacy storage below.
+    const saved = electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
+    if (!Array.isArray(saved)) {
+      throw new Error('تعذر حفظ عقود التقسيط في قاعدة البيانات — لم يتم تغيير البيانات المحلية');
     }
+    return;
   }
 
   setStorageItem(KEY, normalized);
@@ -80,13 +79,13 @@ function getNextContractSequence(contracts: InstallmentContract[]): number {
   return nextSequence;
 }
 
-export function addContract(input: InstallmentDraftInput): InstallmentContract {
+export function addContract(input: InstallmentDraftInput, contractId: string = crypto.randomUUID()): InstallmentContract {
   const draftError = installmentDraftError(input);
   if (draftError) throw new Error(draftError);
   const all = getContracts();
   const nextSequence = getNextContractSequence(all);
   const contract = buildContractFromDraft(input, {
-    id: crypto.randomUUID(),
+    id: contractId,
     contractNumber: `INS-${nextSequence.toString().padStart(4, '0')}`,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -131,6 +130,7 @@ export function updateContract(id: string, updates: Partial<InstallmentContract>
       notes: updates.notes ?? current.notes,
       customFields: updates.customFields ?? current.customFields,
       schedule: updates.schedule ?? current.schedule,
+      deliveryAccounting: updates.deliveryAccounting ?? current.deliveryAccounting,
     },
     {
       id: current.id,
@@ -183,6 +183,21 @@ export function addPaymentToContract(contractId: string, payment: Omit<Installme
     updatedAt: new Date().toISOString(),
   });
 
+  saveContracts(all.map((item) => (item.id === contractId ? updated : item)));
+  return updated;
+}
+
+/** Removes only a just-created payment, for failure rollback before it is collected. */
+export function removePaymentFromContract(contractId: string, paymentId: string): InstallmentContract | null {
+  const all = getContracts();
+  const current = all.find((item) => item.id === contractId);
+  if (!current || !current.payments.some((payment) => payment.id === paymentId)) return null;
+  const payments = current.payments.filter((payment) => payment.id !== paymentId);
+  const updated = normalizeContract({
+    ...current,
+    payments,
+    updatedAt: new Date().toISOString(),
+  });
   saveContracts(all.map((item) => (item.id === contractId ? updated : item)));
   return updated;
 }
