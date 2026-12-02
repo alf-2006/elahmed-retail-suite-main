@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { validateMappedRows, validateMoney, validateQuantity } from '@/components/ExcelColumnMappingDialog';
 import type { FieldDefinition } from '@/components/ExcelColumnMappingDialog';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
+
+describe('inventory spreadsheet Arabic labels', () => {
+  it('uses import terminology for inventory spreadsheet actions', () => {
+    expect(INVENTORY_SPREADSHEET_LABELS.importExcel).toBe('استيراد Excel');
+    expect(INVENTORY_SPREADSHEET_LABELS.importDataFromExcel).toBe('استيراد بيانات من Excel');
+    expect(INVENTORY_SPREADSHEET_LABELS.importing).toContain('الاستيراد');
+    expect(INVENTORY_SPREADSHEET_LABELS.importRecords(280)).toBe('استيراد 280 سجل');
+    expect(INVENTORY_SPREADSHEET_LABELS.importSuccess).toBe('تم الاستيراد بنجاح');
+    expect(Object.values(INVENTORY_SPREADSHEET_LABELS).filter(value => typeof value === 'string').join(' ')).not.toContain('استرداد');
+  });
+});
 
 describe('Excel import amount validation', () => {
   it('accepts valid quantities', () => {
