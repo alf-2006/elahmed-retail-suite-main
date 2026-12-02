@@ -6,6 +6,7 @@
 import { Sale } from '@/domain/types';
 import { STORAGE_KEYS } from '@/config';
 import { printHtml } from '@/lib/printHtml';
+import { getConfiguredReceiptPaperWidth, receiptPaperPadding } from '@/lib/receiptPaper';
 
 // Safe number formatting to avoid IEEE 754 float errors
 function fmtMoney(amount: number): number {
@@ -90,12 +91,8 @@ export function buildInvoiceHtml(sale: Sale): string {
 
   const template = getInvoiceTemplateSettings();
   // Paper width follows the «عرض الورقة» setting (80mm / 58mm).
-  // نقرأ الإعداد الصريح أولاً ثم اسم الطابعة كتوافق مع الإعدادات القديمة.
-  const paperMm = Number(settings.paperWidth) === 58
-    || (settings.paperWidth === undefined && String(settings.printerName || '').includes('58'))
-    ? 58
-    : 80;
-  const paddingMm = paperMm === 58 ? 3 : 5;
+  const paperMm = getConfiguredReceiptPaperWidth();
+  const paddingMm = receiptPaperPadding(paperMm);
   const fontPt = paperMm === 58 ? 8.5 : 10;
   const splitDetail =
     sale.paymentMethod === 'split' && (sale.cashAmount || sale.cardAmount)
@@ -116,13 +113,17 @@ export function buildInvoiceHtml(sale: Sale): string {
       <title>فاتورة - ${escapeHtml(sale.invoiceNumber)}</title>
       <style>
         @page { size: ${paperMm}mm auto; margin: 0; }
+        * { box-sizing: border-box; }
         body {
           font-family: 'Arial', 'Noto Sans Arabic', sans-serif;
           width: ${paperMm}mm;
+          max-width: ${paperMm}mm;
           margin: 0 auto;
           padding: ${paddingMm}mm;
           font-size: ${fontPt}pt;
           direction: rtl;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
         .header {
           text-align: center;
@@ -139,7 +140,7 @@ export function buildInvoiceHtml(sale: Sale): string {
           margin-bottom: 5mm;
           font-size: 9pt;
         }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; table-layout: fixed; }
         th {
           background-color: #f0f0f0;
           padding: 2mm;
@@ -151,6 +152,8 @@ export function buildInvoiceHtml(sale: Sale): string {
           padding: 2mm;
           border-bottom: 1px dashed #ccc;
           font-size: 9pt;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
         .totals {
           border-top: 2px solid #000;
