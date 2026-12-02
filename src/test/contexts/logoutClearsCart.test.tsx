@@ -5,7 +5,8 @@ import { CartProvider, useCart } from '@/contexts/CartContext';
 import { STORAGE_KEYS } from '@/config';
 import { saveUsers } from '@/data/usersData';
 
-type TrackLogin = (attempt: Promise<{ success: boolean }>) => void;
+type LoginResult = { success: boolean; error?: string; requiresPasswordChange?: boolean };
+type TrackLogin = (attempt: Promise<LoginResult>) => void;
 
 function SessionHarness({ trackLogin }: { trackLogin: TrackLogin }) {
   const { user, login, logout } = useAuth();
@@ -60,12 +61,14 @@ describe('logout', () => {
 
     // Login migrates these fixtures with real async PBKDF2. Await the specific
     // click's result instead of racing authentication against waitFor's 1s.
-    const attempts: Promise<{ success: boolean }>[] = [];
+    const attempts: Promise<LoginResult>[] = [];
     async function clickLogin(name: string) {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name }));
         expect(attempts).toHaveLength(1);
-        await expect(attempts.shift()!).resolves.toMatchObject({ success: true });
+        const result = await attempts.shift()!;
+        const phase = name === 'دخول الأول' ? 'first staff login' : 'second staff login';
+        expect(result.success, `${phase}: ${JSON.stringify(result)}`).toBe(true);
       });
     }
     render(

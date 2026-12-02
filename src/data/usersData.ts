@@ -164,7 +164,12 @@ const ensureDefaultOwner = () => {
     // Legacy migration: set password to hashed default
     const salt = generateSalt();
     hashPassword(defaultPassword, salt).then(hash => {
-      saveUsers(users.map(u => u.id === owner.id ? { ...u, password: hash, salt } : u));
+      // PBKDF2 may finish after another save has replaced the user list.
+      // Merge into the live list only if this owner still needs initialization.
+      const currentUsers = getUsers();
+      const currentOwner = currentUsers.find(u => u.id === owner.id);
+      if (!currentOwner || currentOwner.password || currentOwner.salt) return;
+      saveUsers(currentUsers.map(u => u.id === owner.id ? { ...u, password: hash, salt } : u));
     });
   }
 };
