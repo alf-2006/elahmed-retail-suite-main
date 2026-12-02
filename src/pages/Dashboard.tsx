@@ -37,6 +37,7 @@ import { fmt, fmtFull, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { summarizeDayRevenue } from '@/domain/calculations/dayRevenue';
+import { netMarginPct } from '@/domain/margins';
 import { toLocalDateKey, toLocalMonthKey, shiftMonthsClamped } from '@/domain/dateKeys';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
@@ -182,11 +183,12 @@ export default function Dashboard() {
   const maintProfit = useMemo(() => currentMaint.reduce((s, m) => s + (isFinite(m.netProfit) ? m.netProfit : 0), 0), [currentMaint]);
   const totalOtherRev = useMemo(() => currentOtherRev.reduce((s, o) => s + o.amount, 0), [currentOtherRev]);
   const netProfit = salesSummary.totalProfit - returnsImpact.refundedProfit + maintProfit + totalOtherRev - totalExpenses - totalDamaged;
+  const totalIncomeRevenue = totalRevenue + maintRevenue + totalOtherRev;
+  const netMargin = netMarginPct(netProfit, [totalRevenue, maintRevenue, totalOtherRev]);
 
   // ── Averages & Ratios ─────────────────────────────────────
   const totalProfit = salesSummary.totalProfit - returnsImpact.refundedProfit;
   const avgInvoice = salesSummary.avgInvoice;
-  const profitMarginPct = salesSummary.profitMarginPercent;
   const returnRate = salesSummary.totalRevenue > 0 ? (totalDamaged / salesSummary.totalRevenue) * 100 : 0;
 
   // ── Today ─────────────────────────────────────────────────
@@ -202,7 +204,10 @@ export default function Dashboard() {
   // ── Yesterday comparison ──────────────────────────────────
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
   const yStr = toLocalDateKey(yesterday);
-  const yesterdayRev = useMemo(() => validSales.filter(s => toLocalDateKey(s.date) === yStr).reduce((s, x) => s + (x.total ?? 0), 0), [validSales, yStr]);
+  const yesterdayRev = useMemo(
+    () => summarizeDayRevenue(validSales, returnRecords, allSales, yStr).net,
+    [validSales, returnRecords, allSales, yStr],
+  );
   const todayVsYesterdayPct = yesterdayRev > 0 ? ((todayRev - yesterdayRev) / yesterdayRev) * 100 : null;
 
   // ── Weekly Sales (last 7 days) ────────────────────────────
@@ -210,7 +215,7 @@ export default function Dashboard() {
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(); d.setDate(d.getDate() - (6 - i));
       const ds = toLocalDateKey(d);
-      const daySales = validSales.filter(s => s.date?.startsWith(ds));
+      const daySales = validSales.filter(s => toLocalDateKey(s.date) === ds);
       return {
         day: DAY_SHORT[d.getDay()],
         rev: daySales.reduce((s, x) => s + (x.total ?? 0), 0),
@@ -498,7 +503,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <HeroKPI label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
         {canSeeProfit && (
-          <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش ${profitMarginPct.toFixed(1)}%`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
+          <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}% من ${fmt(totalIncomeRevenue)} ج.م`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         )}
         <HeroKPI label="صافي مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
         <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} accent="amber" linkTo="/mobiles" />
@@ -507,7 +512,7 @@ export default function Dashboard() {
       {/* ═══════ QUICK STAT CHIPS ROW ═══════ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <StatChip label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} accent="text-blue-500" />
-        {canSeeProfit && <StatChip label="هامش الربح" value={`${profitMarginPct.toFixed(1)}%`} icon={Percent} accent="text-emerald-500" />}
+        {canSeeProfit && <StatChip label="هامش صافي الربح" value={`${netMargin.toFixed(1)}%`} icon={Percent} accent="text-emerald-500" />}
         <StatChip label="أفضل يوم (7 أيام)" value={weeklyRevTotal > 0 ? `${bestDay.day}` : '—'} icon={Award} accent="text-amber-500" />
         {can.maintenance && <StatChip label="أرباح الصيانة" value={`${fmt(maintProfit)} ج.م`} icon={Wrench} accent="text-indigo-500" />}
         {can.maintenance && <StatChip label="نسبة الإنجاز (صيانة)" value={`${maintCompletionRate.toFixed(0)}%`} icon={Target} accent="text-cyan-500" />}

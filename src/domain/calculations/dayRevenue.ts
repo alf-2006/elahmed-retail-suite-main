@@ -13,7 +13,7 @@ export interface DayRevenue {
   gross: number;
   /** ما اترد للعملاء في نفس اليوم */
   refund: number;
-  /** الصافي = الإجمالي − المرتجعات (لا يقل عن صفر) */
+  /** الصافي = الإجمالي − المرتجعات (قد يكون سالبًا في يوم مرتجعات) */
   net: number;
   /** عدد الفواتير الفعالة */
   invoices: number;
@@ -29,6 +29,6 @@ export function summarizeDayRevenue(
   const gross = daySales.reduce((sum, sale) => sum + Number(sale.total ?? 0), 0);
   const dayReturns = (Array.isArray(returns) ? returns : []).filter((record) => toLocalDateKey(record.date) === dayKey);
   const refund = summarizeReturns(dayReturns, allSales).refund;
-  const net = Math.max(0, Math.round((gross - refund) * 100) / 100);
+  const net = Math.round((gross - refund) * 100) / 100;
   return { gross, refund, net, invoices: daySales.length };
 }

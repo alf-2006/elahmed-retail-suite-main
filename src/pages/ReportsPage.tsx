@@ -33,6 +33,8 @@ import { getCars } from '@/data/carsData';
 import { getDamagedItems } from '@/data/damagedData';
 import { getOtherRevenues, isRepairRevenueEntry } from '@/data/otherRevenueData';
 import { getWeightedAvgCost } from '@/data/batchesData';
+import { getReportDateRange, type ReportDateRange } from '@/domain/reportDateRange';
+import { fmt } from '@/lib/format';
 // #18 FIX: New module data for extra report tabs
 import { getSuppliers, getSupplierTransactions, getTotalOwedToSuppliers } from '@/data/suppliersData';
 import {
@@ -47,7 +49,6 @@ import { cn } from '@/lib/utils';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
 // ── Helpers ──────────────────────────────────────────────────
-const fmt = (n: number) => n.toLocaleString('ar-EG', { maximumFractionDigits: 0 });
 const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}ك` : fmt(n);
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -59,7 +60,7 @@ const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 };
 
 // ── Types ─────────────────────────────────────────────────────
-type DateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
+type DateRange = ReportDateRange;
 // الفترات الطويلة بتتجمّع أسبوعيًا في المخطط اليومي
 const LONG_RANGE_CHART_SUB = 'حسب الفترة المحددة (أسبوعي للفترات الطويلة)';
 
@@ -67,20 +68,6 @@ const DATE_LABELS: Record<DateRange, string> = {
     today: 'اليوم', week: 'هذا الأسبوع', month: 'هذا الشهر',
     '3months': 'آخر 3 أشهر', '6months': 'آخر 6 أشهر', year: 'هذا العام', all: 'الكل',
 };
-
-function getDateRange(range: DateRange): { from: string; to: string } {
-    const now = new Date();
-    const to = toLocalDateKey(now);
-    let from = new Date(now);
-    if (range === 'today') { /* same */ }
-    else if (range === 'week') from.setDate(from.getDate() - 7);
-    else if (range === 'month') from = shiftMonthsClamped(now, -1);
-    else if (range === '3months') from = shiftMonthsClamped(now, -3);
-    else if (range === '6months') from = shiftMonthsClamped(now, -6);
-    else if (range === 'year') from.setFullYear(from.getFullYear() - 1);
-    else from.setFullYear(2000);
-    return { from: toLocalDateKey(from), to };
-}
 
 function inRange(dateStr: string | undefined, from: string, to: string) {
     if (!dateStr) return false;
@@ -90,7 +77,7 @@ function inRange(dateStr: string | undefined, from: string, to: string) {
 }
 
 // ── KPI Card ─────────────────────────────────────────────────
-function KPICard({ label, value, sub, icon: Icon, color, trend }:
+export function KPICard({ label, value, sub, icon: Icon, color, trend }:
     { label: string; value: string; sub?: string; icon: React.ElementType; color: string; trend?: 'up' | 'down' | null }) {
     return (
         <div className={`rounded-2xl border bg-card p-5 shadow-[0_2px_8px_rgba(0,0,0,0.05)] border-border/50 relative overflow-hidden`}>
@@ -229,7 +216,7 @@ export default function ReportsPage() {
     const employees = useRefreshableMemo(() => getEmployees(), refreshKey);
 
     // ── Date filtering ─────────────────────────────────────────
-    const { from, to } = useMemo(() => getDateRange(dateRange), [dateRange]);
+    const { from, to } = useMemo(() => getReportDateRange(dateRange), [dateRange]);
     const sales = useMemo(
         () => allSales.filter(s => !s.voidedAt && inRange(s.date, from, to)),
         [allSales, from, to]

@@ -24,7 +24,7 @@ describe('summarizeDayRevenue', () => {
     expect(result.gross).toBe(500);
   });
 
-  it('subtracts the same day refunds and never goes negative', () => {
+  it('subtracts same-day refunds with cent precision, including a negative net day', () => {
     const sold = sale({ id: 's1', total: 180 });
     const refunded: ReturnRecord = {
       id: 'r1', date: '2026-12-02T09:00:00.000Z', originalSaleId: 's1', originalInvoiceNumber: 'ACC-000001',
@@ -36,7 +36,11 @@ describe('summarizeDayRevenue', () => {
     expect(result.refund).toBe(180);
     expect(result.net).toBe(0);
     const big = summarizeDayRevenue([sold], [{ ...refunded, totalRefund: 300 } as unknown as ReturnRecord], [sold], '2026-12-02');
-    expect(big.net).toBe(0);
+    expect(big.net).toBe(-120);
+
+    const knownMoney = sale({ id: 'known', total: 709813.4 });
+    const knownRefund: ReturnRecord = { ...refunded, id: 'known-return', originalSaleId: 'known', totalRefund: 52700.05 } as unknown as ReturnRecord;
+    expect(summarizeDayRevenue([knownMoney], [knownRefund], [knownMoney], '2026-12-02').net).toBe(657113.35);
   });
 
   it('ignores sales and returns from other days', () => {
