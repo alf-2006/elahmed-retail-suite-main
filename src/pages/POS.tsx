@@ -25,6 +25,7 @@ import POSProductGrid from '@/components/pos/POSProductGrid';
 import CheckoutSidebar, { type SidebarMode } from '@/components/pos/CheckoutSidebar';
 import TransferTab from '@/components/pos/TransferTab';
 import HeldInvoicesPanel from '@/components/pos/HeldInvoicesPanel';
+import CashierOnboarding from '@/components/pos/CashierOnboarding';
 import CustomerSelector, { SelectedCustomer } from '@/components/pos/CustomerSelector';
 import { CASH_CUSTOMER } from '@/domain/posCustomers';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
@@ -537,6 +538,8 @@ export default function POS() {
           </button>
         </div>
       </header>
+
+      <CashierOnboarding />
 
       {/* ══ Body ══ */}
       <main className="flex flex-1 gap-3 overflow-hidden p-3">
