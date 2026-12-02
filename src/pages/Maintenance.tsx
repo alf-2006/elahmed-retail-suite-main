@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { printHtml } from '@/lib/printHtml';
+import { buildRepairReceiptHtml } from '@/services/repairReceiptPrinter';
 import JsBarcode from 'jsbarcode';
 import {
     Plus,
@@ -505,65 +506,13 @@ export default function Maintenance() {
     };
 
     const printReceipt = async (ticket: RepairTicket) => {
-        const escape = (value: unknown) => String(value ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
         let parts: RepairTicketPart[] = [];
         try {
             parts = await getTicketParts(ticket.id);
         } catch (err) {
             console.error('Failed to load ticket parts for receipt', err);
         }
-        const statusLabel = statusLabels[normalizeRepairStatus(ticket.status)] || normalizeRepairStatus(ticket.status);
-        const estimate = Number(ticket.package_price || ticket.expected_cost || 0);
-        const finalCost = ticket.final_cost != null ? Number(ticket.final_cost) : estimate;
-        const deposit = Math.max(0, Number(ticket.deposit_amount ?? 0) || 0);
-        const remaining = Math.max(0, Math.round((finalCost - deposit) * 100) / 100);
-        const partsRows = parts.map((part) => {
-            const name = part.partName ?? part.name ?? part.part_id;
-            const qty = Number(part.qty ?? part.quantity ?? 1) || 1;
-            const unit = Number(part.unit_price ?? part.total_price ?? 0) || 0;
-            return `<tr><td>${escape(name)}</td><td>${qty}</td><td>${formatCurrency(unit * qty)}</td></tr>`;
-        }).join('');
-
-        const html = `<html dir="rtl"><head><meta charset="UTF-8"><title>إيصال صيانة</title>
-        <style>
-          body{font-family:'Tajawal',sans-serif;padding:32px;max-width:640px;margin:auto;color:#111827;}
-          h2{text-align:center;font-size:1.6em;margin-bottom:6px;color:#1d4ed8;}
-          .sub{text-align:center;color:#6b7280;font-size:.9em;margin-bottom:24px;}
-          table{width:100%;border-collapse:collapse;margin-top:20px;}
-          td,th{padding:12px;border:1px solid #e5e7eb;text-align:right;}
-          th{background:#f8fafc;font-weight:700;width:36%;}
-          .total-box{background:#f8fafc;border:2px dashed #cbd5e1;padding:16px;margin-top:24px;border-radius:12px;}
-          .total-row{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:700;}
-          .status{display:inline-block;padding:6px 14px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700;}
-          .barcode{text-align:center;margin:12px 0;}
-          .footer{margin-top:32px;text-align:center;font-size:.85em;color:#64748b;line-height:1.7;}
-        </style></head><body>
-        <h2>إيصال استلام صيانة</h2>
-        <div class="sub">رقم الطلب: <strong>${escape(ticket.ticket_no)}</strong> — الحالة: <span class="status">${escape(statusLabel)}</span></div>
-        <table>
-          <tr><th>العميل</th><td>${escape(ticket.customer_name)}</td></tr>
-          <tr><th>الجوال</th><td>${escape(ticket.customer_phone || '—')}</td></tr>
-          <tr><th>التاريخ</th><td>${new Date(ticket.createdAt || ticket.created_at || '').toLocaleDateString('ar-EG')}</td></tr>
-          <tr><th>الجهاز</th><td>${escape(getTicketDeviceLabel(ticket))}</td></tr>
-          <tr><th>الرقم التسلسلي</th><td>${escape(ticket.imei_or_serial ?? ticket.serial_number ?? '—')}</td></tr>
-          <tr><th>الملحقات</th><td>${escape(ticket.accessories_received ?? ticket.accessories ?? 'لا يوجد')}</td></tr>
-          <tr><th>العطل</th><td>${escape(ticket.issue_description ?? ticket.problem_desc ?? '—')}</td></tr>
-        </table>
-        ${partsRows ? `<table><thead><tr><th>القطعة</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>${partsRows}</tbody></table>` : ''}
-        <div class="total-box">
-          <div class="total-row"><span>التكلفة التقديرية:</span><span>${formatCurrency(estimate)}</span></div>
-          <div class="total-row"><span>التكلفة النهائية:</span><span>${ticket.final_cost != null ? formatCurrency(Number(ticket.final_cost)) : 'لم تحدد بعد'}</span></div>
-          <div class="total-row"><span>العربون المدفوع:</span><span>${formatCurrency(deposit)}</span></div>
-          <div class="total-row"><span>المتبقي عند التسليم:</span><span>${formatCurrency(remaining)}</span></div>
-        </div>
-        ${ticket.receipt_notes ? `<div class="footer" style="color:#334155">ملاحظات: ${escape(ticket.receipt_notes)}</div>` : ''}
-        <div class="barcode">${barcodeSvg(ticket.ticket_no)}</div>
-        <div class="footer">يرجى الاحتفاظ بالإيصال حتى التسليم النهائي.</div>
-        </body></html>`;
+        const html = buildRepairReceiptHtml(ticket, parts, { barcodeHtml: barcodeSvg(ticket.ticket_no) });
         if (!printHtml(html, { title: 'إيصال صيانة' })) {
             toast({ title: 'تعذر الطباعة', description: 'المتصفح منع فتح نافذة الطباعة', variant: 'destructive' });
         }
