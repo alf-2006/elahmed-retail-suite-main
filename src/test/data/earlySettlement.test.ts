@@ -18,7 +18,7 @@ const draft = () => ({
   months: 10,
   firstInstallmentDate: '2026-01-01',
   notes: '',
-  customFields: [],
+  customFields: [{ id: 'independent-transaction-reference', label: 'مرجع المعاملة المستقلة', value: 'SETTLEMENT-TEST' }],
 });
 
 describe('settleContractEarly', () => {

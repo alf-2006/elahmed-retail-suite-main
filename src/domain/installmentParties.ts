@@ -3,10 +3,11 @@
 // صفحة التقسيط كانت بتحفظ اسم عميل 3000 حرف ورقم قومي "1" من غير أي تحقق.
 // ============================================================
 
+import { CUSTOMER_PROFILE_LIMITS } from './customerProfileText';
 import { normalizePhoneDigits, validateCustomerPhone } from '@/domain/customerContact';
 
 export const INSTALLMENT_TEXT_LIMITS = {
-  customerName: 100,
+  customerName: CUSTOMER_PROFILE_LIMITS.name.max,
   guarantorName: 100,
   productName: 200,
   address: 200,

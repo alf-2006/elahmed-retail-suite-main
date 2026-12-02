@@ -2,6 +2,7 @@
 // Installment Contracts - Data Layer
 // ============================================================
 
+import { independentTransactionError } from '@/domain/installmentTransaction';
 import type { InstallmentContract, InstallmentPayment } from '@/domain/types';
 import { buildPaymentNote } from '@/domain/installmentNotes';
 import {
@@ -56,12 +57,12 @@ export function saveContracts(contracts: InstallmentContract[]): void {
 
   const electron = getElectronInstallmentsBridge();
   if (electron) {
-    try {
-      electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
-      return;
-    } catch {
-      // Fall back to legacy storage below.
+    // لا نكتب نسخة متصفح بديلة بعد فشل SQLite.
+    const saved = electron.ipcRenderer.sendSync('db:installments:replaceAll', normalized);
+    if (!Array.isArray(saved) || saved.length !== normalized.length || normalized.some(contract => !saved.some(row => row.id === contract.id))) {
+      throw new Error('تعذر تأكيد حفظ العقد في SQLite');
     }
+    return;
   }
 
   setStorageItem(KEY, normalized);
@@ -84,6 +85,8 @@ export function addContract(input: InstallmentDraftInput): InstallmentContract {
   const draftError = installmentDraftError(input);
   if (draftError) throw new Error(draftError);
   const all = getContracts();
+  const referenceError = independentTransactionError(input, all, undefined, true);
+  if (referenceError) throw new Error(referenceError);
   const nextSequence = getNextContractSequence(all);
   const contract = buildContractFromDraft(input, {
     id: crypto.randomUUID(),
@@ -93,13 +96,19 @@ export function addContract(input: InstallmentDraftInput): InstallmentContract {
   });
 
   saveContracts([...all, contract]);
-  return contract;
+  return getElectronInstallmentsBridge() ? getContracts().find(item => item.id === contract.id) ?? contract : contract;
 }
 
 export function updateContract(id: string, updates: Partial<InstallmentContract>): InstallmentContract | null {
   const all = getContracts();
   const current = all.find((item) => item.id === id);
   if (!current) return null;
+  const referenceError = independentTransactionError({ customFields: updates.customFields ?? current.customFields }, all, id);
+  if (referenceError) throw new Error(referenceError);
+  const originalReference = current.customFields?.find(field => field.id === 'independent-transaction-reference')?.value;
+  if (originalReference && updates.customFields && !updates.customFields.some(field => field.id === 'independent-transaction-reference' && field.value === originalReference)) {
+    throw new Error('لا يمكن تغيير مرجع المعاملة المستقلة بعد حفظ العقد');
+  }
 
   const draftError = installmentDraftError({
     cashPrice: updates.cashPrice ?? current.cashPrice,

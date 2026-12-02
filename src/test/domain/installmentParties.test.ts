@@ -3,7 +3,7 @@ import { installmentPartiesError } from '@/domain/installmentParties';
 
 describe('installmentPartiesError', () => {
   it('rejects a 3000-char customer name', () => {
-    expect(installmentPartiesError({ customerName: 'م'.repeat(3000) })).toContain('100');
+    expect(installmentPartiesError({ customerName: 'م'.repeat(3000) })).toContain('80');
   });
 
   it('rejects a short national id', () => {

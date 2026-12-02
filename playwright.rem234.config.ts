@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: './e2e', testMatch: 'rem234.spec.ts', workers: 1, expect: { timeout: 45000 }, timeout: 300000, reporter: 'list', outputDir: '/home/ubuntu/retail-audit/remediation/234/playwright-artifacts', use: { baseURL: 'http://127.0.0.1:4941', browserName: 'chromium', locale: 'ar-EG', timezoneId: 'Africa/Cairo', screenshot: 'only-on-failure', trace: 'off', launchOptions: { executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] } } });

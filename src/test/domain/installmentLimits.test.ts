@@ -9,6 +9,7 @@ import { addContract, getContracts, updateContract } from '@/data/installmentsDa
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 
 const draft = {
+  customFields: [{ id: 'independent-transaction-reference', label: 'مرجع المعاملة المستقلة', value: 'LIMITS-TEST' }],
   customerName: 'عميل اختبار',
   customerIdCard: '29001010101010',
   guarantorName: 'ضامن',

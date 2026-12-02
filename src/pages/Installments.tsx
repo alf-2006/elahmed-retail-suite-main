@@ -5,12 +5,13 @@ import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
-import { findOrCreateCustomerForInstallment } from '@/data/customersData';
+import { findOrCreateCustomerForInstallment, getCustomers, deleteCustomer } from '@/data/customersData';
 import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from '@/data/walletsData';
 import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
 import { moneyAmountError } from '@/domain/money';
 import { installmentDraftError, MAX_INSTALLMENT_MONTHS } from '@/domain/installments';
+import { independentTransactionError, transactionReferenceField, getTransactionReference } from '@/domain/installmentTransaction';
 import { installmentPartiesError, INSTALLMENT_TEXT_LIMITS } from '@/domain/installmentParties';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
 import { addMonths, buildContractScheduleTimeline, generateInstallmentSchedule, getContractEditPaymentConflict, getDefaultFirstInstallmentDate, getFinancedAmount, getPaymentsTotal, normalizeSchedule } from '@/domain/installments';
@@ -32,6 +33,7 @@ type InventoryFilter = 'all' | 'mobiles' | 'computers' | 'devices' | 'cars';
 
 interface ContractFormState {
     contractType: ContractType;
+    transactionReference: string;
     customerName: string;
     customerIdCard: string;
     guarantorName: string;
@@ -76,6 +78,7 @@ const money = (value: number) => `${(value || 0).toLocaleString('ar-EG')} ج.م`
 
 const emptyForm = (contractType: ContractType = 'product'): ContractFormState => ({
     contractType,
+    transactionReference: '',
     customerName: '', customerIdCard: '', guarantorName: '', guarantorIdCard: '',
     guarantorPhone: '', guarantorAddress: '',
     customerPhone: '', customerAddress: '',
@@ -90,6 +93,7 @@ const emptyForm = (contractType: ContractType = 'product'): ContractFormState =>
 
 const formFromContract = (contract: InstallmentContract): ContractFormState => ({
     contractType: (contract.contractType ?? 'product') as ContractType,
+    transactionReference: getTransactionReference(contract),
     customerName: contract.customerName,
     customerIdCard: contract.customerIdCard,
     guarantorName: contract.guarantorName,
@@ -112,7 +116,7 @@ const formFromContract = (contract: InstallmentContract): ContractFormState => (
         id: item.id || crypto.randomUUID(),
         note: item.note || '',
     })),
-    customFields: (contract.customFields || []).map(field => ({ ...field })),
+    customFields: (contract.customFields || []).filter(field => field.id !== 'independent-transaction-reference').map(field => ({ ...field })),
 });
 
 const getContractStatus = (contract: InstallmentContract): InstallmentContract['status'] => {
@@ -376,13 +380,24 @@ export default function Installments() {
             }
         }
 
+        const transactionFields = form.transactionReference.trim() ? [transactionReferenceField(form.transactionReference)] : [];
+        const referenceError = independentTransactionError({ customFields: transactionFields }, getContracts(), editingId ?? undefined, !editingId);
+        if (referenceError) {
+            toast({ title: 'تعذر حفظ العقد', description: referenceError, variant: 'destructive' });
+            return;
+        }
+        const customerIdsBefore = new Set(getCustomers().map(customer => customer.id));
         let linkedCustomerId = editingContract?.customerId;
         try {
-            linkedCustomerId = findOrCreateCustomerForInstallment({
-                name: form.customerName,
-                phone: form.customerPhone,
-                address: form.customerAddress,
-            }).id;
+            // SQLite ينشئ/يربط العميل داخل معاملة replaceInstallmentContracts نفسها.
+            if (!window.electron?.ipcRenderer) {
+                linkedCustomerId = findOrCreateCustomerForInstallment({
+                    customerId: editingContract?.customerId,
+                    name: form.customerName,
+                    phone: form.customerPhone,
+                    address: form.customerAddress,
+                }).id;
+            }
         } catch (error: unknown) {
             toast({
                 title: 'تعذر ربط العميل',
@@ -395,7 +410,7 @@ export default function Installments() {
         const payload = {
             contractType: form.contractType,
             customerName: form.customerName.trim(),
-            // كل عقد جديد ينشئ/يربط سجل CRM حتى تظهر العقود في صفحة العميل.
+            // رابط CRM ثابت؛ سجل العقد مستقل ولا يمثل فاتورة بيع.
             customerId: linkedCustomerId,
             customerIdCard: form.customerIdCard.trim(),
             guarantorName: form.guarantorName.trim(),
@@ -417,15 +432,25 @@ export default function Installments() {
             months: previewSchedule.length || Math.max(1, form.months),
             firstInstallmentDate: form.firstInstallmentDate,
             notes: form.notes.trim(),
-            customFields: form.customFields
+            customFields: [...transactionFields, ...form.customFields]
                 .filter(field => field.label.trim() || field.value.trim())
                 .map(field => ({ ...field, label: field.label.trim(), value: field.value.trim() })),
             schedule: previewSchedule,
         };
 
-        const savedContract = editingId
-            ? updateContract(editingId, payload)
-            : addContract(payload as unknown as Omit<InstallmentContract, 'id' | 'createdAt' | 'updatedAt'>);
+        let savedContract: InstallmentContract | null;
+        try {
+            savedContract = editingId
+                ? updateContract(editingId, payload)
+                : addContract(payload as unknown as Omit<InstallmentContract, 'id' | 'createdAt' | 'updatedAt'>);
+        } catch (error) {
+            // لا نحذف عميلًا سابقًا، ولا عميلًا صار له عقد محفوظ.
+            if (linkedCustomerId && !customerIdsBefore.has(linkedCustomerId)) {
+                try { deleteCustomer(linkedCustomerId); } catch { /* اترك السجل المرتبط أو تعذر التعافي للمراجعة */ }
+            }
+            toast({ title: 'تعذر حفظ العقد', description: error instanceof Error ? error.message : 'تعذر الحفظ', variant: 'destructive' });
+            return;
+        }
 
         if (!savedContract) {
             toast({ title: 'خطأ', description: 'تعذر حفظ العقد', variant: 'destructive' });
@@ -764,6 +789,7 @@ export default function Installments() {
                                             setScheduleEdited(false);
                                             setForm(f => ({
                                                 ...emptyForm(t),
+                                                transactionReference: f.transactionReference,
                                                 customerName: f.customerName,
                                                 customerIdCard: f.customerIdCard,
                                                 customerPhone: f.customerPhone,
@@ -785,6 +811,12 @@ export default function Installments() {
                                 ))}
                             </div>
 
+                            <div className="rounded-xl border border-border p-3 space-y-2">
+                                <p className="text-sm">عقد مستقل غير مرتبط بفاتورة بيع. لا يسجل إيراد مبيعات؛ المقدم والدفعات مقبوضات في الخزنة. لا تسجل نفس المعاملة كبيع آخر.</p>
+                                <label htmlFor="independent-transaction-reference" className="block text-xs">مرجع المعاملة المستقلة {editingId ? '(إن وجد)' : '(مطلوب وفريد)'}</label>
+                                <input id="independent-transaction-reference" maxLength={100} value={form.transactionReference} disabled={Boolean(editingContract && getTransactionReference(editingContract))}
+                                    onChange={e => setForm(f => ({ ...f, transactionReference: e.target.value }))} className={IC} />
+                            </div>
                             {/* Section: Customer Info */}
                             <div className="space-y-4">
                                 <h3 className="font-semibold text-sm text-primary flex items-center gap-2 border-b border-border/50 pb-2"><CreditCard className="h-4 w-4" /> بيانات العميل الأساسية</h3>

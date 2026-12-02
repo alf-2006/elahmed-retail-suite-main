@@ -28,7 +28,7 @@ function makeDraft(overrides: Partial<InstallmentDraftInput> = {}): InstallmentD
     months: 2,
     firstInstallmentDate: '2026-01-01',
     notes: '',
-    customFields: [],
+    customFields: [{ id: 'independent-transaction-reference', label: 'مرجع المعاملة المستقلة', value: crypto.randomUUID() }],
     ...overrides,
   };
 }
@@ -130,6 +130,12 @@ describe('installmentsData', () => {
     expect(contracts[0].id).toBe('electron-contract');
   });
 
+  it('rejects an unacknowledged SQLite save without browser fallback', () => {
+    const contract = buildContractFromDraft(makeDraft(), { id: 'failed-save', contractNumber: 'INS-0009', createdAt: '2026-12-02', updatedAt: '2026-12-02' });
+    Object.defineProperty(window, 'electron', { configurable: true, value: { ipcRenderer: { sendSync: vi.fn(() => []) } } });
+    expect(() => saveContracts([contract])).toThrow(/SQLite/);
+    expect(localStorage.getItem('gx_installments_v1')).toBeNull();
+  });
   it('saves normalized contracts through Electron relational storage when ipc is available', () => {
     const contract = buildContractFromDraft(makeDraft(), {
       id: 'electron-save',
@@ -138,7 +144,7 @@ describe('installmentsData', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
     });
     const sendSync = vi.fn(
-      (_channel: string, _payload?: Array<{ contractNumber: string; remaining: number }>) => [],
+      (_channel: string, payload?: Array<{ contractNumber: string; remaining: number }>) => payload,
     );
 
     Object.defineProperty(window, 'electron', {
