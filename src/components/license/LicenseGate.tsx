@@ -109,6 +109,12 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
 
   const isLoginRoute = location.pathname === '/login';
   const expired = state?.status === 'expired';
+  // A high-water timestamp prevents the trial deadline from moving backwards,
+  // but it must not leave an unlicensed trial usable while the local clock is
+  // materially behind that trusted time. Activated licenses are intentionally
+  // not blocked: evaluateLicense reports clockRolledBack=false for them.
+  const clockAnomaly = state?.status === 'trial' && state.clockRolledBack;
+  const blocked = expired || clockAnomaly;
 
   const banner = useMemo(() => {
     if (!state || state.status !== 'trial' || dismissed) return null;
@@ -129,20 +135,33 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
     );
   }, [state, dismissed]);
 
-  if (expired && !isLoginRoute) {
+  if (blocked && !isLoginRoute) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4" dir="rtl">
         <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xl">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-primary/10 p-2 text-primary"><KeyRound className="h-6 w-6" /></div>
             <div>
-              <h1 className="text-lg font-bold">انتهت الفترة التجريبية</h1>
-              <p className="text-xs text-muted-foreground">أدخل مفتاح التفعيل لفتح نسختك بالكامل</p>
+              <h1 className="text-lg font-bold">
+                {clockAnomaly ? 'تحقق من تاريخ ووقت الجهاز' : 'انتهت الفترة التجريبية'}
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                {clockAnomaly
+                  ? 'تم إيقاف الاستخدام التجريبي مؤقتًا حتى يعود الجهاز لوقت صحيح.'
+                  : 'أدخل مفتاح التفعيل لفتح نسختك بالكامل'}
+              </p>
             </div>
           </div>
+          {clockAnomaly && (
+            <div className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-500/10 p-3 text-sm text-amber-900" role="alert">
+              <p className="font-semibold">تم رصد فرق كبير عن آخر وقت موثوق.</p>
+              <p>اضبط التاريخ والوقت تلقائيًا، ثم أغلق التطبيق وافتحه من جديد. لا تحذف بيانات المتجر لمحاولة تصحيح المشكلة.</p>
+              <p className="text-xs">بعد تصحيح الساعة يمكنك متابعة الفترة التجريبية، أو تفعيل النسخة بالمفتاح المربوط بهذا الجهاز.</p>
+            </div>
+          )}
           <ActivationForm onActivated={(next) => setState(next)} />
           <p className="text-[11px] text-muted-foreground">
-            المفتاح مربوط بجهاز واحد. لو غيرت الجهاز أو أعيد تنصيب ويندوز هتحتاج مفتاح جديد من المطوّر.
+            المفتاح مربوط بجهاز واحد. لو غيرت الجهاز أو أعيد تنصيب ويندوز هتحتاج مفتاح جديد من المطوّر. خذ نسخة احتياطية من الإعدادات قبل أي تغيير كبير في الجهاز.
           </p>
         </div>
       </div>
