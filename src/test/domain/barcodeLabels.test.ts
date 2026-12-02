@@ -50,8 +50,10 @@ describe('barcode paper profiles', () => {
   it('uses one 52 mm label inside a 58 mm roll with 3 mm side margins', () => {
     expect(barcodePaperProfile('58', 4)).toMatchObject({
       paperWidthMm: 58,
+      paperHeightMm: 36,
       marginMm: 3,
       contentWidthMm: 52,
+      contentHeightMm: 30,
       labelsPerRow: 1,
       labelWidthMm: 52,
       gapMm: 0,
@@ -61,12 +63,24 @@ describe('barcode paper profiles', () => {
   it('uses one 70 mm label inside an 80 mm roll with 5 mm side margins', () => {
     expect(barcodePaperProfile('80', 4)).toMatchObject({
       paperWidthMm: 80,
+      paperHeightMm: 40,
       marginMm: 5,
       contentWidthMm: 70,
+      contentHeightMm: 30,
       labelsPerRow: 1,
       labelWidthMm: 70,
       gapMm: 0,
     });
+  });
+
+  it('keeps thermal page boxes large enough for margins and exactly one label', () => {
+    for (const paper of ['58', '80'] as const) {
+      const profile = barcodePaperProfile(paper, 3);
+      expect(profile.paperWidthMm).toBe(profile.contentWidthMm + profile.marginMm * 2);
+      expect(profile.paperHeightMm).toBe(profile.contentHeightMm + profile.marginMm * 2);
+      expect(profile.labelHeightMm).toBe(profile.contentHeightMm);
+      expect(profile.labelsPerRow).toBe(1);
+    }
   });
 
   it('resolves explicit paperWidth before legacy printerName', () => {
@@ -78,11 +92,29 @@ describe('barcode paper profiles', () => {
 
   it('keeps the print grid inside the measured area and clips overflowing content', () => {
     const css = barcodePrintCss(barcodePaperProfile('58'));
-    expect(css).toContain('@page { size: 58mm auto; margin: 3mm; }');
+    expect(css).toContain('@page { size: 58mm 36mm; margin: 3mm; }');
     expect(css).toContain('body { width: 52mm; max-width: 52mm;');
-    expect(css).toContain('grid-template-columns: repeat(1, 52mm)');
+    expect(css).toContain('flex-direction: column');
+    expect(css).toContain('width: 52mm; height: 30mm;');
+    expect(css).toContain('break-after: page');
+    expect(css).toContain('page-break-after: always');
+    expect(css).toContain('break-after: auto; page-break-after: auto;');
     expect(css).toContain('overflow: hidden');
     expect(css).toContain('text-overflow: ellipsis');
     expect(css).not.toContain('padding: 8px');
+  });
+
+  it('emits an explicit page height for 80 mm labels too', () => {
+    const css = barcodePrintCss(barcodePaperProfile('80'));
+    expect(css).toContain('@page { size: 80mm 40mm; margin: 5mm; }');
+    expect(css).not.toContain('80mm auto');
+  });
+
+  it('keeps A4 labels in the multi-column grid', () => {
+    const css = barcodePrintCss(barcodePaperProfile('a4', 3));
+    expect(css).toContain('@page { size: A4; margin: 10mm; }');
+    expect(css).toContain('grid-template-columns: repeat(3, 60mm)');
+    expect(css).toContain('grid-auto-rows: 30mm');
+    expect(css).not.toContain('page-break-after: always');
   });
 });
