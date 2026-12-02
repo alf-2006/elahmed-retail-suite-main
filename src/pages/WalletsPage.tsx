@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Wallet, Plus, TrendingUp, TrendingDown, ArrowLeftRight, X, Save, ChevronDown, ChevronUp, Trash2, Star, Loader2 } from 'lucide-react';
+import { Wallet, Plus, TrendingUp, TrendingDown, ArrowLeftRight, Save, ChevronDown, ChevronUp, Trash2, Star, Loader2 } from 'lucide-react';
 import {
     getWallets, getTransactions, addWallet, deleteWallet,
     deposit, withdraw, transfer,
@@ -17,6 +17,7 @@ import { computeTransferCommission } from '@/domain/transferCommission';
 import { MAX_MONEY_AMOUNT, moneyAmountError } from '@/domain/money';
 import { WALLET_NAME_MAX, WALLET_REASON_MAX, walletNameError, walletReasonError } from '@/domain/walletText';
 import { toLocalDateKey } from '@/domain/dateKeys';
+import { AccessibleModal } from '@/components/AccessibleModal';
 
 const fmt = (n: number) => n.toLocaleString('ar-EG');
 const WALLET_ICONS = ['💵', '🏦', '📱', '💳', '👛', '🏧'];
@@ -92,12 +93,7 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in text-right" dir="rtl">
-            <div className="w-full max-w-sm bg-card rounded-3xl border border-border shadow-2xl animate-scale-in">
-                <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-border/50">
-                    <h2 className="text-base font-extrabold">{labels[type]} {wallet.name}</h2>
-                    <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted text-muted-foreground"><X className="h-4 w-4" /></button>
-                </div>
+        <AccessibleModal title={`${labels[type]} ${wallet.name}`} onClose={onClose} className="max-w-sm rounded-3xl" dir="rtl">
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div>
@@ -143,8 +139,7 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
                         <button type="button" onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors">إلغاء</button>
                     </div>
                 </form>
-            </div>
-        </div>
+        </AccessibleModal>
     );
 }
 
@@ -179,12 +174,7 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in text-right" dir="rtl">
-            <div className="w-full max-w-sm bg-card rounded-3xl border border-border shadow-2xl animate-scale-in">
-                <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-border/50">
-                    <h2 className="text-base font-extrabold">إضافة محفظة جديدة</h2>
-                    <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted text-muted-foreground"><X className="h-4 w-4" /></button>
-                </div>
+        <AccessibleModal title="إضافة محفظة جديدة" onClose={onClose} className="max-w-sm rounded-3xl" dir="rtl">
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
                     <div>
@@ -222,8 +212,7 @@ function AddWalletModal({ onClose, onDone }: { onClose: () => void; onDone: () =
                         <button type="button" onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors">إلغاء</button>
                     </div>
                 </form>
-            </div>
-        </div>
+        </AccessibleModal>
     );
 }
 
