@@ -146,6 +146,29 @@ export function addCustomer(data: Omit<Customer, 'id' | 'createdAt'>): Customer 
   return customer;
 }
 
+/**
+ * Link an installment contract to CRM without creating duplicate customers.
+ * A phone match is authoritative; otherwise a new customer is created from
+ * the contract's party fields. This does not rewrite existing contracts.
+ */
+export function findOrCreateCustomerForInstallment(data: {
+  name: string;
+  phone?: string;
+  address?: string;
+}): Customer {
+  const phone = normalizeCustomerPhone(data.phone);
+  const existing = phone
+    ? getCustomers().find((customer) => sameCustomerPhone(customer.phone, phone))
+    : undefined;
+  if (existing) return existing;
+
+  return addCustomer({
+    name: data.name.trim(),
+    phone,
+    address: data.address?.trim() || undefined,
+  });
+}
+
 export function updateCustomer(id: string, data: Partial<Customer>): void {
   const textError = customerProfileTextError(data);
   if (textError) throw new Error(textError);
