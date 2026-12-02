@@ -15,6 +15,8 @@ const KEY_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford base32 (ب
 const KEY_GROUPS = 4;
 const KEY_GROUP_SIZE = 4;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+/** سماحية صغيرة لفرق ثواني بين الأجهزة/NTP قبل ما نعتبر الساعة رجعت لورا */
+export const CLOCK_TOLERANCE_MS = 5 * 60 * 1000;
 
 /** السر بيتبني وقت البناء من متغير البيئة، والقيمة الافتراضية للتطوير. */
 export const LICENSE_SECRET: string =
@@ -112,8 +114,10 @@ export function startTrial(now: Date = new Date(), record: LicenseRecord = {}): 
 }
 
 /**
- * حالة الترخيص الحالية. لو الساعة رجعت لورا قبل بداية التجربة، بنحسب كأنها
- * بدأت في نفس اللحظة (يعني مفيش تمديد) وبنعلّم على الحالة.
+ * حالة الترخيص الحالية. لو الساعة رجعت لورا عن آخر تشغيل معروف، بنحسب
+ * الفترة كأن الساعة لسه على آخر تشغيل (يعني مفيش تمديد) وبنعلّم على الحالة.
+ * قبل كده كان المقارنة ببداية التجربة بس، فأي رجوع لورا قبل تاريخ البداية
+ * كان بيرجّع التجربة كاملة 14 يوم من جديد.
  */
 export function evaluateLicense(
   record: LicenseRecord,
@@ -139,8 +143,10 @@ export function evaluateLicense(
   }
 
   const trialEnds = startedAt + TRIAL_DAYS * MS_PER_DAY;
-  const clockRolledBack = nowTime < startedAt;
-  const effectiveNow = clockRolledBack ? startedAt : nowTime;
+  const lastSeenAt = toTime(record.lastSeenAt);
+  const trustedNow = Math.max(startedAt, lastSeenAt ?? 0);
+  const clockRolledBack = nowTime + CLOCK_TOLERANCE_MS < trustedNow;
+  const effectiveNow = Math.max(nowTime, trustedNow);
   const remainingMs = trialEnds - effectiveNow;
   const daysLeft = Math.max(0, Math.ceil(remainingMs / MS_PER_DAY));
 
@@ -179,5 +185,8 @@ export function activateLicense(
 
 /** تحديث آخر تشغيل (لكشف رجوع الساعة في التشغيلات القادمة). */
 export function touchLastSeen(record: LicenseRecord, now: Date = new Date()): LicenseRecord {
+  const previous = toTime(record.lastSeenAt);
+  // آخر تشغيل ما يرجعش لورا أبدًا — لو رجعت الساعة نفضل محتفظين بأكبر وقت شفناه
+  if (previous !== null && now.getTime() < previous) return record;
   return { ...record, lastSeenAt: now.toISOString() };
 }
