@@ -74,6 +74,20 @@ function placeholders(values: readonly string[]): string {
   return values.map(() => '?').join(', ');
 }
 
+function normalizeTimestamp(value: string | undefined, fallback: Date): string {
+  const text = String(value ?? '').trim();
+  if (!text) return fallback.toISOString();
+  return text.includes('T') ? text : `${text}T00:00:00.000Z`;
+}
+
+function localDayStart(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function sqliteTimestamp(column: string): string {
+  return `CASE WHEN instr(${column}, 'T') > 0 THEN ${column} ELSE ${column} || 'T00:00:00.000Z' END`;
+}
+
 export function buildShiftSummaryFromDb(
   db: Db,
   closedBy: string,
@@ -82,12 +96,15 @@ export function buildShiftSummaryFromDb(
 ): ShiftSummary {
   const now = new Date();
   const todayKey = localDateKey(now);
+  const closedAt = now.toISOString();
+  const dayStart = localDayStart(now);
   const lastClose = db
     .prepare('SELECT closedAt FROM shift_closings ORDER BY closedAt DESC LIMIT 1')
     .get() as { closedAt?: string } | undefined;
-  // تاريخ آخر إقفال كـ YYYY-MM-DD؛ مقارنة نصية مباشرة مع createdAt (ISO)
-  // كانت بتخلي مبيعات اليوم كله خارج الحساب.
-  const fromDateKey = lastClose?.closedAt ? String(lastClose.closedAt).slice(0, 10) : todayKey;
+  // Keep the event timestamp so a new shift cannot re-count earlier sales
+  // from the same Cairo calendar day. Date-only legacy rows are treated as
+  // local-day midnight-compatible records by the SQL expression below.
+  const fromTimestamp = normalizeTimestamp(lastClose?.closedAt, dayStart);
 
   const summary = db
     .prepare(
@@ -98,9 +115,9 @@ export function buildShiftSummaryFromDb(
         COALESCE(SUM(CASE WHEN paymentMethod NOT IN ('cash', 'card') THEN total ELSE 0 END), 0) as salesTransfer,
         COALESCE(SUM(total), 0) as salesTotal
       FROM sales
-      WHERE voidedAt IS NULL AND substr(date, 1, 10) >= ?`,
+      WHERE voidedAt IS NULL AND ${sqliteTimestamp('date')} >= ? AND ${sqliteTimestamp('date')} < ?`,
     )
-    .get(fromDateKey) as Record<string, unknown>;
+    .get(fromTimestamp, closedAt) as Record<string, unknown>;
 
   const salesCash = Number(summary.salesCash ?? 0);
   const salesCard = Number(summary.salesCard ?? 0);
@@ -130,9 +147,9 @@ export function buildShiftSummaryFromDb(
           COALESCE(SUM(CASE WHEN type = 'transfer_out' OR subType = 'transfer_out' THEN amount ELSE 0 END), 0) AS transfersOut,
           COALESCE(SUM(CASE WHEN type = 'transfer_in' OR subType = 'transfer_in' THEN amount ELSE 0 END), 0) AS transfersIn
         FROM safe_transactions
-        WHERE walletId = ? AND substr(createdAt, 1, 10) >= ?`,
+        WHERE walletId = ? AND ${sqliteTimestamp('createdAt')} >= ? AND ${sqliteTimestamp('createdAt')} < ?`,
       )
-      .get(...CASH_OUT_SUBTYPES, ...CASH_IN_SUBTYPES, cashWalletId, fromDateKey) as Record<string, unknown>;
+      .get(...CASH_OUT_SUBTYPES, ...CASH_IN_SUBTYPES, cashWalletId, fromTimestamp, closedAt) as Record<string, unknown>;
 
     cashOut =
       Number(row.outSubtypes ?? 0) +
@@ -150,7 +167,7 @@ export function buildShiftSummaryFromDb(
 
   return {
     shiftDate: todayKey,
-    closedAt: now.toISOString(),
+    closedAt,
     closedBy,
     salesCount: Number(summary.salesCount ?? 0),
     salesCash,

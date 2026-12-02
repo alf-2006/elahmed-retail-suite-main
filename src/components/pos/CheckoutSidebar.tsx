@@ -3,11 +3,11 @@
 // States: 'cart' → 'payment' → 'success' → back to 'cart'
 // ============================================================
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
-import { CartItem } from '@/domain/types';
+import { CartItem, Sale } from '@/domain/types';
 import { isStockBlockEnabled, processSale } from '@/services/saleService';
 import { saveSale } from '@/repositories/saleRepository';
 import { saveMovements } from '@/repositories/stockRepository';
@@ -30,6 +30,7 @@ import type { SelectedCustomer } from '@/domain/posCustomers';
 export type SidebarMode = 'cart' | 'payment' | 'success';
 
 interface SuccessData {
+    sale: Sale;
     invoiceNumber: string;
     grandTotal: number;
     paymentMethod: string;
@@ -89,6 +90,8 @@ export default function CheckoutSidebar({
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
+    // React state is deferred: clicks/Enter in the same task must share an immediate lock.
+    const paymentInFlight = useRef(false);
     useEffect(() => {
         onModeChange?.(mode);
     }, [mode, onModeChange]);
@@ -104,8 +107,10 @@ export default function CheckoutSidebar({
     }, [initiateCheckout, onCheckoutReady]);
 
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
-        if (isProcessing) return;
+        if (paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
+        paymentInFlight.current = true;
         setIsProcessing(true);
+        let saleWriteAttempted = false;
         let salePersisted = false;
         try {
             let postSaleWarning: string | null = null;
@@ -160,6 +165,7 @@ export default function CheckoutSidebar({
                     result.sale.cashAmount = cash;
                     result.sale.cardAmount = Math.max(0, result.sale.total - cash);
                 }
+                saleWriteAttempted = true;
                 saveSale(result.sale);
                 salePersisted = true;
                 try {
@@ -202,6 +208,7 @@ export default function CheckoutSidebar({
 
             const change = method === 'cash' ? Math.max(0, amountTendered - completedSale.total) : 0;
             setSuccessData({
+                sale: completedSale,
                 invoiceNumber: completedSale.invoiceNumber,
                 grandTotal: completedSale.total,
                 paymentMethod: method,
@@ -233,18 +240,42 @@ export default function CheckoutSidebar({
                 onCustomerReset?.();
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
             } else {
-                toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
+                const recovery = message.includes('مساحة التخزين ممتلئة')
+                    ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
+                    : message;
+                toast({
+                    title: saleWriteAttempted ? 'تعذر حفظ البيع' : 'حدث خطأ',
+                    description: saleWriteAttempted
+                        ? `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`
+                        : message,
+                    variant: 'destructive',
+                });
             }
             setMode('cart');
         } finally {
+            paymentInFlight.current = false;
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart]);
+    }, [cart, invoiceDiscount, user, toast, isProcessing, mode, selectedCustomer, onClearCart, onCustomerReset]);
 
     const handleSuccessDismiss = useCallback(() => {
         setMode('cart');
         setSuccessData(null);
     }, []);
+
+    const handleSuccessReprint = useCallback(() => {
+        if (!successData) return;
+        try {
+            printInvoice(successData.sale);
+        } catch (error) {
+            const detail = error instanceof Error && error.message ? ` (${error.message})` : '';
+            toast({
+                title: 'تعذرت إعادة طباعة الفاتورة',
+                description: `الفاتورة ${successData.invoiceNumber} محفوظة ويمكن طباعتها من سجل المبيعات${detail}.`,
+                variant: 'destructive',
+            });
+        }
+    }, [successData, toast]);
 
     // ── Success state ──
     if (mode === 'success' && successData) {
@@ -255,7 +286,8 @@ export default function CheckoutSidebar({
                     grandTotal={successData.grandTotal}
                     paymentMethod={successData.paymentMethod}
                     change={successData.change}
-                    onDismiss={handleSuccessDismiss}
+                    onReprint={handleSuccessReprint}
+                    onNextSale={handleSuccessDismiss}
                 />
             </div>
         );

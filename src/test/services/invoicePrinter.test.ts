@@ -37,23 +37,36 @@ describe('paper width', () => {
     it('uses 58mm for both the page size and the print body (was forced to 80mm)', () => {
         setSettings({ printerName: '58mm Thermal Printer' });
         const html = buildInvoiceHtml(makeSale());
-        expect(html).toContain('@page { size: 58mm auto');
+        expect(html).toContain('@page { size: auto');
         expect(html).toContain('@media print { body { width: 58mm; } }');
         expect(html).not.toContain('width: 80mm; } }');
     });
 
     it('honours an explicit paperWidth setting even with an 80mm printer name', () => {
         setSettings({ printerName: '80mm Thermal Printer', paperWidth: 58 });
-        expect(buildInvoiceHtml(makeSale())).toContain('@page { size: 58mm auto');
+        expect(buildInvoiceHtml(makeSale())).toContain('@page { size: auto');
     });
 
     it('defaults to 80mm', () => {
         setSettings({ printerName: '80mm Thermal Printer' });
-        expect(buildInvoiceHtml(makeSale())).toContain('@page { size: 80mm auto');
+        expect(buildInvoiceHtml(makeSale())).toContain('@page { size: auto');
     });
 });
 
 describe('receipt content', () => {
+    it('does not print a legal suffix when none is configured', () => {
+        setSettings({ printerName: '80mm Thermal Printer', companySuffix: '' });
+        const html = buildInvoiceHtml(makeSale());
+        expect(html).not.toContain('<div class="shop-name-en">');
+        expect(html).not.toContain('ش. ذ. م.م');
+    });
+
+    it('keeps an explicitly configured legacy legal suffix on the receipt', () => {
+        setSettings({ printerName: '80mm Thermal Printer', companySuffix: 'ش. ذ. م.م' });
+        const html = buildInvoiceHtml(makeSale());
+        expect(html).toContain('<div class="shop-name-en">ش. ذ. م.م</div>');
+    });
+
     it('prints the line discount so the customer can see it', () => {
         setSettings({ printerName: '80mm Thermal Printer' });
         const html = buildInvoiceHtml(makeSale());

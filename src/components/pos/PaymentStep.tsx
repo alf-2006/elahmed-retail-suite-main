@@ -221,7 +221,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                 )}
 
                 {/* Change display */}
-                {method === 'cash' && amountTendered > 0 && (
+                {method === 'cash' && amountTendered > 0 && !tenderedError && (
                     <div className={cn(
                         'rounded-xl border-2 p-4 text-center transition-all',
                         change >= 0
