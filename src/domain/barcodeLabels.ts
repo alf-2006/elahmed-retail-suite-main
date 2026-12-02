@@ -7,6 +7,7 @@ export type BarcodePaper = 'a4' | '58' | '80';
 
 /** Printable paper dimensions used by the label printer CSS. */
 export const A4_PAPER_WIDTH_MM = 210;
+export const A4_PAPER_HEIGHT_MM = 297;
 export const A4_PRINTABLE_WIDTH_MM = 190;
 export const A4_MARGIN_MM = 10;
 export const THERMAL_58_MARGIN_MM = 3;
@@ -30,8 +31,10 @@ export interface LabelLayout {
 export interface BarcodePaperProfile {
   paper: BarcodePaper;
   paperWidthMm: number;
+  paperHeightMm: number;
   marginMm: number;
   contentWidthMm: number;
+  contentHeightMm: number;
   labelsPerRow: number;
   labelWidthMm: number;
   labelHeightMm: number;
@@ -66,8 +69,10 @@ export function barcodePaperProfile(paper: BarcodePaper, requestedLabelsPerRow =
     return {
       paper,
       paperWidthMm: 58,
+      paperHeightMm: LABEL_HEIGHT_MM + THERMAL_58_MARGIN_MM * 2,
       marginMm: THERMAL_58_MARGIN_MM,
       contentWidthMm: 58 - THERMAL_58_MARGIN_MM * 2,
+      contentHeightMm: LABEL_HEIGHT_MM,
       labelsPerRow: 1,
       labelWidthMm: 58 - THERMAL_58_MARGIN_MM * 2,
       labelHeightMm: LABEL_HEIGHT_MM,
@@ -78,8 +83,10 @@ export function barcodePaperProfile(paper: BarcodePaper, requestedLabelsPerRow =
     return {
       paper,
       paperWidthMm: 80,
+      paperHeightMm: LABEL_HEIGHT_MM + THERMAL_80_MARGIN_MM * 2,
       marginMm: THERMAL_80_MARGIN_MM,
       contentWidthMm: 80 - THERMAL_80_MARGIN_MM * 2,
+      contentHeightMm: LABEL_HEIGHT_MM,
       labelsPerRow: 1,
       labelWidthMm: 80 - THERMAL_80_MARGIN_MM * 2,
       labelHeightMm: LABEL_HEIGHT_MM,
@@ -96,8 +103,10 @@ export function barcodePaperProfile(paper: BarcodePaper, requestedLabelsPerRow =
   return {
     paper: 'a4',
     paperWidthMm: A4_PAPER_WIDTH_MM,
+    paperHeightMm: A4_PAPER_HEIGHT_MM,
     marginMm: A4_MARGIN_MM,
     contentWidthMm: A4_PRINTABLE_WIDTH_MM,
+    contentHeightMm: A4_PAPER_HEIGHT_MM - A4_MARGIN_MM * 2,
     labelsPerRow,
     labelWidthMm,
     labelHeightMm: LABEL_HEIGHT_MM,
@@ -127,16 +136,25 @@ export function labelLayoutFitsA4(labelsPerRow: number): boolean {
  * old A4 padding from pushing the last label outside the printable area.
  */
 export function barcodePrintCss(profile: BarcodePaperProfile): string {
+  const thermal = profile.paper !== 'a4';
   const pageSize = profile.paper === 'a4'
     ? 'A4'
-    : `${profile.paperWidthMm}mm auto`;
+    : `${profile.paperWidthMm}mm ${profile.paperHeightMm}mm`;
+  const layout = thermal
+    ? `display: flex; flex-direction: column; gap: 0;`
+    : `display: grid; grid-template-columns: repeat(${profile.labelsPerRow}, ${profile.labelWidthMm}mm); gap: ${profile.gapMm}mm; grid-auto-rows: ${profile.labelHeightMm}mm; align-items: start;`;
+  const thermalBreak = thermal
+    ? 'break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always;'
+    : 'break-inside: avoid; page-break-inside: avoid;';
   return `
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #fff !important; color: #000 !important; font-family: Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow-x: hidden; }
 @page { size: ${pageSize}; margin: ${profile.marginMm}mm; }
 body { width: ${profile.contentWidthMm}mm; max-width: ${profile.contentWidthMm}mm; margin: 0; overflow-x: hidden; }
-.grid { display: grid; grid-template-columns: repeat(${profile.labelsPerRow}, ${profile.labelWidthMm}mm); gap: ${profile.gapMm}mm; width: ${profile.contentWidthMm}mm; max-width: 100%; overflow: hidden; }
-.grid > div { min-width: 0; max-width: 100%; overflow: hidden; background: #fff !important; color: #000 !important; }
+.grid { ${layout} width: ${profile.contentWidthMm}mm; max-width: 100%; overflow: hidden; }
+.grid > div { width: ${profile.labelWidthMm}mm; height: ${profile.labelHeightMm}mm; min-width: 0; max-width: 100%; max-height: ${profile.labelHeightMm}mm; overflow: hidden; background: #fff !important; color: #000 !important; ${thermalBreak} }
+.grid > div:last-child { ${thermal ? 'break-after: auto; page-break-after: auto;' : ''} }
 .grid span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid svg { display: block; max-width: 100%; height: auto; }
 `;
 }
