@@ -7,6 +7,9 @@ import { getAllMovements } from '@/repositories/stockRepository';
 import { getWallets, getTransactions } from '@/data/walletsData';
 import { saveBatches, getBatches } from '@/data/batchesData';
 import type { Product } from '@/domain/types';
+import { withUncontendedCheckoutLock } from '../checkoutLockFixture';
+
+withUncontendedCheckoutLock();
 
 const effects = vi.hoisted(() => ({ toast: vi.fn(), print: vi.fn() }));
 // Mock only session/UI services and printing, NOT sale/FIFO/persistence/payment.
@@ -52,6 +55,23 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ordinary local POS payment scenario — real service and repositories', () => {
+  it('keeps the order, invoice counter, stock and drawer unchanged if checkout cannot obtain a browser lock', async () => {
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined });
+    const clear = renderCheckout(3);
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    const confirm = await screen.findByRole('button', { name: /تأكيد الدفع/ });
+    const before = snapshot();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(effects.toast).toHaveBeenCalledWith(expect.objectContaining({
+      description: expect.stringContaining('لا يمكن تأمين عملية البيع'),
+    })));
+    expect(snapshot()).toEqual(before);
+    expect(clear).not.toHaveBeenCalled();
+    expect(effects.print).not.toHaveBeenCalled();
+    expect(getAllSales()).toHaveLength(0);
+    expect(await getTransactions()).toHaveLength(0);
+  });
+
   it('refreshes stale stock and rejects 5+4 before invoice, movement, drawer or print effects', async () => {
     const clear = renderCheckout(4);
     fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
