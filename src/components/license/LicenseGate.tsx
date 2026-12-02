@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { KeyRound, ShieldCheck, Clock, Copy, Check } from 'lucide-react';
 import { activateWithKey, getCurrentMachineId, getLicenseState } from '@/data/licenseData';
-import { TRIAL_DAYS, type LicenseState } from '@/domain/licensing';
+import { canUseLicensedFeatures, TRIAL_DAYS, type LicenseState } from '@/domain/licensing';
 import { toast } from '@/hooks/use-toast';
 
 function copyText(text: string) {
@@ -27,7 +27,9 @@ function ActivationForm({ onActivated }: { onActivated: (state: LicenseState) =>
   const [key, setKey] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const machineId = getCurrentMachineId();
+  const [requestedMachineId, setRequestedMachineId] = useState('');
+  let machineId = requestedMachineId;
+  try { machineId = getCurrentMachineId(false) || requestedMachineId; } catch { /* Retry, never create an identity over unreadable storage. */ }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -49,9 +51,10 @@ function ActivationForm({ onActivated }: { onActivated: (state: LicenseState) =>
       <div className="rounded-xl border border-border bg-muted/30 p-3">
         <p className="text-xs text-muted-foreground mb-1">كود الجهاز (ابعت الكود ده للمطوّر عشان تجيب مفتاح التفعيل)</p>
         <div className="flex items-center gap-2">
-          <code className="flex-1 text-xs font-mono break-all select-all" dir="ltr">{machineId}</code>
+          <code className="flex-1 text-xs font-mono break-all select-all" dir="ltr">{machineId || 'تعذر تأكيد كود الجهاز'}</code>
           <button
             type="button"
+            disabled={!machineId}
             onClick={() => { copyText(machineId); toast({ title: 'تم نسخ كود الجهاز' }); }}
             className="rounded-lg border border-border p-2 hover:bg-muted"
             aria-label="نسخ كود الجهاز"
@@ -59,6 +62,10 @@ function ActivationForm({ onActivated }: { onActivated: (state: LicenseState) =>
             <Copy className="h-4 w-4" />
           </button>
         </div>
+        {!machineId && <button type="button" className="mt-2 text-xs underline" onClick={() => {
+          try { setRequestedMachineId(getCurrentMachineId()); setError(''); }
+          catch { setError('تعذر قراءة كود الجهاز. أعد المحاولة بعد استعادة التخزين دون حذف البيانات.'); }
+        }}>إظهار كود الجهاز للتفعيل</button>}
       </div>
 
       <label className="block text-sm font-medium">
@@ -90,13 +97,17 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
   const location = useLocation();
   const [state, setState] = useState<LicenseState | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
 
   const refresh = useCallback(() => {
     try {
       setState(getLicenseState());
+      setReadFailed(false);
     } catch {
-      // لو التخزين مقفول منفعّل التطبيق بدل ما نقفله غلط
+      // Unknown storage is not permission. Keep the session-owned draft above
+      // this boundary, but do not mount protected children (even for one render).
       setState(null);
+      setReadFailed(true);
     }
   }, []);
 
@@ -108,13 +119,13 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
   }, [refresh]);
 
   const isLoginRoute = location.pathname === '/login';
-  const expired = state?.status === 'expired';
+  const unverified = !state || state.status === 'not_started';
   // A high-water timestamp prevents the trial deadline from moving backwards,
   // but it must not leave an unlicensed trial usable while the local clock is
   // materially behind that trusted time. Activated licenses are intentionally
   // not blocked: evaluateLicense reports clockRolledBack=false for them.
   const clockAnomaly = state?.status === 'trial' && state.clockRolledBack;
-  const blocked = expired || clockAnomaly;
+  const blocked = !canUseLicensedFeatures(state);
 
   const banner = useMemo(() => {
     if (!state || state.status !== 'trial' || dismissed) return null;
@@ -143,10 +154,11 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
             <div className="rounded-xl bg-primary/10 p-2 text-primary"><KeyRound className="h-6 w-6" /></div>
             <div>
               <h1 className="text-lg font-bold">
-                {clockAnomaly ? 'تحقق من تاريخ ووقت الجهاز' : 'انتهت الفترة التجريبية'}
+                {unverified ? (readFailed ? 'تعذر التحقق من الترخيص' : 'جارٍ التحقق من الترخيص')
+                  : clockAnomaly ? 'تحقق من تاريخ ووقت الجهاز' : 'انتهت الفترة التجريبية'}
               </h1>
               <p className="text-xs text-muted-foreground">
-                {clockAnomaly
+                {unverified ? 'لم تُؤكد حالة الترخيص. أعد المحاولة دون حذف بيانات المتجر؛ ستبقى مسودتك في الجلسة.' : clockAnomaly
                   ? 'تم إيقاف الاستخدام التجريبي بسبب اختلاف الوقت عن السجل المحلي الموثوق.'
                   : 'أدخل مفتاح التفعيل لفتح نسختك بالكامل'}
               </p>
@@ -159,6 +171,7 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
               <p className="text-xs">تصحيح الساعة لا يضمن استئناف التجربة؛ يلزم زوال اختلاف الوقت وبقاء مدة تجريبية. إذا سبق تسجيل وقت متقدم بالخطأ أو استمر الحظر، تواصل مع الدعم، أو فعّل النسخة بمفتاح صالح مربوط بهذا الجهاز.</p>
             </div>
           )}
+          <button type="button" onClick={refresh} className="text-sm underline">إعادة التحقق</button>
           <ActivationForm onActivated={(next) => setState(next)} />
           <p className="text-[11px] text-muted-foreground">
             المفتاح مربوط بجهاز واحد. لو غيرت الجهاز أو أعيد تنصيب ويندوز هتحتاج مفتاح جديد من المطوّر. خذ نسخة احتياطية من الإعدادات قبل أي تغيير كبير في الجهاز.

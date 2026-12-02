@@ -8,6 +8,7 @@ import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getWallets, getTransactions, recordSalePayment } from '@/data/walletsData';
 import { STORAGE_KEYS } from '@/config';
 import type { CartItem, Product, ProductBatch } from '@/domain/types';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 const product: Product = {
   id: 'test-real-stock', name: 'Test phone', model: 'X1', barcode: 'TEST-ONLY',
@@ -41,6 +42,7 @@ async function checkout(cart: CartItem[]) {
 }
 beforeEach(async () => {
   localStorage.clear();
+  seedOrdinaryTrial();
   saveProduct(product);
   saveBatches([]);
   localStorage.setItem('gx_invoice_counter_sales', '73');

@@ -133,7 +133,13 @@ const AppRoutes = () => (
   <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route path="/login" element={<AuthRedirect><LoginPage /></AuthRedirect>} />
-      <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+      <Route element={<ProtectedRoute>
+        <AutoBackupRunner />
+        <DataMigrationRunner />
+        <AiNotificationsRunner />
+        <LocalStorageSizeMonitor />
+        <MainLayout />
+      </ProtectedRoute>}>
         <Route path="/" element={<PermGuard perm={routePermission('/')}><Dashboard /></PermGuard>} />
         <Route path="/pos" element={<PermGuard perm={routePermission('/pos')}><POS /></PermGuard>} />
         <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
@@ -211,10 +217,6 @@ const App = () => {
                       <Sonner />
                       {/* React Router 7 enables v7_startTransition and v7_relativeSplatPath by default. */}
                       <AppRouter>
-                        <AutoBackupRunner />
-                        <DataMigrationRunner />
-                        <AiNotificationsRunner />
-                        <LocalStorageSizeMonitor />
                         <LicenseGate>
                           <AppRoutes />
                         </LicenseGate>

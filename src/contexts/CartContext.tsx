@@ -86,6 +86,12 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
         const saved = Number(getStorageItem<number>(INVOICE_DISCOUNT_KEY, 0));
         return Number.isFinite(saved) && saved > 0 ? saved : 0;
     });
+    // This provider must stay above LicenseGate to preserve the in-session
+    // draft. Hydration is a read, not an edit: do not rewrite/delete its storage
+    // just because the gate is still verifying or storage is unavailable.
+    const persistedCart = useRef(cart);
+    const persistedDiscount = useRef(invoiceDiscount);
+    const persistedHeld = useRef(heldInvoices);
     // تعليق فاتورة فور إضافة صنف كان يستخدم نسخة render القديمة من السلة
     // فيعلّق سلة فارغة؛ نقرأ دائمًا آخر قيمة من ref.
     const cartRef = useRef(cart);
@@ -102,21 +108,25 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
 
     // Persist cart to localStorage
     useEffect(() => {
+        if (persistedCart.current === cart) return;
         if (cart.length === 0) {
             removeStorageItem(CART_KEY);
-            return;
+        } else {
+            setStorageItem(CART_KEY, cart);
         }
-        setStorageItem(CART_KEY, cart);
+        persistedCart.current = cart;
     }, [cart]);
 
     // Persist the invoice-level discount together with the cart so a reload
     // restores the same total instead of silently dropping the discount.
     useEffect(() => {
+        if (persistedDiscount.current === invoiceDiscount) return;
         if (invoiceDiscount <= 0) {
             removeStorageItem(INVOICE_DISCOUNT_KEY);
-            return;
+        } else {
+            setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
         }
-        setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
+        persistedDiscount.current = invoiceDiscount;
     }, [invoiceDiscount]);
 
     // أي تغيير في السلة (حذف صنف، تقليل كمية، استرجاع فاتورة معلقة) لازم
@@ -130,7 +140,9 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
 
     // Persist held invoices
     useEffect(() => {
+        if (persistedHeld.current === heldInvoices) return;
         setStorageItem(HELD_INVOICES_KEY, heldInvoices);
+        persistedHeld.current = heldInvoices;
     }, [heldInvoices]);
 
     /** Read the live «منع البيع بدون مخزون» setting (enabled by default). */
