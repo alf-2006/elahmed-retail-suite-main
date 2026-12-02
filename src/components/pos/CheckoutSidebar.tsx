@@ -148,7 +148,8 @@ export default function CheckoutSidebar({
                 user?.id ?? 'user-1',
                 user?.fullName ?? 'Admin',
                 selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                selectedCustomer.name
+                selectedCustomer.name,
+                ...(method === 'cash' ? [amountTendered] : [])
             );
             if (method === 'split') {
                 const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
@@ -196,7 +197,7 @@ export default function CheckoutSidebar({
                 postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
             }
 
-            const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
+            const change = method === 'cash' ? Math.max(0, amountTendered - result.sale.total) : 0;
             setSuccessData({
                 invoiceNumber: result.sale.invoiceNumber,
                 grandTotal: result.sale.total,

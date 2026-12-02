@@ -5,6 +5,7 @@
 
 import { voidReasonError } from '@/domain/voidReason';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { tenderedAmountError } from '@/domain/cashChange';
 import { restoreBatchQty } from '@/data/batchesData';
 import { CartItem, PaymentMethod, Product, Sale, StockMovement } from '@/domain/types';
 import { buildSaleRecord, calcCartTotals } from '@/domain/sale';
@@ -82,7 +83,8 @@ export function processSale(
   employeeId: string,
   employeeName: string,
   customerId?: string,
-  customerName?: string
+  customerName?: string,
+  amountTendered?: number
 ): SaleResult {
   // Validate invoice discount - must be non-negative
   if (invoiceDiscount < 0) {
@@ -102,6 +104,19 @@ export function processSale(
   }
   if (!Number.isFinite(cartSubtotal) || cartSubtotal > MAX_MONEY_AMOUNT) {
     throw new Error(`إجمالي الفاتورة تجاوز الحد الأقصى ${moneyLimitLabel} ج.م — قلل الكميات قبل الحفظ`);
+  }
+
+  // Revalidate cash at the commit boundary, not only in PaymentStep.
+  // Compute the net total from the cart; a UI total can be stale. Older callers
+  // without a tender amount imply exact payment. Reject before invoice/FIFO writes.
+  if (paymentMethod === 'cash') {
+    const total = calcCartTotals(cart, invoiceDiscount).total;
+    const tendered = amountTendered === undefined ? total : amountTendered;
+    const error = tenderedAmountError(tendered, total);
+    if (error) throw new Error(error);
+    if (tendered < 0 || tendered < total) {
+      throw new Error('المبلغ المدفوع غير كافٍ لإتمام البيع');
+    }
   }
 
   // 1. Validate stock for all items (unless «منع البيع بدون مخزون» is disabled in settings)
