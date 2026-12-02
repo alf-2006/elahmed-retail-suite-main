@@ -3,7 +3,7 @@ import {
   AppUser, Permission, getUsers, updateUser, changePassword, findUserByUsername,
   getUserById, isPasswordHashed, verifyPassword, migratePasswordToHash,
 } from '@/data/usersData';
-import { STORAGE_KEYS } from '@/config';
+import { AUTH_LOGOUT_EVENT, STORAGE_KEYS } from '@/config';
 import { removeStorageItem } from '@/lib/localStorageHelper';
 
 export type { AppUser, Permission };
@@ -258,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // السلة المحفوظة تخص المستخدم الحالي: لو سابها وحد تاني دخل، ممكن يحاسب
     // فاتورة مش بتاعته أو يفتكر إن السلة فاضية. نسحها عند الخروج.
     removeStorageItem(STORAGE_KEYS.CURRENT_CART);
+    window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
   }, []);
 
   const hasPermission = useCallback((page: Permission) => {
