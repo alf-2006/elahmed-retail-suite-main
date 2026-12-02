@@ -21,7 +21,7 @@ function getTableColumns(db: Database.Database, table: string): string[] {
     'products', 'sales', 'sale_items', 'customers', 'installments',
     'installment_schedules', 'installment_payments', 'wallets',
     'safe_transactions', 'expenses', 'employees', 'employee_salaries',
-    'employee_advances', 'suppliers', 'supplier_transactions', 'product_batches',
+    'employee_advances', 'suppliers', 'supplier_transactions', 'product_batches', 'purchase_returns',
     'blacklist', 'damaged_items', 'other_revenue', 'reminders',
     'repair_tickets', 'repair_parts', 'used_devices', 'settings', 'inventory_items'
   ]);
@@ -69,6 +69,7 @@ function ensureSchemaIndexes(db: Database.Database) {
   createIndexIfColumnsExist(db, 'idx_installment_allocations_payment', 'installment_payment_allocations', ['paymentId']);
   createIndexIfColumnsExist(db, 'idx_installment_allocations_schedule', 'installment_payment_allocations', ['scheduleItemId']);
   createIndexIfColumnsExist(db, 'idx_supplier_transactions_supplier_created', 'supplier_transactions', ['supplierId', 'createdAt']);
+  createIndexIfColumnsExist(db, 'idx_purchase_returns_invoice_created', 'purchase_returns', ['purchaseInvoiceId', 'createdAt']);
   createIndexIfColumnsExist(db, 'idx_other_revenue_date', 'other_revenue', ['date']);
   createIndexIfColumnsExist(db, 'idx_reminders_due_status', 'reminders', ['dueDate', 'status', 'completed']);
   createIndexIfColumnsExist(db, 'idx_safe_transactions_wallet_created', 'safe_transactions', ['walletId', 'createdAt']);
@@ -707,13 +708,31 @@ export function initializeDatabase() {
     CREATE TABLE IF NOT EXISTS purchase_invoice_items (
       id TEXT PRIMARY KEY,
       invoiceId TEXT NOT NULL,
+      productId TEXT,
       productName TEXT NOT NULL,
       category TEXT,
       quantity REAL NOT NULL CHECK (quantity > 0),
       unitPrice REAL NOT NULL CHECK (unitPrice >= 0),
       totalPrice REAL NOT NULL CHECK (totalPrice >= 0),
       notes TEXT,
+      batchIds TEXT,
       FOREIGN KEY (invoiceId) REFERENCES purchase_invoices(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS purchase_returns (
+      id TEXT PRIMARY KEY,
+      returnNumber TEXT UNIQUE NOT NULL,
+      purchaseInvoiceId TEXT NOT NULL,
+      originalInvoiceNumber TEXT NOT NULL,
+      supplierId TEXT,
+      supplierName TEXT NOT NULL,
+      items TEXT NOT NULL,
+      totalAmount REAL NOT NULL CHECK (totalAmount >= 0),
+      supplierDebtReduction REAL NOT NULL DEFAULT 0 CHECK (supplierDebtReduction >= 0),
+      cashRefund REAL NOT NULL DEFAULT 0 CHECK (cashRefund >= 0),
+      createdBy TEXT,
+      createdAt TEXT NOT NULL,
+      FOREIGN KEY (purchaseInvoiceId) REFERENCES purchase_invoices(id) ON DELETE RESTRICT
     );
 
     -- ==========================================
