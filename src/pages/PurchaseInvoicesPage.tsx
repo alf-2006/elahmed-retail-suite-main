@@ -39,6 +39,7 @@ export default function PurchaseInvoicesPage() {
     const [step, setStep] = useState(0);
     const [payDialog, setPayDialog] = useState<PurchaseInvoice | null>(null);
     const [payAmount, setPayAmount] = useState(0);
+    const [review, setReview] = useState<{ items: PurchaseInvoiceItem[]; totalAmount: number } | null>(null);
 
     const suppliers = getSuppliers();
     const [wForm, setWForm] = useState({
@@ -160,21 +161,14 @@ export default function PurchaseInvoicesPage() {
         return true;
     };
 
-    const handleSubmit = async () => {
-        if (!validateStep(3)) return;
-
-        const itemValidation = validateItems();
-        if (!itemValidation.ok) {
-            toast({ title: 'خطأ', description: itemValidation.message, variant: 'destructive' });
-            return;
-        }
-
+    const saveInvoice = (reviewData: { items: PurchaseInvoiceItem[]; totalAmount: number }) => {
+        const { items, totalAmount } = reviewData;
         try {
             addPurchaseInvoice({
                 ...wForm,
-                paidAmount: Math.min(wForm.paidAmount, itemValidation.totalAmount),
-                totalAmount: itemValidation.totalAmount,
-                items: itemValidation.items,
+                paidAmount: Math.min(wForm.paidAmount, totalAmount),
+                totalAmount,
+                items,
                 createdBy: user?.fullName ?? 'system',
             });
         } catch (err) {
@@ -187,10 +181,22 @@ export default function PurchaseInvoicesPage() {
         // ترحيل دفعة الفاتورة على الخزنة يتم داخل addPurchaseInvoice نفسها —
         // استدعاؤه هنا كمان كان بيخصم المبلغ مرتين من الصندوق.
         toast({ title: '✅ تمت إضافة الفاتورة' });
+        setReview(null);
         setStep(0);
         setWForm({ supplierName: '', supplierId: '', invoiceDate: toLocalDateKey(new Date()), paymentMethod: 'cash', paidAmount: 0, notes: '' });
         setWItems([emptyItem()]);
         refresh();
+    };
+
+    const handleSubmit = () => {
+        if (!validateStep(3)) return;
+
+        const itemValidation = validateItems();
+        if (!itemValidation.ok) {
+            toast({ title: 'خطأ', description: itemValidation.message, variant: 'destructive' });
+            return;
+        }
+        setReview({ items: itemValidation.items, totalAmount: itemValidation.totalAmount });
     };
 
     const handlePay = () => {
@@ -328,9 +334,14 @@ export default function PurchaseInvoicesPage() {
                                                     <td className="p-1">
                                                         <input aria-label={'اسم المنتج في البند ' + (idx + 1)} value={item.productName} maxLength={PURCHASE_TEXT_LIMITS.productName} onChange={e => { updateItem(idx, 'productName', e.target.value); setWItems(items => items.map((it, i) => i === idx ? { ...it, productId: undefined } : it)); }} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs focus:outline-none" />
                                                         <select aria-label={'ربط بند ' + (idx + 1) + ' بصنف مخزّن'} value={item.productId ?? ''} onChange={e => linkItemToProduct(idx, e.target.value)} className="mt-1 w-full rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-2 py-1 text-[10px] text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
-                                                            <option value="">🔗 ربط بمخزون (اختياري) — زيادة كمية الصنف</option>
+                                                            <option value="">اختر صنفاً مخزنياً (اختياري)</option>
                                                             {inventoryProducts.map(p => <option key={p.id} value={p.id}>{p.name} (متاح {p.quantity})</option>)}
                                                         </select>
+                                                        <p className={`mt-1 text-[10px] font-semibold ${item.productId ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                                                            {item.productId
+                                                                ? 'صنف مخزني — سيزيد المخزون عند الحفظ'
+                                                                : 'بند حر / خدمة أو مصروف — لا يزيد المخزون'}
+                                                        </p>
                                                     </td>
                                                     <td className="p-1 w-16"><input aria-label={'الكمية في البند ' + (idx + 1)} type="number" min={1} value={item.quantity} onChange={e => updateItem(idx, 'quantity', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
                                                     <td className="p-1 w-24"><input aria-label={'السعر في البند ' + (idx + 1)} type="number" min={0} value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', +e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-center focus:outline-none" /></td>
@@ -381,6 +392,40 @@ export default function PurchaseInvoicesPage() {
                             ) : (
                                 <button onClick={handleSubmit} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500"><Check className="h-4 w-4" /> حفظ</button>
                             )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {review && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto py-6" role="dialog" aria-modal="true" aria-labelledby="purchase-review-title">
+                    <div className="w-full max-w-lg mx-4 rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-scale-in">
+                        <div className="flex items-start gap-3">
+                            <div className="rounded-xl bg-amber-100 p-2 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"><AlertCircle className="h-5 w-5" /></div>
+                            <div>
+                                <h2 id="purchase-review-title" className="text-lg font-bold">مراجعة أثر المخزون قبل الحفظ</h2>
+                                <p className="mt-1 text-xs text-muted-foreground">راجع نوع كل بند. كل البنود تدخل إجمالي الفاتورة ودين المورد؛ نوع البند فقط هو الذي يحدد هل تزيد كمية المخزون.</p>
+                            </div>
+                        </div>
+                        <div className="space-y-2 rounded-xl border border-border p-3">
+                            {review.items.map((item, idx) => (
+                                <div key={item.id} className="flex items-start justify-between gap-3 border-b border-border/60 pb-2 last:border-0 last:pb-0">
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold">{idx + 1}. {item.productName}</p>
+                                        <p className={`text-xs font-semibold ${item.productId ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                                            {item.productId ? 'صنف مخزني — سيزيد المخزون' : 'بند حر / خدمة أو مصروف — لا يزيد المخزون'}
+                                        </p>
+                                    </div>
+                                    <span className="shrink-0 text-xs font-bold">{fmt(item.totalPrice)} ج.م</span>
+                                </div>
+                            ))}
+                            <div className="flex justify-between border-t border-border pt-2 text-sm font-extrabold">
+                                <span>إجمالي الفاتورة</span><span>{fmt(review.totalAmount)} ج.م</span>
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+                            <button onClick={() => saveInvoice(review)} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500"><Check className="h-4 w-4" /> تأكيد وحفظ الفاتورة</button>
+                            <button onClick={() => setReview(null)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">العودة للتعديل</button>
                         </div>
                     </div>
                 </div>
