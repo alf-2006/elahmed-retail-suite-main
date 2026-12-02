@@ -158,7 +158,9 @@ const AppRoutes = () => (
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route path="/" element={<PermGuard perm="dashboard"><Dashboard /></PermGuard>} />
         <Route path="/pos" element={<PermGuard perm="pos"><POS /></PermGuard>} />
-        <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
+        {/* Keep the legacy URL, but land on the live inventory data path and open its
+            canonical importer. Do not render the retired gx_products-backed page. */}
+        <Route path="/inventory" element={<Navigate to="/mobiles?import=csv" replace />} />
         <Route path="/sales" element={<PermGuard perm="sales"><Sales /></PermGuard>} />
         <Route path="/returns" element={<PermGuard perm="returns"><ReturnsPage /></PermGuard>} />
         <Route path="/mobiles" element={<PermGuard perm="mobiles"><MobilesInventory /></PermGuard>} />
