@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { CartProvider, useCart } from '@/contexts/CartContext';
 import { STORAGE_KEYS } from '@/config';
-import { saveUsers } from '@/data/usersData';
+import { getUsers, saveUsers } from '@/data/usersData';
 
 type TrackLogin = (attempt: Promise<{ success: boolean }>) => void;
 
@@ -24,8 +24,16 @@ function SessionHarness({ trackLogin }: { trackLogin: TrackLogin }) {
 }
 
 describe('logout', () => {
+  beforeAll(async () => {
+    // usersData starts an async default-owner hash on import. Wait for that
+    // existing initialization before replacing users with the staff fixture;
+    // otherwise its late save can overwrite staff during the real login below.
+    await waitFor(() => expect(getUsers().find(user => user.role === 'owner')?.salt).toBeTruthy());
+  });
+
   beforeEach(() => {
     localStorage.clear();
+    window.sessionStorage.clear();
     saveUsers([
       {
         id: 'staff-1',
