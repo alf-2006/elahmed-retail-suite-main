@@ -1,0 +1,128 @@
+{
+  "scope": "Linux unpackaged Electron; isolated synthetic profile; legitimate UI flow",
+  "stages": [
+    "renderer_loaded",
+    "normal_first_run_setup",
+    "native_print_escape_1_exit_0",
+    "normal_ui_sale_1",
+    "native_print_escape_2_exit_0",
+    "normal_ui_sale_2",
+    "renderer_reload_empty_cart",
+    "sqlite_readonly_reopen_verified"
+  ],
+  "runtime": {
+    "packaged": false,
+    "userData": "/home/ubuntu/retail-dec/desktop-work/profile/user-data",
+    "electron": "33.4.11",
+    "abi": "130"
+  },
+  "fixture": {
+    "id": "desktop-246-synthetic",
+    "name": "هاتف اختبار اصطناعي 246",
+    "model": "QA246",
+    "barcode": "6901234567246",
+    "deviceType": null,
+    "category": "mobile",
+    "condition": "new",
+    "storage": null,
+    "ram": null,
+    "color": null,
+    "brand": null,
+    "description": null,
+    "boxNumber": null,
+    "taxExcluded": 0,
+    "quantity": 5,
+    "oldCostPrice": 60,
+    "newCostPrice": 60,
+    "salePrice": 100,
+    "profitMargin": 0,
+    "minStock": 0,
+    "supplier": "",
+    "source": "mobile",
+    "warehouseId": null,
+    "serialNumber": null,
+    "imei2": null,
+    "processor": null,
+    "isArchived": 0,
+    "notes": "SYNTHETIC QA ONLY",
+    "image": null,
+    "createdAt": "2026-12-02T15:51:35.433Z",
+    "updatedAt": "2026-12-02T15:51:35.433Z",
+    "deletedAt": null
+  },
+  "sqlite": {
+    "database": "/home/ubuntu/retail-dec/desktop-work/profile/user-data/retail_dev.sqlite",
+    "readonly": true,
+    "sales": [
+      {
+        "id": "719c590a-3abd-4862-91e5-f0dfb92741ac",
+        "invoiceNumber": "ACC-000001",
+        "total": 100,
+        "totalCost": 60,
+        "grossProfit": 40,
+        "paymentMethod": "cash"
+      },
+      {
+        "id": "6c9c14c4-ffbf-48bf-83d0-8319f554450e",
+        "invoiceNumber": "ACC-000002",
+        "total": 100,
+        "totalCost": 60,
+        "grossProfit": 40,
+        "paymentMethod": "cash"
+      }
+    ],
+    "sale_items": [
+      {
+        "saleId": "719c590a-3abd-4862-91e5-f0dfb92741ac",
+        "productId": "desktop-246-synthetic",
+        "qty": 1,
+        "price": 100,
+        "cost": 60
+      },
+      {
+        "saleId": "6c9c14c4-ffbf-48bf-83d0-8319f554450e",
+        "productId": "desktop-246-synthetic",
+        "qty": 1,
+        "price": 100,
+        "cost": 60
+      }
+    ],
+    "products": [
+      {
+        "id": "desktop-246-synthetic",
+        "name": "هاتف اختبار اصطناعي 246",
+        "source": "mobile",
+        "quantity": 3
+      }
+    ],
+    "stock_movements": [
+      {
+        "productId": "desktop-246-synthetic",
+        "quantityChange": -1,
+        "previousQuantity": 5,
+        "newQuantity": 4,
+        "referenceId": "719c590a-3abd-4862-91e5-f0dfb92741ac"
+      },
+      {
+        "productId": "desktop-246-synthetic",
+        "quantityChange": -1,
+        "previousQuantity": 4,
+        "newQuantity": 3,
+        "referenceId": "6c9c14c4-ffbf-48bf-83d0-8319f554450e"
+      }
+    ],
+    "audit_logs": [
+      {
+        "action": "sale_completed",
+        "entityId": "719c590a-3abd-4862-91e5-f0dfb92741ac"
+      },
+      {
+        "action": "sale_completed",
+        "entityId": "6c9c14c4-ffbf-48bf-83d0-8319f554450e"
+      }
+    ],
+    "integrity": "ok",
+    "foreign_key_violations": [],
+    "status": "passed"
+  }
+}

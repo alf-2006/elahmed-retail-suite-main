@@ -1,0 +1,149 @@
+{
+  "revisions": {
+    "base": "132cacaf9798341b5632b40df75e19ac4903e0f0",
+    "candidate": "5353e78d24a51aae8f98056bc295feeb232ad0a7"
+  },
+  "files": [
+    {
+      "path": "electron/main.ts",
+      "base_sha256": "8cd476dcc6ea712b755e35cdbe88237d173128ecaf1bae620beac5abefa90f29",
+      "candidate_sha256": "8cd476dcc6ea712b755e35cdbe88237d173128ecaf1bae620beac5abefa90f29",
+      "identical": true
+    },
+    {
+      "path": "electron/db.ts",
+      "base_sha256": "c16fab466e337bb7187f4c1a4cf3b1b29207db696156c21194d1105aa4598725",
+      "candidate_sha256": "c16fab466e337bb7187f4c1a4cf3b1b29207db696156c21194d1105aa4598725",
+      "identical": true
+    },
+    {
+      "path": "electron/preload.ts",
+      "base_sha256": "c338a1769df47b6fe3df229cbfe8aef51d22b9d8912fa0e2ae2464dbe1947428",
+      "candidate_sha256": "c338a1769df47b6fe3df229cbfe8aef51d22b9d8912fa0e2ae2464dbe1947428",
+      "identical": true
+    },
+    {
+      "path": "electron/ipcHandlers.ts",
+      "base_sha256": "0911e0bd11fe066343e9a9249a207b43ec048689ec4fb47d116132868bceb442",
+      "candidate_sha256": "0911e0bd11fe066343e9a9249a207b43ec048689ec4fb47d116132868bceb442",
+      "identical": true
+    },
+    {
+      "path": "electron/migration.ts",
+      "base_sha256": "b3701188698ce7edbe3059a358855e79065a38aabda5c503980e85df275fa750",
+      "candidate_sha256": "b3701188698ce7edbe3059a358855e79065a38aabda5c503980e85df275fa750",
+      "identical": true
+    },
+    {
+      "path": "electron/installmentsDb.ts",
+      "base_sha256": "c96b598f7cba24e4de32d7228c24bb75b87da5425870bf700ded907117d7d0a5",
+      "candidate_sha256": "c96b598f7cba24e4de32d7228c24bb75b87da5425870bf700ded907117d7d0a5",
+      "identical": true
+    },
+    {
+      "path": "electron/repairHandlers.ts",
+      "base_sha256": "4c3b921d72513811a849e72c603163ac9186f6ad73bf72042709f4a659c16ae2",
+      "candidate_sha256": "4c3b921d72513811a849e72c603163ac9186f6ad73bf72042709f4a659c16ae2",
+      "identical": true
+    },
+    {
+      "path": "electron/shiftSummary.ts",
+      "base_sha256": "d62b8f63e8eeeedecead86d73a75a10bd8b1588bc6e6484aebdfba094daa6ba9",
+      "candidate_sha256": "d62b8f63e8eeeedecead86d73a75a10bd8b1588bc6e6484aebdfba094daa6ba9",
+      "identical": true
+    },
+    {
+      "path": "src/components/pos/CheckoutSidebar.tsx",
+      "base_sha256": "2f7d027177c1b5489efd478330eb7d604efdf7edfcaecf20e717f49f4133403b",
+      "candidate_sha256": "2f7d027177c1b5489efd478330eb7d604efdf7edfcaecf20e717f49f4133403b",
+      "identical": true
+    },
+    {
+      "path": "src/services/saleService.ts",
+      "base_sha256": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+      "candidate_sha256": "65c1bfcdd6ff6a1483ffb3045540e5c81fd88b70964f46bc8d2b9a75653f0946",
+      "identical": true
+    },
+    {
+      "path": "src/lib/electronDataBridge.ts",
+      "base_sha256": "d7481b692f39265804ed17700ba07eddb65360c4527d9a45b50764182a0e9e73",
+      "candidate_sha256": "d7481b692f39265804ed17700ba07eddb65360c4527d9a45b50764182a0e9e73",
+      "identical": true
+    },
+    {
+      "path": "src/lib/localStorageHelper.ts",
+      "base_sha256": "26a9f2de7e2238868a98013d3ea4da7907122aa3495803443735dc4f70ea7cd2",
+      "candidate_sha256": "26a9f2de7e2238868a98013d3ea4da7907122aa3495803443735dc4f70ea7cd2",
+      "identical": true
+    },
+    {
+      "path": "src/lib/invoiceNumbering.ts",
+      "base_sha256": "cb3d3661e54a22c6d7839a0274ddcaeddde390790e91a149734e59336a54590d",
+      "candidate_sha256": "cb3d3661e54a22c6d7839a0274ddcaeddde390790e91a149734e59336a54590d",
+      "identical": true
+    },
+    {
+      "path": "src/data/walletsData.ts",
+      "base_sha256": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+      "candidate_sha256": "31846b4b03801fc99700a879a30daf8ef9aa42991ddfe38820d06a5ad118b355",
+      "identical": true
+    },
+    {
+      "path": "src/pages/POS.tsx",
+      "base_sha256": "22355986dfc8f6693e1ad44daea2061c3f40d75583b4adee1a1eec19a657c60e",
+      "candidate_sha256": "22355986dfc8f6693e1ad44daea2061c3f40d75583b4adee1a1eec19a657c60e",
+      "identical": true
+    },
+    {
+      "path": "src/pages/Sales.tsx",
+      "base_sha256": "9ed663dc05fb1f8d93ac5c199b8c3d270712911002f92fcc8701d4ac474972c2",
+      "candidate_sha256": "9ed663dc05fb1f8d93ac5c199b8c3d270712911002f92fcc8701d4ac474972c2",
+      "identical": true
+    },
+    {
+      "path": "src/pages/ComputersInventory.tsx",
+      "base_sha256": "52eb8fb2a34ce8fc6067d1e832212e532cb3ae20d002f84e6f6fe73f38eb715b",
+      "candidate_sha256": "52eb8fb2a34ce8fc6067d1e832212e532cb3ae20d002f84e6f6fe73f38eb715b",
+      "identical": true
+    },
+    {
+      "path": "src/repositories/saleRepository.ts",
+      "base_sha256": "f80561052ebb0b50368010f944cdfaf0a19b1e3c912f912c659d57ee3352e200",
+      "candidate_sha256": "ced63bc43cfe889fcf53b95c11d20ef212e27073a009394d1e51f6f983c6c712",
+      "identical": false
+    },
+    {
+      "path": "vite.config.mts",
+      "base_sha256": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b",
+      "candidate_sha256": "501d64d3b404dffba8c7ac819fb98053aa1d35d035632db5548200a8b9c54a5b",
+      "identical": true
+    },
+    {
+      "path": "package.json",
+      "base_sha256": "cbaec10f845f521959afc3b10d83b3f93f8f54e14daf76326d10b8d867004b56",
+      "candidate_sha256": "cbaec10f845f521959afc3b10d83b3f93f8f54e14daf76326d10b8d867004b56",
+      "identical": true
+    },
+    {
+      "path": "package-lock.json",
+      "base_sha256": "cf49464c0309ea24bb632ccf36bf6f5cb68d0d86a857c6008ca392e594d551ff",
+      "candidate_sha256": "cf49464c0309ea24bb632ccf36bf6f5cb68d0d86a857c6008ca392e594d551ff",
+      "identical": true
+    }
+  ],
+  "saveSale_electron_branch": {
+    "identical": true,
+    "base_sha256": "3aa1453b20e9306c8a2089a48286196638b2477cf035642566122833ce96b46f",
+    "candidate_sha256": "3aa1453b20e9306c8a2089a48286196638b2477cf035642566122833ce96b46f"
+  },
+  "private_native_module_sha256": "9faa5d88f8eaa5f9c5b192434d1dab7ecea5dbe504cd103b53262cc416a06139",
+  "prior_native_module_sha256": "9faa5d88f8eaa5f9c5b192434d1dab7ecea5dbe504cd103b53262cc416a06139",
+  "base_build": {
+    "dist-electron/main.js": "b03ab016b37f7f1479db873e18fe9b2829037164f5b6e039842348cc71e8326b",
+    "dist-electron/preload.js": "0b436db155d9e06700bbd46e85cac89d41bb9808e6278b4fcd641c62897b5224"
+  },
+  "candidate_build": {
+    "dist-electron/main.js": "b03ab016b37f7f1479db873e18fe9b2829037164f5b6e039842348cc71e8326b",
+    "dist-electron/preload.js": "0b436db155d9e06700bbd46e85cac89d41bb9808e6278b4fcd641c62897b5224"
+  }
+}

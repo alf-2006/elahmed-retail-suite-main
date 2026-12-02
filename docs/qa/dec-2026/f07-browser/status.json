@@ -1,0 +1,21 @@
+{
+  "result": "PASS_BOTH",
+  "baseline": { "result": "PASS", "commit": "132cacaf9798341b5632b40df75e19ac4903e0f0", "sourceSha256": "88ff51e8ac74eb13d2a5af3c13239e6956bee4d9af9613f00c698dca0cdcbb3b", "sales": 13, "profileReopens": 13, "checkpointsPassed": 42, "ledgerTotal": 16900, "counter": 13, "firstProductStock": 0, "nextProductStock": 0 },
+  "candidate": { "result": "PASS", "commit": "c633427a45970c1e53ab4eab83961d2b6bc85c50", "sourceSha256": "00eb8fdf499157b049581a5bffc88de8316b1c0804be8fab1cfcd81050ab4c00", "sales": 13, "profileReopens": 13, "checkpointsPassed": 42, "ledgerTotal": 16900, "counter": 13, "firstProductStock": 0, "nextProductStock": 0 },
+  "authoritativeTotals": { "testsPassed": 2, "sales": 26, "confirmationClicks": 26, "profileReopens": 26, "checkpointsPassed": 84 },
+  "supersededDiagnosticRuns": [
+    { "target": "baseline", "sales": 13, "profileReopens": 13, "result": "PASS", "reasonExcluded": "Initial shakedown before adding source fingerprint and final ledger UI checks" },
+    { "target": "candidate-05f2b326", "sales": 13, "profileReopens": 13, "businessCheckpointsPassed": 42, "result": "HARNESS_METADATA_GUARD_FAIL", "reasonExcluded": "Coordinator committed unchanged source content during run; HEAD changed to c633427a, app SHA-256 unchanged. Rebuilt and reran cleanly for final PASS." }
+  ],
+  "allExecutedSyntheticTotals": { "sales": 52, "profileReopens": 52, "separateProfiles": 4, "profilesDeleted": true },
+  "initial5353e78dBundleExecuted": false,
+  "networkBlocked": true,
+  "noProduction": true,
+  "harnessBusinessWritesAfterSetup": 0,
+  "originalUserCashBookAvailable": false,
+  "historicalRootCauseProven": false,
+  "lint": "PASS",
+  "strictHarnessTypecheck": "PASS",
+  "normalizedEvidenceSecretKeyCheck": "PASS",
+  "note": "Baseline PASS is reported honestly and does not reproduce historical loss. Final candidate was freshly compiled after source-ready and has stable content fingerprints. This worker changed only the F07 browser spec/config/docs, and performed no app source edit, commit, push or merge."
+}

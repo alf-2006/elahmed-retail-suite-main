@@ -1,9 +1,8 @@
 // ============================================================
-// TransactionSuccess — Full-panel success overlay
-// Displays for 2.5 seconds then auto-clears, or dismiss on click
+// TransactionSuccess — Full-panel success state
+// Remains visible until the cashier explicitly reprints or starts a new sale
 // ============================================================
 
-import { useEffect } from 'react';
 import { CheckCircle2, Receipt } from 'lucide-react';
 
 interface TransactionSuccessProps {
@@ -11,7 +10,8 @@ interface TransactionSuccessProps {
     grandTotal: number;
     paymentMethod: string;
     change: number;
-    onDismiss: () => void;
+    onReprint: () => void;
+    onNextSale: () => void;
 }
 
 const METHOD_LABELS: Record<string, string> = {
@@ -25,31 +25,14 @@ export default function TransactionSuccess({
     grandTotal,
     paymentMethod,
     change,
-    onDismiss,
+    onReprint,
+    onNextSale,
 }: TransactionSuccessProps) {
-    // Auto-dismiss after 2.5 seconds
-    useEffect(() => {
-        const t = setTimeout(onDismiss, 2500);
-        return () => clearTimeout(t);
-    }, [onDismiss]);
-
-    // Allow Enter or Space to dismiss early
-    useEffect(() => {
-        const fn = (e: KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-                e.preventDefault();
-                onDismiss();
-            }
-        };
-        window.addEventListener('keydown', fn);
-        return () => window.removeEventListener('keydown', fn);
-    }, [onDismiss]);
-
     return (
-        <button
-            className="flex flex-col h-full w-full items-center justify-center gap-6 animate-fade-in cursor-pointer bg-card focus:outline-none"
-            onClick={onDismiss}
-            aria-label="تمت العملية بنجاح - اضغط للمتابعة"
+        <div
+            className="flex flex-col h-full w-full items-center justify-center gap-6 animate-fade-in bg-card"
+            role="region"
+            aria-label="تمت العملية بنجاح"
         >
             {/* Big success icon */}
             <div className="relative">
@@ -92,7 +75,27 @@ export default function TransactionSuccess({
                 )}
             </div>
 
-            <p className="text-xs text-muted-foreground/60 font-medium">اضغط للمتابعة</p>
-        </button>
+            <div className="flex w-full flex-col gap-2 px-6">
+                <button
+                    type="button"
+                    onClick={onReprint}
+                    aria-label={`إعادة طباعة الفاتورة ${invoiceNumber}`}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-black text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                >
+                    <Receipt className="h-5 w-5" aria-hidden="true" />
+                    إعادة طباعة الفاتورة
+                </button>
+                <button
+                    type="button"
+                    onClick={onNextSale}
+                    aria-label="بدء بيع جديد"
+                    className="h-11 w-full rounded-xl border border-border bg-muted/50 px-4 text-sm font-black text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                    بيع جديد
+                </button>
+            </div>
+
+            <p className="px-6 text-center text-xs text-muted-foreground font-medium">الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.</p>
+        </div>
     );
 }
