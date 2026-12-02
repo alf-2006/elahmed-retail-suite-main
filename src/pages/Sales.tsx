@@ -34,6 +34,7 @@ const paymentLabels: Record<string, string> = {
 };
 
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all";
+const SALES_ACTION_BUTTON = "min-h-10 min-w-10 shrink-0 rounded-lg p-1.5 text-muted-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 // NEW: Quick Return Dialog component
 function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () => void; onDone: () => void }) {
@@ -118,7 +119,7 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
             <h3 className="font-bold text-foreground">إرجاع سريع</h3>
             <p className="text-xs text-muted-foreground">{sale.invoiceNumber}</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted transition-colors"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} aria-label="إغلاق نافذة الإرجاع السريع" className="rounded-lg p-1.5 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><X className="h-4 w-4" /></button>
         </div>
 
         {/* Items */}
@@ -161,9 +162,11 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
             <Check className="h-4 w-4" /> تأكيد الإرجاع
           </button>
           <button
+            type="button"
             onClick={() => { onClose(); navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`); }}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2.5 text-xs font-medium hover:bg-muted transition-colors"
             title="فتح في صفحة المرتجعات"
+            aria-label="فتح في صفحة المرتجعات"
           >
             <ExternalLink className="h-3.5 w-3.5" /> صفحة المرتجعات
           </button>
@@ -339,6 +342,7 @@ const Sales = () => {
                       {!sale.voidedAt && sale.status !== 'returned' && (
                         <div className="flex items-center justify-center gap-1">
                           <button
+                            type="button"
                             onClick={() => {
                               try {
                                 printInvoice(sale);
@@ -347,31 +351,38 @@ const Sales = () => {
                               }
                             }}
                             title="طباعة الفاتورة"
-                            className="rounded-lg p-1.5 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-500/15 transition-all"
+                            aria-label="طباعة الفاتورة"
+                            className={cn(SALES_ACTION_BUTTON, 'hover:text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-500/15')}
                           >
                             <Printer className="h-4 w-4" />
                           </button>
                           {/* NEW: Quick return button */}
                           <button
+                            type="button"
                             onClick={() => setQuickReturnSale(sale)}
                             title="إرجاع سريع"
-                            className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-500/15 transition-all"
+                            aria-label="إرجاع سريع"
+                            className={cn(SALES_ACTION_BUTTON, 'hover:text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-500/15')}
                           >
                             <RotateCcw className="h-4 w-4" />
                           </button>
                           {/* NEW: Navigate to returns page */}
                           <button
+                            type="button"
                             onClick={() => navigate(`/returns?invoice=${encodeURIComponent(sale.invoiceNumber)}&saleId=${encodeURIComponent(sale.id)}`)}
                             title="فتح في صفحة المرتجعات"
-                            className="rounded-lg p-1.5 text-muted-foreground hover:text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/15 transition-all"
+                            aria-label="فتح في صفحة المرتجعات"
+                            className={cn(SALES_ACTION_BUTTON, 'hover:text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/15')}
                           >
                             <ExternalLink className="h-4 w-4" />
                           </button>
                           {/* Existing void button */}
                           <button
+                            type="button"
                             onClick={() => { setShowVoidDialog({ saleId: sale.id, invoiceNumber: sale.invoiceNumber }); setVoidReason(''); }}
                             title="إلغاء الفاتورة"
-                            className="rounded-lg p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+                            aria-label="إلغاء الفاتورة"
+                            className={cn(SALES_ACTION_BUTTON, 'hover:text-destructive hover:bg-destructive/10')}
                           >
                             <Ban className="h-4 w-4" />
                           </button>

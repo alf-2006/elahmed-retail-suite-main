@@ -53,6 +53,7 @@ import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { cn } from '@/lib/utils';
 import type { ComputerDeviceType, ComputerItem } from '@/domain/types';
 import { inventoryTextError } from '@/domain/inventoryText';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
 type ConditionFilter = 'all' | ProductConditionValue;
 
@@ -270,7 +271,7 @@ export default function ComputersInventory() {
 
   const [showForm, setShowForm] = useState(false);
   const [showCatManager, setShowCatManager] = useState(false);
-  const [showExcelRestore, setShowExcelRestore] = useState(false);
+  const [showExcelImport, setShowExcelImport] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<ComputerFormState>(emptyForm());
   const [selectedDetails, setSelectedDetails] = useState<ComputerViewItem | null>(null);
@@ -682,8 +683,8 @@ export default function ComputersInventory() {
             <FolderOpen className="h-4 w-4" /> التصنيفات ({uniqueCategories.length})
           </button>
 
-          <button onClick={() => setShowExcelRestore(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-            <FileSpreadsheet className="h-4 w-4" /> استرداد Excel
+          <button onClick={() => setShowExcelImport(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+            <FileSpreadsheet className="h-4 w-4" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
           </button>
 
           <button
@@ -1083,8 +1084,8 @@ export default function ComputersInventory() {
       )}
 
       <ExcelColumnMappingDialog
-        open={showExcelRestore}
-        onOpenChange={setShowExcelRestore}
+        open={showExcelImport}
+        onOpenChange={setShowExcelImport}
         inventoryType="computer"
         onSuccess={() => undefined}
         onDataSave={(rows) => {
