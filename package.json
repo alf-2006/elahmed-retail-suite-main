@@ -20,6 +20,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:watch": "vitest",
+    "perf:volume": "node scripts/volume-harness.mjs",
+    "perf:volume:browser": "node scripts/volume-browser.mjs",
     "dist:win": "npm run build && electron-builder --win nsis portable",
     "build:protected": "node scripts/build-protected.cjs",
     "dist:protected": "node scripts/build-protected.cjs && npx electron-builder",
