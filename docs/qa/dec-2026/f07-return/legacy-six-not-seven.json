@@ -1,0 +1,111 @@
+{
+  "build": "132cacaf9798341b5632b40df75e19ac4903e0f0",
+  "scope": "synthetic pre-existing duplicates; not proof of how records originated",
+  "evidence": {
+    "before": {
+      "receipts": [
+        [
+          "f07-legacy-1",
+          "ACC-000001",
+          100,
+          "active"
+        ],
+        [
+          "f07-legacy-2",
+          "ACC-000001",
+          200,
+          "active"
+        ],
+        [
+          "f07-legacy-3",
+          "ACC-000001",
+          300,
+          "active"
+        ],
+        [
+          "f07-legacy-4",
+          "ACC-000001",
+          400,
+          "active"
+        ],
+        [
+          "f07-legacy-5",
+          "ACC-000001",
+          500,
+          "active"
+        ],
+        [
+          "f07-legacy-6",
+          "ACC-000001",
+          600,
+          "active"
+        ],
+        [
+          "f07-legacy-7",
+          "ACC-000001",
+          13600,
+          "active"
+        ]
+      ],
+      "stock": 0,
+      "drawerBalance": 15700,
+      "rendererCounter": 1,
+      "returns": []
+    },
+    "after": {
+      "receipts": [
+        [
+          "f07-legacy-7",
+          "ACC-000001",
+          13600,
+          "active"
+        ],
+        [
+          "f07-legacy-6",
+          "ACC-000001",
+          600,
+          "returned"
+        ],
+        [
+          "f07-legacy-5",
+          "ACC-000001",
+          500,
+          "active"
+        ],
+        [
+          "f07-legacy-4",
+          "ACC-000001",
+          400,
+          "active"
+        ],
+        [
+          "f07-legacy-3",
+          "ACC-000001",
+          300,
+          "active"
+        ],
+        [
+          "f07-legacy-2",
+          "ACC-000001",
+          200,
+          "active"
+        ],
+        [
+          "f07-legacy-1",
+          "ACC-000001",
+          100,
+          "active"
+        ]
+      ],
+      "stock": 1,
+      "drawerBalance": 15100,
+      "rendererCounter": 1,
+      "returns": [
+        [
+          "f07-legacy-6",
+          "ACC-000001"
+        ]
+      ]
+    }
+  }
+}
