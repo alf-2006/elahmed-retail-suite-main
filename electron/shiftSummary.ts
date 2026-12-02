@@ -96,6 +96,7 @@ export function buildShiftSummaryFromDb(
 ): ShiftSummary {
   const now = new Date();
   const todayKey = localDateKey(now);
+  const closedAt = now.toISOString();
   const dayStart = localDayStart(now);
   const lastClose = db
     .prepare('SELECT closedAt FROM shift_closings ORDER BY closedAt DESC LIMIT 1')
@@ -114,9 +115,9 @@ export function buildShiftSummaryFromDb(
         COALESCE(SUM(CASE WHEN paymentMethod NOT IN ('cash', 'card') THEN total ELSE 0 END), 0) as salesTransfer,
         COALESCE(SUM(total), 0) as salesTotal
       FROM sales
-      WHERE voidedAt IS NULL AND ${sqliteTimestamp('date')} >= ?`,
+      WHERE voidedAt IS NULL AND ${sqliteTimestamp('date')} >= ? AND ${sqliteTimestamp('date')} < ?`,
     )
-    .get(fromTimestamp) as Record<string, unknown>;
+    .get(fromTimestamp, closedAt) as Record<string, unknown>;
 
   const salesCash = Number(summary.salesCash ?? 0);
   const salesCard = Number(summary.salesCard ?? 0);
@@ -146,9 +147,9 @@ export function buildShiftSummaryFromDb(
           COALESCE(SUM(CASE WHEN type = 'transfer_out' OR subType = 'transfer_out' THEN amount ELSE 0 END), 0) AS transfersOut,
           COALESCE(SUM(CASE WHEN type = 'transfer_in' OR subType = 'transfer_in' THEN amount ELSE 0 END), 0) AS transfersIn
         FROM safe_transactions
-        WHERE walletId = ? AND ${sqliteTimestamp('createdAt')} >= ?`,
+        WHERE walletId = ? AND ${sqliteTimestamp('createdAt')} >= ? AND ${sqliteTimestamp('createdAt')} < ?`,
       )
-      .get(...CASH_OUT_SUBTYPES, ...CASH_IN_SUBTYPES, cashWalletId, fromTimestamp) as Record<string, unknown>;
+      .get(...CASH_OUT_SUBTYPES, ...CASH_IN_SUBTYPES, cashWalletId, fromTimestamp, closedAt) as Record<string, unknown>;
 
     cashOut =
       Number(row.outSubtypes ?? 0) +
@@ -166,7 +167,7 @@ export function buildShiftSummaryFromDb(
 
   return {
     shiftDate: todayKey,
-    closedAt: now.toISOString(),
+    closedAt,
     closedBy,
     salesCount: Number(summary.salesCount ?? 0),
     salesCash,
