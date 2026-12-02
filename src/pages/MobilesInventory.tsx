@@ -40,6 +40,7 @@ import { firstDuplicateBarcode, resolveUnitBarcodes } from '@/domain/mobileBarco
 import { itemPricesError } from '@/domain/itemPrices';
 import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 import { createInventoryImportDeduper } from '@/domain/inventoryImport';
+import { isInventoryImportRequest } from '@/domain/inventoryRoute';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -306,6 +307,14 @@ export default function MobilesInventory() {
         const s = (location.state as { filter?: string })?.filter;
         if (s) setActiveFilter(s);
     }, [location.state]);
+
+    // The legacy /inventory URL deep-links into the live inventory importer.
+    // Consume the query once so refresh/back navigation keeps the normal page URL.
+    useEffect(() => {
+        if (!isInventoryImportRequest(location.search)) return;
+        setShowExcelRestore(true);
+        navigate(location.pathname, { replace: true });
+    }, [location.pathname, location.search, navigate]);
 
     // ── Unified Data ──
     const unifiedProducts = useMemo(() => {
