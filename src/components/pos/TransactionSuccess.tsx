@@ -95,7 +95,7 @@ export default function TransactionSuccess({
                 </button>
             </div>
 
-            <p className="text-xs text-muted-foreground/70 font-medium">يمكنك إعادة الطباعة أو البدء في بيع جديد</p>
+            <p className="px-6 text-center text-xs text-muted-foreground font-medium">الفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.</p>
         </div>
     );
 }

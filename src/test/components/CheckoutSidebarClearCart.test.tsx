@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
 import type { CartItem, Product } from '@/domain/types';
@@ -7,6 +7,7 @@ import type { CartItem, Product } from '@/domain/types';
 // cares about the order of three events: sale persisted → cart cleared → print.
 const order: string[] = [];
 const printedSales: unknown[] = [];
+const failures = vi.hoisted(() => ({ save: false, print: false, toast: vi.fn() }));
 
 const fakeProduct: Product = {
   id: 'prod-1',
@@ -48,7 +49,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'user-1', fullName: 'Tester' } }),
 }));
 vi.mock('@/hooks/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
+  useToast: () => ({ toast: failures.toast }),
 }));
 vi.mock('@/components/confirm/confirmContext', () => ({
   useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }),
@@ -66,6 +67,7 @@ vi.mock('@/services/saleService', () => ({
 }));
 vi.mock('@/repositories/saleRepository', () => ({
   saveSale: () => {
+    if (failures.save) throw new Error('مساحة التخزين ممتلئة — لم يتم حفظ البيانات (gx_sales_v2).');
     order.push('saveSale');
   },
 }));
@@ -84,6 +86,7 @@ vi.mock('@/data/walletsData', () => ({
 }));
 vi.mock('@/services/invoicePrinter', () => ({
   printInvoice: (sale: unknown) => {
+    if (failures.print) throw new Error('تعذر فتح نافذة الطباعة');
     printedSales.push(sale);
     order.push('print');
   },
@@ -121,6 +124,9 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
   beforeEach(() => {
     order.length = 0;
     printedSales.length = 0;
+    failures.save = false;
+    failures.print = false;
+    failures.toast.mockClear();
   });
 
   it('empties the cart as soon as the sale is saved, before printing', async () => {
@@ -134,6 +140,53 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
     });
 
     expect(order).toEqual(['saveSale', 'clearCart', 'print']);
+  });
+
+  it('persists only one sale for rapid click and Enter confirmations in the same task', async () => {
+    renderSidebar(vi.fn());
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    const confirm = await screen.findByRole('button', { name: /تأكيد الدفع/ });
+    act(() => {
+      confirm.click();
+      confirm.click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    });
+    await waitFor(() => expect(order).toContain('print'));
+    expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
+    expect(order.filter((event) => event === 'clearCart')).toHaveLength(1);
+  });
+
+  it('keeps the cart on save failure, explains recovery in Arabic and unlocks retry', async () => {
+    const clear = vi.fn();
+    renderSidebar(clear);
+    failures.save = true;
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(failures.toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'تعذر حفظ البيع', description: expect.stringContaining('لا تمسح بيانات المتصفح'),
+    })));
+    expect(clear).not.toHaveBeenCalled();
+    expect(order).toEqual([]);
+    failures.save = false;
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(order).toContain('print'));
+    expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
+  });
+
+  it('keeps the saved sale available after print failure and reprints without saving again', async () => {
+    renderSidebar(vi.fn());
+    failures.print = true;
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(failures.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'تم البيع مع ملاحظة' })));
+    expect(screen.getByText(/إلغاء الطباعة لا يلغي البيع/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /إعادة طباعة الفاتورة/ }));
+    expect(failures.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'تعذرت إعادة طباعة الفاتورة' }));
+    failures.print = false;
+    fireEvent.click(screen.getByRole('button', { name: /إعادة طباعة الفاتورة/ }));
+    expect(printedSales).toEqual([fakeSale]);
+    expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
   });
 
   it('shows the success panel after the cart is already empty', async () => {

@@ -3,7 +3,7 @@
 // States: 'cart' → 'payment' → 'success' → back to 'cart'
 // ============================================================
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { ShoppingCart, PauseCircle, FileText, RotateCcw, HelpCircle, Trash2, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -89,6 +89,8 @@ export default function CheckoutSidebar({
     const [mode, setMode] = useState<SidebarMode>('cart');
     const [isProcessing, setIsProcessing] = useState(false);
     const [successData, setSuccessData] = useState<SuccessData | null>(null);
+    // React state is deferred: clicks/Enter in the same task must share an immediate lock.
+    const paymentInFlight = useRef(false);
     useEffect(() => {
         onModeChange?.(mode);
     }, [mode, onModeChange]);
@@ -104,7 +106,8 @@ export default function CheckoutSidebar({
     }, [initiateCheckout, onCheckoutReady]);
 
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
-        if (isProcessing) return;
+        if (paymentInFlight.current || isProcessing || mode !== 'payment' || cart.length === 0) return;
+        paymentInFlight.current = true;
         setIsProcessing(true);
         let salePersisted = false;
         try {
@@ -231,13 +234,21 @@ export default function CheckoutSidebar({
                 onCustomerReset?.();
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
             } else {
-                toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
+                const recovery = message.includes('مساحة التخزين ممتلئة')
+                    ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
+                    : message;
+                toast({
+                    title: 'تعذر حفظ البيع',
+                    description: `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`,
+                    variant: 'destructive',
+                });
             }
             setMode('cart');
         } finally {
+            paymentInFlight.current = false;
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart]);
+    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, mode, selectedCustomer, onClearCart, onCustomerReset]);
 
     const handleSuccessDismiss = useCallback(() => {
         setMode('cart');
