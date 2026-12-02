@@ -33,12 +33,12 @@ import {
   GlobalSearch, HeroKPI, MetricPill,
   BarRow, SectionLabel,
 } from '@/components/dashboard/DashboardWidgets';
-import { fmt, fmtFull, pct } from '@/lib/format';
+import { fmt, fmtFull, fmtMoney, pct } from '@/lib/format';
 import { filterActiveSales, summarizeSales } from '@/domain/calculations/salesAnalytics';
 import { summarizeReturns } from '@/domain/calculations/returnsAnalytics';
 import { summarizeDayRevenue } from '@/domain/calculations/dayRevenue';
 import { netMarginPct } from '@/domain/margins';
-import { toLocalDateKey, toLocalMonthKey, shiftMonthsClamped } from '@/domain/dateKeys';
+import { CAIRO_TIME_ZONE, cairoWeekday, shiftCairoDateKey, shiftCairoMonths, toCairoDateKey, toCairoMonthKey } from '@/domain/cairoCalendar';
 import { getReturnRecords } from '@/data/returnsData';
 import { WeeklyBarChart } from '@/components/dashboard/SalesCharts';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
@@ -150,21 +150,21 @@ export default function Dashboard() {
       downloadManualBackup();
     }
   }, []);
-  const lrd = resetSettings.resetDay > 0 ? resetSettings.lastResetDate : '';
+  const lrd = resetSettings.resetDay > 0 ? toCairoDateKey(resetSettings.lastResetDate) : '';
 
   // ── Filtered by reset period ───────────────────────────────
   // Voided sales and fully returned sales (status === 'deleted') are excluded
   // everywhere: KPIs, invoice counts, best sellers and payment methods.
   const sales = useMemo(() => {
-    const periodSales = lrd ? allSales.filter(s => (s.date || '') >= lrd) : allSales;
+    const periodSales = lrd ? allSales.filter(s => toCairoDateKey(s.date) >= lrd) : allSales;
     return filterActiveSales(periodSales);
   }, [allSales, lrd]);
-  const currentExpenses = useMemo(() => lrd ? expenses.filter(e => (e.date || '') >= lrd) : expenses, [expenses, lrd]);
-  const currentMaint = useMemo(() => lrd ? maintenance.filter(m => (m.createdAt || m.date || '') >= lrd) : maintenance, [maintenance, lrd]);
-  const currentContracts = useMemo(() => lrd ? contracts.filter(c => (c.createdAt || '') >= lrd) : contracts, [contracts, lrd]);
-  const currentDamaged = useMemo(() => lrd ? damagedItems.filter(d => (d.date || '') >= lrd) : damagedItems, [damagedItems, lrd]);
+  const currentExpenses = useMemo(() => lrd ? expenses.filter(e => toCairoDateKey(e.date) >= lrd) : expenses, [expenses, lrd]);
+  const currentMaint = useMemo(() => lrd ? maintenance.filter(m => toCairoDateKey(m.createdAt || m.date) >= lrd) : maintenance, [maintenance, lrd]);
+  const currentContracts = useMemo(() => lrd ? contracts.filter(c => toCairoDateKey(c.createdAt) >= lrd) : contracts, [contracts, lrd]);
+  const currentDamaged = useMemo(() => lrd ? damagedItems.filter(d => toCairoDateKey(d.date) >= lrd) : damagedItems, [damagedItems, lrd]);
   // إيرادات الصيانة تُحتسب في بطاقة "أرباح الصيانة" من التذاكر، فلا تُضاف مرة أخرى هنا
-  const currentOtherRev = useMemo(() => otherRevenues.filter(o => !isRepairRevenueEntry(o) && (!lrd || (o.date || '') >= lrd)), [otherRevenues, lrd]);
+  const currentOtherRev = useMemo(() => otherRevenues.filter(o => !isRepairRevenueEntry(o) && (!lrd || toCairoDateKey(o.date) >= lrd)), [otherRevenues, lrd]);
 
   // ── Financial KPIs ────────────────────────────────────────
   const validSales = useMemo(() => filterActiveSales(sales), [sales]);
@@ -173,7 +173,7 @@ export default function Dashboard() {
   const returnRecords = useRefreshableMemo(() => getReturnRecords(), refreshKey);
   const returnsImpact = useMemo(() => {
     const records = Array.isArray(returnRecords) ? returnRecords : [];
-    const periodReturns = lrd ? records.filter(r => (r.date || '') >= lrd) : records;
+    const periodReturns = lrd ? records.filter(r => toCairoDateKey(r.date) >= lrd) : records;
     return summarizeReturns(periodReturns, allSales);
   }, [allSales, lrd, returnRecords]);
   const totalRevenue = salesSummary.totalRevenue - returnsImpact.refund;
@@ -192,18 +192,17 @@ export default function Dashboard() {
   const returnRate = salesSummary.totalRevenue > 0 ? (totalDamaged / salesSummary.totalRevenue) * 100 : 0;
 
   // ── Today ─────────────────────────────────────────────────
-  const todayStr = toLocalDateKey(new Date());
-  // المقارنة بالتوقيت المحلي (القاهرة) وليس بتواريخ UTC، والصافي بعد المرتجعات
+  const todayStr = toCairoDateKey(new Date());
+  // تقويم القاهرة مستقل عن توقيت الجهاز، والصافي بعد المرتجعات
   const todaySummary = useMemo(
     () => summarizeDayRevenue(validSales, returnRecords, allSales, todayStr),
     [validSales, returnRecords, allSales, todayStr],
   );
-  const todaySales = useMemo(() => validSales.filter(s => toLocalDateKey(s.date) === todayStr), [validSales, todayStr]);
+  const todaySales = useMemo(() => validSales.filter(s => toCairoDateKey(s.date) === todayStr), [validSales, todayStr]);
   const todayRev = todaySummary.net;
 
   // ── Yesterday comparison ──────────────────────────────────
-  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-  const yStr = toLocalDateKey(yesterday);
+  const yStr = shiftCairoDateKey(todayStr, -1);
   const yesterdayRev = useMemo(
     () => summarizeDayRevenue(validSales, returnRecords, allSales, yStr).net,
     [validSales, returnRecords, allSales, yStr],
@@ -213,16 +212,15 @@ export default function Dashboard() {
   // ── Weekly Sales (last 7 days) ────────────────────────────
   const weeklyData = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(); d.setDate(d.getDate() - (6 - i));
-      const ds = toLocalDateKey(d);
-      const daySales = validSales.filter(s => toLocalDateKey(s.date) === ds);
+      const ds = shiftCairoDateKey(todayStr, -(6 - i));
+      const daySales = validSales.filter(s => toCairoDateKey(s.date) === ds);
       return {
-        day: DAY_SHORT[d.getDay()],
+        day: DAY_SHORT[cairoWeekday(ds)],
         rev: daySales.reduce((s, x) => s + (x.total ?? 0), 0),
         count: daySales.length,
       };
     });
-  }, [validSales]);
+  }, [validSales, todayStr]);
 
   const weeklyRevTotal = weeklyData.reduce((s, d) => s + d.rev, 0);
   const bestDay = weeklyData.reduce((best, d) => d.rev > best.rev ? d : best, weeklyData[0] ?? { day: '-', rev: 0, count: 0 });
@@ -299,18 +297,16 @@ export default function Dashboard() {
     return Array.from({ length: 6 }, (_, i) => {
       // setMonth على يوم 29/30/31 كان بيطلع الشهر الغلط (31 مارس - شهر = 3 مارس)،
       // فيتكرر شهر ويختفي شهر في الشارت.
-      const d = shiftMonthsClamped(new Date(), -(5 - i));
-      const yy = d.getFullYear(); const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const prefix = `${yy}-${mm}`;
-      const mSales = filterActiveSales(allSales.filter(s => s.date?.startsWith(prefix)));
-      const mMaint = maintenance.filter(m => (m.createdAt ?? '').startsWith(prefix));
+      const prefix = shiftCairoMonths(todayStr, -(5 - i)).slice(0, 7);
+      const mSales = filterActiveSales(allSales.filter(s => toCairoMonthKey(s.date) === prefix));
+      const mMaint = maintenance.filter(m => toCairoMonthKey(m.createdAt) === prefix);
       const rev = mSales.reduce((s, x) => s + (x.total ?? 0), 0)
         + mMaint.reduce((s, m) => s + m.totalSale, 0);
       const profit = mSales.reduce((s, x) => s + (x.grossProfit ?? 0), 0)
         + mMaint.reduce((s, m) => s + m.netProfit, 0);
-      return { label: MONTHS_AR[d.getMonth()], rev, profit, count: mSales.length };
+      return { label: MONTHS_AR[Number(prefix.slice(5, 7)) - 1], rev, profit, count: mSales.length };
     });
-  }, [allSales, maintenance]);
+  }, [allSales, maintenance, todayStr]);
 
   // ── Revenue by Category (from sales items source field) ───
   const categoryRevenue = useMemo(() => {
@@ -360,14 +356,13 @@ export default function Dashboard() {
   ], [mobiles, computers, devices]);
 
   // ── This month vs last month ──────────────────────────────
-  const thisMonthStr = toLocalMonthKey(new Date());
-  const lastMonthDate = new Date(); lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
-  const lastMonthStr = toLocalMonthKey(lastMonthDate);
-  const thisMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(thisMonthStr)).reduce((s, x) => s + x.total, 0), [allSales, thisMonthStr]);
-  const lastMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(lastMonthStr)).reduce((s, x) => s + x.total, 0), [allSales, lastMonthStr]);
+  const thisMonthStr = todayStr.slice(0, 7);
+  const lastMonthStr = shiftCairoMonths(`${thisMonthStr}-01`, -1).slice(0, 7);
+  const thisMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && toCairoMonthKey(s.date) === thisMonthStr).reduce((s, x) => s + x.total, 0), [allSales, thisMonthStr]);
+  const lastMonthRev = useMemo(() => allSales.filter(s => !s.voidedAt && toCairoMonthKey(s.date) === lastMonthStr).reduce((s, x) => s + x.total, 0), [allSales, lastMonthStr]);
   const monthGrowthPct = lastMonthRev > 0 ? ((thisMonthRev - lastMonthRev) / lastMonthRev) * 100 : null;
-  const thisMonthProfit = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(thisMonthStr)).reduce((s, x) => s + (x.grossProfit ?? 0), 0), [allSales, thisMonthStr]);
-  const thisMonthCount = useMemo(() => allSales.filter(s => !s.voidedAt && s.date?.startsWith(thisMonthStr)).length, [allSales, thisMonthStr]);
+  const thisMonthProfit = useMemo(() => allSales.filter(s => !s.voidedAt && toCairoMonthKey(s.date) === thisMonthStr).reduce((s, x) => s + (x.grossProfit ?? 0), 0), [allSales, thisMonthStr]);
+  const thisMonthCount = useMemo(() => allSales.filter(s => !s.voidedAt && toCairoMonthKey(s.date) === thisMonthStr).length, [allSales, thisMonthStr]);
 
   // #17 FIX: New module stats — connected to real data sources
   const [walletTotalBalance, setWalletTotalBalance] = useState(0);
@@ -381,7 +376,7 @@ export default function Dashboard() {
 
   // ── Date display ──────────────────────────────────────────
   const dateLabel = new Date().toLocaleDateString('ar-EG', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    timeZone: CAIRO_TIME_ZONE, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   });
 
   const navigate = useNavigate();
@@ -501,11 +496,11 @@ export default function Dashboard() {
 
       {/* ═══════ ZONE B2 — 4 Hero KPIs ═══════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <HeroKPI label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
+        <HeroKPI label="صافي المبيعات" value={`${fmtMoney(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
         {canSeeProfit && (
           <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}% من ${fmt(totalIncomeRevenue)} ج.م`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         )}
-        <HeroKPI label="صافي مبيعات اليوم" value={`${fmt(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
+        <HeroKPI label="صافي مبيعات اليوم" value={`${fmtMoney(todayRev)} ج.م`} sub={todayVsYesterdayPct !== null ? `${todayVsYesterdayPct >= 0 ? '▲' : '▼'} ${Math.abs(todayVsYesterdayPct).toFixed(0)}% عن أمس` : `${todaySales.length} فاتورة اليوم`} accent="blue" trend={todayVsYesterdayPct !== null ? (todayVsYesterdayPct >= 0 ? 'up' : 'down') : undefined} linkTo="/pos" />
         <HeroKPI label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} accent="amber" linkTo="/mobiles" />
       </div>
 
@@ -1011,7 +1006,7 @@ export default function Dashboard() {
                   className={`flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors ${i < recentSales.length - 1 ? 'border-b border-border/30' : ''}`}>
                   <div>
                     <p className="font-mono text-xs font-bold text-muted-foreground tracking-wider">#{s.invoiceNumber}</p>
-                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">{s.date?.slice(0, 10) ?? ''}</p>
+                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">{toCairoDateKey(s.date)}</p>
                   </div>
                   <div className="text-left">
                     <span className="text-base font-black text-foreground tabular-nums">

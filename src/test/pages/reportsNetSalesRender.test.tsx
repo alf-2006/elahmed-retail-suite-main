@@ -39,6 +39,17 @@ describe('ReportsPage net-sales card', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows a million-plus net amount in full after refunds, including piastres', async () => {
+    const today = new Date().toISOString();
+    mocks.getAllSales.mockReturnValue([{ id: 'large', invoiceNumber: 'S-100', date: today,
+      total: 1_000_010.64, grossProfit: 0, items: [], status: 'active', voidedAt: null }]);
+    mocks.getReturnRecords.mockReturnValue([{ id: 'refund', originalSaleId: 'large', date: today,
+      totalRefund: 10.39, items: [] }]);
+    render(<ReportsPage />);
+    const card = screen.getByText('صافي المبيعات', { exact: true }).closest('div.rounded-2xl');
+    expect(card).toHaveTextContent('١٬٠٠٠٬٠٠٠٫٢٥ ج.م');
+  });
+
   it('renders the known amount with cents in the default month period', async () => {
     render(<ReportsPage />);
 

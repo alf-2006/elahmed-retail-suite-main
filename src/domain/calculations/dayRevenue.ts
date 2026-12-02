@@ -5,7 +5,7 @@
 // وتجمع إجمالي الفواتير بدون خصم مرتجعات اليوم، فكانت بتختلف عن
 // «صافي المبيعات» لنفس اليوم وبتغلط عند حدود منتصف الليل بتوقيت مصر.
 import type { ReturnRecord, Sale } from '@/domain/types';
-import { toLocalDateKey } from '@/domain/dateKeys';
+import { toCairoDateKey } from '@/domain/cairoCalendar';
 import { summarizeReturns } from './returnsAnalytics';
 
 export interface DayRevenue {
@@ -25,9 +25,9 @@ export function summarizeDayRevenue(
   allSales: Sale[],
   dayKey: string,
 ): DayRevenue {
-  const daySales = (Array.isArray(sales) ? sales : []).filter((sale) => toLocalDateKey(sale.date) === dayKey);
+  const daySales = (Array.isArray(sales) ? sales : []).filter((sale) => toCairoDateKey(sale.date) === dayKey);
   const gross = daySales.reduce((sum, sale) => sum + Number(sale.total ?? 0), 0);
-  const dayReturns = (Array.isArray(returns) ? returns : []).filter((record) => toLocalDateKey(record.date) === dayKey);
+  const dayReturns = (Array.isArray(returns) ? returns : []).filter((record) => toCairoDateKey(record.date) === dayKey);
   const refund = summarizeReturns(dayReturns, allSales).refund;
   const net = Math.round((gross - refund) * 100) / 100;
   return { gross, refund, net, invoices: daySales.length };

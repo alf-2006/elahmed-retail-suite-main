@@ -1,9 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-
-// اختبار حدود منتصف الليل لازم يشتغل بتوقيت القاهرة مهما كان توقيت الـCI
-beforeAll(() => {
-  process.env.TZ = 'Africa/Cairo';
-});
+import { describe, expect, it } from 'vitest';
 import { summarizeDayRevenue } from '@/domain/calculations/dayRevenue';
 import type { ReturnRecord, Sale } from '@/domain/types';
 

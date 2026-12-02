@@ -1,40 +1,33 @@
-import { toLocalDateKey } from '@/domain/dateKeys';
+import { cairoWeekday, shiftCairoDateKey, shiftCairoMonths, toCairoDateKey } from '@/domain/cairoCalendar';
 
 export type ReportDateRange = 'today' | 'week' | 'month' | '3months' | '6months' | 'year' | 'all';
 
-/**
- * Build inclusive calendar ranges from local dates. The application runs in the
- * shop's local timezone (Africa/Cairo in production), so all keys are derived
- * from local calendar fields rather than UTC date prefixes.
- */
+/** Inclusive shop-calendar ranges, independent of the device timezone. */
 export function getReportDateRange(range: ReportDateRange, now = new Date()): { from: string; to: string } {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const from = new Date(today);
-
+  const today = toCairoDateKey(now);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  let from = today;
   switch (range) {
     case 'today':
       break;
     case 'week':
-      from.setDate(from.getDate() - from.getDay());
+      from = shiftCairoDateKey(today, -cairoWeekday(today));
       break;
     case 'month':
-      from.setDate(1);
+      from = monthStart;
       break;
     case '3months':
-      from.setDate(1);
-      from.setMonth(from.getMonth() - 2);
+      from = shiftCairoMonths(monthStart, -2);
       break;
     case '6months':
-      from.setDate(1);
-      from.setMonth(from.getMonth() - 5);
+      from = shiftCairoMonths(monthStart, -5);
       break;
     case 'year':
-      from.setMonth(0, 1);
+      from = `${today.slice(0, 4)}-01-01`;
       break;
     case 'all':
-      from.setFullYear(2000, 0, 1);
+      from = '2000-01-01';
       break;
   }
-
-  return { from: toLocalDateKey(from), to: toLocalDateKey(today) };
+  return { from, to: today };
 }
