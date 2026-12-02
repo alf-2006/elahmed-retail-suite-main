@@ -94,8 +94,11 @@ export function processSale(
   employeeName: string,
   customerId?: string,
   customerName?: string,
-  amountTendered?: number
+  amountTenderedOrCommitBatches?: number | boolean,
+  commitBatches = true,
 ): SaleResult {
+  const amountTendered = typeof amountTenderedOrCommitBatches === 'number' ? amountTenderedOrCommitBatches : undefined;
+  const shouldCommitBatches = typeof amountTenderedOrCommitBatches === 'boolean' ? amountTenderedOrCommitBatches : commitBatches;
   // Validate invoice discount - must be non-negative
   if (invoiceDiscount < 0) {
     throw new Error('خصم الفاتورة لا يمكن أن يكون سالباً');
@@ -199,10 +202,9 @@ export function processSale(
   // but we can ensure marginPct is neat.
   sale.marginPct = sale.total > 0 ? Math.round((sale.grossProfit / sale.total) * 1000) / 10 : 0;
 
-  // 3. Commit FIFO changes to batches. Residual limitation: this happens BEFORE
-  // the caller saves the receipt. FIFO, receipt, stock/audit and wallet writes do
-  // not share a transaction; receipt verification cannot roll back partial work.
-  bulkCommitFIFOSales(fifoResults);
+  // 3. Commit FIFO changes to batches. Electron commits this inside its
+  // database transaction; browser commits it inside the storage journal.
+  if (shouldCommitBatches) bulkCommitFIFOSales(fifoResults);
 
   // 4. Keep each line's movement, but chain quantities for the same stock id.
   const remainingStock = new Map([...stockByProduct].map(([id, entry]) => [id, entry.product.quantity]));

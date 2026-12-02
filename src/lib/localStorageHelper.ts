@@ -2,6 +2,7 @@ import { purchaseReturnStorageRaw } from './purchaseReturnStorage';
 // ============================================================
 // LocalStorage Helper — Type-safe get/set with error handling
 // ============================================================
+import { writeSaleStorage } from './saleWriteJournal';
 
 /**
  * Read and parse a JSON value from localStorage.
@@ -58,7 +59,7 @@ export function setStorageItem<T>(key: string, value: T): void {
 
     const data = JSON.stringify(value);
     try {
-        localStorage.setItem(key, data);
+        writeSaleStorage(key, data);
         dispatchStorageEvent(key);
     } catch (e) {
         console.error(`[localStorage] ⚠ Failed to save key "${key}" — storage may be full!`, e);

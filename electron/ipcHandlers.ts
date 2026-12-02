@@ -6,6 +6,7 @@ import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
 import { commitDamagedStockChange, type DamagedStockCommand } from './damagedStockDb';
+import { commitSaleCheckout, type CheckoutPayload } from './saleCheckout';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.

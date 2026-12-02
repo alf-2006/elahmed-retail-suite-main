@@ -17,6 +17,9 @@ import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { addCustomerDebt } from '@/data/customerDebtData';
 import { findBlacklistedProduct } from '@/data/blacklistData';
+import { withSaleStorageTransaction } from '@/services/saleTransaction';
+import { hasElectronIpc } from '@/lib/electronDataBridge';
+import { assertElectronSaleReady, saveElectronCheckout } from '@/services/electronSaleCheckout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -163,7 +166,8 @@ export default function CheckoutSidebar({
                     user?.fullName ?? 'Admin',
                     selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
                     selectedCustomer.name,
-                    ...(method === 'cash' ? [amountTendered] : [])
+                    ...(method === 'cash' ? [amountTendered] : []),
+                    !hasElectronIpc(),
                 );
                 if (method === 'split') {
                     const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
@@ -173,6 +177,12 @@ export default function CheckoutSidebar({
                 attemptedSale = result.sale;
                 saleWriteAttempted = true;
                 const completed = await withSaleStorageTransaction(liveCart, async () => {
+                    if (hasElectronIpc()) {
+                        assertElectronSaleReady();
+                        const warning = saveElectronCheckout(result, liveCart, !isStockBlockEnabled());
+                        if (warning) postSaleWarning = warning;
+                        return result.sale;
+                    }
                     saveSale(result.sale);
                     saveMovements(result.stockMovements);
                     saveAuditEntries(result.auditEntries);
