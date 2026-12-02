@@ -155,7 +155,13 @@ export function findOrCreateCustomerForInstallment(data: {
   name: string;
   phone?: string;
   address?: string;
+  customerId?: string;
 }): Customer {
+  if (data.customerId) {
+    const linked = findCustomer(data.customerId);
+    if (!linked) throw new Error('العميل المرتبط غير متاح؛ راجع سجل العميل قبل حفظ العقد');
+    return linked;
+  }
   const phone = normalizeCustomerPhone(data.phone);
   const existing = phone
     ? getCustomers().find((customer) => sameCustomerPhone(customer.phone, phone))
