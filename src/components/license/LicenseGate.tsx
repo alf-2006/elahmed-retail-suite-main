@@ -147,7 +147,7 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
               </h1>
               <p className="text-xs text-muted-foreground">
                 {clockAnomaly
-                  ? 'تم إيقاف الاستخدام التجريبي مؤقتًا حتى يعود الجهاز لوقت صحيح.'
+                  ? 'تم إيقاف الاستخدام التجريبي بسبب اختلاف الوقت عن السجل المحلي الموثوق.'
                   : 'أدخل مفتاح التفعيل لفتح نسختك بالكامل'}
               </p>
             </div>
@@ -155,8 +155,8 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
           {clockAnomaly && (
             <div className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-500/10 p-3 text-sm text-amber-900" role="alert">
               <p className="font-semibold">تم رصد فرق كبير عن آخر وقت موثوق.</p>
-              <p>اضبط التاريخ والوقت تلقائيًا، ثم أغلق التطبيق وافتحه من جديد. لا تحذف بيانات المتجر لمحاولة تصحيح المشكلة.</p>
-              <p className="text-xs">بعد تصحيح الساعة يمكنك متابعة الفترة التجريبية، أو تفعيل النسخة بالمفتاح المربوط بهذا الجهاز.</p>
+              <p>اضبط التاريخ والوقت تلقائيًا. يُعاد فحص الترخيص أثناء الاستخدام. لا تحذف بيانات المتجر لمحاولة تصحيح المشكلة.</p>
+              <p className="text-xs">تصحيح الساعة لا يضمن استئناف التجربة؛ يلزم زوال اختلاف الوقت وبقاء مدة تجريبية. إذا سبق تسجيل وقت متقدم بالخطأ أو استمر الحظر، تواصل مع الدعم، أو فعّل النسخة بمفتاح صالح مربوط بهذا الجهاز.</p>
             </div>
           )}
           <ActivationForm onActivated={(next) => setState(next)} />

@@ -12,6 +12,8 @@ import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getDiscountLimits, maxDiscountAmount } from '@/domain/discount';
 import type { UserRole } from '@/domain/types';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
+import { CASH_CUSTOMER, type SelectedCustomer } from '@/domain/posCustomers';
+import { useAuth } from '@/contexts/AuthContext';
 import {
     clampLineDiscount,
     clampInvoiceDiscount,
@@ -27,6 +29,8 @@ interface CartTotals {
 
 interface CartContextType {
     cart: CartItem[];
+    selectedCustomer: SelectedCustomer;
+    setSelectedCustomer: (customer: SelectedCustomer) => void;
     addToCart: (product: Product, qty?: number) => void;
     removeFromCart: (productId: string) => void;
     updateCartItemQty: (productId: string, qty: number) => void;
@@ -65,7 +69,17 @@ const INVOICE_DISCOUNT_KEY = 'gx_invoice_discount';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const CartProvider: React.FC<{ children: ReactNode; customerScope?: string | null }> = ({ children, customerScope }) => {
+    // Session-only draft context survives LicenseGate unmounting POS, not app restart.
+    // Do not persist customer identity into a machine-wide cart or inherit it on logout.
+    const [customerDraft, setCustomerDraft] = useState<{ scope: typeof customerScope; customer: SelectedCustomer }>({ scope: customerScope, customer: CASH_CUSTOMER });
+    const selectedCustomer = customerDraft.scope === customerScope ? customerDraft.customer : CASH_CUSTOMER;
+    const setSelectedCustomer = useCallback((customer: SelectedCustomer) => {
+        setCustomerDraft({ scope: customerScope, customer });
+    }, [customerScope]);
+    useEffect(() => {
+        setCustomerDraft({ scope: customerScope, customer: CASH_CUSTOMER });
+    }, [customerScope]);
     const [cart, setCart] = useState<CartItem[]>(() => getStorageItem(CART_KEY, []));
     const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() => getStorageItem(HELD_INVOICES_KEY, []));
     const [invoiceDiscount, setInvoiceDiscount] = useState(() => {
@@ -249,7 +263,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const clearCart = useCallback(() => {
         applyCart(() => []);
         setInvoiceDiscount(0);
-    }, []);
+        setSelectedCustomer(CASH_CUSTOMER);
+    }, [setSelectedCustomer]);
 
     const applyInvoiceDiscount = useCallback((discount: number) => {
         // التقييد الفعلي بيحصل في useEffect أعلاه بعد ما السلة تستقر،
@@ -331,6 +346,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         <CartContext.Provider
             value={{
                 cart,
+                selectedCustomer,
+                setSelectedCustomer,
                 addToCart,
                 removeFromCart,
                 updateCartItemQty,
@@ -352,6 +369,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             {children}
         </CartContext.Provider>
     );
+};
+
+/** Keep only draft customer identity scoped to the current authenticated session. */
+export const SessionCartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const { user } = useAuth();
+    return <CartProvider customerScope={user?.id ?? null}>{children}</CartProvider>;
 };
 
 export const useCart = () => {

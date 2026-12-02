@@ -25,7 +25,7 @@ import POSProductGrid from '@/components/pos/POSProductGrid';
 import CheckoutSidebar, { type SidebarMode } from '@/components/pos/CheckoutSidebar';
 import TransferTab from '@/components/pos/TransferTab';
 import HeldInvoicesPanel from '@/components/pos/HeldInvoicesPanel';
-import CustomerSelector, { SelectedCustomer } from '@/components/pos/CustomerSelector';
+import CustomerSelector from '@/components/pos/CustomerSelector';
 import { CASH_CUSTOMER } from '@/domain/posCustomers';
 import { useRefreshableMemo } from '@/hooks/useRefreshableMemo';
 
@@ -47,6 +47,7 @@ export default function POS() {
     clearCart, invoiceDiscount, applyInvoiceDiscount,
     holdInvoice, heldInvoices, restoreInvoice, removeHeldInvoice,
     getTotals, discountWarning, dismissDiscountWarning, cartWarning, dismissCartWarning,
+    selectedCustomer, setSelectedCustomer,
   } = useCart();
 
   // الكمية تمر كقيمة مطلقة من سطر السلة؛ الخلط مع delta كان يضاعف الرقم
@@ -73,7 +74,6 @@ export default function POS() {
   const [now, setNow]                         = useState(new Date());
   const [refreshKey, setRefreshKey]           = useState(0);
   const deferredSearchTerm                    = useDeferredValue(searchTerm);
-  const [selectedCustomer, setSelectedCustomer] = useState<SelectedCustomer>(CASH_CUSTOMER);
 
   // حالة شاشة الدفع — أثناءها شبكة المنتجات مقفولة
   const [checkoutMode, setCheckoutMode] = useState<SidebarMode>('cart');

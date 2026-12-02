@@ -22,7 +22,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { UserActivityProvider } from "@/contexts/UserActivityContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
-import { CartProvider } from "@/contexts/CartContext";
+import { SessionCartProvider } from "@/contexts/CartContext";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import type { Permission } from "@/data/usersData";
 import MainLayout from "@/layouts/MainLayout";
@@ -218,7 +218,7 @@ const App = () => (
         <LanguageProvider>
           <AuthProvider>
             <UserActivityProvider>
-              <CartProvider>
+              <SessionCartProvider>
                 <ConfirmProvider>
                   <TooltipProvider>
                     <Toaster />
@@ -235,7 +235,7 @@ const App = () => (
                     </AppRouter>
                   </TooltipProvider>
                 </ConfirmProvider>
-              </CartProvider>
+              </SessionCartProvider>
             </UserActivityProvider>
           </AuthProvider>
         </LanguageProvider>
