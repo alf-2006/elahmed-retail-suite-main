@@ -54,6 +54,19 @@ describe('paper width', () => {
 });
 
 describe('receipt content', () => {
+    it('does not print a legal suffix when none is configured', () => {
+        setSettings({ printerName: '80mm Thermal Printer', companySuffix: '' });
+        const html = buildInvoiceHtml(makeSale());
+        expect(html).not.toContain('<div class="shop-name-en">');
+        expect(html).not.toContain('ش. ذ. م.م');
+    });
+
+    it('keeps an explicitly configured legacy legal suffix on the receipt', () => {
+        setSettings({ printerName: '80mm Thermal Printer', companySuffix: 'ش. ذ. م.م' });
+        const html = buildInvoiceHtml(makeSale());
+        expect(html).toContain('<div class="shop-name-en">ش. ذ. م.م</div>');
+    });
+
     it('prints the line discount so the customer can see it', () => {
         setSettings({ printerName: '80mm Thermal Printer' });
         const html = buildInvoiceHtml(makeSale());
