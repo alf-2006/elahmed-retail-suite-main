@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState, useMemo } from 'react';
-import { Users, Plus, Search, Pencil, Trash2, Phone, MapPin, X, Save, MessageSquare, Download } from 'lucide-react';
+import { Users, Plus, Search, Pencil, Trash2, Phone, MapPin, Save, MessageSquare, Download } from 'lucide-react';
 import { exportToExcel, CUSTOMER_COLUMNS, prepareCustomersForExport } from '@/services/excelService';
 import {
     getCustomers, addCustomer, updateCustomer, deleteCustomer,
@@ -14,6 +14,7 @@ import { sameCustomerPhone, validateCustomerPhone } from '@/domain/customerConta
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
 import { CUSTOMER_PROFILE_LIMITS, customerEmailError, customerProfileTextError } from '@/domain/customerProfileText';
+import { AccessibleModal } from '@/components/AccessibleModal';
 
 // ─── Customer Form Modal ──────────────────────────────────────
 
@@ -78,16 +79,12 @@ function CustomerModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onClose}>
-            <div className="w-full max-w-md bg-card rounded-3xl border border-border shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
-                <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-border/50">
-                    <h2 className="text-lg font-extrabold text-foreground">
-                        {isEdit ? 'تعديل عميل' : 'إضافة عميل جديد'}
-                    </h2>
-                    <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-muted text-muted-foreground transition-colors">
-                        <X className="h-4 w-4" />
-                    </button>
-                </div>
+        <AccessibleModal
+            title={isEdit ? 'تعديل عميل' : 'إضافة عميل جديد'}
+            onClose={onClose}
+            className="max-w-md rounded-3xl"
+            dir="rtl"
+        >
                 <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
                     {error && <p className="text-sm text-destructive font-medium">{error}</p>}
 
@@ -134,8 +131,7 @@ function CustomerModal({
                         </button>
                     </div>
                 </form>
-            </div>
-        </div>
+        </AccessibleModal>
     );
 }
 

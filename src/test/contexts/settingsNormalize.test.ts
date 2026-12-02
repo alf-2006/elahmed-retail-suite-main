@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeSettings, SETTINGS_TEXT_LIMITS } from '@/contexts/SettingsContext';
+import { APP_CONFIG } from '@/config';
 
 describe('normalizeSettings', () => {
+  it('uses an Arabic default for a new shop and preserves an existing branch name', () => {
+    expect(normalizeSettings({}).branchName).toBe('الفرع الرئيسي');
+    expect(APP_CONFIG.DEFAULT_BRANCH_NAME).toBe('الفرع الرئيسي');
+    expect(normalizeSettings({ branchName: 'فرع وسط البلد' }).branchName).toBe('فرع وسط البلد');
+  });
+
   it('keeps normal values', () => {
     const result = normalizeSettings({
       companyName: '  GLEAMEX  ',
@@ -13,6 +20,11 @@ describe('normalizeSettings', () => {
     expect(result.branchName).toBe('فرع وسط البلد');
     expect(result.shopPhone).toBe('01000000000');
     expect(result.lowStockThreshold).toBe(5);
+  });
+
+  it('leaves the legal suffix blank by default but preserves an explicit legacy choice', () => {
+    expect(normalizeSettings({ companyName: 'GLEAMEX' }).companySuffix).toBe('');
+    expect(normalizeSettings({ companySuffix: 'ش. ذ. م.م' }).companySuffix).toBe('ش. ذ. م.م');
   });
 
   it('caps a 5000-char store name', () => {

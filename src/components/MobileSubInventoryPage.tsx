@@ -34,6 +34,7 @@ import { InventoryProductCard } from '@/components/InventoryProductCard';
 import { ImageUpload } from '@/components/ImageUpload';
 import { ProductDetailsModal, type ProductDetailsData } from '@/components/ProductDetailsModal';
 import { ExcelColumnMappingDialog } from '@/components/ExcelColumnMappingDialog';
+import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 import {
   PRODUCT_CONDITION_OPTIONS,
   type ProductConditionValue,
@@ -289,7 +290,7 @@ export default function MobileSubInventoryPage<T extends MobileSubInventoryRecor
 
   const [showForm, setShowForm] = useState(false);
   const [showCategoryManager, setShowCategoryManager] = useState(false);
-  const [showExcelRestore, setShowExcelRestore] = useState(false);
+  const [showExcelImport, setShowExcelImport] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<MobileSubInventoryForm>(emptyForm());
   const [selectedDetails, setSelectedDetails] = useState<MobileSubInventoryViewItem | null>(null);
@@ -737,8 +738,8 @@ export default function MobileSubInventoryPage<T extends MobileSubInventoryRecor
             <FolderOpen className="h-4 w-4" /> التصنيفات ({uniqueCategories.length})
           </button>
 
-          <button onClick={() => setShowExcelRestore(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-            <FileSpreadsheet className="h-4 w-4" /> استرداد Excel
+          <button onClick={() => setShowExcelImport(true)} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+            <FileSpreadsheet className="h-4 w-4" /> {INVENTORY_SPREADSHEET_LABELS.importExcel}
           </button>
 
           <button
@@ -1104,8 +1105,8 @@ export default function MobileSubInventoryPage<T extends MobileSubInventoryRecor
       {selectedDetails && <ProductDetailsModal product={selectedDetails} onClose={() => setSelectedDetails(null)} />}
 
       <ExcelColumnMappingDialog
-        open={showExcelRestore}
-        onOpenChange={setShowExcelRestore}
+        open={showExcelImport}
+        onOpenChange={setShowExcelImport}
         inventoryType={config.excelInventoryType}
         onSuccess={() => undefined}
         onDataSave={(rows) => {

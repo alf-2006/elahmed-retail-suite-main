@@ -1,0 +1,86 @@
+# سجل مطابقة بلاغات الأحمد Retail Suite — نسخة الاستلام
+
+المرجع الحاكم: المرفق `findings-33-register-for-manus.md`، المستلم 2 ديسمبر 2026 الساعة 09:43 بتوقيت القاهرة، SHA-256: `bc9b3c8d3b58aefb3c5523efa7b51f9f899ffd1599346d5b0e413b6c0f7cb6a9`. يُرجع رقم السطر إلى هذا الملف، لا إلى ملف البصمة الأول في بيئة الحساب الآخر. المرفق سجل منقول لا دفتر حركات خام. افصل المطابقة التاريخية عن اختبار الفرع وعن قبول المنتج بعد الدمج.
+
+| معرف | وصف البلاغ المرجعي | PR أو أثر مطابق بالوصف | حدود المطابقة أو معيار الحسم |
+|---|---|---|---|
+| F-01 | إعدادات بلا شرح ولاحقة «ش. ذ. م. م» (سطر 38) | [#237](https://github.com/alf-2006/elahmed-retail-suite-main/pull/237) — ترك اللاحقة فارغة افتراضياً | تطابق جزئي؛ شرح الإعدادات وإبقاء بيانات المتاجر القديمة يحتاجان قبول واجهة. |
+| F-02 | مصطلحات WAL/Server واسم Main Branch (سطر 38) | [#239](https://github.com/alf-2006/elahmed-retail-suite-main/pull/239) — تعريب الفرع الافتراضي | لا يعالج مصطلحي WAL/Server؛ لا تُرحَّل أسماء المتاجر القديمة. |
+| F-03 | إيداع بلا تأكيد ونوافذ بلا aria-modal (سطر 33) | [#241](https://github.com/alf-2006/elahmed-retail-suite-main/pull/241) — حوارات المحافظ والموردين والعملاء | الإيداع إجراء مستقل عن خصائص الحوار؛ افحص المعاينة والإلغاء وعدم تسجيل حركة. |
+| F-04 | رصيد المحفظة لا يتحدث، و«استرداد» بدل «استيراد» (سطر 34) | [#251](https://github.com/alf-2006/elahmed-retail-suite-main/pull/251) يطابق شق الألفاظ | تحديث الرصيد يحتاج فحصاً مستقلاً بعد إيداع وسحب وإعادة فتح. |
+| F-05 | 280 صنفاً تدخل بتكلفة صفر عند رفض عنوان «سعر التكلفة»؛ إعادة استيراد 4 منتجات أظهرت 8 (سطر 21) | [#240](https://github.com/alf-2006/elahmed-retail-suite-main/pull/240) لعناوين الأسعار؛ [#248](https://github.com/alf-2006/elahmed-retail-suite-main/pull/248) لمسار الاستيراد | تطابق جزئي؛ 280 عدد أصناف وليس سعر صنف. افحص ثبات الهوية والدفعة عند إعادة الاستيراد. |
+| F-06 | حوار الاستيراد يبقى مفتوحاً وصفحة مخزون غير موصولة (سطر 35) | [#248](https://github.com/alf-2006/elahmed-retail-suite-main/pull/248) يصل المسار القديم؛ [#251](https://github.com/alf-2006/elahmed-retail-suite-main/pull/251) يغير نصوصاً فقط | إغلاق الحوار بعد نجاح الحفظ حالة منفصلة، يجب ألا يغلق عند الخطأ. |
+| F-07 | سبع فواتير ACC-000001؛ 15,700 غائبة والعداد 1؛ مرتجع غير مستهدف في 6/7؛ رقم 13 كرر ACC-000005 مع رقم 11 (سطر 9) | [#250](https://github.com/alf-2006/elahmed-retail-suite-main/pull/250) اختبار فقط؛ [#227](https://github.com/alf-2006/elahmed-retail-suite-main/pull/227) و[#246](https://github.com/alf-2006/elahmed-retail-suite-main/pull/246) و[#247](https://github.com/alf-2006/elahmed-retail-suite-main/pull/247) تتعلق بالكتابة | الواقعة لم تتكرر في محاولة مخصصة 000001→000003. لا تنسب فقد الفاتورة لجذر غير مثبت. |
+| F-08 | أرقام إقفال مضاعفة أو لا تتحدث في الجلسة (سطر 22) | [#238](https://github.com/alf-2006/elahmed-retail-suite-main/pull/238) يعالج حد وقت الإقفال في Electron | مطابقة جزئية؛ لا يغلق عرض الأرقام أو تحديث الجلسة تلقائياً. |
+| F-09 | لا بيع آجل (سطر 38) | غير مطابقة — تحتاج تحقق | [#245](https://github.com/alf-2006/elahmed-retail-suite-main/pull/245) يشرح جلسة التبويب ولا يعالج البيع الآجل. تحقق من حفظ دين العميل وعدم زيادة الدرج نقداً. |
+| F-10 | باقي سالب مربك (سطر 38) | [#230](https://github.com/alf-2006/elahmed-retail-suite-main/pull/230)/[#242](https://github.com/alf-2006/elahmed-retail-suite-main/pull/242) مرتبطان بحارس الدفع؛ ليسا إثباتاً لشكل النقص | اختبر المبلغ الأقل من المستحق وعبارة «متبقي للدفع» وعدم إنشاء بيع. |
+| F-11 | رسالة نجاح البيع تختفي بسرعة (سطر 38) | [#255](https://github.com/alf-2006/elahmed-retail-suite-main/pull/255) — انتظار «بيع جديد» وإعادة طباعة | يلزم بقاء الشاشة وعدم تعديل سلة مخفية أو تكرار العملية. |
+| F-12 | غياب ترقيم الصفحات لقائمة المبيعات الطويلة؛ وقراءة ارتفع تصنيفها لمهم لتأثير على expectedCash (سطر 38) | قائمة المبيعات: ابحث عن إثبات تنقّل الصفوف؛ لا صلة مثبتة بين الترقيم وexpectedCash | شق expectedCash: غير مطابقة — تحتاج تحقق. لا تدّع أن ترقيم السجل يغير الدرج. |
+| F-13 | شراء غير مربوط يرفع دين المورد دون مخزون أو تحذير؛ قراءة أخرى: مقدم تقسيط 2,000 غائب من التقارير (سطر 23) | [#236](https://github.com/alf-2006/elahmed-retail-suite-main/pull/236) لشق الشراء فقط | شق المقدّم: غير مطابقة — تحتاج تحقق. افصل قبض النقد عن إثبات الإيراد دون احتسابه مرتين. |
+| F-14 | لا مرتجعات مشتريات؛ قراءة أخرى: قائمة قطع غيار الصيانة فارغة (سطر 24) | [#256](https://github.com/alf-2006/elahmed-retail-suite-main/pull/256) لمرتجع الشراء فقط | F-21 تكرار للشق الأول وفق المرجع؛ قطع الغيار: غير مطابقة — تحتاج تحقق. |
+| F-15 | رسالة «عجز خزنة» مضللة (سطر 38) | غير مطابقة — تحتاج تحقق | [#252](https://github.com/alf-2006/elahmed-retail-suite-main/pull/252) يشرح دفتر المورد وليس دليل إصلاح لرسالة الخزنة. |
+| F-16 | العملاء يُستعادون بصورة صحيحة (سطر 41) | ليست عيباً؛ أغلقت تاريخياً بإعادة اختبار بحسب المرفق | لا تُحسب إصلاحاً جديداً. اختبار استعادة النسخ في الجولة الثالثة مستقل. |
+| F-17 | إرجاع الوقت ستة أشهر يحيي تجربة منتهية؛ قراءة تتعلق بمنطق التفعيل أيضاً (سطر 10) | [#228](https://github.com/alf-2006/elahmed-retail-suite-main/pull/228) + [#243](https://github.com/alf-2006/elahmed-retail-suite-main/pull/243) | قرار دفاعي بسجل اختبار منتهٍ ووقت محقون فقط؛ لا تعد محاكاة البوابة إثبات تشغيل جهاز كامل أو إصدار متجر. |
+| F-18 | إعدادات لا تثبت/لا تنعكس؛ وقراءة أخرى: انحراف رصيد مورد ديمو 1,100 (سطر 25) | [#249](https://github.com/alf-2006/elahmed-retail-suite-main/pull/249) اختبار للمسار الأول فقط | الرصيد: غير مطابقة — تحتاج تحقق. افحص الحركات المنشئة للرصيد لا الرقم فقط. |
+| F-19 | الأصلي: مبلغ مستلم خيالي. هذا هو F-24 في البريف فقط (سطر 11) | [#230](https://github.com/alf-2006/elahmed-retail-suite-main/pull/230) تغيّر المصدر؛ [#242](https://github.com/alf-2006/elahmed-retail-suite-main/pull/242) تغطية وعرض | تطابق موثق للهوية، وليس إغلاقاً. البلاغ يورد 999,999,999 و999,999,999,999 وباقيين 999,999,849 و999,999,819؛ لا تفترض اقتراناً لم يحدده المصدر. |
+| F-20 | فشل صامت عند امتلاء التخزين؛ صافي تقرير 15,800 مقابل داشبورد 15,650 (سطر 26) | [#231](https://github.com/alf-2006/elahmed-retail-suite-main/pull/231) إنذار، [#247](https://github.com/alf-2006/elahmed-retail-suite-main/pull/247) تراجع، [#229](https://github.com/alf-2006/elahmed-retail-suite-main/pull/229) صافي | إثبات منفصل لعدم خسارة البيانات ولخصم المرتجعات. |
+| F-21 | مكرر لـF-14 في غياب مرتجع المشتريات (سطر 24) | إحالة إلى F-14 و[#256](https://github.com/alf-2006/elahmed-retail-suite-main/pull/256) | لا يُحصى عيباً جديداً ولا ادعاء بإغلاق F-14. لا تربطه بقطع الغيار دون دليل مستقل. |
+| F-22 | عقد تقسيط بلا بيع/عميل مربوط؛ واسم المحل يختفي من الفاتورة بعد حفظ الإعدادات (سطر 27) | [#234](https://github.com/alf-2006/elahmed-retail-suite-main/pull/234) يخص CRM فقط | اختبار الإعدادات/الطباعة مستقل عن التقسيط. غير مطابقة — تحتاج تحقق لربط PR إصلاح اسم المحل. |
+| F-23 | (أ) إقفال 1,550 بدلاً من 6,550 بعد إيداع 5,000؛ (ب) داشبورد 709,813.40 مقابل تقارير 657,113.35 (سطر 13) | (أ) [#222](https://github.com/alf-2006/elahmed-retail-suite-main/pull/222) و#238 لهما صلة بالدرج/الحد الزمني؛ (ب) [#229](https://github.com/alf-2006/elahmed-retail-suite-main/pull/229) يتعلق بصافي التقارير | لا دليل أن [#229](https://github.com/alf-2006/elahmed-retail-suite-main/pull/229) يصلح الإيداع. سجل دليل كل قراءة وطبقة تشغيلها على حدة. |
+| F-24 | الأصلي: تكلفة مخزون صفر وخسارة تالف 50,000 دون حركة تالف، منسوبة في البلاغ للبذرة/الديمو (سطر 14) | [#244](https://github.com/alf-2006/elahmed-retail-suite-main/pull/244) اختبار فقط؛ لا تربطه بمبلغ الدفع في البريف | الهوية مطابقة؛ لم تثبت آلية التسرب بإصلاح إنتاج. لا تحذف حركة اعتماداً على مبلغها. |
+| F-25 | ربح داشبورد 8,850 يشمل بيع ديمو 50,000 (سطر 28) | [#261](https://github.com/alf-2006/elahmed-retail-suite-main/pull/261) للديمو الجديد؛ [#244](https://github.com/alf-2006/elahmed-retail-suite-main/pull/244) اختبار مؤشرات | لا دليل من إنشاء مسار معزول جديد على إصلاح أرصدة تاريخية مختلطة. |
+| F-26 | إعدادات الفاتورة بلا إشعار حفظ (سطر 38) | غير مطابقة — تحتاج تحقق | [#249](https://github.com/alf-2006/elahmed-retail-suite-main/pull/249) يخص التبويب العام ولا يثبت إشعار إعدادات الفاتورة. |
+| F-27 | اختيار منتج بلا تمييز بصري (سطر 38) | غير مطابقة — تحتاج تحقق | [#254](https://github.com/alf-2006/elahmed-retail-suite-main/pull/254) تحذير بيانات الويب، لا تمييز المنتج؛ [#232](https://github.com/alf-2006/elahmed-retail-suite-main/pull/232) يقفل الشبكة وقت الدفع فقط. |
+| F-28 | زر مسح بيانات المتجر مدفون — وليس مسح سلة البيع (سطر 38) | غير مطابقة — تحتاج تحقق | افحص اكتشاف الإجراء للمالك، التحذير وإلغاء المسح دون تعديل متجر حقيقي؛ لا تخلط مسح الديمو بمسح دفاتر حقيقية. |
+| F-29 | لا إرشاد لكاشير جديد (سطر 38) | [#257](https://github.com/alf-2006/elahmed-retail-suite-main/pull/257) كتيب وتدريب وأول يوم | يجب أن يَفتح الدليل الحقيقي دون فقد العميل أو الدفع الجاري. |
+| F-30 | بيعتان متزامنتان تزيدان العدد من 21 إلى 22 بدلاً من 23 (سطر 15) | [#227](https://github.com/alf-2006/elahmed-retail-suite-main/pull/227) دمج الكتابات، [#246](https://github.com/alf-2006/elahmed-retail-suite-main/pull/246) تسلسل تأكيد البيع، [#247](https://github.com/alf-2006/elahmed-retail-suite-main/pull/247) مرتبط بالتراجع | ينبغي وجود فاتورتين مستقلتين وأثرين صحيحين بعد إعادة الفتح؛ التنافس الحقيقي لا يحاكى بمجرد استدعاءين متتابعين. |
+| F-31 | انتقال سلة بعد الخروج؛ وظهور اسم الكاشير «admin» (سطر 29) | [#233](https://github.com/alf-2006/elahmed-retail-suite-main/pull/233) لتنظيف السلة | اسم الكاشير شق مستقل؛ افحص هوية الموظف على البيع والإيصال. |
+| F-32 | لا بحث عميل بالاسم؛ مذكورة أيضاً ضمن أولوية الإصلاح (سطر 38) | غير مطابقة — تحتاج تحقق | [#232](https://github.com/alf-2006/elahmed-retail-suite-main/pull/232) يقفل شبكة المنتجات وقت الدفع؛ لا يثبت إصلاح البحث رغم نسبته التاريخية إلى F-32. |
+| F-33 | الصلاحيات سليمة بحسب إعادة التقييم التاريخية (سطر 41) | ليست عيباً؛ [#262](https://github.com/alf-2006/elahmed-retail-suite-main/pull/262) دليل دفاعي إضافي | لا تُعتبر تصديقاً على كل الإجراءات المالية أو كل الأدوار في النسخة اللاحقة. |
+
+### مراجع مستقلة حتى لا تضيع الأدلة خلف اختلاف الأرقام
+
+- **TIME (سطر 12؛ F-19 في البريف فقط، الرقم الأصلي للتوقيت غير محدد — غير مطابقة — تحتاج تحقق):** بيع 00:30 بتوقيت القاهرة يختفي بعد 02:00. [#229](https://github.com/alf-2006/elahmed-retail-suite-main/pull/229). تقارن البطاقة والتقرير ومجموعة الفواتير نفسها، بتوقيت المتجر لا من إعداد جهاز الاختبار وحده.
+- **TENDER (F-19 الأصلي، سطر 11؛ F-24 في البريف):** قبول 999,999,999 وحفظ باقي خيالي. [#230](https://github.com/alf-2006/elahmed-retail-suite-main/pull/230) تغيّر المصدر؛ [#242](https://github.com/alf-2006/elahmed-retail-suite-main/pull/242) يضيف تغطية ويعدل العرض. يلزم رفض الحفظ وغياب أية حركة ثم بيع طبيعي صحيح.
+- **KPI (F-24 الأصلي، سطر 14):** تكلفة مخزون صفر وخسائر تالف وهمية 50,000 منسوبة لتسرب الديمو في الإفادة. [#244](https://github.com/alf-2006/elahmed-retail-suite-main/pull/244) اختبار فقط. يلزم تمييز مستند خسارة حقيقي من اصطناعي ومقارنة دفتر مستقل، وعدم استنتاج أصل مبلغ بعينه من قيمته.
+- **DEMO-0003 (سطر 18، إضافية خارج الـ33):** التاسع من ثمانية بإجمالي 112,410؛ مثال إضافي سبع إضافات لمخزون ست. [#261](https://github.com/alf-2006/elahmed-retail-suite-main/pull/261). الحرجة تشمل تحققاً عند إضافة الصنف وعند اعتماد الفاتورة وعدم الأثر عند رفضها. عند اكتشاف عيب مشابه في POS الحقيقي يسجل كعيب مستقل لا يُغلق بإصلاح الديمو.
+
+التوزيع التاريخي المنقول: 6 حرجة، 10 مهمة، 3 بسيطة، 12 UX، 2 ليستا عيباً. لا يستخدم هذا التوزيع لإجبار الأوصاف المركبة على ستة إدخالات حرجة؛ لا يتكرر عدّ F-32 ولا تدخل DEMO-0003 في عدّ الـ33. تتغير **حالة الإصلاح** مع الأدلة وCI، ولا يتغير **وصف البلاغ** بأثر رجعي.
+
+### فهرس الفروع والأدلة على GitHub
+
+| الطلب | الفرع | رأس الفرع عند الاستعلام | الحالة على GitHub عند الاستعلام |
+|---|---|---|---|
+| [#222](https://github.com/alf-2006/elahmed-retail-suite-main/pull/222) | `fix/electron-shift-drawer` | `6acc387d3650` | MERGED |
+| [#227](https://github.com/alf-2006/elahmed-retail-suite-main/pull/227) | `fix/sales-multitab-merge` | `ca24fe69f28a` | MERGED |
+| [#228](https://github.com/alf-2006/elahmed-retail-suite-main/pull/228) | `fix/license-clock-rollback` | `77e2c3709c4d` | MERGED |
+| [#229](https://github.com/alf-2006/elahmed-retail-suite-main/pull/229) | `fix/reports-net-sales-consistency` | `f2899d5ab9c0` | OPEN |
+| [#230](https://github.com/alf-2006/elahmed-retail-suite-main/pull/230) | `fix/checkout-tendered-max` | `7f8b051051f3` | MERGED |
+| [#231](https://github.com/alf-2006/elahmed-retail-suite-main/pull/231) | `fix/storage-full-monitor` | `c33440d0fb6f` | MERGED |
+| [#232](https://github.com/alf-2006/elahmed-retail-suite-main/pull/232) | `fix/pos-lock-grid-during-payment` | `de780549e2d0` | MERGED |
+| [#233](https://github.com/alf-2006/elahmed-retail-suite-main/pull/233) | `fix/cart-scope-user` | `c9000f262823` | OPEN |
+| [#234](https://github.com/alf-2006/elahmed-retail-suite-main/pull/234) | `qa-dec/F22` | `1cc6d5f4e32a` | OPEN |
+| [#236](https://github.com/alf-2006/elahmed-retail-suite-main/pull/236) | `qa-dec/F13` | `c3189be042e1` | MERGED |
+| [#237](https://github.com/alf-2006/elahmed-retail-suite-main/pull/237) | `qa-dec/F01` | `825e601ceb0d` | MERGED |
+| [#238](https://github.com/alf-2006/elahmed-retail-suite-main/pull/238) | `qa-dec/F08` | `ea706a2f6250` | MERGED |
+| [#239](https://github.com/alf-2006/elahmed-retail-suite-main/pull/239) | `qa-dec/F02` | `662de26e0f1a` | MERGED |
+| [#240](https://github.com/alf-2006/elahmed-retail-suite-main/pull/240) | `qa-dec/F05` | `12de449b4bc2` | MERGED |
+| [#241](https://github.com/alf-2006/elahmed-retail-suite-main/pull/241) | `qa-dec/F03` | `996c6ebd710d` | MERGED |
+| [#242](https://github.com/alf-2006/elahmed-retail-suite-main/pull/242) | `qa-dec/F19` | `8d0cf5e3d0a5` | OPEN |
+| [#243](https://github.com/alf-2006/elahmed-retail-suite-main/pull/243) | `qa-dec/F17` | `2c69f64869d0` | OPEN |
+| [#244](https://github.com/alf-2006/elahmed-retail-suite-main/pull/244) | `qa-dec/F24` | `6e530e95a137` | OPEN |
+| [#245](https://github.com/alf-2006/elahmed-retail-suite-main/pull/245) | `qa-dec/F09` | `2f55d13a3e4e` | MERGED |
+| [#246](https://github.com/alf-2006/elahmed-retail-suite-main/pull/246) | `qa-dec/F30` | `41f0d37a94be` | OPEN |
+| [#247](https://github.com/alf-2006/elahmed-retail-suite-main/pull/247) | `qa-dec/F20` | `daa13bf84ab0` | OPEN |
+| [#248](https://github.com/alf-2006/elahmed-retail-suite-main/pull/248) | `qa-dec/F06` | `9c8ec7abef0d` | OPEN |
+| [#249](https://github.com/alf-2006/elahmed-retail-suite-main/pull/249) | `qa-dec/F18` | `855962c83d98` | OPEN |
+| [#250](https://github.com/alf-2006/elahmed-retail-suite-main/pull/250) | `qa-dec/F07` | `1cd8a1543c51` | OPEN |
+| [#251](https://github.com/alf-2006/elahmed-retail-suite-main/pull/251) | `qa-dec/F04` | `58a4be05c7cc` | OPEN |
+| [#252](https://github.com/alf-2006/elahmed-retail-suite-main/pull/252) | `qa-dec/F15` | `f58395d4ddfa` | MERGED |
+| [#254](https://github.com/alf-2006/elahmed-retail-suite-main/pull/254) | `qa-dec/F27` | `145ce577ee5c` | OPEN |
+| [#255](https://github.com/alf-2006/elahmed-retail-suite-main/pull/255) | `qa-dec/F10` | `9a82fa324e13` | OPEN |
+| [#256](https://github.com/alf-2006/elahmed-retail-suite-main/pull/256) | `qa-dec/F14` | `8d469c68ed55` | OPEN |
+| [#257](https://github.com/alf-2006/elahmed-retail-suite-main/pull/257) | `qa-dec/GUIDE` | `a2c962510eb0` | OPEN |
+| [#261](https://github.com/alf-2006/elahmed-retail-suite-main/pull/261) | `qa-dec/DEMO` | `8cc9824b6dcd` | OPEN |
+
+ملاحظة الإثبات: يورد المصدر التاريخي 62 فاتورة و9 مرتجعات و31 إقفالاً مطابقاً في الجولة الثانية (سطر 48)؛ هذه واقعة منقولة ولا تُقدَّم كإعادة تشغيل في الحساب الحالي. الخلاف بين تسمية «الحرجة الستة» وعدد الأوصاف في الأسطر 9–15 مسجل كما هو، لا يُسوّى بإسقاط حالة. فهرس حالة GitHub لقطة زمنية لا يتجدد تلقائياً.
