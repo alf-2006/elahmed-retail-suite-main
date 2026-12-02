@@ -5,8 +5,7 @@ import { X, Check, CreditCard, DollarSign, Search, Printer, Calendar, Smartphone
 import { exportToExcel, INSTALLMENT_COLUMNS, prepareInstallmentsForExport } from '@/services/excelService';
 import { InstallmentContract, InstallmentCustomField, InstallmentScheduleItem } from '@/domain/types';
 import { getContracts, addContract, addPaymentToContract, deleteContract, updateContract } from '@/data/installmentsData';
-import { getCustomers } from '@/data/customersData';
-import { sameCustomerPhone } from '@/domain/customerContact';
+import { findOrCreateCustomerForInstallment } from '@/data/customersData';
 import { recordDefaultWalletMovement, reverseInstallmentContractPayments } from '@/data/walletsData';
 import { saveAuditEntry } from '@/repositories/auditRepository';
 import { createInstallmentCreatedAudit, createInstallmentDeletedAudit, createInstallmentUpdatedAudit } from '@/domain/installmentAudit';
@@ -377,13 +376,27 @@ export default function Installments() {
             }
         }
 
+        let linkedCustomerId = editingContract?.customerId;
+        try {
+            linkedCustomerId = findOrCreateCustomerForInstallment({
+                name: form.customerName,
+                phone: form.customerPhone,
+                address: form.customerAddress,
+            }).id;
+        } catch (error: unknown) {
+            toast({
+                title: 'تعذر ربط العميل',
+                description: error instanceof Error ? error.message : 'تعذر حفظ بيانات العميل',
+                variant: 'destructive',
+            });
+            return;
+        }
+
         const payload = {
             contractType: form.contractType,
             customerName: form.customerName.trim(),
-            // ربط العقد بالعميل المسجل (بالهاتف) حتى تظهر عقوده في سجله
-            // ولا يُسمح بحذفه من صفحة العملاء وهو عليه عقود.
-            customerId: editingContract?.customerId
-                ?? getCustomers().find(c => sameCustomerPhone(c.phone, form.customerPhone))?.id,
+            // كل عقد جديد ينشئ/يربط سجل CRM حتى تظهر العقود في صفحة العميل.
+            customerId: linkedCustomerId,
             customerIdCard: form.customerIdCard.trim(),
             guarantorName: form.guarantorName.trim(),
             guarantorIdCard: form.guarantorIdCard.trim(),
