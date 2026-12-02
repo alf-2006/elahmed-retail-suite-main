@@ -12,6 +12,11 @@ const STORAGE_KEY = STORAGE_KEYS.STOCK_MOVEMENTS;
 
 let movementStore: StockMovement[] | null = null;
 
+/** Clear the in-memory view after a failed multi-key sale transaction. */
+export function invalidateStockMovementCache(): void {
+  movementStore = null;
+}
+
 function toNumber(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;

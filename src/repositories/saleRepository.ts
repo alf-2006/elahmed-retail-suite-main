@@ -52,6 +52,11 @@ interface SaleRow {
 
 let salesCache: Sale[] | null = null;
 
+/** Clear the in-memory view after a failed multi-key sale transaction. */
+export function invalidateSaleCache(): void {
+  salesCache = null;
+}
+
 function toNumber(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;

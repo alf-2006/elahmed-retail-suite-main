@@ -16,6 +16,7 @@ import { getAllInventoryProducts, incrementProductQuantity } from '@/repositorie
 import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { findBlacklistedProduct } from '@/data/blacklistData';
+import { withSaleStorageTransaction } from '@/services/saleTransaction';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -105,7 +106,6 @@ export default function CheckoutSidebar({
     const handlePaymentConfirm = useCallback(async (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => {
         if (isProcessing) return;
         setIsProcessing(true);
-        let salePersisted = false;
         try {
             const liveProducts = new Map(getAllInventoryProducts().map((product) => [product.id, product]));
             const liveCart = cart.map((item) => {
@@ -141,45 +141,34 @@ export default function CheckoutSidebar({
                 return;
             }
 
-            const result = processSale(
-                liveCart,
-                invoiceDiscount,
-                method,
-                user?.id ?? 'user-1',
-                user?.fullName ?? 'Admin',
-                selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                selectedCustomer.name
-            );
-            if (method === 'split') {
-                const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
-                result.sale.cashAmount = cash;
-                result.sale.cardAmount = Math.max(0, result.sale.total - cash);
-            }
-            saveSale(result.sale);
-            salePersisted = true;
-            try {
-                saveMovements(result.stockMovements);
-                saveAuditEntries(result.auditEntries);
+            const result = await withSaleStorageTransaction(liveCart, async () => {
+                const nextResult = processSale(
+                    liveCart,
+                    invoiceDiscount,
+                    method,
+                    user?.id ?? 'user-1',
+                    user?.fullName ?? 'Admin',
+                    selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
+                    selectedCustomer.name
+                );
+                if (method === 'split') {
+                    const cash = Math.min(Math.max(splitCash ?? 0, 0), nextResult.sale.total);
+                    nextResult.sale.cashAmount = cash;
+                    nextResult.sale.cardAmount = Math.max(0, nextResult.sale.total - cash);
+                }
 
-                // FIX: Atomic inventory updates prevent data races
+                saveSale(nextResult.sale);
+                saveMovements(nextResult.stockMovements);
+                saveAuditEntries(nextResult.auditEntries);
+
                 const allowOversell = !isStockBlockEnabled();
-                result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
-            } catch (stockError) {
-                // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
-                // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
-                console.error('Sale saved but stock/audit persistence failed', stockError);
-                onClearCart();
-                onCustomerReset?.();
-                setMode('cart');
-                toast({
-                    title: 'تم حفظ الفاتورة مع ملاحظة',
-                    description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
-                    variant: 'destructive',
-                });
-                return;
-            }
+                nextResult.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
+                await recordSalePayment(nextResult.sale);
+                return nextResult;
+            });
 
-            // The sale is persisted and the stock is updated, so the cart must be
+            // The sale and every related ledger have been persisted and verified,
+            // so the cart must be
             // emptied *now* — not when the success panel is dismissed. The cart is
             // saved to localStorage; if the page is reloaded (or the browser is
             // closed, or the print dialog blocks the tab) while the success panel
@@ -187,14 +176,6 @@ export default function CheckoutSidebar({
             onClearCart();
             // لا نترك عميل الفاتورة السابقة مختاراً للفاتورة التالية
             onCustomerReset?.();
-
-            let postSaleWarning: string | null = null;
-
-            try {
-                await recordSalePayment(result.sale);
-            } catch {
-                postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
-            }
 
             const change = method === 'cash' ? Math.max(0, amountTendered - grandTotal) : 0;
             setSuccessData({
@@ -213,29 +194,19 @@ export default function CheckoutSidebar({
                 printInvoice(result.sale);
             } catch (printError) {
                 const detail = printError instanceof Error && printError.message ? ` (${printError.message})` : '';
-                postSaleWarning = postSaleWarning
-                    ? `${postSaleWarning} وفشلت الطباعة أيضًا${detail}.`
-                    : `تم البيع لكن تعذرت طباعة الفاتورة${detail}.`;
-            }
-
-            if (postSaleWarning) {
-                toast({ title: 'تم البيع مع ملاحظة', description: postSaleWarning });
+                toast({ title: 'تم البيع مع ملاحظة', description: `تم البيع لكن تعذرت طباعة الفاتورة${detail}.` });
             }
         } catch (e: unknown) {
             const message = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
-            if (salePersisted) {
-                // لا نعيد الفاتورة المحفوظة إلى السلة أبدًا
-                onClearCart();
-                onCustomerReset?.();
-                toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
-            } else {
-                toast({ title: 'حدث خطأ', description: message, variant: 'destructive' });
-            }
+            // The transaction helper has either restored the pre-sale snapshot
+            // or explicitly reports that rollback was incomplete. In both
+            // cases, never clear the cart or show a success state on failure.
+            toast({ title: 'لم يتم حفظ البيع', description: message, variant: 'destructive' });
             setMode('cart');
         } finally {
             setIsProcessing(false);
         }
-    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart]);
+    }, [cart, invoiceDiscount, user, grandTotal, toast, isProcessing, selectedCustomer, onClearCart, onCustomerReset]);
 
     const handleSuccessDismiss = useCallback(() => {
         setMode('cart');

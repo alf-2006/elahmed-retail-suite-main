@@ -26,6 +26,11 @@ interface AuditRow {
 
 let auditStore: AuditEntry[] | null = null;
 
+/** Clear the in-memory view after a failed multi-key sale transaction. */
+export function invalidateAuditCache(): void {
+  auditStore = null;
+}
+
 function parseJson(value: unknown): Record<string, unknown> | null {
   if (!value) return null;
   if (typeof value === 'object') return value as Record<string, unknown>;
