@@ -248,6 +248,14 @@ export function getPurchaseInvoices(): PurchaseInvoice[] {
 
 function saveInvoices(invoices: PurchaseInvoice[]): void {
   const normalized = sortInvoices(invoices.map(normalizeInvoice));
+  if (hasElectronIpc()) {
+    for (const invoice of normalized) {
+      callElectronSync('db-sync:purchase_invoices:update', invoice.id, invoice);
+    }
+    setInvoicesState(normalized);
+    emitDataChange(KEY);
+    return;
+  }
   setStorageItem(KEY, normalized);
   setInvoicesState(normalized);
   emitDataChange(KEY);
@@ -523,6 +531,12 @@ export function applyPayment(
 }
 
 export function deletePurchaseInvoice(id: string): void {
+  const linkedReturns = hasElectronIpc()
+    ? readElectronSync<Array<{ purchaseInvoiceId?: string }>>('db-sync:purchase_returns:get', [])
+    : getStorageItem<Array<{ purchaseInvoiceId?: string }>>(STORAGE_KEYS.PURCHASE_RETURNS, []);
+  if (Array.isArray(linkedReturns) && linkedReturns.some((row) => row.purchaseInvoiceId === id)) {
+    throw new Error('لا يمكن حذف فاتورة شراء لها مرتجع مسجل — حفاظًا على رابط المراجعة والمخزون');
+  }
   const removed = getPurchaseInvoices().find((invoice) => invoice.id === id);
   if (removed && removed.paidAmount > 0) {
     void reversePurchaseInvoicePayments(removed).catch((error) =>

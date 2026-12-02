@@ -63,6 +63,7 @@ export const STORAGE_KEYS = {
 
   SHIFT_CLOSINGS: 'gx_shift_closings',
   PURCHASE_INVOICES: 'gx_purchase_invoices',
+  PURCHASE_RETURNS: 'gx_purchase_returns',
 
   STOCK_MOVEMENTS: 'gx_stock_movements_v2',
   AUDIT_LOGS: 'gx_audit_logs_v2',

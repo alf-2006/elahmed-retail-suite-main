@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { generateId as genId } from '@/lib/idGenerator';
-import { FileText, Plus, X, Check, Search, Trash2, ChevronLeft, AlertCircle } from 'lucide-react';
+import { FileText, Plus, X, Check, Search, Trash2, ChevronLeft, AlertCircle, RotateCcw } from 'lucide-react';
 import {
     getPurchaseInvoices, addPurchaseInvoice, applyPayment, deletePurchaseInvoice, getTotalUnpaid, consumePurchaseWalletWarnings,
     type PurchaseInvoice, type PurchaseInvoiceItem, type InvoiceStatus, type PaymentMethod,
@@ -13,6 +13,9 @@ import { useConfirm } from '@/components/confirm/confirmContext';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { PURCHASE_TEXT_LIMITS, purchaseInvoiceTextError } from '@/domain/purchaseInvoiceText';
 import { toLocalDateKey } from '@/domain/dateKeys';
+import {
+    createPurchaseReturn, consumePurchaseReturnWalletWarnings, getReturnableQuantity,
+} from '@/data/purchaseReturnsData';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -40,6 +43,8 @@ export default function PurchaseInvoicesPage() {
     const [payDialog, setPayDialog] = useState<PurchaseInvoice | null>(null);
     const [payAmount, setPayAmount] = useState(0);
     const [review, setReview] = useState<{ items: PurchaseInvoiceItem[]; totalAmount: number } | null>(null);
+    const [returnDialog, setReturnDialog] = useState<PurchaseInvoice | null>(null);
+    const [returnQuantities, setReturnQuantities] = useState<Record<string, number>>({});
 
     const suppliers = getSuppliers();
     const unpaidPurchaseInvoices = getTotalUnpaid();
@@ -226,6 +231,29 @@ export default function PurchaseInvoicesPage() {
         setPayDialog(null); setPayAmount(0); refresh();
     };
 
+    const handlePurchaseReturn = async () => {
+        if (!returnDialog) return;
+        try {
+            const record = await createPurchaseReturn({
+                purchaseInvoiceId: returnDialog.id,
+                items: Object.entries(returnQuantities).map(([purchaseItemId, quantity]) => ({ purchaseItemId, quantity })),
+                createdBy: user?.fullName ?? 'system',
+            });
+            consumePurchaseReturnWalletWarnings().forEach((warning) =>
+                toast({ title: '⚠️ ملاحظة على الخزنة', description: warning, variant: 'destructive' }),
+            );
+            toast({
+                title: '✅ تم تسجيل مرتجع الشراء',
+                description: `${record.returnNumber} — ${fmt(record.totalAmount)} ج.م${record.cashRefund > 0 ? ` (رد نقدي ${fmt(record.cashRefund)} ج.م)` : ' (تخفيض من دين المورد)'}`,
+            });
+            setReturnDialog(null);
+            setReturnQuantities({});
+            refresh();
+        } catch (err) {
+            toast({ title: 'لم يُسجل المرتجع', description: err instanceof Error ? err.message : 'حدث خطأ', variant: 'destructive' });
+        }
+    };
+
     return (
         <div className="space-y-5 animate-fade-in" dir="rtl">
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -285,10 +313,16 @@ export default function PurchaseInvoicesPage() {
                                 </td>
                                 <td className="px-3 py-2.5">
                                     <div className="flex gap-1">
+                                        <button
+                                            onClick={() => { setReturnDialog(inv); setReturnQuantities({}); }}
+                                            className="rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 px-2 py-1 text-[10px] font-bold text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20"
+                                        >
+                                            <RotateCcw className="inline h-3 w-3 ml-1" />مرتجع
+                                        </button>
                                         {inv.status !== 'paid' && (
                                             <button onClick={() => { setPayDialog(inv); setPayAmount(0); }} className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20">دفع</button>
                                         )}
-                                        <button onClick={async () => { const ok = await confirm({ title: 'حذف فاتورة', message: `هل أنت متأكد من حذف الفاتورة "${inv.invoiceNumber}"؟`, confirmLabel: 'حذف', danger: true }); if (ok) { deletePurchaseInvoice(inv.id); refresh(); } }} className="rounded-lg p-1.5 bg-red-50 dark:bg-red-500/10 text-destructive hover:bg-red-100 dark:hover:bg-red-500/20"><Trash2 className="h-3 w-3" /></button>
+                                        <button onClick={async () => { const ok = await confirm({ title: 'حذف فاتورة', message: `هل أنت متأكد من حذف الفاتورة "${inv.invoiceNumber}"؟`, confirmLabel: 'حذف', danger: true }); if (ok) { try { deletePurchaseInvoice(inv.id); refresh(); } catch (err) { toast({ title: 'لم تُحذف الفاتورة', description: err instanceof Error ? err.message : 'حدث خطأ', variant: 'destructive' }); } } }} className="rounded-lg p-1.5 bg-red-50 dark:bg-red-500/10 text-destructive hover:bg-red-100 dark:hover:bg-red-500/20"><Trash2 className="h-3 w-3" /></button>
                                     </div>
                                 </td>
                             </tr>
@@ -450,6 +484,47 @@ export default function PurchaseInvoicesPage() {
                         <div className="flex gap-2">
                             <button onClick={handlePay} disabled={payAmount <= 0 || payAmount > payDialog.remaining} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"><Check className="h-4 w-4" /> تأكيد</button>
                             <button onClick={() => setPayDialog(null)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {returnDialog && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm overflow-y-auto py-6" onClick={() => setReturnDialog(null)}>
+                    <div role="dialog" aria-modal="true" aria-labelledby="purchase-return-title" className="w-full max-w-2xl mx-4 rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 id="purchase-return-title" className="text-lg font-bold">مرتجع شراء — {returnDialog.invoiceNumber}</h2>
+                                <p className="text-xs text-muted-foreground">اختر من الكمية المتبقية في دفعات هذه الفاتورة فقط</p>
+                            </div>
+                            <button aria-label="إغلاق مرتجع الشراء" onClick={() => setReturnDialog(null)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
+                        </div>
+                        <div className="overflow-x-auto rounded-xl border border-border">
+                            <table className="w-full text-xs">
+                                <thead><tr className="bg-muted/30"><th className="px-3 py-2 text-right">البند</th><th className="px-3 py-2 text-right">سعر الوحدة</th><th className="px-3 py-2 text-right">المتاح للإرجاع</th><th className="px-3 py-2 text-right">الكمية</th></tr></thead>
+                                <tbody>
+                                    {returnDialog.items.map((item) => {
+                                        const available = getReturnableQuantity(item);
+                                        return (
+                                            <tr key={item.id} className="border-t border-border/50">
+                                                <td className="px-3 py-2 font-semibold">{item.productName}</td>
+                                                <td className="px-3 py-2">{fmt(item.unitPrice)} ج.م</td>
+                                                <td className="px-3 py-2">
+                                                    {available > 0 ? <span className="text-emerald-600">{available}</span> : <span className="text-muted-foreground">غير متاح — بند غير مربوط/مستهلك</span>}
+                                                </td>
+                                                <td className="px-3 py-2 w-28">
+                                                    <input aria-label={`كمية مرتجع ${item.productName}`} type="number" min={0} max={available} step={1} disabled={available === 0} value={returnQuantities[item.id] ?? 0} onChange={e => setReturnQuantities(current => ({ ...current, [item.id]: Math.min(available, Math.max(0, Math.floor(Number(e.target.value) || 0))) }))} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-center focus:outline-none disabled:opacity-50" />
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs text-muted-foreground">يُخفَّض دين المورد أولًا. وإذا كان هناك مبلغ مدفوع نقدًا زائد عن الدين، يُرد للصندوق؛ الدفعات غير النقدية الزائدة تحتاج تسوية خارجية يدوية.</p>
+                        <div className="flex gap-2">
+                            <button onClick={handlePurchaseReturn} disabled={!Object.values(returnQuantities).some(quantity => quantity > 0)} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed"><RotateCcw className="h-4 w-4" /> تأكيد المرتجع</button>
+                            <button onClick={() => setReturnDialog(null)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">إلغاء</button>
                         </div>
                     </div>
                 </div>

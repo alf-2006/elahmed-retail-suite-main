@@ -79,7 +79,7 @@ const CORE_DATA_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.SUPPLIERS, STORAGE_KEYS.SUPPLIER_TRANSACTIONS, STORAGE_KEYS.EMPLOYEES,
     STORAGE_KEYS.SALARY_RECORDS, STORAGE_KEYS.ADVANCES, STORAGE_KEYS.PARTNERS,
     STORAGE_KEYS.BLACKLIST, STORAGE_KEYS.REMINDERS, STORAGE_KEYS.SHIFT_CLOSINGS,
-    STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
+    STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.PURCHASE_RETURNS, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
     STORAGE_KEYS.STOCKTAKE, STORAGE_KEYS.APP_SETTINGS,
 ];
 
@@ -342,7 +342,7 @@ const LEGACY_SECTION_KEYS = [
     'mobiles', 'mobileAccessories', 'mobileSpareParts', 'computers', 'computerAccessories', 'computerSpareParts',
     'devices', 'deviceAccessories', 'deviceSpareParts', 'usedDevices', 'cars', 'carOils', 'carSpareParts',
     'warehouseItems', 'batches', 'products', 'sales', 'returns', 'expenses', 'otherRevenue', 'damagedItems',
-    'wallets', 'walletTransactions', 'purchaseInvoices', 'shiftClosings', 'stockMovements', 'auditLogs',
+    'wallets', 'walletTransactions', 'purchaseInvoices', 'purchaseReturns', 'shiftClosings', 'stockMovements', 'auditLogs',
     'customers', 'customerDebts', 'suppliers', 'supplierTransactions', 'employees', 'partners', 'blacklist', 'reminders',
     'salaryRecords', 'advances', 'maintenances', 'installments', 'repairTickets', 'repairParts', 'users',
     'categories',
@@ -431,6 +431,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         write(STORAGE_KEYS.WALLETS,             data.wallets ?? []);
         write(STORAGE_KEYS.WALLET_TRANSACTIONS, data.walletTransactions);
         write(STORAGE_KEYS.PURCHASE_INVOICES,   data.purchaseInvoices);
+        write(STORAGE_KEYS.PURCHASE_RETURNS,    data.purchaseReturns);
         write(STORAGE_KEYS.SHIFT_CLOSINGS,      data.shiftClosings);
         write(STORAGE_KEYS.STOCK_MOVEMENTS,     data.stockMovements);
         write(STORAGE_KEYS.AUDIT_LOGS,          data.auditLogs);
