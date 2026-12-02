@@ -1,0 +1,404 @@
+{
+  "label": "candidate",
+  "scope": "Linux unpackaged Electron; normal UI; isolated synthetic profile; sequential cash sales",
+  "startedAt": "2026-12-02T17:02:41.090Z",
+  "sales": [
+    {
+      "index": 1,
+      "amount": 15700,
+      "invoiceNumber": "ACC-000001",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000001\n\nالمبلغ\n١٥٬٧٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "1"
+      },
+      "at": "2026-12-02T17:03:06.108Z"
+    },
+    {
+      "index": 2,
+      "amount": 100,
+      "invoiceNumber": "ACC-000002",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000002\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "2"
+      },
+      "at": "2026-12-02T17:03:08.954Z"
+    },
+    {
+      "index": 3,
+      "amount": 100,
+      "invoiceNumber": "ACC-000003",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000003\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "3"
+      },
+      "at": "2026-12-02T17:03:12.180Z"
+    },
+    {
+      "index": 4,
+      "amount": 100,
+      "invoiceNumber": "ACC-000004",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000004\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "4"
+      },
+      "at": "2026-12-02T17:03:14.802Z"
+    },
+    {
+      "index": 5,
+      "amount": 100,
+      "invoiceNumber": "ACC-000005",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000005\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "5"
+      },
+      "at": "2026-12-02T17:03:17.848Z"
+    },
+    {
+      "index": 6,
+      "amount": 100,
+      "invoiceNumber": "ACC-000006",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000006\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "6"
+      },
+      "at": "2026-12-02T17:03:21.483Z"
+    },
+    {
+      "index": 7,
+      "amount": 100,
+      "invoiceNumber": "ACC-000007",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000007\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "7"
+      },
+      "at": "2026-12-02T17:03:25.068Z"
+    },
+    {
+      "index": 8,
+      "amount": 100,
+      "invoiceNumber": "ACC-000008",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000008\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "8"
+      },
+      "at": "2026-12-02T17:03:27.797Z"
+    },
+    {
+      "index": 9,
+      "amount": 100,
+      "invoiceNumber": "ACC-000009",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000009\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "9"
+      },
+      "at": "2026-12-02T17:03:30.379Z"
+    },
+    {
+      "index": 10,
+      "amount": 100,
+      "invoiceNumber": "ACC-000010",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000010\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "10"
+      },
+      "at": "2026-12-02T17:03:33.394Z"
+    },
+    {
+      "index": 11,
+      "amount": 100,
+      "invoiceNumber": "ACC-000011",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000011\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "11"
+      },
+      "at": "2026-12-02T17:03:36.502Z"
+    },
+    {
+      "index": 12,
+      "amount": 100,
+      "invoiceNumber": "ACC-000012",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000012\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "12"
+      },
+      "at": "2026-12-02T17:03:47.679Z"
+    },
+    {
+      "index": 13,
+      "amount": 100,
+      "invoiceNumber": "ACC-000013",
+      "visibleSuccess": true,
+      "successText": "تمت العملية!\n\nACC-000013\n\nالمبلغ\n١٠٠ ج.م\nطريقة الدفع\nنقدي\nإعادة طباعة الفاتورة\nبيع جديد\n\nالفاتورة محفوظة. إعادة الطباعة لا تسجل بيعًا جديدًا؛ إلغاء الطباعة لا يلغي البيع.",
+      "nativePrintEscapeExit": 0,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      },
+      "at": "2026-12-02T17:03:50.730Z"
+    }
+  ],
+  "launches": [
+    {
+      "packaged": false,
+      "userData": "<isolated synthetic profile>/user-data",
+      "electron": "33.4.11",
+      "abi": "130",
+      "pid": 45235,
+      "at": "2026-12-02T17:02:55.237Z",
+      "afterSale": 0
+    },
+    {
+      "packaged": false,
+      "userData": "<isolated synthetic profile>/user-data",
+      "electron": "33.4.11",
+      "abi": "130",
+      "pid": 48015,
+      "at": "2026-12-02T17:03:38.872Z",
+      "afterSale": 11
+    },
+    {
+      "packaged": false,
+      "userData": "<isolated synthetic profile>/user-data",
+      "electron": "33.4.11",
+      "abi": "130",
+      "pid": 49164,
+      "at": "2026-12-02T17:03:58.201Z",
+      "afterSale": 13
+    },
+    {
+      "packaged": false,
+      "userData": "<isolated synthetic profile>/user-data",
+      "electron": "33.4.11",
+      "abi": "130",
+      "pid": 50164,
+      "at": "2026-12-02T17:04:16.850Z",
+      "afterSale": 13
+    }
+  ],
+  "checks": [
+    {
+      "stage": "whole_process_closed",
+      "pid": 45235,
+      "afterSale": 11
+    },
+    {
+      "stage": "closed-after-11",
+      "count": 11,
+      "distinctIds": 11,
+      "distinctNumbers": 11,
+      "total": 16700,
+      "passed": true
+    },
+    {
+      "stage": "reopened-after-11",
+      "count": 11,
+      "distinctIds": 11,
+      "distinctNumbers": 11,
+      "total": 16700,
+      "passed": true,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "11"
+      },
+      "uiReceiptReadback": [
+        "ACC-000001",
+        "ACC-000002",
+        "ACC-000003",
+        "ACC-000004",
+        "ACC-000005",
+        "ACC-000006",
+        "ACC-000007",
+        "ACC-000008",
+        "ACC-000009",
+        "ACC-000010",
+        "ACC-000011"
+      ],
+      "uiStockTable": "\t\nSynthetic Desktop Small\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t5\t٦٠\t١٠٠\t٤٠ ج.م • 40.0%\t\n\n\n\t\nSynthetic Desktop Expensive\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t١٢٬٠٠٠\t١٥٬٧٠٠\t٣٬٧٠٠ ج.م • 23.6%\t"
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 48015,
+      "afterSale": 13
+    },
+    {
+      "stage": "closed-after-13",
+      "count": 13,
+      "distinctIds": 13,
+      "distinctNumbers": 13,
+      "total": 16900,
+      "passed": true
+    },
+    {
+      "stage": "reopened-after-13",
+      "count": 13,
+      "distinctIds": 13,
+      "distinctNumbers": 13,
+      "total": 16900,
+      "passed": true,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      },
+      "uiReceiptReadback": [
+        "ACC-000001",
+        "ACC-000002",
+        "ACC-000003",
+        "ACC-000004",
+        "ACC-000005",
+        "ACC-000006",
+        "ACC-000007",
+        "ACC-000008",
+        "ACC-000009",
+        "ACC-000010",
+        "ACC-000011",
+        "ACC-000012",
+        "ACC-000013"
+      ],
+      "uiStockTable": "\t\nSynthetic Desktop Small\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t3\t٦٠\t١٠٠\t٤٠ ج.م • 40.0%\t\n\n\n\t\nSynthetic Desktop Expensive\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t١٢٬٠٠٠\t١٥٬٧٠٠\t٣٬٧٠٠ ج.م • 23.6%\t"
+    },
+    {
+      "stage": "drawer_ui_after_reopen",
+      "bodyText": "نسخة تجريبية — باقي 14 يوم من 14\nإخفاء\nطي\nGX\nGLEAMEX\n\nالفرع الرئيسي\n\nص\n\nصاحب النظام\n\nمدير النظام\n\nالرئيسية\n5\nلوحة التحكم\nنقطة البيع\nالصيانة\nقطع الصيانة\nالتقارير\nالمخازن\n8\nالموبيلات\nالكمبيوترات\nالأجهزة\nالسيارات\nالأجهزة المستعملة\nالجرد\nالمستودع\nطباعة الباركود\nالعمليات\n6\nالأشخاص\n4\nالمالية\n3\nالمحافظ والخزنة\nفواتير الشراء\nإقفال الوردية\nالأدوات\n2\nالإعدادات\nإدارة المستخدمين\nتشخيص النظام\nالمساعدة والدليل\nتسجيل الخروج\n\nالإصدار 3.1.1 • 2026\n\nالرئيسية\nالمحافظ والخزنة\n٠٥:٠٤:١٢ م\nالأربعاء، ٢ ديسمبر\nمتصل\n14ms\n2\nرجوع\n\nإجمالي الرصيد الكلي المتاح\n\n١٦٬٩٠٠ج.م\n\nتشمل كل الحركات اليومية بما فيها المبيعات وعكس البيع والتحويلات.\n\nالإيداع اليوم\n\n+١٦٬٩٠٠ ج.م\n\nالسحب اليوم\n\n-٠ ج.م\n\nعدد المحافظ / الخزن\n\n1\n\nإيداع\nسحب\nالخزن والمحافظ (1)\nمحفظة جديدة\n💵\nالصندوق\n\n١٦٬٩٠٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (13)"
+    },
+    {
+      "stage": "repeat-readback-after-13",
+      "count": 13,
+      "distinctIds": 13,
+      "distinctNumbers": 13,
+      "total": 16900,
+      "passed": true,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      },
+      "uiReceiptReadback": [
+        "ACC-000001",
+        "ACC-000002",
+        "ACC-000003",
+        "ACC-000004",
+        "ACC-000005",
+        "ACC-000006",
+        "ACC-000007",
+        "ACC-000008",
+        "ACC-000009",
+        "ACC-000010",
+        "ACC-000011",
+        "ACC-000012",
+        "ACC-000013"
+      ],
+      "uiStockTable": "\t\nSynthetic Desktop Small\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t3\t٦٠\t١٠٠\t٤٠ ج.م • 40.0%\t\n\n\n\t\nSynthetic Desktop Expensive\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t١٢٬٠٠٠\t١٥٬٧٠٠\t٣٬٧٠٠ ج.م • 23.6%\t"
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 49164,
+      "afterSale": 13
+    },
+    {
+      "stage": "second-reopen-after-13",
+      "count": 13,
+      "distinctIds": 13,
+      "distinctNumbers": 13,
+      "total": 16900,
+      "passed": true,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      },
+      "uiReceiptReadback": [
+        "ACC-000001",
+        "ACC-000002",
+        "ACC-000003",
+        "ACC-000004",
+        "ACC-000005",
+        "ACC-000006",
+        "ACC-000007",
+        "ACC-000008",
+        "ACC-000009",
+        "ACC-000010",
+        "ACC-000011",
+        "ACC-000012",
+        "ACC-000013"
+      ],
+      "uiStockTable": "\t\nSynthetic Desktop Small\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t3\t٦٠\t١٠٠\t٤٠ ج.م • 40.0%\t\n\n\n\t\nSynthetic Desktop Expensive\n—\n\tجيمينج\t—\tجديد\t—\tcomputer\t1\t١٢٬٠٠٠\t١٥٬٧٠٠\t٣٬٧٠٠ ج.م • 23.6%\t"
+    },
+    {
+      "stage": "whole_process_closed",
+      "pid": 50164,
+      "afterSale": 13
+    }
+  ],
+  "fixture": {
+    "method": "ordinary computers inventory UI",
+    "products": [
+      {
+        "name": "Synthetic Desktop Expensive",
+        "barcode": "6901234567701",
+        "quantity": 2,
+        "cost": 12000,
+        "price": 15700
+      },
+      {
+        "name": "Synthetic Desktop Small",
+        "barcode": "6901234567702",
+        "quantity": 15,
+        "cost": 60,
+        "price": 100
+      }
+    ]
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-02T17:04:22.649Z"
+}

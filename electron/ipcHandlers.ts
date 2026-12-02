@@ -197,13 +197,16 @@ function importDatabaseSnapshot(db: DB, payload: unknown): boolean {
   return true;
 }
 
-function readSales(db: DB, activeOnly = false) {
-  const sales = db.prepare(`
+function readSales(db: DB, activeOnly = false, saleId?: string) {
+  const salesSql = `
     SELECT * FROM sales
-    ${activeOnly ? 'WHERE voidedAt IS NULL' : ''}
+    ${saleId !== undefined ? 'WHERE id = ?' : activeOnly ? 'WHERE voidedAt IS NULL' : ''}
     ORDER BY date DESC, invoiceNumber DESC
-  `).all() as Array<Record<string, unknown>>;
-  const items = db.prepare('SELECT * FROM sale_items ORDER BY saleId ASC, id ASC').all() as Array<Record<string, unknown>>;
+  `;
+  const sales = (saleId !== undefined ? db.prepare(salesSql).all(saleId) : db.prepare(salesSql).all()) as Array<Record<string, unknown>>;
+  const items = (saleId !== undefined
+    ? db.prepare('SELECT * FROM sale_items WHERE saleId = ? ORDER BY id ASC').all(saleId)
+    : db.prepare('SELECT * FROM sale_items ORDER BY saleId ASC, id ASC').all()) as Array<Record<string, unknown>>;
   const itemsBySaleId = new Map<string, Array<Record<string, unknown>>>();
 
   for (const item of items) {
@@ -1257,6 +1260,25 @@ export function setupIpcHandlers(db: DB) {
   ipcMain.on('db-sync:sales:get', (event, activeOnly = false) => {
     replySync(event, 'db-sync:sales:get', [], () => readSales(db, Boolean(activeOnly)));
   });
+  ipcMain.on('db-sync:sales:invoiceHighwater', (event, prefix: string) => {
+    // A separate confirmed response: the legacy max endpoint below uses the
+    // unrelated INV-yyyy pattern and returns 0 even when its database read fails.
+    replySync(event, 'db-sync:sales:invoiceHighwater', null, () => {
+      if (typeof prefix !== 'string' || !prefix || prefix.length > 10) throw new Error('Invalid invoice prefix');
+      // Range on the UNIQUE invoiceNumber index; read no items/settings sales
+      // copy. Only a nonempty all-digit suffix qualifies, across all dates and
+      // statuses (including imported future numbers and voided/deleted receipts).
+      const row = db.prepare(`
+        SELECT COALESCE(MAX(CAST(substr(invoiceNumber, length(?) + 1) AS INTEGER)), 0) AS sequence
+        FROM sales
+        WHERE invoiceNumber >= ? AND invoiceNumber < ?
+          AND substr(invoiceNumber, length(?) + 1) <> ''
+          AND substr(invoiceNumber, length(?) + 1) NOT GLOB '*[^0-9]*'
+      `).get(prefix, prefix, `${prefix}\uffff`, prefix, prefix) as { sequence: number };
+      if (!Number.isSafeInteger(row.sequence) || row.sequence < 0) throw new Error('Unsafe invoice highwater');
+      return { prefix, sequence: row.sequence };
+    });
+  });
   ipcMain.on('db-sync:sales:maxInvoiceSequence', (event) => {
     replySync(event, 'db-sync:sales:maxInvoiceSequence', 0, () => {
       const rows = db.prepare('SELECT invoiceNumber FROM sales').all() as Array<{ invoiceNumber?: string }>;
@@ -1337,7 +1359,9 @@ export function setupIpcHandlers(db: DB) {
           );
         }
 
-        return readSales(db).find((row) => row.id === sale.id) ?? null;
+        // The caller verifies this receipt, not an ID or an unrelated cache.
+        // Bound the read to its header/items instead of scanning every receipt.
+        return readSales(db, false, String(sale.id))[0] ?? null;
       });
 
       return persistSale();

@@ -1,0 +1,237 @@
+{
+  "status": "passed",
+  "commit": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+  "started_at": "2026-12-02T17:02:41.090Z",
+  "finished_at": "2026-12-02T17:04:22.649Z",
+  "scope": "normal sequential actual Linux unpackaged Electron POS only; no synthetic faults or storage alteration",
+  "distinct_main_process_pids": [
+    45235,
+    48015,
+    49164,
+    50164
+  ],
+  "all_four_main_processes_exited": true,
+  "whole_process_close_count": 4,
+  "launch_after_sale": [
+    0,
+    11,
+    13,
+    13
+  ],
+  "ui_readback_counters": [
+    {
+      "stage": "reopened-after-11",
+      "count": 11,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "11"
+      }
+    },
+    {
+      "stage": "reopened-after-13",
+      "count": 13,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      }
+    },
+    {
+      "stage": "repeat-readback-after-13",
+      "count": 13,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      }
+    },
+    {
+      "stage": "second-reopen-after-13",
+      "count": 13,
+      "counter": {
+        "key": "gx_invoice_counter_sales",
+        "store": "renderer Chromium localStorage",
+        "value": "13"
+      }
+    }
+  ],
+  "per_sale_references": [
+    {
+      "invoiceNumber": "ACC-000001",
+      "saleId": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000002",
+      "saleId": "f74d53c5-0ec0-40a6-881c-d3325c58b22a",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000003",
+      "saleId": "91bc38d3-658f-40e0-8a10-1173833f899b",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000004",
+      "saleId": "4eeb9454-6934-4568-a17e-71e45ec1e403",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000005",
+      "saleId": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000006",
+      "saleId": "95ce570f-b080-4a0d-b258-92195193738b",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000007",
+      "saleId": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000008",
+      "saleId": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000009",
+      "saleId": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000010",
+      "saleId": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000011",
+      "saleId": "16015323-e043-4165-8e0f-f100d297d670",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000012",
+      "saleId": "74608405-6b1f-4f0c-90f2-a5aadf209d42",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    },
+    {
+      "invoiceNumber": "ACC-000013",
+      "saleId": "4dc3cae1-7d52-4e67-af1d-2103886ed6ce",
+      "sale_items_count": 1,
+      "stock_movements_count": 1,
+      "audit_logs_count": 1,
+      "drawer_moves_count": 1
+    }
+  ],
+  "exact_counts": {
+    "sales": 13,
+    "sale_items": 13,
+    "stock_movements": 13,
+    "audit_logs": 13,
+    "drawer_moves": 13
+  },
+  "visible_drawer_balance": 16900,
+  "visible_drawer_ledger_entry_count": 13,
+  "baseline_evidence_files_unchanged": 57,
+  "baseline_preservation_sha256": {
+    "01-fixture-stock.png": "4e1c9e4df55733e6f515df78f939086bde49105135d1594cc8e51dbe0aff5e8f",
+    "01-fixture-stock.txt": "58e786c533d31d2657ffced2ab6a1b4b166dea73c30b5b9ea8b280748200a0db",
+    "reconciliation.json": "2f617e940d4d547f9ed74109957f348f64744b70f2170db91f9169dae80f538a",
+    "reopened-after-11-history.png": "e93846f0f7b9ddebf7a07ef80c464a24171655dd99f04c5f8d1beba519ca6d79",
+    "reopened-after-11-history.txt": "f1acd0a6ed7be4164ee9091fab042adb8b13e408bd645859fa35147de512dd8f",
+    "reopened-after-11-stock.png": "7ea89b8466f62e5d52d706e3f96c79490ffa0bc2f9eb125a21abae0fc225c075",
+    "reopened-after-11-stock.txt": "7656e35333b4d11ee4493399abadc15575c5452ffcd28c0c694d5e4774b5bbe9",
+    "reopened-after-13-drawer.png": "3f1fd9f5515f8d9e148d9fafedb1abeb6eea0bbcd89539496441cae7255a9e3f",
+    "reopened-after-13-drawer.txt": "24776b5141a4c325c628a2ea9c285f335d8aabf9882b7d009bce7d0a097a6158",
+    "reopened-after-13-history.png": "5559714847bc2b4e3c44f73f8eb58570b194d97fd18e6064b65db850ce3750be",
+    "reopened-after-13-history.txt": "caa826a7477748de4e9a086efaf538b3b246447eae25c0d3461b725984e685ee",
+    "reopened-after-13-stock.png": "f51cfd40d387d4c916ba603d54b70a492edc5e7a534dadc8a6f9fca330b3d08c",
+    "reopened-after-13-stock.txt": "e95b6938d790709af3bd9928971122aea3b62d147ba62ad3e5fffe30af8ba8f0",
+    "reopened-empty-cart.png": "68e5edacf55b635cd601bc1e7928c74554b371bb6c99c2a128dc78be5458ccb8",
+    "reopened-empty-cart.txt": "b6f1b9f5946a5b95f9783ad0b1b2875bc8616112dad9b703ef349f262f4aa0b3",
+    "repeat-readback-after-13-history.png": "362e756a01df28a356f952e6b0b466d0fa63dca39fc3b819a05f697b78b466fe",
+    "repeat-readback-after-13-history.txt": "4887bd4dc1305b1b978b2664f81b632ba80180d5eacbd85186ac428473683e6d",
+    "repeat-readback-after-13-stock.png": "ed147ef759c3ad819ff35e4e3c98a57f534b8e15f3fa44d048cb445e2741cbc8",
+    "repeat-readback-after-13-stock.txt": "2ade8e566c69168c0e04ae796db31f63fe6e4465c5cde60cff395400c35bddfd",
+    "sale-01.png": "26dd254c85400f18e2fa339480d0412485642a5ac6f78371a7e71c5b439ea335",
+    "sale-01.txt": "c4c8a07e1feccfc368bacc979e736d4e7788ecbb04a44993402dd02fd3ccb076",
+    "sale-02.png": "e663d2d801ea723bbef099cd36f5dc184885450bc33c8196fef4f6e37538c0d4",
+    "sale-02.txt": "5c71ace589a7766538d7a981ca5b515e5030070fb8f2f7e760e515b6032a6720",
+    "sale-03.png": "79db7e10e625e92894c8843b08e8f834ccbcb67c62e5710ccf1f0f53f99d9406",
+    "sale-03.txt": "a17d3879775e6e2b1de3d5b5d3eb4ac31b033d4841a18bfd0e6c23371d24a190",
+    "sale-04.png": "69da0d54577da235dbd2910b346eb1d292bd52bf5b249437fc3076067c95eb48",
+    "sale-04.txt": "fead538eb32f8f1a7782069ba22f19b3ee95de4a0134fa7ac73f7e13af563a1d",
+    "sale-05.png": "462a54e178a54952c9ed75a4e2b4b4e00c87531a4c682d16350de8016b253400",
+    "sale-05.txt": "c355f01c45ea9ce6e6635f00e8ffeddb5bcd72d01c2fa0d168f5be1ee24b1c2c",
+    "sale-06.png": "3376ec92533096c5d0a89dcafd13c7f6dc606b3ba4934cd975cc6d0ce83363ef",
+    "sale-06.txt": "661155abb8663b4d5e8065c0696fdfb28bc1cb2f83ad4bdf7e2811413458da5a",
+    "sale-07.png": "0b53762d1ccd08fc4df82a507dc75b07e33e28a4c58b61b6179320c7abb6a22f",
+    "sale-07.txt": "9456b8fa6434bfb880b999851cb649a67e01d3c291f77f0d7c7f0b71bff2d5bc",
+    "sale-08.png": "22d2ab8b4c7046e2716f8ea1e0258ef5c40acddea0f4ff88d3382f1dd327877d",
+    "sale-08.txt": "755b31297ded6b959a266c4cbccc3a6174e6242b409469beb46d37c7e2af72c1",
+    "sale-09.png": "fe47ffe1e9abfd9cbc1790aacbe9a320c8c26e764ca5fd924787326b4f341157",
+    "sale-09.txt": "a4420610471230c8307689eee2621ddcc7ef90c1ce2d110ffe9f46ac908711b7",
+    "sale-10.png": "5aae9d33242eff92d3495cb5b123ae423d4d47dd6203482c4043e08a53b5c2fb",
+    "sale-10.txt": "bfacd3de0d9c8311da75589d2ee7782878b11a54c20c55af43d827cbff722dd6",
+    "sale-11.png": "243ccc3d4da3f426fd0867142e0cf237dee71351dba96cdcf8efdeecad89820d",
+    "sale-11.txt": "575ec4d1f98e9c86186e0d1ef4bf682e739809cfee517c2c0d0f90c1e4ee334c",
+    "sale-12.png": "4245164154c35ffa6f0de1d493bfb054873604912d960e42e42eb33aaffef0f1",
+    "sale-12.txt": "e87384563365fceb88c10456168fec775b0342d34b090d7ebc171226d509edb1",
+    "sale-13.png": "0a53fb750759f50fc7423d10c899aba465c9606491d13b1d15b7d05af765639b",
+    "sale-13.txt": "271e071aee466ad8ca4dde97a0226ac1031e421f240a84c30ef33b5d1165f5f1",
+    "second-reopen-after-13-history.png": "c7df5b61dda605cc3d02362ba430194495e566fe623f213964ab8ce39094013c",
+    "second-reopen-after-13-history.txt": "60f2dcfb4931d6330c3e596478050818c13b081f2fe09d2ac763f47bbfbc0e92",
+    "second-reopen-after-13-stock.png": "3adbd4b5a7f69030b3996fab6a96851e168bf9d54325b20a3709cb0c45fa11fc",
+    "second-reopen-after-13-stock.txt": "32b2c8583eaf435f49d09613af6945b2df1a8652a66f3115d84a9a63a211a933",
+    "sha256.json": "ba30c8290a22bee22383958201e4c22accaaab573cc5f2822d0628078e04bb51",
+    "sqlite-closed-after-11.json": "77562716ffabb0ffad72e1551d951da3bdd867cf21eb53afd70c52567446ec3c",
+    "sqlite-closed-after-13.json": "c7a1ebfc95ac2f48a96c474797cff495ca90fe709698c9f51e61e181424b2160",
+    "sqlite-reopened-after-11.json": "77562716ffabb0ffad72e1551d951da3bdd867cf21eb53afd70c52567446ec3c",
+    "sqlite-reopened-after-13.json": "c7a1ebfc95ac2f48a96c474797cff495ca90fe709698c9f51e61e181424b2160",
+    "sqlite-repeat-readback-after-13.json": "c7a1ebfc95ac2f48a96c474797cff495ca90fe709698c9f51e61e181424b2160",
+    "sqlite-second-reopen-after-13.json": "c7a1ebfc95ac2f48a96c474797cff495ca90fe709698c9f51e61e181424b2160",
+    "ui-evidence.json": "c18d6fa65c0997c0a1d4548a4687661b746712818438e17d85c8943a3467cd57"
+  },
+  "candidate_published_manifest_entries_verified": 56,
+  "published_profile_database_authentication_and_raw_logs": false,
+  "all_committed_app_regular_files_match_final_revision": true
+}

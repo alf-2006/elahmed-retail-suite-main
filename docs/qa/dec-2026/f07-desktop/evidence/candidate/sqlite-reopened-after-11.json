@@ -1,0 +1,434 @@
+{
+  "readonly": true,
+  "database_branch": "retail_dev.sqlite",
+  "sales": [
+    {
+      "id": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f",
+      "invoiceNumber": "ACC-000001",
+      "total": 15700.0,
+      "totalCost": 12000.0,
+      "grossProfit": 3700.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "f74d53c5-0ec0-40a6-881c-d3325c58b22a",
+      "invoiceNumber": "ACC-000002",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "91bc38d3-658f-40e0-8a10-1173833f899b",
+      "invoiceNumber": "ACC-000003",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "4eeb9454-6934-4568-a17e-71e45ec1e403",
+      "invoiceNumber": "ACC-000004",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb",
+      "invoiceNumber": "ACC-000005",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "95ce570f-b080-4a0d-b258-92195193738b",
+      "invoiceNumber": "ACC-000006",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49",
+      "invoiceNumber": "ACC-000007",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046",
+      "invoiceNumber": "ACC-000008",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b",
+      "invoiceNumber": "ACC-000009",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980",
+      "invoiceNumber": "ACC-000010",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    },
+    {
+      "id": "16015323-e043-4165-8e0f-f100d297d670",
+      "invoiceNumber": "ACC-000011",
+      "total": 100.0,
+      "totalCost": 60.0,
+      "grossProfit": 40.0,
+      "paymentMethod": "cash",
+      "status": "active"
+    }
+  ],
+  "sale_items": [
+    {
+      "saleId": "16015323-e043-4165-8e0f-f100d297d670",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "4eeb9454-6934-4568-a17e-71e45ec1e403",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f",
+      "productId": "5e636677-51ea-4390-bb24-0b9149a71f89",
+      "qty": 1,
+      "price": 15700.0,
+      "cost": 12000.0
+    },
+    {
+      "saleId": "91bc38d3-658f-40e0-8a10-1173833f899b",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "95ce570f-b080-4a0d-b258-92195193738b",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    },
+    {
+      "saleId": "f74d53c5-0ec0-40a6-881c-d3325c58b22a",
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "qty": 1,
+      "price": 100.0,
+      "cost": 60.0
+    }
+  ],
+  "products": [
+    {
+      "id": "5e636677-51ea-4390-bb24-0b9149a71f89",
+      "name": "Synthetic Desktop Expensive",
+      "source": "computer",
+      "quantity": 1,
+      "salePrice": 15700.0,
+      "newCostPrice": 12000.0
+    },
+    {
+      "id": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "name": "Synthetic Desktop Small",
+      "source": "computer",
+      "quantity": 5,
+      "salePrice": 100.0,
+      "newCostPrice": 60.0
+    }
+  ],
+  "stock_movements": [
+    {
+      "productId": "5e636677-51ea-4390-bb24-0b9149a71f89",
+      "quantityChange": -1,
+      "previousQuantity": 2,
+      "newQuantity": 1,
+      "referenceId": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 15,
+      "newQuantity": 14,
+      "referenceId": "f74d53c5-0ec0-40a6-881c-d3325c58b22a"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 14,
+      "newQuantity": 13,
+      "referenceId": "91bc38d3-658f-40e0-8a10-1173833f899b"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 13,
+      "newQuantity": 12,
+      "referenceId": "4eeb9454-6934-4568-a17e-71e45ec1e403"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 12,
+      "newQuantity": 11,
+      "referenceId": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 11,
+      "newQuantity": 10,
+      "referenceId": "95ce570f-b080-4a0d-b258-92195193738b"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 10,
+      "newQuantity": 9,
+      "referenceId": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 9,
+      "newQuantity": 8,
+      "referenceId": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 8,
+      "newQuantity": 7,
+      "referenceId": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 7,
+      "newQuantity": 6,
+      "referenceId": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980"
+    },
+    {
+      "productId": "a3697042-f884-4916-88b8-1b8bbb8c601a",
+      "quantityChange": -1,
+      "previousQuantity": 6,
+      "newQuantity": 5,
+      "referenceId": "16015323-e043-4165-8e0f-f100d297d670"
+    }
+  ],
+  "audit_logs": [
+    {
+      "action": "sale_completed",
+      "entityId": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "f74d53c5-0ec0-40a6-881c-d3325c58b22a"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "91bc38d3-658f-40e0-8a10-1173833f899b"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "4eeb9454-6934-4568-a17e-71e45ec1e403"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "95ce570f-b080-4a0d-b258-92195193738b"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980"
+    },
+    {
+      "action": "sale_completed",
+      "entityId": "16015323-e043-4165-8e0f-f100d297d670"
+    }
+  ],
+  "drawer_moves": [
+    {
+      "id": "c16e61c7-ae06-4c40-b92a-8a5004eb1915",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 15700.0,
+      "relatedId": "74d91cf2-ecfa-47a2-a6f2-19c35f602c6f"
+    },
+    {
+      "id": "56001880-c85a-47d3-8385-55cbdefe33b6",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "f74d53c5-0ec0-40a6-881c-d3325c58b22a"
+    },
+    {
+      "id": "6315a501-1570-4220-b5c1-f031d2433360",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "91bc38d3-658f-40e0-8a10-1173833f899b"
+    },
+    {
+      "id": "fc0353f4-2d51-4fc2-b615-14dec787894e",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "4eeb9454-6934-4568-a17e-71e45ec1e403"
+    },
+    {
+      "id": "cd1e6160-bf71-43f2-8b25-3d893a598b09",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "d282b491-e0ae-41e1-b1e2-76cd8b0312eb"
+    },
+    {
+      "id": "7bc1cd14-8cc2-426d-9205-4a967da0fdcc",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "95ce570f-b080-4a0d-b258-92195193738b"
+    },
+    {
+      "id": "9aa1738e-29f9-4bef-8628-00516432d3c4",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "c0a2f672-f6dd-4a50-9c0e-a350b0209b49"
+    },
+    {
+      "id": "e262f37f-ae32-4835-b55a-21fd61ea3603",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "5a9f5eb2-3e8c-4a9d-a674-2beb73267046"
+    },
+    {
+      "id": "1a6cd97c-eedd-4588-b87c-e4837fdbc023",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "69e23e75-dfdf-4eca-ae2f-bf8feead5c8b"
+    },
+    {
+      "id": "99553d20-dcd7-4cfe-bceb-477656fb77ae",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "a6e61a92-57a7-48fa-8afd-57dd4e6f9980"
+    },
+    {
+      "id": "b2adc87c-6e5c-4a48-83e4-210d573b04db",
+      "walletId": "wallet_cash",
+      "type": "deposit",
+      "subType": "sale_cash",
+      "amount": 100.0,
+      "relatedId": "16015323-e043-4165-8e0f-f100d297d670"
+    }
+  ],
+  "wallets_raw": [
+    {
+      "id": "wallet_cash",
+      "name": "الصندوق",
+      "balance": 0.0,
+      "isDefault": 1
+    }
+  ],
+  "sqlite_counter_keys": [],
+  "drawer_balance": [
+    {
+      "walletId": "wallet_cash",
+      "derived_balance": 16700.0
+    }
+  ],
+  "integrity": "ok",
+  "foreign_key_violations": []
+}

@@ -1,0 +1,83 @@
+{
+  "completed_scope": "baseline and final candidate actual normal Linux Electron POS UI; separate fresh synthetic profiles; 13 sequential cash sales each; full process restart after #11 and twice after #13",
+  "baseline_revision": "132cacaf9798341b5632b40df75e19ac4903e0f0",
+  "baseline_result": "passed",
+  "baseline_evidence_preserved_byte_for_byte": true,
+  "baseline_evidence_file_count": 57,
+  "candidate_revision": "c633427a45970c1e53ab4eab83961d2b6bc85c50",
+  "candidate_result": "passed",
+  "candidate_runtime_executed": true,
+  "candidate_blocker": null,
+  "source_ready_now": true,
+  "candidate_started_at": "2026-12-02T17:02:41.090Z",
+  "candidate_finished_at": "2026-12-02T17:04:22.649Z",
+  "candidate_original_269_runtime_executed": false,
+  "sale_count": 13,
+  "total": 16900,
+  "distinct_ids": 13,
+  "distinct_numbers": 13,
+  "counter": {
+    "key": "gx_invoice_counter_sales",
+    "store": "renderer Chromium localStorage",
+    "value": "13"
+  },
+  "drawer_balance": [
+    {
+      "walletId": "wallet_cash",
+      "derived_balance": 16900.0
+    }
+  ],
+  "candidate_counts": {
+    "sales": 13,
+    "sale_items": 13,
+    "stock_movements": 13,
+    "audit_logs": 13,
+    "drawer_moves": 13
+  },
+  "candidate_stock": {
+    "expensive_initial": 2,
+    "expensive_final": 1,
+    "small_initial": 15,
+    "small_final": 3
+  },
+  "candidate_launch_after_sale": [
+    0,
+    11,
+    13,
+    13
+  ],
+  "candidate_all_four_main_processes_exited": true,
+  "candidate_sqlite_integrity": "ok",
+  "candidate_foreign_key_violations": [],
+  "candidate_source_files_verified": 1057,
+  "candidate_build_mode": "electron",
+  "candidate_packaged": false,
+  "candidate_database_branch": "retail_dev.sqlite",
+  "candidate_source_identity": "final-candidate-source-identity.json",
+  "candidate_acceptance_checks": "candidate-acceptance-checks.json",
+  "candidate_reconciliation": "candidate/reconciliation.json",
+  "counter_modified": false,
+  "database_direct_writes": false,
+  "synthetic_fault_injection": false,
+  "auth_or_activation_bypass": false,
+  "real_customer_data_used": false,
+  "credentials_or_profiles_published": false,
+  "commit_or_push_performed": false,
+  "not_tested": [
+    "packaged retail_prod.sqlite",
+    "Windows installer",
+    "historical customer incident",
+    "concurrent/multiple cashier",
+    "negative or missing or mismatched acknowledgements",
+    "missing/rewound/migrated invoice counter",
+    "disk-full/quota/crash recovery",
+    "migrations/backup restore",
+    "failure atomicity",
+    "physical receipt printing",
+    "card/split tender",
+    "FIFO purchase batches",
+    "configured maximum limits"
+  ],
+  "qa_directory": "/home/ubuntu/retail-dec/f07-pr/docs/qa/dec-2026/f07-desktop",
+  "private_runtime": "/home/ubuntu/retail-dec/f07-desktop-runtime"
+}
