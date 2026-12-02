@@ -2,6 +2,7 @@ import { callElectronSync, emitDataChange, hasElectronIpc, readElectronSync } fr
 import { normalizeInventoryText } from '@/domain/inventoryText';
 import { MAX_ITEM_QUANTITY } from '@/domain/money';
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { withStorageLock } from '@/lib/storageLock';
 
 export interface InventoryProductRow {
   id: string;
@@ -264,13 +265,17 @@ export function updateProductRow(
     return saved ? normalizeInventoryProductRow(saved, source) : null;
   }
 
-  const current = getProductRows(source, storageKey);
-  const existing = current.find((row) => row.id === id);
-  if (!existing) return null;
+  // قراءة/تعديل/كتابة داخل قفل: تبويبان بيعدلوا مخزون نفس الصنف (أو أصناف
+  // مختلفة في نفس الجدول) كانوا بيكتبوا فوق بعض والمخزون بيقل مرة واحدة.
+  return withStorageLock(`${storageKey}__lock`, () => {
+    const current = getProductRows(source, storageKey);
+    const existing = current.find((row) => row.id === id);
+    if (!existing) return null;
 
-  const next = normalizeInventoryProductRow({ ...existing, ...updates, updatedAt: new Date().toISOString() }, source);
-  setStorageItem(storageKey, current.map((row) => (row.id === id ? next : row)));
-  return next;
+    const next = normalizeInventoryProductRow({ ...existing, ...updates, updatedAt: new Date().toISOString() }, source);
+    setStorageItem(storageKey, current.map((row) => (row.id === id ? next : row)));
+    return next;
+  });
 }
 
 export function deleteProductRow(source: string, storageKey: string, id: string): void {

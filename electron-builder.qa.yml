@@ -1,0 +1,39 @@
+# QA ONLY — deliberately not the production installer identity.
+extends: ./electron-builder.yml
+appId: com.elahmed.retail.qa
+productName: El-Ahmed Retail Suite QA NOT FOR SALE
+copyright: QA TESTING ONLY - NOT FOR SALE
+publish: null
+npmRebuild: true
+nativeRebuilder: sequential
+buildDependenciesFromSource: true
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
+  - node_modules/bindings/**/*
+  - node_modules/file-uri-to-path/**/*
+extraMetadata:
+  name: elahmed-retail-qa
+  main: dist-electron/main.js
+win:
+  executableName: ElAhmedRetailQA
+  target:
+    - target: nsis
+      arch:
+        - x64
+  requestedExecutionLevel: asInvoker
+  signAndEditExecutable: false
+nsis:
+  artifactName: ElAhmedRetail-QA-NOT-FOR-SALE-${version}-${arch}-Setup.${ext}
+  oneClick: false
+  perMachine: false
+  selectPerMachineByDefault: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  runAfterFinish: false
+  createDesktopShortcut: false
+  createStartMenuShortcut: false
+  shortcutName: El-Ahmed Retail Suite QA NOT FOR SALE
+  uninstallDisplayName: El-Ahmed Retail Suite QA NOT FOR SALE
+  language: "1025"
+directories:
+  output: release-qa

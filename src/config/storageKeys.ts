@@ -34,6 +34,7 @@ export const STORAGE_KEYS = {
   TRANSFERS: 'gx_transfers_v2',
   HELD_INVOICES: 'gx_held_invoices',
   CURRENT_CART: 'gx_current_cart',
+  INVOICE_DISCOUNT: 'gx_invoice_discount',
 
   EXPENSES: 'gx_expenses_v1',
   OTHER_REVENUE: 'gx_other_revenue_v1',

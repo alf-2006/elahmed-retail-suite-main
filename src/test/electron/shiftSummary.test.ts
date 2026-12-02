@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { buildShiftSummaryFromDb, localDateKey, resolveCashWalletId } from '../../../electron/shiftSummary';
 
 type Db = InstanceType<typeof Database>;
 
-const today = localDateKey(new Date());
+const now = new Date('2026-12-02T16:00:00.000Z');
+const today = localDateKey(now);
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(now); });
+afterEach(() => vi.useRealTimers());
 
 function createDb(): Db {
     const db = new Database(':memory:');
@@ -86,6 +89,21 @@ describe('buildShiftSummaryFromDb', () => {
         const summary = buildShiftSummaryFromDb(db, 'u1', 0);
         expect(summary.salesCount).toBe(0);
         expect(summary.salesCash).toBe(0);
+    });
+
+    it('uses the exact close timestamp instead of re-counting earlier same-day sales', () => {
+        const closeAt = '2026-12-02T08:00:00.000Z';
+        addSale(db, 'before-close', '2026-12-02T07:59:59.000Z', 500);
+        addSale(db, 'after-close', closeAt, 300);
+        db.prepare("INSERT INTO shift_closings (id, closedAt) VALUES ('c1', ?)").run(closeAt);
+
+        const summary = buildShiftSummaryFromDb(db, 'u1', 300);
+
+        expect(summary.salesCount).toBe(1);
+        expect(summary.salesCash).toBe(300);
+        expect(summary.salesTotal).toBe(300);
+        expect(summary.expectedCash).toBe(300);
+        expect(summary.cashDifference).toBe(0);
     });
 
     it('subtracts drawer expenses, refunds and supplier payments', () => {

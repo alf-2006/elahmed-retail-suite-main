@@ -6,7 +6,7 @@ import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localSt
 import { APP_CONFIG } from '@/config';
 import {
   Loader2, Lock, AlertTriangle, Sparkles, User, KeyRound, ShieldCheck,
-  RotateCcw, Eye, EyeOff, CheckCircle,
+  RotateCcw, Eye, EyeOff, CheckCircle, Info,
 } from 'lucide-react';
 
 /* ─────────────────────────────────────────────
@@ -458,6 +458,18 @@ const LoginPage = () => {
             الأحمد سيستم <Sparkles className="h-5 w-5 text-primary animate-pulse" />
           </h1>
           <p className="text-white/50 text-base animate-slide-up">حلول إدارة الموبايلات والاكسسوارات</p>
+        </div>
+
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="session-scope-notice"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-sky-400/20 bg-sky-400/10 px-4 py-3 text-right"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+          <p className="text-sm leading-6 text-sky-100/80">
+            تسجيل الدخول مرتبط بالتبويب الحالي لحماية بيانات المحل. عند فتح تبويب جديد، سجّل الدخول فيه مرة أخرى؛ لا يتم نقل الجلسة أو الصلاحيات تلقائياً.
+          </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">

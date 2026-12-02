@@ -7,6 +7,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowRight, CreditCard, Banknote, Shuffle, CheckCircle2, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tenderedAmountError } from '@/domain/cashChange';
 
 export type PaymentMethodChoice = 'cash' | 'card' | 'split';
 
@@ -38,6 +39,8 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
 
     const amountTendered = parseFloat(amountStr) || 0;
     const change = amountTendered - grandTotal;
+    // فكة خيالية = إدخال غلط (رقم زيادة)؛ ماينفعش تتسجل في الفاتورة
+    const tenderedError = method === 'cash' ? tenderedAmountError(amountTendered, grandTotal) : null;
 
     // Split payment: the cash part is entered by the user, the card part is the rest.
     const splitCash = Math.min(Math.max(parseFloat(splitCashStr) || 0, 0), grandTotal);
@@ -45,7 +48,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
     const splitValid = method !== 'split' || (splitCash > 0 && splitCard > 0) || grandTotal === 0;
 
     const hasEnoughTendered = method === 'card' || method === 'split' || amountTendered >= grandTotal;
-    const canConfirm = !isProcessing && splitValid && (method === 'card' || method === 'split' || amountTendered > 0);
+    const canConfirm = !isProcessing && splitValid && !tenderedError && (method === 'card' || method === 'split' || amountTendered > 0);
 
     const handleConfirm = useCallback(() => {
         if (!canConfirm || !hasEnoughTendered) return;
@@ -146,6 +149,9 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                             />
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">ج.م</span>
                         </div>
+                        {tenderedError && (
+                            <p role="alert" className="mt-2 text-xs font-bold text-red-600 text-center">{tenderedError}</p>
+                        )}
 
                         {/* Quick amount chips */}
                         {quickAmounts.length > 0 && (
@@ -215,7 +221,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                 )}
 
                 {/* Change display */}
-                {method === 'cash' && amountTendered > 0 && (
+                {method === 'cash' && amountTendered > 0 && !tenderedError && (
                     <div className={cn(
                         'rounded-xl border-2 p-4 text-center transition-all',
                         change >= 0

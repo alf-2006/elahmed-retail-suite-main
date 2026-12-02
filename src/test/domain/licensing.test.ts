@@ -131,11 +131,34 @@ describe('trial lifecycle', () => {
         const record = touchLastSeen(startTrial(start, {}), new Date(start.getTime() + 10 * day));
         const state = evaluateLicense(record, machine, new Date(start.getTime() - 30 * day), secret);
         expect(state.clockRolledBack).toBe(true);
-        expect(state.daysLeft).toBe(TRIAL_DAYS);
+        // آخر تشغيل معروف يوم 10 → باقي 4 أيام، مش 14 من جديد
+        expect(state.daysLeft).toBe(4);
         expect(state.status).toBe('trial');
     });
 });
 
+describe('clock rollback hardening', () => {
+    const start = new Date('2026-01-01T00:00:00.000Z');
+    const day = 24 * 60 * 60 * 1000;
+    it('does not restore days after the trial already expired', () => {
+        const record = touchLastSeen(startTrial(start, {}), new Date(start.getTime() + 15 * day));
+        const state = evaluateLicense(record, machine, new Date(start.getTime() + 2 * day), secret);
+        expect(state.clockRolledBack).toBe(true);
+        expect(state.status).toBe('expired');
+        expect(state.daysLeft).toBe(0);
+    });
+    it('never moves lastSeenAt backwards', () => {
+        const record = touchLastSeen(startTrial(start, {}), new Date(start.getTime() + 10 * day));
+        const touched = touchLastSeen(record, new Date(start.getTime() + day));
+        expect(touched.lastSeenAt).toBe(record.lastSeenAt);
+    });
+    it('tolerates small NTP-sized jumps without flagging a rollback', () => {
+        const record = touchLastSeen(startTrial(start, {}), new Date(start.getTime() + 2 * day));
+        const state = evaluateLicense(record, machine, new Date(start.getTime() + 2 * day - 60_000), secret);
+        expect(state.clockRolledBack).toBe(false);
+        expect(state.daysLeft).toBe(12);
+    });
+});
 describe('activateLicense', () => {
     const now = new Date('2026-02-01T00:00:00.000Z');
 

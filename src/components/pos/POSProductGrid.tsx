@@ -26,6 +26,8 @@ interface POSProductGridProps {
     cartProductIds: Set<string>;
     selectedTab: TabId;
     subMode: SubMode;
+    /** تُقفل الشبكة أثناء الدفع وحتى يختار الكاشير «بيع جديد». */
+    locked?: boolean;
 }
 
 function EmptyState({ selectedTab, subMode }: { selectedTab: TabId; subMode: SubMode }) {
@@ -70,7 +72,7 @@ function getColCount(): number {
     return 2;
 }
 
-export default function POSProductGrid({ products, onAdd, cartProductIds, selectedTab, subMode }: POSProductGridProps) {
+export default function POSProductGrid({ products, onAdd, cartProductIds, selectedTab, subMode, locked = false }: POSProductGridProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [gridCols, setGridCols] = useState(getGridCols());
     const gridRef = useRef<HTMLDivElement>(null);
@@ -90,8 +92,12 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
             });
             return;
         }
+        if (locked) {
+            toast({ title: 'لا يمكن إضافة صنف الآن', description: 'ارجع للسلة أثناء الدفع أو اضغط «بيع جديد» بعد حفظ الفاتورة.' });
+            return;
+        }
         onAdd(product);
-    }, [blockOutOfStock, onAdd, toast]);
+    }, [blockOutOfStock, locked, onAdd, toast]);
 
     // Update grid columns on resize
     useEffect(() => {
@@ -210,14 +216,14 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
                         <div
                             role="button"
                             tabIndex={selectedIndex === index ? 0 : -1}
-                            aria-disabled={blocked}
+                            aria-disabled={blocked || locked}
                             aria-label={`${p.name} — ${p.sellingPrice.toLocaleString('ar-EG')} جنيه${outOfStock ? ' — نفد المخزون' : inCart ? ' — في السلة' : ''}`}
                             onClick={() => activateProduct(p)}
                             onKeyDown={(e) => handleKeyDown(e, p, index)}
                             onFocus={() => setSelectedIndex(index)}
                             className={cn(
                                 'flex flex-col rounded-2xl border p-4 shadow-sm transition-all select-none h-full cursor-pointer',
-                                blocked
+                                blocked || locked
                                     ? 'opacity-40 cursor-not-allowed border-border/40 bg-card'
                                     : inCart
                                         ? 'border-blue-400/60 bg-blue-50/30 dark:bg-blue-500/5 hover:shadow-md hover:border-blue-500/70'

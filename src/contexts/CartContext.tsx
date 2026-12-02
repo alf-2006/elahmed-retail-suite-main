@@ -5,8 +5,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { CartItem, Product } from '@/domain/types';
 import { getCartTotals } from '@/services/saleService';
-import { STORAGE_KEYS } from '@/config';
-import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { AUTH_LOGOUT_EVENT, STORAGE_KEYS } from '@/config';
+import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { maxSellableQty } from '@/domain/posStock';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getDiscountLimits, maxDiscountAmount } from '@/domain/discount';
@@ -61,7 +61,7 @@ const CART_KEY = STORAGE_KEYS.CURRENT_CART;
 const HELD_INVOICES_KEY = STORAGE_KEYS.HELD_INVOICES;
 // خصم الفاتورة كان بيتصفّر مع كل إعادة تحميل رغم إن السلة بتتحفظ،
 // فالكاشير بيرجع يلاقي فاتورة بخصم كامل تاني بعد refresh.
-const INVOICE_DISCOUNT_KEY = 'gx_invoice_discount';
+const INVOICE_DISCOUNT_KEY = STORAGE_KEYS.INVOICE_DISCOUNT;
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -88,12 +88,20 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Persist cart to localStorage
     useEffect(() => {
+        if (cart.length === 0) {
+            removeStorageItem(CART_KEY);
+            return;
+        }
         setStorageItem(CART_KEY, cart);
     }, [cart]);
 
     // Persist the invoice-level discount together with the cart so a reload
     // restores the same total instead of silently dropping the discount.
     useEffect(() => {
+        if (invoiceDiscount <= 0) {
+            removeStorageItem(INVOICE_DISCOUNT_KEY);
+            return;
+        }
         setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
     }, [invoiceDiscount]);
 
@@ -250,6 +258,18 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         applyCart(() => []);
         setInvoiceDiscount(0);
     }, []);
+
+    // AuthProvider stays independent from CartContext. The event lets logout
+    // clear both React state and persisted cart-only values in the same SPA.
+    useEffect(() => {
+        const handleLogout = () => {
+            clearCart();
+            removeStorageItem(CART_KEY);
+            removeStorageItem(INVOICE_DISCOUNT_KEY);
+        };
+        window.addEventListener(AUTH_LOGOUT_EVENT, handleLogout);
+        return () => window.removeEventListener(AUTH_LOGOUT_EVENT, handleLogout);
+    }, [clearCart]);
 
     const applyInvoiceDiscount = useCallback((discount: number) => {
         // التقييد الفعلي بيحصل في useEffect أعلاه بعد ما السلة تستقر،
