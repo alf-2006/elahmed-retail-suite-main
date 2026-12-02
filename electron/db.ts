@@ -931,18 +931,29 @@ export function initializeDatabase() {
  * الطريقة القديمة (copyFileSync فوق ملف قاعدة البيانات وهو مفتوح بوضع WAL)
  * كانت بتسبب ملف تالف/قديم لأن WAL ما زال فيه صفحات مش مكتوبة.
  * هنا بنفتح النسخة كقاعدة مرفقة وننسخ صفوف كل جدول جوه معاملة واحدة،
- * مع تجاهل أي عمود مش موجود في النسخة الأقدم.
+ * بعد التحقق من اكتمال الجداول والأعمدة وسلامة العلاقات. النسخ القديمة
+ * ذات مخطط ناقص تحتاج ترقية منفصلة؛ لا ندمجها بصمت مع بيانات المتجر.
  */
 export function restoreDatabaseFromFile(db: Database.Database, sourcePath: string): void {
+  if (db.inTransaction) throw new Error('لا يمكن الاستعادة أثناء معاملة مفتوحة');
   const header = fs.readFileSync(sourcePath).subarray(0, 16).toString('binary');
   if (header !== 'SQLite format 3\u0000') {
     throw new Error('الملف المختار ليس قاعدة بيانات SQLite صالحة');
   }
 
   const mainTables = db.prepare("SELECT name FROM main.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as Array<{ name: string }>;
-  db.exec('PRAGMA foreign_keys = OFF');
-  db.prepare('ATTACH DATABASE ? AS restored').run(sourcePath);
+  const foreignKeys = db.pragma('foreign_keys', { simple: true });
+  let attached = false;
   try {
+    db.prepare('ATTACH DATABASE ? AS restored').run(sourcePath);
+    attached = true;
+    const integrity = db.prepare('PRAGMA restored.integrity_check').all() as Array<{ integrity_check: string }>;
+    if (integrity.length !== 1 || integrity[0].integrity_check !== 'ok') {
+      throw new Error('ملف النسخة تالف — فشل فحص سلامة SQLite');
+    }
+    if (db.prepare('PRAGMA restored.foreign_key_check').all().length > 0) {
+      throw new Error('ملف النسخة يحتوي على علاقات بيانات غير سليمة');
+    }
     const restoredTables = new Set(
       (db.prepare("SELECT name FROM restored.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as Array<{ name: string }>)
         .map((row) => row.name),
@@ -951,25 +962,38 @@ export function restoreDatabaseFromFile(db: Database.Database, sourcePath: strin
       db.prepare(`PRAGMA ${schema}.table_info("${table.replace(/"/g, '""')}")`).all() as Array<{ name: string }>
     ).map((column) => column.name);
 
+    // Build and validate the entire plan before the first DELETE.
+    const plan = mainTables.map(({ name }) => {
+      if (!restoredTables.has(name)) throw new Error(`النسخة ناقصة — الجدول ${name} غير موجود`);
+      const columns = columnsOf('main', name);
+      const sourceColumns = new Set(columnsOf('restored', name));
+      if (columns.some(column => !sourceColumns.has(column))) {
+        throw new Error(`النسخة ناقصة — أعمدة الجدول ${name} غير مكتملة`);
+      }
+      return { name, columns };
+    });
+    db.exec('PRAGMA foreign_keys = OFF');
     db.exec('BEGIN IMMEDIATE');
     try {
-      for (const { name } of mainTables) {
-        if (!restoredTables.has(name)) continue;
-        const mainColumns = columnsOf('main', name);
-        const restoredColumns = new Set(columnsOf('restored', name));
-        const columns = mainColumns.filter((column) => restoredColumns.has(column));
-        if (columns.length === 0) continue;
+      for (const { name, columns } of plan) {
         const columnList = columns.map((column) => `"${column.replace(/"/g, '""')}"`).join(', ');
         db.exec(`DELETE FROM main."${name.replace(/"/g, '""')}"`);
         db.exec(`INSERT INTO main."${name.replace(/"/g, '""')}" (${columnList}) SELECT ${columnList} FROM restored."${name.replace(/"/g, '""')}"`);
       }
+      // Validate against the target schema too, not just the source's declarations.
+      if (db.prepare('PRAGMA main.foreign_key_check').all().length > 0) {
+        throw new Error('تعذر الاستعادة — علاقات البيانات لا تطابق مخطط البرنامج');
+      }
       db.exec('COMMIT');
     } catch (error) {
-      db.exec('ROLLBACK');
+      if (db.inTransaction) db.exec('ROLLBACK');
       throw error;
     }
   } finally {
-    db.exec('DETACH DATABASE restored');
-    db.exec('PRAGMA foreign_keys = ON');
+    try {
+      if (attached) db.exec('DETACH DATABASE restored');
+    } finally {
+      db.exec(`PRAGMA foreign_keys = ${foreignKeys ? 'ON' : 'OFF'}`);
+    }
   }
 }

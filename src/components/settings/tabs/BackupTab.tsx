@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import {
     getBackupSettings, saveBackupSettings, downloadManualBackup,
-    restoreBackupData, saveDirHandle, getDirHandle
+    restoreBackupData, isIncompleteNativeBackup, saveDirHandle, getDirHandle
 } from '@/data/backupData';
 import { verifyBackupChecksum, type BackupData } from '@/lib/backupRestore';
 import { useOptionalAuth } from '@/contexts/AuthContext';
@@ -22,8 +22,6 @@ import {
     isElectronBackupsAvailable, listElectronBackups, createElectronBackup,
     restoreElectronBackup, formatBackupSize, type ElectronBackupEntry,
 } from '@/lib/electronBackups';
-
-const isBackupDataKey = (key: string) => key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings';
 
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground/60";
 
@@ -99,42 +97,17 @@ export default function BackupTab() {
                 }
             }
 
-            // نسخة جزئية (quickBackup) لا تحتوي كل الأقسام — استعادتها تمسح
-            // كل ما ليس فيها إن لم نحافظ على الباقي، لذلك نطلب تأكيداً صريحاً.
+            // Full restore is intentionally fail-closed. Partial imports need a
+            // separate merge workflow; never offer a destructive override here.
             if (manifest && manifest.partial === true) {
-                const proceed = await confirm({
-                    title: 'نسخة احتياطية جزئية',
-                    message: 'هذه النسخة تحتوي على بيانات أساسية فقط (مبيعات، مستخدمون، مخزون مختار). سيتم استبدال هذه الأقسام فقط وترك باقي البيانات كما هي. هل تريد المتابعة؟',
-                    confirmLabel: 'استعادة النسخة الجزئية',
-                    danger: true,
-                });
-                if (!proceed) {
-                    toast({ title: 'تم إلغاء الاستعادة', description: 'لم يتم تغيير أي بيانات' });
-                    e.target.value = '';
-                    return;
-                }
+                toast({ title: 'تم رفض النسخة الجزئية', description: 'الاستعادة الكاملة تحتاج نسخة كاملة — لم يتم تغيير أي بيانات', variant: 'destructive' });
+                e.target.value = '';
+                return;
             }
-
-            if (isRecord && !manifest) {
-                const fileKeys = Object.keys(parsed as Record<string, unknown>).filter(isBackupDataKey).length;
-                let currentKeys = 0;
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key && isBackupDataKey(key)) currentKeys += 1;
-                }
-                if (fileKeys < currentKeys) {
-                    const proceed = await confirm({
-                        title: 'ملف النسخة ناقص',
-                        message: `الملف يحتوي على ${fileKeys} مجموعة بيانات فقط بينما النظام الحالي به ${currentKeys}. الاستعادة ستمسح أي بيانات غير موجودة في الملف. هل تريد المتابعة؟`,
-                        confirmLabel: 'استعادة على أي حال',
-                        danger: true,
-                    });
-                    if (!proceed) {
-                        toast({ title: 'تم إلغاء الاستعادة', description: 'لم يتم تغيير أي بيانات' });
-                        e.target.value = '';
-                        return;
-                    }
-                }
+            if (isIncompleteNativeBackup(parsed)) {
+                toast({ title: 'تم رفض النسخة الناقصة', description: 'الملف لا يحتوي على كل أقسام البيانات الحالية — لم يتم تغيير أي بيانات', variant: 'destructive' });
+                e.target.value = '';
+                return;
             }
             if (restoreBackupData(text)) {
                 toast({ title: '✅ تم استعادة النسخة بنجاح', description: 'سيتم إعادة تحميل الصفحة الآن...' });
