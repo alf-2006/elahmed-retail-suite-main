@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Truck, Plus, X, Check, Search, Trash2, Pencil, Phone, MapPin, DollarSign, AlertCircle, Download } from 'lucide-react';
+import { Truck, Plus, Check, Search, Trash2, Pencil, Phone, MapPin, DollarSign, AlertCircle, Download } from 'lucide-react';
 import { exportToExcel, SUPPLIER_COLUMNS, prepareSuppliersForExport } from '@/services/excelService';
 import { getSuppliers, addSupplier, updateSupplier, deleteSupplier, getTotalOwedToSuppliers, supplierBalanceError, type Supplier } from '@/data/suppliersData';
 import { recordSupplierPayment, type SupplierPaymentResult } from '@/data/purchaseInvoicesData';
@@ -9,6 +9,7 @@ import { recordDefaultWalletMovement } from '@/data/walletsData';
 import { validateCustomerPhone } from '@/domain/customerContact';
 import { SUPPLIER_TEXT_LIMITS, supplierTextError } from '@/domain/supplierProfile';
 import { MAX_MONEY_AMOUNT } from '@/domain/money';
+import { AccessibleModal } from '@/components/AccessibleModal';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -112,7 +113,8 @@ export default function SuppliersPage() {
                     </div>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">الموردون</h1>
-                        <p className="text-xs text-muted-foreground">{suppliers.length} مورد • مستحقات: <span className="text-red-600 font-bold">{fmt(totalOwed)} ج.م</span></p>
+                        <p className="text-xs text-muted-foreground">{suppliers.length} مورد • رصيد دفتر الموردين: <span className="text-red-600 font-bold">{fmt(totalOwed)} ج.م</span></p>
+                        <p className="text-[11px] text-muted-foreground">يشمل الأرصدة الافتتاحية والمتبقي على فواتير الشراء</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -134,7 +136,7 @@ export default function SuppliersPage() {
                     <p className="text-2xl font-bold text-foreground mt-1">{suppliers.length}</p>
                 </div>
                 <div className="rounded-2xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-900/10 p-4">
-                    <p className="text-xs text-red-600 dark:text-red-400">مستحقات للموردين</p>
+                    <p className="text-xs text-red-600 dark:text-red-400">رصيد دفتر الموردين (يشمل الافتتاحي)</p>
                     <p className="text-2xl font-bold text-red-700 dark:text-red-400 mt-1">{fmt(totalOwed)} ج.م</p>
                 </div>
                 <div className="rounded-2xl border border-border bg-card p-4">
@@ -187,12 +189,13 @@ export default function SuppliersPage() {
 
             {/* Form Modal */}
             {showForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setShowForm(false)}>
-                    <div className="w-full max-w-md mx-4 rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-bold">{editId ? 'تعديل مورد' : 'إضافة مورد'}</h2>
-                            <button onClick={() => setShowForm(false)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
-                        </div>
+                <AccessibleModal
+                    title={editId ? 'تعديل مورد' : 'إضافة مورد'}
+                    onClose={() => setShowForm(false)}
+                    className="max-w-md mx-4 rounded-3xl"
+                    dir="rtl"
+                >
+                    <div className="p-6 space-y-4">
                         <div className="grid grid-cols-2 gap-3">
                             <div className="col-span-2"><label className="mb-1 block text-xs font-semibold text-muted-foreground">اسم المورد *</label><input value={form.name} maxLength={SUPPLIER_TEXT_LIMITS.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={IC} /></div>
                             <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">الهاتف</label><input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className={IC} /></div>
@@ -207,18 +210,14 @@ export default function SuppliersPage() {
                             <button onClick={() => setShowForm(false)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">إلغاء</button>
                         </div>
                     </div>
-                </div>
+                </AccessibleModal>
             )}
 
             {/* Pay Dialog */}
             {showPayDialog && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setShowPayDialog(null)}>
-                    <div className="w-full max-w-sm mx-4 rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-bold">تسجيل دفعة للمورد</h2>
-                            <button onClick={() => setShowPayDialog(null)} className="rounded-lg p-1.5 hover:bg-muted"><X className="h-5 w-5" /></button>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{showPayDialog.name} • مستحق: <span className="font-bold text-red-600">{fmt(showPayDialog.balance)} ج.م</span></p>
+                <AccessibleModal title="تسجيل دفعة للمورد" onClose={() => setShowPayDialog(null)} className="max-w-sm mx-4 rounded-3xl" dir="rtl">
+                    <div className="p-6 space-y-4">
+                        <p className="text-sm text-muted-foreground">{showPayDialog.name} • رصيد دفتر المورد: <span className="font-bold text-red-600">{fmt(showPayDialog.balance)} ج.م</span></p>
                         <div><label className="mb-1 block text-xs font-semibold text-muted-foreground">المبلغ المدفوع (ج.م)</label>
                             <input type="number" min={0} max={MAX_MONEY_AMOUNT} value={payAmount} onChange={e => setPayAmount(+e.target.value)} className={IC} /></div>
                         <div className="flex gap-2">
@@ -228,21 +227,18 @@ export default function SuppliersPage() {
                             <button onClick={() => setShowPayDialog(null)} className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium hover:bg-muted">إلغاء</button>
                         </div>
                     </div>
-                </div>
+                </AccessibleModal>
             )}
 
             {/* ─── Confirm Delete Dialog (#20) ─── */}
             {deleteTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setDeleteTarget(null)}>
-                    <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+                <AccessibleModal title="تأكيد حذف المورد" onClose={() => setDeleteTarget(null)} className="max-w-sm rounded-2xl" dir="rtl">
+                    <div className="p-6">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 dark:bg-red-500/15">
                                 <Trash2 className="h-5 w-5 text-red-600" />
                             </div>
-                            <div>
-                                <h3 className="font-bold text-foreground">تأكيد حذف المورد</h3>
-                                <p className="text-xs text-muted-foreground">هذا الإجراء لا يمكن التراجع عنه</p>
-                            </div>
+                            <p className="text-xs text-muted-foreground">هذا الإجراء لا يمكن التراجع عنه</p>
                         </div>
                         <p className="text-sm text-foreground mb-1">هل تريد حذف المورد:</p>
                         <p className="text-sm font-bold text-foreground mb-1">«{deleteTarget.name}»</p>
@@ -269,7 +265,7 @@ export default function SuppliersPage() {
                             </button>
                         </div>
                     </div>
-                </div>
+                </AccessibleModal>
             )}
         </div>
     );

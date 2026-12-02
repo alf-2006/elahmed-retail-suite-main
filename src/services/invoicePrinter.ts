@@ -60,14 +60,14 @@ function escapeHtml(value: string): string {
 
 interface ShopInfo {
   nameAr: string;
-  nameEn: string;
+  legalSuffix: string;
   address: string;
   phone: string;
 }
 
 const DEFAULT_SHOP_INFO: ShopInfo = {
   nameAr: 'الأحمد',
-  nameEn: 'ELAHMED',
+  legalSuffix: '',
   address: 'للموبيلات والإكسسوارات',
   phone: '',
 };
@@ -78,7 +78,7 @@ export function buildInvoiceHtml(sale: Sale): string {
 
   const shopInfo: ShopInfo = {
     nameAr: settings.companyName || DEFAULT_SHOP_INFO.nameAr,
-    nameEn: settings.companySuffix || DEFAULT_SHOP_INFO.nameEn,
+    legalSuffix: typeof settings.companySuffix === 'string' ? settings.companySuffix.trim() : DEFAULT_SHOP_INFO.legalSuffix,
     address: settings.branchAddress || DEFAULT_SHOP_INFO.address,
     phone: settings.shopPhone || DEFAULT_SHOP_INFO.phone,
   };
@@ -208,7 +208,7 @@ export function buildInvoiceHtml(sale: Sale): string {
       ${statusBanner}
       <div class="header">
         <div class="logo">${escapeHtml(shopInfo.nameAr)}</div>
-        <div class="shop-name-en">${escapeHtml(shopInfo.nameEn)}</div>
+        ${shopInfo.legalSuffix ? `<div class="shop-name-en">${escapeHtml(shopInfo.legalSuffix)}</div>` : ''}
         <div class="shop-info">
           ${escapeHtml(shopInfo.address)}<br>
           ${shopInfo.phone ? `هاتف: ${escapeHtml(shopInfo.phone)}` : ''}
