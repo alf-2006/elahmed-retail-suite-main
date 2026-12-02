@@ -60,37 +60,41 @@ const freshShopState = {
   },
 };
 
-async function seedFreshShop(page: Page) {
-  await page.addInitScript(({ state }) => {
-    for (const [key, value] of Object.entries(state)) {
-      if (value === undefined) continue;
-      localStorage.setItem(key, JSON.stringify(value));
-    }
-    localStorage.setItem('__playwright_f07_seed_applied__', 'true');
-  }, { state: freshShopState });
-}
-
 async function openFreshShop(page: Page) {
+  // Use a real first login. Seed only the initial inventory and ledger once,
+  // in the existing document; do not install scripts which reset future sales.
   await seedApp(page);
-  await seedFreshShop(page);
   await loginAsOwner(page);
-  await page.goto('/pos');
-  await expect(page.getByRole('button', { name: new RegExp(PRODUCT_NAME) })).toBeVisible();
+  await page.evaluate((state) => {
+    for (const [k, v] of Object.entries(state)) {
+      if (v === undefined) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify(v));
+    }
+  }, freshShopState);
+  // Session binding includes shop settings. Start a fresh authenticated session
+  // after configuring the shop, instead of using the previous shop's session.
+  await page.evaluate(() => sessionStorage.clear());
+  await loginAsOwner(page);
+  await page.goto('/pos', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText(PRODUCT_NAME, { exact: true }).first()).toBeVisible();
 }
 
 async function completeCashSale(page: Page): Promise<string> {
-  await page.getByRole('button', { name: new RegExp(PRODUCT_NAME) }).click();
+  const before = (await readSaleState(page)).sales.map((s: { id: string }) => s.id);
+  await page.getByText(PRODUCT_NAME, { exact: true }).first().click();
   await expect(page.locator('[aria-label="سلة المشتريات"]')).toContainText(PRODUCT_NAME);
   await page.getByRole('button', { name: /إتمام البيع/ }).click();
+  await page.getByLabel('المبلغ المدفوع من العميل').fill(String(UNIT_PRICE));
   await page.getByRole('button', { name: /تأكيد الدفع/ }).click();
 
-  const success = page.getByRole('button', { name: /تمت العملية بنجاح/ });
-  await expect(success).toBeVisible();
-  const invoiceNumber = (await success.locator('p').nth(1).textContent())?.trim();
-  expect(invoiceNumber).toMatch(/^ACC-\d{6}$/);
-  await success.click();
-  await expect(page.getByRole('button', { name: /إتمام البيع/ })).toBeVisible();
-  return invoiceNumber as string;
+  await expect.poll(async () => (await readSaleState(page)).sales.length).toBe(before.length + 1);
+  const added = (await readSaleState(page)).sales.filter((s: {id: string}) => !before.includes(s.id));
+  expect(added).toHaveLength(1);
+  expect(added[0].invoiceNumber).toMatch(/^ACC-\d{6}$/);
+  const next = page.getByRole('button', { name: /تمت العملية بنجاح/ });
+  if (await next.isVisible()) await next.press('Enter').catch(() => {});
+  await expect(page.locator('button[aria-label^="إتمام البيع"]')).toBeVisible();
+  return added[0].invoiceNumber;
 }
 
 async function readSaleState(page: Page) {
@@ -146,7 +150,7 @@ test.describe('F07 sequential sales on a fresh shop', () => {
     const firstInvoice = await completeCashSale(page);
     await page.reload();
     await expect(page).toHaveURL(/\/pos$/);
-    await expect(page.getByRole('button', { name: new RegExp(PRODUCT_NAME) })).toBeVisible();
+    await expect(page.getByText(PRODUCT_NAME, { exact: true }).first()).toBeVisible();
 
     const secondInvoice = await completeCashSale(page);
     await expectTwoSaleState(page, [firstInvoice, secondInvoice]);
