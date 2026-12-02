@@ -1,0 +1,119 @@
+.demo-host {
+  min-height: 100vh;
+  width: 100%;
+  padding: 32px clamp(16px, 4vw, 56px) 28px;
+  background: #0a1020;
+  color: #eaf2ff;
+  direction: rtl;
+}
+
+.demo-host-header {
+  max-width: 1240px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.demo-host-kicker {
+  margin: 0 0 6px;
+  color: #71d7ff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.demo-host h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  letter-spacing: -0.025em;
+}
+
+.demo-host-subtitle {
+  margin: 8px 0 0;
+  color: #aab8cc;
+  font-size: 0.95rem;
+}
+
+.demo-host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.demo-button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 15px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.demo-button:hover { transform: translateY(-1px); }
+.demo-button:focus-visible { outline: 2px solid #8fe4ff; outline-offset: 3px; }
+.demo-button-primary { background: #23b989; color: #052a20; }
+.demo-button-primary:hover { background: #43d8a7; }
+.demo-button-secondary { background: #1d2b44; border-color: #415d83; color: #eaf2ff; }
+.demo-button-secondary:hover { background: #293c5d; }
+
+.demo-safety {
+  max-width: 1240px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid #765f35;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #2b271d;
+  color: #f7dda0;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.demo-safety strong { color: #ffe7a9; white-space: nowrap; }
+.demo-safety code { color: #fff1bf; }
+.demo-status {
+  max-width: 1240px;
+  min-height: 22px;
+  margin: 0 auto 10px;
+  color: #91e8c6;
+  font-size: 0.82rem;
+}
+
+.demo-frame {
+  display: block;
+  width: min(1240px, 100%);
+  height: min(760px, 72vh);
+  min-height: 560px;
+  margin: 0 auto;
+  border: 1px solid #2c4264;
+  border-radius: 18px;
+  background: #0c1220;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+}
+
+.demo-host-footer {
+  max-width: 1240px;
+  margin: 12px auto 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #8494ad;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .demo-host { padding: 22px 12px 20px; }
+  .demo-host-header { align-items: stretch; flex-direction: column; gap: 16px; }
+  .demo-host-actions { flex-direction: column; }
+  .demo-button { width: 100%; }
+  .demo-frame { height: 780px; min-height: 680px; border-radius: 12px; }
+  .demo-host-footer { flex-direction: column; gap: 3px; }
+}

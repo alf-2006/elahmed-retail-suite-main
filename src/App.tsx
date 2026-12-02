@@ -28,6 +28,7 @@ import type { Permission } from "@/data/usersData";
 import MainLayout from "@/layouts/MainLayout";
 import LoginPage from "@/pages/LoginPage";
 import NotFound from "./pages/NotFound";
+import DemoPage from '@/demo/DemoPage';
 // UnauthorizedPage is a tiny error screen — direct import so PermGuard
 // never triggers a Suspense boundary when redirecting unauthorized users.
 import UnauthorizedPage from '@/pages/UnauthorizedPage';
@@ -211,37 +212,46 @@ const AppRouter = typeof window !== 'undefined' && window.location.protocol === 
   ? HashRouter
   : BrowserRouter;
 
-const App = () => (
-  <ErrorBoundary>
-    <SettingsProvider>
-      <ThemeProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            <UserActivityProvider>
-              <CartProvider>
-                <ConfirmProvider>
-                  <TooltipProvider>
-                    <Toaster />
-                    <Sonner />
-                    {/* React Router 7 enables v7_startTransition and v7_relativeSplatPath by default. */}
-                    <AppRouter>
-                      <AutoBackupRunner />
-                      <DataMigrationRunner />
-                      <AiNotificationsRunner />
-                      <LocalStorageSizeMonitor />
-                      <LicenseGate>
-                        <AppRoutes />
-                      </LicenseGate>
-                    </AppRouter>
-                  </TooltipProvider>
-                </ConfirmProvider>
-              </CartProvider>
-            </UserActivityProvider>
-          </AuthProvider>
-        </LanguageProvider>
-      </ThemeProvider>
-    </SettingsProvider>
-  </ErrorBoundary>
-);
+const isSafeDemoRoute = typeof window !== 'undefined'
+  && (window.location.pathname === '/demo' || window.location.pathname === '/demo/');
+
+const App = () => {
+  // Keep the demo outside every live-shop provider. This prevents auth, migrations,
+  // backups, counters, and local persistence from even mounting for /demo.
+  if (isSafeDemoRoute) return <DemoPage />;
+
+  return (
+    <ErrorBoundary>
+      <SettingsProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <UserActivityProvider>
+                <CartProvider>
+                  <ConfirmProvider>
+                    <TooltipProvider>
+                      <Toaster />
+                      <Sonner />
+                      {/* React Router 7 enables v7_startTransition and v7_relativeSplatPath by default. */}
+                      <AppRouter>
+                        <AutoBackupRunner />
+                        <DataMigrationRunner />
+                        <AiNotificationsRunner />
+                        <LocalStorageSizeMonitor />
+                        <LicenseGate>
+                          <AppRoutes />
+                        </LicenseGate>
+                      </AppRouter>
+                    </TooltipProvider>
+                  </ConfirmProvider>
+                </CartProvider>
+              </UserActivityProvider>
+            </AuthProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </SettingsProvider>
+    </ErrorBoundary>
+  );
+};
 
 export default App;
