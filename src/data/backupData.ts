@@ -203,6 +203,19 @@ function isRestorableKey(key: string): boolean {
         && !PRESERVED_KEYS.includes(key);
 }
 
+/** Native dumps have no manifest: refuse a missing current section in the full-restore UI. */
+export function isIncompleteNativeBackup(parsed: unknown): boolean {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    const record = parsed as Record<string, unknown>;
+    if (!Object.values(record).every(value => typeof value === 'string')) return false;
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && isRestorableKey(key) && !SENSITIVE_EXPORT_KEYS.has(key)
+            && !Object.prototype.hasOwnProperty.call(record, key)) return true;
+    }
+    return false;
+}
+
 /**
  * Restores the manifest-based backup format (see `createBackup` in lib/backupRestore.ts).
  * Maps raw key names (USERS, MOBILES, WALLETS…) back to their real versioned storage keys.
