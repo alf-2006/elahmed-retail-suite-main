@@ -312,7 +312,7 @@ export default function MobilesInventory() {
     // Consume the query once so refresh/back navigation keeps the normal page URL.
     useEffect(() => {
         if (!isInventoryImportRequest(location.search)) return;
-        setShowExcelRestore(true);
+        setShowExcelImport(true);
         navigate(location.pathname, { replace: true });
     }, [location.pathname, location.search, navigate]);
 
