@@ -43,6 +43,7 @@ import {
   getProductConditionLabel,
 } from '@/domain/productConditions';
 import { parseProductCondition } from '@/domain/productConditions';
+import { createInventoryImportDeduper } from '@/domain/inventoryImport';
 import { itemPricesError } from '@/domain/itemPrices';
 import {
   calculateMarginPercent,
@@ -1090,10 +1091,12 @@ export default function ComputersInventory() {
         onSuccess={() => undefined}
         onDataSave={(rows) => {
           let skipped = 0;
+          let duplicatesSkipped = 0;
+          const deduper = createInventoryImportDeduper(computers);
           rows.forEach((row) => {
             try {
             const costPrice = normalizeCostPrice(Number(row.newCostPrice) || 0, Number(row.oldCostPrice) || 0);
-            addComputer({
+            const computer = {
               name: (row.name as string) || '',
               model: (row.model as string) || '',
               barcode: (row.barcode as string) || undefined,
@@ -1116,10 +1119,13 @@ export default function ComputersInventory() {
               description: (row.description as string) || '',
               image: (row.image as string) || undefined,
               warehouseId: (row.warehouseId as string) || undefined,
-            });
+            };
+            if (deduper.isDuplicate(computer)) { duplicatesSkipped += 1; return; }
+            addComputer(computer);
             } catch { skipped += 1; }
           });
           if (skipped > 0) toast({ title: 'تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
+          if (duplicatesSkipped > 0) toast({ title: 'تم تجاهل صفوف مكررة', description: `${duplicatesSkipped} صفًا موجود مسبقًا ولم تُنشأ منتجات أو دفعات جديدة` });
         }}
       />
     </div>
