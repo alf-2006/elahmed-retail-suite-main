@@ -22,6 +22,25 @@ describe('normalizeSettings', () => {
     expect(result.lowStockThreshold).toBe(5);
   });
 
+  it('migrates legacy shop and legal-suffix keys instead of falling back to defaults', () => {
+    const result = normalizeSettings({
+      shopName: 'متجر قديم',
+      legalSuffix: 'ش. ذ. م. م',
+    } as unknown as Parameters<typeof normalizeSettings>[0]);
+
+    expect(result.companyName).toBe('متجر قديم');
+    expect(result.companySuffix).toBe('ش. ذ. م. م');
+  });
+
+  it('prefers current settings over legacy aliases', () => {
+    const result = normalizeSettings({
+      companyName: 'الاسم الحالي',
+      shopName: 'اسم قديم',
+    } as unknown as Parameters<typeof normalizeSettings>[0]);
+
+    expect(result.companyName).toBe('الاسم الحالي');
+  });
+
   it('leaves the legal suffix blank by default but preserves an explicit legacy choice', () => {
     expect(normalizeSettings({ companyName: 'GLEAMEX' }).companySuffix).toBe('');
     expect(normalizeSettings({ companySuffix: 'ش. ذ. م.م' }).companySuffix).toBe('ش. ذ. م.م');

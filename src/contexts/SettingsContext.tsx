@@ -43,9 +43,29 @@ export const SETTINGS_TEXT_LIMITS = {
     printerName: 60,
 } as const;
 
+/** Migrate legacy backup keys before applying current defaults. */
+function migrateLegacySettings(raw: Partial<Settings> | null | undefined): Partial<Settings> {
+    const legacy = (raw ?? {}) as Partial<Settings> & {
+        shopName?: unknown;
+        storeName?: unknown;
+        legalSuffix?: unknown;
+    };
+    const migrated: Partial<Settings> = { ...raw };
+    if (!migrated.companyName?.trim()) {
+        const legacyName = [legacy.shopName, legacy.storeName].find(
+            (value): value is string => typeof value === 'string' && value.trim().length > 0,
+        );
+        if (legacyName) migrated.companyName = legacyName;
+    }
+    if (!migrated.companySuffix?.trim() && typeof legacy.legalSuffix === 'string' && legacy.legalSuffix.trim()) {
+        migrated.companySuffix = legacy.legalSuffix;
+    }
+    return migrated;
+}
+
 /** Keeps stored settings within sane lengths so a 5000-char store name cannot break the layout or receipts. */
 export function normalizeSettings(raw: Partial<Settings> | null | undefined): Settings {
-    const merged = { ...defaultSettings, ...(raw ?? {}) };
+    const merged = { ...defaultSettings, ...migrateLegacySettings(raw) };
     const text = (value: unknown, limit: number) => String(value ?? '').trim().slice(0, limit);
     const threshold = Math.round(Number(merged.lowStockThreshold));
     const logo = typeof merged.logoUrl === 'string' && merged.logoUrl.length <= 400_000 ? merged.logoUrl : defaultSettings.logoUrl;
@@ -123,4 +143,3 @@ export const useSettings = () => {
     }
     return context;
 };
-
