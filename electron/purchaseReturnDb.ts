@@ -70,6 +70,8 @@ export function commitPurchaseReturn(db: DB, input: CreatePurchaseReturnInput): 
   }).immediate();
 }
 export function reconcilePurchaseReturnDues(db: DB): void {
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('purchase_invoices', 'purchase_returns')").all() as Array<{ name: string }>;
+  if (tables.length !== 2) return;
   db.prepare(`UPDATE purchase_invoices SET remaining = MAX(0, ROUND(totalAmount - paidAmount - COALESCE((SELECT SUM(supplierDebtReduction) FROM purchase_returns WHERE purchaseInvoiceId = purchase_invoices.id), 0), 2)) WHERE id IN (SELECT purchaseInvoiceId FROM purchase_returns)`).run();
   db.prepare(`UPDATE purchase_invoices SET status = CASE WHEN remaining <= 0.005 THEN 'paid' WHEN paidAmount > 0 THEN 'partial' ELSE 'confirmed' END WHERE id IN (SELECT purchaseInvoiceId FROM purchase_returns)`).run();
 }
