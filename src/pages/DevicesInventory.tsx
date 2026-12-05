@@ -47,6 +47,7 @@ import { parseProductCondition } from '@/domain/productConditions';
 import { itemPricesError } from '@/domain/itemPrices';
 import { calculateMarginPercent, calculateProfitAmount, normalizeCostPrice } from '@/domain/pricing';
 import { inventoryTextError } from '@/domain/inventoryText';
+import { createInventoryImportDeduper } from '@/domain/inventoryImport';
 
 // Types
 type ViewMode = 'grid' | 'table' | 'compact';
@@ -1057,12 +1058,14 @@ export default function DevicesInventory() {
                 }}
                 onDataSave={(items: Record<string, unknown>[]) => {
                     let skipped = 0;
+                    let duplicatesSkipped = 0;
+                    const deduper = createInventoryImportDeduper(devices);
                     items.forEach((row: Record<string, unknown>) => {
                       try {
-                        addDevice({
+                        const device = {
                             name: typeof row.name === 'string' ? row.name : '',
                             model: typeof row.model === 'string' ? row.model : '',
-                            barcode: typeof row.barcode === 'string' && row.barcode ? row.barcode : crypto.randomUUID().slice(0, 8).toUpperCase(),
+                            barcode: typeof row.barcode === 'string' && row.barcode ? row.barcode : undefined,
                             category: typeof row.category === 'string' ? row.category : '',
                             condition: parseProductCondition(row.condition),
                             color: typeof row.color === 'string' ? row.color : '',
@@ -1076,10 +1079,13 @@ export default function DevicesInventory() {
                             profitMargin: Number(row.profitMargin) || 0,
                             notes: typeof row.notes === 'string' ? row.notes : '',
                             description: typeof row.description === 'string' ? row.description : '',
-                        });
+                        };
+                        if (deduper.isDuplicate(device)) { duplicatesSkipped += 1; return; }
+                        addDevice(device);
                       } catch { skipped += 1; }
                     });
                     if (skipped > 0) toast({ title: '⚠️ تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
+                    if (duplicatesSkipped > 0) toast({ title: 'تم تجاهل صفوف مكررة', description: `${duplicatesSkipped} صفًا موجود مسبقًا ولم تُنشأ منتجات أو دفعات جديدة` });
                 }}
             />
 

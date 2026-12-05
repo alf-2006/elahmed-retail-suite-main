@@ -39,6 +39,7 @@ import { isBarcodeDuplicate } from '@/repositories/productRepository';
 import { firstDuplicateBarcode, resolveUnitBarcodes } from '@/domain/mobileBarcode';
 import { itemPricesError } from '@/domain/itemPrices';
 import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
+import { createInventoryImportDeduper } from '@/domain/inventoryImport';
 
 const IC = 'w-full rounded-xl border border-border bg-muted/30 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 
@@ -1512,6 +1513,8 @@ export default function MobilesInventory() {
                 onSuccess={() => undefined}
                 onDataSave={(data) => {
                     let skipped = 0;
+                    let duplicatesSkipped = 0;
+                    const deduper = createInventoryImportDeduper(mobiles);
                     data.forEach(row => {
                       try {
                         const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
@@ -1525,10 +1528,15 @@ export default function MobilesInventory() {
                             boxNumber: r.boxNumber || '', source: r.source || '', taxExcluded: Boolean(r.taxExcluded),
                             notes: r.notes || '', description: r.description || '',
                         };
+                        if (deduper.isDuplicate(mobile)) {
+                            duplicatesSkipped += 1;
+                            return;
+                        }
                         addMobile(mobile);
                       } catch { skipped += 1; }
                     });
                     if (skipped > 0) toast({ title: '⚠️ تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
+                    if (duplicatesSkipped > 0) toast({ title: 'تم تجاهل صفوف مكررة', description: `${duplicatesSkipped} صفًا موجود مسبقًا ولم تُنشأ منتجات أو دفعات جديدة` });
                 }}
             />
         </div >
