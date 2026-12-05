@@ -45,7 +45,7 @@ function getTransactionLabel(txn: WalletTransaction): string {
 
 // ─── Operation Modal ─────────────────────────────────────────
 
-function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: WalletType; wallets: WalletType[]; type: OpType; onClose: () => void; onDone: () => void }) {
+function OperationModal({ wallet, wallets, type, onClose, onDone, confirm }: { wallet: WalletType; wallets: WalletType[]; type: OpType; onClose: () => void; onDone: () => void; confirm: ReturnType<typeof useConfirm>['confirm'] }) {
     const [amount, setAmount] = useState('');
     const [reason, setReason] = useState('');
     const [toWalletId, setToWalletId] = useState(wallets.find(w => w.id !== wallet.id)?.id ?? '');
@@ -76,6 +76,16 @@ function OperationModal({ wallet, wallets, type, onClose, onDone }: { wallet: Wa
         if (type === 'transfer') {
             if (!toWalletId) { setError('اختر محفظة الوجهة'); return; }
             if (toWalletId === wallet.id) { setError('لا يمكن التحويل إلى نفس المحفظة'); return; }
+        }
+
+        if (type === 'deposit') {
+            const confirmed = await confirm({
+                title: 'تأكيد الإيداع',
+                message: `سيُسجَّل إيداع بقيمة ${amt.toLocaleString('ar-EG')} ج.م في محفظة "${wallet.name}". هل تريد المتابعة؟`,
+                confirmLabel: 'تسجيل الإيداع',
+                cancelLabel: 'إلغاء',
+            });
+            if (!confirmed) return;
         }
 
         setLoading(true);
@@ -489,7 +499,7 @@ export default function WalletsPage() {
             </div>
 
             {showAdd && <AddWalletModal onClose={() => setShowAdd(false)} onDone={loadData} />}
-            {opModal && <OperationModal wallet={opModal.wallet} wallets={wallets} type={opModal.type} onClose={() => setOpModal(null)} onDone={loadData} />}
+            {opModal && <OperationModal wallet={opModal.wallet} wallets={wallets} type={opModal.type} onClose={() => setOpModal(null)} onDone={loadData} confirm={confirm} />}
         </div>
     );
 }
