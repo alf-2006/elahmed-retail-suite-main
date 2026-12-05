@@ -12,10 +12,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { Minus, Plus, Trash2, Percent, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CartItem } from '@/domain/types';
+import { CartLine } from '@/domain/types';
 
 interface CartItemRowProps {
-    item: CartItem;
+    item: CartLine;
     onUpdateQty: (id: string, qty: number) => void;
     onRemove: (id: string) => void;
     onLineDiscount: (id: string, discount: number) => void;
@@ -63,20 +63,20 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                 case '+':
                 case '=':
                     e.preventDefault();
-                    onUpdateQty(item.product.id, item.qty + 1);
+                    onUpdateQty(item.lineId, item.qty + 1);
                     break;
                 case '-':
                 case '_':
                     e.preventDefault();
                     if (item.qty > 1) {
-                        onUpdateQty(item.product.id, item.qty - 1);
+                        onUpdateQty(item.lineId, item.qty - 1);
                     }
                     break;
                 case 'Delete':
                 case 'Backspace':
                     if (!editingQty) {
                         e.preventDefault();
-                        onRemove(item.product.id);
+                        onRemove(item.lineId);
                     }
                     break;
             }
@@ -84,7 +84,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [item.product.id, item.qty, onUpdateQty, onRemove, editingQty]);
+    }, [item.lineId, item.qty, onUpdateQty, onRemove, editingQty]);
 
     const commitQty = () => {
         let n = parseInt(qtyInput, 10);
@@ -94,7 +94,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                 n = 9999;
                 setQtyInput('9999');
             }
-            onUpdateQty(item.product.id, n);
+            onUpdateQty(item.lineId, n);
         } else {
             setQtyInput(String(item.qty));
         }
@@ -139,7 +139,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                         <Percent className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
-                        onClick={() => onRemove(item.product.id)}
+                        onClick={() => onRemove(item.lineId)}
                         aria-label={`حذف ${item.product.name} من السلة`}
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-red-400 hover:text-red-600 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                     >
@@ -162,7 +162,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                             max={maxDiscount}
                             step={0.5}
                             value={lineDiscount || ''}
-                            onChange={e => onLineDiscount(item.product.id, Math.min(Number(e.target.value), maxDiscount))}
+                            onChange={e => onLineDiscount(item.lineId, Math.min(Number(e.target.value), maxDiscount))}
                             placeholder="0"
                             aria-label={`خصم على ${item.product.name}`}
                             className="flex-1 rounded-lg border border-amber-300 bg-background px-2 py-1.5 text-xs text-center font-bold focus:outline-none focus:ring-1 focus:ring-amber-400"
@@ -170,7 +170,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                         <span className="text-[10px] text-amber-600 font-bold">ج.م</span>
                         {lineDiscount > 0 && (
                             <button
-                                onClick={() => onLineDiscount(item.product.id, 0)}
+                                onClick={() => onLineDiscount(item.lineId, 0)}
                                 aria-label="إزالة الخصم"
                                 className="text-red-400 hover:text-red-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-red-400 rounded p-1"
                             >
@@ -185,7 +185,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
             <div className="mt-3 flex items-center justify-between">
                 <div className="flex items-center gap-1" role="group" aria-label={`كمية ${item.product.name}`}>
                     <button
-                        onClick={() => onUpdateQty(item.product.id, item.qty - 1)}
+                        onClick={() => onUpdateQty(item.lineId, item.qty - 1)}
                         aria-label={`تقليل كمية ${item.product.name} (معيار -)`}
                         disabled={item.qty <= 1}
                         className="flex h-11 w-11 items-center justify-center rounded-lg border bg-muted text-muted-foreground hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 hover:border-red-200 dark:hover:border-red-500/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
@@ -224,7 +224,7 @@ export default function CartItemRow({ item, onUpdateQty, onRemove, onLineDiscoun
                     )}
 
                     <button
-                        onClick={() => onUpdateQty(item.product.id, item.qty + 1)}
+                        onClick={() => onUpdateQty(item.lineId, item.qty + 1)}
                         aria-label={`زيادة كمية ${item.product.name} (معيار +)`}
                         className="flex h-11 w-11 items-center justify-center rounded-lg border bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
                     >

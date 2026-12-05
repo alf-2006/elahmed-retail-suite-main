@@ -62,7 +62,9 @@ describe('CartContext getTotals', () => {
 
         act(() => {
             result.current.addToCart(product, 3);
-            result.current.updateLineDiscount(product.id, 30);
+        });
+        act(() => {
+            result.current.updateLineDiscount(result.current.cart[0].lineId, 30);
             result.current.applyInvoiceDiscount(20);
         });
 
@@ -79,11 +81,13 @@ describe('CartContext getTotals', () => {
         const product = makeProduct();
         act(() => {
             result.current.addToCart(product, 3);
-            result.current.updateLineDiscount(product.id, 4500);
+        });
+        act(() => {
+            result.current.updateLineDiscount(result.current.cart[0].lineId, 4500);
         });
         expect(result.current.cart[0].lineDiscount).toBe(4500);
         act(() => {
-            result.current.updateCartItemQty(product.id, 1);
+            result.current.updateCartItemQty(result.current.cart[0].lineId, 1);
         });
         // 4500 كان أكبر من قيمة السطر بعد تقليل الكمية (1500) → يتقيّد
         expect(result.current.cart[0].lineDiscount).toBe(1500);
@@ -104,7 +108,7 @@ describe('CartContext getTotals', () => {
         expect(result.current.getTotals().discount).toBe(500);
 
         act(() => {
-            result.current.removeFromCart(expensive.id);
+            result.current.removeFromCart(result.current.cart.find(item => item.product.id === expensive.id)!.lineId);
         });
         // السقف الجديد 10 فقط، خصم 500 لازم يتقيّد
         expect(result.current.getTotals().discount).toBe(10);
@@ -128,7 +132,7 @@ describe('CartContext live stock and discount persistence', () => {
         });
         expect(result.current.cart[0].qty).toBe(2);
         act(() => {
-            result.current.updateCartItemQty(product.id, 9);
+            result.current.updateCartItemQty(result.current.cart[0].lineId, 9);
         });
         expect(result.current.cart[0].qty).toBe(2);
     });
@@ -183,7 +187,9 @@ describe('CartContext role discount limits', () => {
         const { result } = renderHook(() => useCart(), { wrapper });
         act(() => {
             result.current.addToCart(makeProduct(), 1); // 1500
-            result.current.updateLineDiscount('prod-1', 900);
+        });
+        act(() => {
+            result.current.updateLineDiscount(result.current.cart[0].lineId, 900);
         });
         expect(result.current.cart[0].lineDiscount).toBe(150);
     });
@@ -254,7 +260,9 @@ describe('CartContext money limit', () => {
         const pricey = makeProduct({ sellingPrice: 30_000_000, costPrice: 25_000_000, quantity: 10 });
         act(() => {
             result.current.addToCart(pricey, 1);
-            result.current.updateCartItemQty(pricey.id, 8);
+        });
+        act(() => {
+            result.current.updateCartItemQty(result.current.cart[0].lineId, 8);
         });
         expect(result.current.cart[0].qty).toBe(3);
         expect(result.current.cartWarning).toBeTruthy();

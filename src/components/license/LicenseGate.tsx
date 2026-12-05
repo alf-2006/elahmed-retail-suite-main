@@ -14,6 +14,7 @@ import { KeyRound, ShieldCheck, Clock, Copy, Check } from 'lucide-react';
 import { activateWithKey, getCurrentMachineId, getLicenseState } from '@/data/licenseData';
 import { canUseLicensedFeatures, TRIAL_DAYS, type LicenseState } from '@/domain/licensing';
 import { toast } from '@/hooks/use-toast';
+import { CART_MIGRATION_AUTHORIZED_EVENT } from '@/config';
 
 function copyText(text: string) {
   try {
@@ -101,7 +102,11 @@ export default function LicenseGate({ children }: { children: React.ReactNode })
 
   const refresh = useCallback(() => {
     try {
-      setState(getLicenseState());
+      const next = getLicenseState();
+      setState(next);
+      if (canUseLicensedFeatures(next)) {
+        window.dispatchEvent(new Event(CART_MIGRATION_AUTHORIZED_EVENT));
+      }
       setReadFailed(false);
     } catch {
       // Unknown storage is not permission. Keep the session-owned draft above

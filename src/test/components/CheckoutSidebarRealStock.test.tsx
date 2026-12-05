@@ -36,7 +36,7 @@ function renderCheckout(secondQty: number) {
   const clear = vi.fn();
   const total = (5 + secondQty) * product.sellingPrice;
   render(<CheckoutSidebar
-    cart={[5, secondQty].map(qty => ({ product: { ...product, quantity: 99 }, qty, lineDiscount: 0 }))}
+    cart={[5, secondQty].map((qty, index) => ({ lineId: `test-line-${index}`, product: { ...product, quantity: 99 }, qty, lineDiscount: 0 }))}
     onUpdateQty={vi.fn()} onRemove={vi.fn()} onLineDiscount={vi.fn()}
     onClearCart={clear} onHoldInvoice={vi.fn()} onShowHeld={vi.fn()}
     invoiceDiscount={0} maxInvoiceDiscount={0} onInvoiceDiscount={vi.fn()}

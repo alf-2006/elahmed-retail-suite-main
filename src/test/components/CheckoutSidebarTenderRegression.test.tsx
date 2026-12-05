@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckoutSidebar from '@/components/pos/CheckoutSidebar';
-import type { CartItem, Product, Sale } from '@/domain/types';
+import type { CartLine, Product, Sale } from '@/domain/types';
 import { withUncontendedCheckoutLock } from '../checkoutLockFixture';
 
 withUncontendedCheckoutLock();
@@ -95,7 +95,7 @@ function makeSale(): Sale {
 }
 
 function renderSidebar(onClearCart = vi.fn()) {
-  const cart: CartItem[] = [{ product: fakeProduct, qty: 1, lineDiscount: 0 }];
+  const cart: CartLine[] = [{ lineId: 'test-line', product: fakeProduct, qty: 1, lineDiscount: 0 }];
   return render(
     <CheckoutSidebar
       cart={cart}

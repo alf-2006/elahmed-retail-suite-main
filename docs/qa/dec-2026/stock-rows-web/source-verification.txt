@@ -1,0 +1,8 @@
+===before
+9645bf0ad46d0c8b52cfd72bba1b3fd2da41c19b
+9d7b5cf1cf379b49e1cc04f63fdbc953b5a05db587bce54d6e532816831d51a0  /home/ubuntu/retail-dec/stock-two-web/before/src/services/saleService.ts
+a48b53ea302fbc1c6ddeeedb5eed62112a590e2b1f6b275f94cb67926ef71473  /home/ubuntu/retail-dec/stock-two-web/before/src/components/pos/CheckoutSidebar.tsx
+===candidate
+9ba7f4343dddfe93fb386621c5ae06bbeb902c30
+b41287c92243172883cb9da73f7f8533e11b5a82a0363d0c60edf7067ca55049  /home/ubuntu/retail-dec/stock-two-web/candidate/src/services/saleService.ts
+1b866688ddbd40ef7aa359f3b712561a9ade064401d82f4ff7c8ed674665619e  /home/ubuntu/retail-dec/stock-two-web/candidate/src/components/pos/CheckoutSidebar.tsx

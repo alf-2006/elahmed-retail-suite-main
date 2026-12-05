@@ -54,9 +54,16 @@ export interface Product {
 }
 
 export interface CartItem {
+  /** Optional only for legacy persisted drafts and service callers. */
+  lineId?: string;
   product: Product;
   qty: number;
   lineDiscount: number;
+}
+
+/** Editable POS rows always have identity independent of the stock product. */
+export interface CartLine extends CartItem {
+  lineId: string;
 }
 
 export type PaymentMethod = 'cash' | 'card' | 'split';

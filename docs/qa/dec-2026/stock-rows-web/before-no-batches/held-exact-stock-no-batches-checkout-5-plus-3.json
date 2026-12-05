@@ -1,0 +1,170 @@
+{
+  "stage": "checkout-5-plus-3",
+  "tendered": "98150",
+  "state": {
+    "gx_mobile_accessories_v1": [
+      {
+        "id": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+        "inventoryType": "mobile_accessory",
+        "name": "صنف مخزون اصطناعي ثنائي",
+        "category": "كابلات",
+        "barcode": "MOB-MX6GFODK002E",
+        "quantity": 0,
+        "oldCostPrice": 900,
+        "newCostPrice": 900,
+        "costPrice": 900,
+        "salePrice": 12490,
+        "profitMargin": 11590,
+        "minStock": 0,
+        "condition": "new",
+        "taxExcluded": false,
+        "description": "",
+        "isArchived": false,
+        "deletedAt": null,
+        "notes": "",
+        "createdAt": "2026-12-02T18:23:49.545Z",
+        "updatedAt": "2026-12-02T18:23:53.299Z"
+      }
+    ],
+    "gx_product_batches_v1": null,
+    "gx_sales_v2": [
+      {
+        "id": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+        "invoiceNumber": "ACC-000001",
+        "date": "2026-12-02T18:23:53.295Z",
+        "items": [
+          {
+            "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+            "name": "صنف مخزون اصطناعي ثنائي",
+            "qty": 5,
+            "price": 12490,
+            "cost": 900,
+            "lineDiscount": 0,
+            "batches": [
+              {
+                "batchId": "auto-c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                "qtyFromBatch": 5,
+                "costPrice": 900,
+                "salePrice": 12490,
+                "profit": 57950
+              }
+            ]
+          },
+          {
+            "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+            "name": "صنف مخزون اصطناعي ثنائي",
+            "qty": 3,
+            "price": 12000,
+            "cost": 900,
+            "lineDiscount": 300,
+            "batches": [
+              {
+                "batchId": "auto-c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+                "qtyFromBatch": 3,
+                "costPrice": 900,
+                "salePrice": 11900,
+                "profit": 33000
+              }
+            ]
+          }
+        ],
+        "subtotal": 98150,
+        "discount": 0,
+        "total": 98150,
+        "totalCost": 7200,
+        "grossProfit": 90950,
+        "marginPct": 92.7,
+        "paymentMethod": "cash",
+        "employee": "صاحب النظام",
+        "customerName": "عميل نقدي",
+        "status": "active",
+        "voidedAt": null,
+        "voidReason": null,
+        "voidedBy": null
+      }
+    ],
+    "gx_stock_movements_v2": [
+      {
+        "id": "a6084f8f-6f01-48d0-85d1-0956710a2c15",
+        "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+        "type": "sale",
+        "quantityChange": -5,
+        "previousQuantity": 8,
+        "newQuantity": 3,
+        "reason": "Sale ACC-000001",
+        "referenceId": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+        "userId": "owner-1",
+        "timestamp": "2026-12-02T18:23:53.295Z"
+      },
+      {
+        "id": "bc91f716-5141-4751-a6e0-184fc104b05b",
+        "productId": "c94b39bf-0721-4008-a6d8-2cf9fa86b499",
+        "type": "sale",
+        "quantityChange": -3,
+        "previousQuantity": 8,
+        "newQuantity": 5,
+        "reason": "Sale ACC-000001",
+        "referenceId": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+        "userId": "owner-1",
+        "timestamp": "2026-12-02T18:23:53.296Z"
+      }
+    ],
+    "gx_wallets": [
+      {
+        "id": "wallet_cash",
+        "name": "الصندوق",
+        "balance": 0,
+        "icon": "💵",
+        "color": "bg-emerald-100 text-emerald-700",
+        "isDefault": true,
+        "createdAt": "2026-12-02T18:23:45.715Z"
+      }
+    ],
+    "gx_wallet_transactions": [
+      {
+        "walletId": "wallet_cash",
+        "type": "deposit",
+        "subType": "sale_cash",
+        "amount": 98150,
+        "reason": "Sale ACC-000001",
+        "reference": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+        "id": "a2962bbd-9617-45cd-b591-8a3665ba833d",
+        "date": "2026-12-02T18:23:53.304Z"
+      }
+    ],
+    "gx_invoice_counter_sales": 1,
+    "gx_audit_logs_v2": [
+      {
+        "id": "4231e5bc-938b-4cad-a953-a1feec40ef2e",
+        "userId": "owner-1",
+        "action": "sale_completed",
+        "entityType": "sale",
+        "entityId": "51182a2c-2f7b-4927-9e88-f89d4bc47152",
+        "beforeState": null,
+        "afterState": {
+          "invoiceNumber": "ACC-000001",
+          "total": 98150,
+          "grossProfit": 90950,
+          "marginPct": 92.7,
+          "itemCount": 2
+        },
+        "machineId": "4d04033c-14de-41c8-ae8f-8032efd7f0e2",
+        "timestamp": "2026-12-02T18:23:53.296Z"
+      }
+    ],
+    "gx_current_cart": [],
+    "gx_held_invoices": [],
+    "gx_invoice_discount": 0,
+    "app_settings": {
+      "companyName": "GLEAMEX",
+      "companySuffix": "",
+      "branchName": "Main Branch",
+      "branchAddress": "Cairo, Egypt",
+      "shopPhone": "",
+      "printerName": "80mm Thermal Printer",
+      "logoUrl": "/logo.png",
+      "lowStockThreshold": 5,
+      "blockSaleWithoutStock": true
+    }
+  }
+}

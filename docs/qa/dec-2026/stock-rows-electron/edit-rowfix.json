@@ -1,0 +1,187 @@
+{
+  "mode": "rowfix",
+  "quant": "3",
+  "source": "8a30bbf4f833bdd0ab4d14672c9a0c465fdafc66",
+  "stages": [
+    {
+      "stage": "launch",
+      "pid": 128700,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": true
+    },
+    {
+      "stage": "first-run-setup"
+    },
+    {
+      "stage": "synthetic-product-created-via-ui",
+      "quantity": 8,
+      "cost": 100,
+      "salePrice": 180
+    },
+    {
+      "stage": "two-ordinary-scans-one-row",
+      "scan": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "stage": "restored-real-cashier-draft",
+      "held": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "qty": 5
+        },
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "stage": "before-sale",
+      "counter": null,
+      "ledger": {
+        "readonly": true,
+        "sales": [],
+        "items": [],
+        "products": [
+          {
+            "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+            "name": "QA Native Stock 264",
+            "quantity": 8,
+            "newCostPrice": 100,
+            "salePrice": 180
+          }
+        ],
+        "batches": [
+          {
+            "id": "02edb5f1-ab57-4930-abc2-ee5192293aba",
+            "productId": "97895516-2c8d-48a5-a802-5362f2f03473",
+            "costPrice": 100,
+            "salePrice": 180,
+            "quantity": 8,
+            "remainingQty": 8
+          }
+        ],
+        "stock": [],
+        "audit": [],
+        "drawer": [],
+        "wallets": [
+          {
+            "id": "wallet_cash",
+            "name": "الصندوق",
+            "balance": 0
+          }
+        ],
+        "drawer_balance": [],
+        "counter_settings": [],
+        "integrity": "ok",
+        "foreign_key_violations": []
+      }
+    },
+    {
+      "stage": "before-row-changes",
+      "rows": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 180,
+          "qty": 5,
+          "discount": 0
+        },
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "decrement-first-only",
+      "rows": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 180,
+          "qty": 4,
+          "discount": 0
+        },
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "discount-first-only",
+      "rows": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 180,
+          "qty": 4,
+          "discount": 7
+        },
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "delete-first-only",
+      "rows": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ]
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 128700,
+      "exitCode": 0
+    },
+    {
+      "stage": "launch",
+      "pid": 129531,
+      "version": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "stage": "loaded-renderer",
+      "fresh": false
+    },
+    {
+      "stage": "draft-and-ledger-after-full-restart",
+      "rows": [
+        {
+          "id": "97895516-2c8d-48a5-a802-5362f2f03473",
+          "price": 200,
+          "qty": 3,
+          "discount": 10
+        }
+      ],
+      "counter": null
+    },
+    {
+      "stage": "whole-process-closed",
+      "pid": 129531,
+      "exitCode": 0
+    }
+  ],
+  "status": "observed"
+}
