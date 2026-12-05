@@ -142,7 +142,7 @@ const AppRoutes = () => (
       </ProtectedRoute>}>
         <Route path="/" element={<PermGuard perm={routePermission('/')}><Dashboard /></PermGuard>} />
         <Route path="/pos" element={<PermGuard perm={routePermission('/pos')}><POS /></PermGuard>} />
-        <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
+        <Route path="/inventory" element={<Navigate to="/mobiles?import=csv" replace />} />
         <Route path="/sales" element={<PermGuard perm={routePermission('/sales')}><Sales /></PermGuard>} />
         <Route path="/returns" element={<PermGuard perm={routePermission('/returns')}><ReturnsPage /></PermGuard>} />
         <Route path="/mobiles" element={<PermGuard perm={routePermission('/mobiles')}><MobilesInventory /></PermGuard>} />
