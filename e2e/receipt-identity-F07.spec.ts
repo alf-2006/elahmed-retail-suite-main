@@ -43,7 +43,8 @@ async function sell(page: Page, count: number) {
   await page.getByLabel('المبلغ المدفوع من العميل').fill('100');
   await page.getByRole('button', { name: /تأكيد الدفع/ }).click();
   await expect.poll(async () => (await readState(page)).sales.length).toBe(count);
-  // Success mode expires automatically; do not reseed or mutate any sale between payments.
+  // The success state is intentionally persistent; start the next sale explicitly.
+  await page.getByRole('button', { name: 'بدء بيع جديد', exact: true }).click();
   await expect(page.locator('button[aria-label^="إتمام البيع"]')).toBeVisible();
 }
 async function fullReturn(page: Page) {

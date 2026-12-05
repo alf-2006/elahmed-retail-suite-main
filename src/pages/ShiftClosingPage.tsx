@@ -4,6 +4,7 @@ import { getShiftClosings, buildShiftSummary, addShiftClosing, shiftCashMovement
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { toLocalDateKey } from '@/domain/dateKeys';
+import { shiftDifferenceMessage } from '@/domain/shiftDifferenceText';
 
 const IC = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
 const fmt = (n: number) => n.toLocaleString('ar-EG');
@@ -179,7 +180,7 @@ export default function ShiftClosingPage() {
                         </div>
                         {previewSummary.cashDifference < 0 && (
                             <div className="flex items-center gap-2 rounded-xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
-                                <AlertTriangle className="h-4 w-4 shrink-0" /> هناك عجز في الصندوق!
+                                <AlertTriangle className="h-4 w-4 shrink-0" /> {shiftDifferenceMessage(previewSummary.cashDifference)}
                             </div>
                         )}
                         <div className="flex gap-2">
