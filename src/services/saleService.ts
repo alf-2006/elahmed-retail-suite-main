@@ -29,6 +29,7 @@ import { callElectronSync, hasElectronIpc } from '@/lib/electronDataBridge';
 import { readBrowserSalesSource } from '@/lib/saleIntegrity';
 import { STORAGE_KEYS } from '@/config';
 import { getReturnsBySaleId } from '@/data/returnsData';
+import { assertSaleLicense } from '@/data/licenseData';
 
 // ============================================================
 // Sequential sales numbering: configured prefix/padding + confirmed highwater.
@@ -146,6 +147,11 @@ export function processSale(
   if (blockWithoutStock) {
     for (const { product, qty } of stockByProduct.values()) validateStock(product, qty);
   }
+
+  // The minute-level UI poll is not a commit authorization. Payment may have
+  // waited for a checkout lock across expiry or a storage failure. Re-read now,
+  // before batch reads/dedupe, invoice allocation, FIFO or downstream money writes.
+  assertSaleLicense();
 
   // Plan on private copies shared across lines, without touching storage. This
   // preserves line prices/discounts and prevents a later line reusing a batch.

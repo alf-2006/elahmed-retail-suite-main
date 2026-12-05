@@ -8,6 +8,7 @@ import { getWallets, getTransactions } from '@/data/walletsData';
 import { saveBatches, getBatches } from '@/data/batchesData';
 import type { Product } from '@/domain/types';
 import { withUncontendedCheckoutLock } from '../checkoutLockFixture';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 withUncontendedCheckoutLock();
 
@@ -46,6 +47,7 @@ function renderCheckout(secondQty: number) {
 }
 beforeEach(async () => {
   localStorage.clear();
+  seedOrdinaryTrial();
   vi.clearAllMocks();
   saveProduct(product);
   saveBatches([]);

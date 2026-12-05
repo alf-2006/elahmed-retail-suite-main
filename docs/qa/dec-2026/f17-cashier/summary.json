@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "baselineSha": "9ba7f4343dddfe93fb386621c5ae06bbeb902c30",
+  "testedCandidateSha": "38c5492f2a5dc06a129d6f8dac081535794dd60a",
+  "browser": "156.0.8078.73",
+  "baselineOriginalRevivalVerified": false,
+  "expiredAlreadyBlockedOnBaseline": true,
+  "candidateCases": [
+    {
+      "id": "expiry",
+      "status": "PASS",
+      "repeatedBlockedRefreshes": true,
+      "ledgersUnchanged": true,
+      "sameValidSessionDraftRecovered": null
+    },
+    {
+      "id": "anomaly",
+      "status": "PASS",
+      "repeatedBlockedRefreshes": true,
+      "ledgersUnchanged": true,
+      "sameValidSessionDraftRecovered": true
+    },
+    {
+      "id": "health-error",
+      "status": "PASS",
+      "repeatedBlockedRefreshes": true,
+      "ledgersUnchanged": true,
+      "sameValidSessionDraftRecovered": true
+    }
+  ],
+  "allCandidateObservationsWithoutRealLicenseStorage": true,
+  "unexpectedSaleGuardCalls": 0,
+  "productionLicenseAssertionCovered": false,
+  "realActivationPerformed": false,
+  "clockManipulationPerformed": false,
+  "scope": "TEST-ONLY compiled production cashier UI and native-timer callback refreshes with injected decisions; web fallback ledgers; no sale commitment, real licensing engine/store, full App shell, SQLite/Electron or Windows installer acceptance."
+}

@@ -41,6 +41,12 @@ export interface LicenseState {
   clockRolledBack: boolean;
 }
 
+/** Only a completed, affirmative license decision permits protected work. */
+export function canUseLicensedFeatures(state: LicenseState | null | undefined): boolean {
+  return state?.status === 'active'
+    || (state?.status === 'trial' && state.daysLeft > 0 && state.clockRolledBack === false);
+}
+
 function toTime(value: string | null | undefined): number | null {
   if (!value) return null;
   const time = new Date(value).getTime();

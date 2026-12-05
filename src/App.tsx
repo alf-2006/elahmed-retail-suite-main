@@ -22,7 +22,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { UserActivityProvider } from "@/contexts/UserActivityContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
-import { CartProvider } from "@/contexts/CartContext";
+import { SessionCartProvider } from "@/contexts/CartContext";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import { AuthRedirect, OwnerGuard, PermGuard, ProtectedRoute } from '@/components/auth/RouteGuards';
 import { routePermission } from '@/rbac/routeAccess';
@@ -133,7 +133,13 @@ const AppRoutes = () => (
   <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route path="/login" element={<AuthRedirect><LoginPage /></AuthRedirect>} />
-      <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+      <Route element={<ProtectedRoute>
+        <AutoBackupRunner />
+        <DataMigrationRunner />
+        <AiNotificationsRunner />
+        <LocalStorageSizeMonitor />
+        <MainLayout />
+      </ProtectedRoute>}>
         <Route path="/" element={<PermGuard perm={routePermission('/')}><Dashboard /></PermGuard>} />
         <Route path="/pos" element={<PermGuard perm={routePermission('/pos')}><POS /></PermGuard>} />
         <Route path="/inventory" element={<Navigate to="/mobiles" replace />} />
@@ -204,24 +210,20 @@ const App = () => {
           <LanguageProvider>
             <AuthProvider>
               <UserActivityProvider>
-                <CartProvider>
+                <SessionCartProvider>
                   <ConfirmProvider>
                     <TooltipProvider>
                       <Toaster />
                       <Sonner />
                       {/* React Router 7 enables v7_startTransition and v7_relativeSplatPath by default. */}
                       <AppRouter>
-                        <AutoBackupRunner />
-                        <DataMigrationRunner />
-                        <AiNotificationsRunner />
-                        <LocalStorageSizeMonitor />
                         <LicenseGate>
                           <AppRoutes />
                         </LicenseGate>
                       </AppRouter>
                     </TooltipProvider>
                   </ConfirmProvider>
-                </CartProvider>
+                </SessionCartProvider>
               </UserActivityProvider>
             </AuthProvider>
           </LanguageProvider>

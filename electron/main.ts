@@ -169,6 +169,19 @@ function createWindow() {
 // IPC Database Handlers
 // ----------------------------------------------------
 
+// License reads cannot use the legacy null-on-error contract: null there
+// conflates an absent key with an unavailable/corrupt database record.
+ipcMain.on('store-get-checked', (event, key: string) => {
+  if (!db) { event.returnValue = { ok: false }; return; }
+  try {
+    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
+    event.returnValue = { ok: true, found: row !== undefined, value: row ? JSON.parse(row.value) : null };
+  } catch (err) {
+    console.error('store-get-checked error:', err);
+    event.returnValue = { ok: false };
+  }
+});
+
 // Fallback Key-Value store using settings table
 ipcMain.on('store-get', (event, key: string) => {
   if (!db) { event.returnValue = null; return; }

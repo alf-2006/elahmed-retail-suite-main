@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from '@/config';
 import { invalidateBatchesCache } from '@/data/batchesData';
 import type { CartLine, Product } from '@/domain/types';
 import { withUncontendedCheckoutLock } from '@/test/checkoutLockFixture';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 withUncontendedCheckoutLock();
 
@@ -59,6 +60,7 @@ function renderSidebar(grandTotal = 180) {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  seedOrdinaryTrial();
   localStorage.setItem(STORAGE_KEYS.MACHINE_ID, 'f24-local-machine');
   localStorage.setItem('gx_invoice_counter_sales', '7');
   localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify([{

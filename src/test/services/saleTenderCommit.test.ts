@@ -5,6 +5,7 @@ import { invalidateBatchesCache } from '@/data/batchesData';
 import * as batchService from '@/services/batchService';
 import { MAX_CASH_CHANGE } from '@/domain/cashChange';
 import type { CartItem } from '@/domain/types';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 // setup.ts replaces localStorage with a plain object. Use jsdom's actual Storage
 // engine here (isolated sessionStorage backing, exposed through the local API).
@@ -28,6 +29,7 @@ const snapshot = () => Object.fromEntries(Array.from({ length: localStorage.leng
 beforeEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+  seedOrdinaryTrial();
   localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify([{
     id: 'f24-batch', productId: 'f24-local', productName: 'F24 synthetic phone',
     inventoryType: 'mobiles', costPrice: 100, salePrice: 200,

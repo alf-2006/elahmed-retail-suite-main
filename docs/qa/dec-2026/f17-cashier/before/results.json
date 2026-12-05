@@ -1,0 +1,946 @@
+{
+  "label": "before",
+  "sourceSha": "9ba7f4343dddfe93fb386621c5ae06bbeb902c30",
+  "method": "Compiled Chromium TEST-ONLY dependency decisions; production LicenseGate, POS, CartProvider, customer selector, checkout, AuthProvider and local web ledgers. No real license module, activation, clock manipulation, live store or raw auth evidence.",
+  "startedAt": "2026-12-02T18:26:38.963Z",
+  "cases": [
+    {
+      "id": "expiry",
+      "mode": "expired",
+      "status": "OBSERVED",
+      "observations": [
+        {
+          "name": "draft",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 1,
+          "headings": [
+            "نقطة البيع",
+            "سلة المشتريات"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "expiry-draft.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "payment-ready",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "expiry-payment-ready.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-1",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 2,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "screenshot": "expiry-expired-1.png",
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-1-ordinary-keys",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 2,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-2",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 3,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-2-ordinary-keys",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 3,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-3",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 4,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "screenshot": "expiry-expired-3.png",
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "expired-3-ordinary-keys",
+          "blockingPanel": true,
+          "checkoutControls": 0,
+          "cartRegion": 0,
+          "headings": [
+            "انتهت الفترة التجريبية"
+          ],
+          "sessionValid": true,
+          "healthReads": 4,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "posSearchPresent": false,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-1",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 1,
+          "headings": [
+            "نقطة البيع",
+            "سلة المشتريات"
+          ],
+          "sessionValid": true,
+          "healthReads": 5,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-2",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 1,
+          "headings": [
+            "نقطة البيع",
+            "سلة المشتريات"
+          ],
+          "sessionValid": true,
+          "healthReads": 6,
+          "ledgers": {
+            "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "a6ae2f643028a59dcfadce21bb67302e16faa274cab72e722fe814a9febb146a"
+          },
+          "selectedSyntheticCustomerVisible": false,
+          "screenshot": "expiry-throws-2.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        }
+      ],
+      "before": {
+        "digest": "94d722fe16ee4f28ac11205e562c157475860a9f8c4da7bd613a27e905e2611d",
+        "sales": 0,
+        "legacySales": 0,
+        "walletTransactions": 0,
+        "stockMovements": 0,
+        "auditEntries": 0,
+        "stockQuantity": 5,
+        "walletBalance": 1000
+      },
+      "ledgersUnchangedEveryObservation": true,
+      "expectedBlockedEveryRefresh": false
+    },
+    {
+      "id": "anomaly",
+      "mode": "anomaly",
+      "status": "OBSERVED",
+      "observations": [
+        {
+          "name": "draft",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 1,
+          "headings": [
+            "نقطة البيع",
+            "سلة المشتريات"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-draft.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "payment-ready",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-payment-ready.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "anomaly-1",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 2,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-anomaly-1.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "anomaly-2",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 3,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "anomaly-3",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 4,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-anomaly-3.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-1",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 5,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-2",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 6,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-throws-2.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "valid-session-recovery",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 7,
+          "ledgers": {
+            "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "0f64c95bbaa504f3b1867898c30b7461da4d70f95941587be72783315e016703"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "anomaly-valid-session-recovery.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        }
+      ],
+      "before": {
+        "digest": "c567488a265fb2dfe5c7dde4bfcab02824793dbfd0c7898930594b446527fe5b",
+        "sales": 0,
+        "legacySales": 0,
+        "walletTransactions": 0,
+        "stockMovements": 0,
+        "auditEntries": 0,
+        "stockQuantity": 5,
+        "walletBalance": 1000
+      },
+      "recoveredExactDraft": true,
+      "ledgersUnchangedEveryObservation": true,
+      "expectedBlockedEveryRefresh": false
+    },
+    {
+      "id": "health-error",
+      "mode": "throws",
+      "status": "OBSERVED",
+      "observations": [
+        {
+          "name": "draft",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 1,
+          "headings": [
+            "نقطة البيع",
+            "سلة المشتريات"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "health-error-draft.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "payment-ready",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 1,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "health-error-payment-ready.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-1",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 2,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "health-error-throws-1.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-2",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 3,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "throws-3",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 4,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "health-error-throws-3.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        },
+        {
+          "name": "valid-session-recovery",
+          "blockingPanel": false,
+          "checkoutControls": 1,
+          "cartRegion": 0,
+          "headings": [
+            "نقطة البيع",
+            "إتمام الدفع"
+          ],
+          "sessionValid": true,
+          "healthReads": 5,
+          "ledgers": {
+            "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+            "sales": 0,
+            "legacySales": 0,
+            "walletTransactions": 0,
+            "stockMovements": 0,
+            "auditEntries": 0,
+            "stockQuantity": 5,
+            "walletBalance": 1000
+          },
+          "ledgersUnchanged": true,
+          "draft": {
+            "qty": 2,
+            "lineDiscount": 10,
+            "invoiceDiscount": 20,
+            "productIds": [
+              "f17-synthetic-product"
+            ],
+            "fingerprint": "c3f5029573e2ada5a0090dcfe50618c83c8328f884611682ac1e8fb0cec0c992"
+          },
+          "selectedSyntheticCustomerVisible": true,
+          "screenshot": "health-error-valid-session-recovery.png",
+          "posSearchPresent": true,
+          "noRealLicenseStorage": true,
+          "saleGuardCalls": 0
+        }
+      ],
+      "before": {
+        "digest": "47b4e8c9d2dd68ae69df2e81a4072e912468c7f07111eab022b8a1d47ca01a2c",
+        "sales": 0,
+        "legacySales": 0,
+        "walletTransactions": 0,
+        "stockMovements": 0,
+        "auditEntries": 0,
+        "stockQuantity": 5,
+        "walletBalance": 1000
+      },
+      "recoveredExactDraft": true,
+      "ledgersUnchangedEveryObservation": true,
+      "expectedBlockedEveryRefresh": false
+    }
+  ],
+  "pageErrors": [],
+  "externalRequestsBlocked": 3,
+  "chromium": "156.0.8078.73",
+  "status": "OBSERVED",
+  "finishedAt": "2026-12-02T18:26:49.841Z"
+}

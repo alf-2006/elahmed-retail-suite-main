@@ -1,0 +1,50 @@
+{
+  "before": {
+    "sourceSha": "9ba7f4343dddfe93fb386621c5ae06bbeb902c30",
+    "archivedGitSourceUnmodified": true,
+    "sourceFiles": {
+      "src/components/license/LicenseGate.tsx": "d4fdd714559a98fe0a478ba9de5380413db86ac550b14a3172a8294246c93ba7",
+      "src/contexts/CartContext.tsx": "1ccb3a01558e6226b54d8aa69d13c17de1212b3899ed38b5c63b710cd2e8746d",
+      "src/pages/POS.tsx": "22355986dfc8f6693e1ad44daea2061c3f40d75583b4adee1a1eec19a657c60e",
+      "src/components/pos/CheckoutSidebar.tsx": "1b866688ddbd40ef7aa359f3b712561a9ade064401d82f4ff7c8ed674665619e",
+      "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+      "src/contexts/AuthContext.tsx": "3c93e7502374b8f72c9f173b32baec9cd28b475ffa044d6e1bc36b46834bd1a1",
+      "src/domain/licensing.ts": "5cdd5a95e90a110d3b9696057cf1b3c093fcd47ab1bf84738aa55dd9702c532b",
+      "src/services/saleService.ts": "b41287c92243172883cb9da73f7f8533e11b5a82a0363d0c60edf7067ca55049"
+    },
+    "fixtureSha256": {
+      "entry.tsx": "d0fc2eacc13a88e5a6c1502d17e4ee67871479fba58556ff47b011fc814326f5",
+      "fixture.ts": "3705ec672dfd44d8825f4266102872ad5a0f258c7728ef16ae8f931becce5742"
+    },
+    "compiledFilesSha256": {
+      "assets/index-Bt12Qvq2.js": "b1921407fbce1ab270c78695362e79735910cb4be8812796066d9a2f0f097e07",
+      "assets/index-QOSXuIjT.css": "e07fe667d013315bac1142d1bdd274c5f1be4d48147524d0a121ec539b864b84",
+      "index.html": "17f1465f4ef86ea916829eaecd9d423007ede98879d1f7fde40e269150180af4",
+      "sw.js": "06e918f98e46341a91048081b858d2edac8fc099fafccbddee50e371db97b7dd"
+    }
+  },
+  "after": {
+    "sourceSha": "38c5492f2a5dc06a129d6f8dac081535794dd60a",
+    "archivedGitSourceUnmodified": true,
+    "sourceFiles": {
+      "src/components/license/LicenseGate.tsx": "e496960d93d732bd43a4a5ae4bc7edb560cff0512d280847d452f63e54dd671c",
+      "src/contexts/CartContext.tsx": "28c29fac6a7f041495e9ef42ebe356621c91bb169546e54566f1a258b9e71067",
+      "src/pages/POS.tsx": "8c9d107b347d91a8a6a6d8f0963cb59547be0f9adb428e6079bbdd7b03813992",
+      "src/components/pos/CheckoutSidebar.tsx": "1b866688ddbd40ef7aa359f3b712561a9ade064401d82f4ff7c8ed674665619e",
+      "src/components/pos/PaymentStep.tsx": "bb1d6187febd6bc05edbd3bba7ee42d0ba30e04a6bfaf87e3f53e3a7f27ffab6",
+      "src/contexts/AuthContext.tsx": "3c93e7502374b8f72c9f173b32baec9cd28b475ffa044d6e1bc36b46834bd1a1",
+      "src/domain/licensing.ts": "0d078bb3d288295d4881e7b35e99d50f74c074fb164e8514da7bd2b07d755bc3",
+      "src/services/saleService.ts": "7c319ce298d5b10e79941a22118f98321c1b7bcb4ac85baed578e65e7e715cf5"
+    },
+    "fixtureSha256": {
+      "entry.tsx": "d0fc2eacc13a88e5a6c1502d17e4ee67871479fba58556ff47b011fc814326f5",
+      "fixture.ts": "3705ec672dfd44d8825f4266102872ad5a0f258c7728ef16ae8f931becce5742"
+    },
+    "compiledFilesSha256": {
+      "assets/index-D7KvwADL.js": "e89b752d66acd89e726c6b9ba97bea2c8ed2438e2ea44851d735ea1a52467d6a",
+      "assets/index-DWBXgXOS.css": "33c2735b8ccf70100b246c6c100b595bbd2697c112d2fe7db0cfc9c64c041604",
+      "index.html": "bfe149297dbe597b3ba7d94d3a073669a1a4c21ca86610b7ead2fbb0578c6215",
+      "sw.js": "06e918f98e46341a91048081b858d2edac8fc099fafccbddee50e371db97b7dd"
+    }
+  }
+}
