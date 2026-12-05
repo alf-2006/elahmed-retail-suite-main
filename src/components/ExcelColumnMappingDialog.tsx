@@ -511,6 +511,8 @@ export function ExcelColumnMappingDialog({
                         : `تم استيراد ${saved} سجل بنجاح`,
                 });
             }
+            resetState();
+            onOpenChange(false);
         } catch (err) {
             setImportResult({
                 success: 0,
@@ -525,7 +527,7 @@ export function ExcelColumnMappingDialog({
         }
 
         setImporting(false);
-    }, [validateMappedData, onDataSave, onSuccess, toast]);
+    }, [validateMappedData, onDataSave, onSuccess, onOpenChange, resetState, toast]);
 
     const mappedData = step === 'preview' ? getMappedData() : [];
     // Validate on every step so the preview keeps showing the real valid count
