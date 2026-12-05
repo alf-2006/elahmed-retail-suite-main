@@ -15,7 +15,7 @@ async function addProduct(page: Page) {
 async function payment(page: Page) { await page.getByRole('button', { name: /إتمام البيع —/ }).click(); }
 test.beforeEach(async ({ page, context }) => {
   mkdirSync(evidence, { recursive: true });
-  await context.route(/^https?:\/\/(?!127\.0\.0\.1:4765(?:\/|$))/, route => route.abort());
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1:(?:4173|4765)(?:\/|$))/, route => route.abort());
 });
 const quotaTest = 'تعذر الحفظ يبقي السلة وتنجح إعادة المحاولة مرة واحدة';
 test.describe('رحلة موظف المبيعات', () => {
