@@ -1201,8 +1201,10 @@ function repairOperationalSchemas(db: DB): void {
   }
 
   if (tableExists(db, 'purchase_invoice_items')) {
+    ensureColumn(db, 'purchase_invoice_items', 'productId', 'TEXT');
     ensureColumn(db, 'purchase_invoice_items', 'category', 'TEXT');
     ensureColumn(db, 'purchase_invoice_items', 'notes', 'TEXT');
+    ensureColumn(db, 'purchase_invoice_items', 'batchIds', 'TEXT');
   }
 
   if (tableExists(db, 'shift_closings')) {

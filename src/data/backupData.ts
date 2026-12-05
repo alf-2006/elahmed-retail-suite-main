@@ -12,6 +12,8 @@ const BACKUP_SETTINGS_KEY = 'gx_backup_settings';
 
 import { getStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { STORAGE_KEYS } from '@/config';
+import { PURCHASE_RETURN_BACKUP_FIELD, readPurchaseReturnBackup, restorePurchaseReturnBackup } from '@/lib/purchaseReturnBackupBridge';
+import { PURCHASE_RETURN_JOURNAL, purchaseReturnStorageRaw, purchaseReturnStorageKeys } from '@/lib/purchaseReturnStorage';
 import { toast } from 'sonner';
 
 export function getBackupSettings(): BackupSettings {
@@ -40,16 +42,18 @@ const SENSITIVE_EXPORT_KEYS = new Set<string>([
 ]);
 export function generateBackupData(): string {
     const data: Record<string, string> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+    for (const key of purchaseReturnStorageKeys()) {
         if (
             key
             && (key.startsWith('gx_') || key.startsWith('elahmed') || key === 'categories' || key === 'app_settings')
+            && key !== PURCHASE_RETURN_JOURNAL
             && !SENSITIVE_EXPORT_KEYS.has(key)
         ) {
-            data[key] = localStorage.getItem(key) || '';
+            data[key] = purchaseReturnStorageRaw(key)!;
         }
     }
+    const purchaseReturnData = readPurchaseReturnBackup();
+    if (purchaseReturnData) data[PURCHASE_RETURN_BACKUP_FIELD] = JSON.stringify(purchaseReturnData);
     return JSON.stringify(data);
 }
 
@@ -79,7 +83,7 @@ const CORE_DATA_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.SUPPLIERS, STORAGE_KEYS.SUPPLIER_TRANSACTIONS, STORAGE_KEYS.EMPLOYEES,
     STORAGE_KEYS.SALARY_RECORDS, STORAGE_KEYS.ADVANCES, STORAGE_KEYS.PARTNERS,
     STORAGE_KEYS.BLACKLIST, STORAGE_KEYS.REMINDERS, STORAGE_KEYS.SHIFT_CLOSINGS,
-    STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
+    STORAGE_KEYS.PURCHASE_INVOICES, STORAGE_KEYS.PURCHASE_RETURNS, STORAGE_KEYS.STOCK_MOVEMENTS, STORAGE_KEYS.AUDIT_LOGS,
     STORAGE_KEYS.STOCKTAKE, STORAGE_KEYS.APP_SETTINGS,
 ];
 
@@ -140,6 +144,10 @@ export function restoreBackupData(jsonString: string): boolean {
         const parsed = JSON.parse(jsonString) as unknown;
         if (typeof parsed !== 'object' || parsed === null) return false;
         const parsedRecord = parsed as Record<string, unknown>;
+        if (parsedRecord[PURCHASE_RETURN_BACKUP_FIELD]) {
+            const value = parsedRecord[PURCHASE_RETURN_BACKUP_FIELD];
+            return restorePurchaseReturnBackup(typeof value === 'string' ? JSON.parse(value) : value);
+        }
 
         // ── Manifest-based format (produced by createBackup/fullBackup) ──
         // Shape: { manifest, users, sales, inventory: { MOBILES: [...] }, settings: { APP_SETTINGS: {...} } }
@@ -249,7 +257,7 @@ export function importManifestBackup(data: Record<string, unknown>): boolean {
                 if (STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS] && !Array.isArray(value)) return false;
             }
         }
-
+        if (data[PURCHASE_RETURN_BACKUP_FIELD]) return restorePurchaseReturnBackup(data[PURCHASE_RETURN_BACKUP_FIELD]);
         // Build the full list of entries first and only touch localStorage
         // after we know the file actually contains restorable data — a
         // manifest with a bad shape must never wipe the current data.
@@ -342,7 +350,7 @@ const LEGACY_SECTION_KEYS = [
     'mobiles', 'mobileAccessories', 'mobileSpareParts', 'computers', 'computerAccessories', 'computerSpareParts',
     'devices', 'deviceAccessories', 'deviceSpareParts', 'usedDevices', 'cars', 'carOils', 'carSpareParts',
     'warehouseItems', 'batches', 'products', 'sales', 'returns', 'expenses', 'otherRevenue', 'damagedItems',
-    'wallets', 'walletTransactions', 'purchaseInvoices', 'shiftClosings', 'stockMovements', 'auditLogs',
+    'wallets', 'walletTransactions', 'purchaseInvoices', 'purchaseReturns', 'shiftClosings', 'stockMovements', 'auditLogs',
     'customers', 'customerDebts', 'suppliers', 'supplierTransactions', 'employees', 'partners', 'blacklist', 'reminders',
     'salaryRecords', 'advances', 'maintenances', 'installments', 'repairTickets', 'repairParts', 'users',
     'categories',
@@ -431,6 +439,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
         write(STORAGE_KEYS.WALLETS,             data.wallets ?? []);
         write(STORAGE_KEYS.WALLET_TRANSACTIONS, data.walletTransactions);
         write(STORAGE_KEYS.PURCHASE_INVOICES,   data.purchaseInvoices);
+        write(STORAGE_KEYS.PURCHASE_RETURNS,    data.purchaseReturns);
         write(STORAGE_KEYS.SHIFT_CLOSINGS,      data.shiftClosings);
         write(STORAGE_KEYS.STOCK_MOVEMENTS,     data.stockMovements);
         write(STORAGE_KEYS.AUDIT_LOGS,          data.auditLogs);
