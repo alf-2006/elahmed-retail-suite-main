@@ -32,6 +32,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   cash: 'كاش',
   card: 'بطاقة',
   split: 'مقسم',
+  credit: 'آجل — دين عميل',
 };
 
 /**

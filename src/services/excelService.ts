@@ -455,6 +455,7 @@ const PAYMENT_METHOD_MAP: Record<string, string> = {
     cash: 'نقدي',
     card: 'بطاقة',
     split: 'مختلط',
+    credit: 'آجل / دين',
 };
 
 const EXPENSE_CATEGORY_MAP: Record<string, string> = {

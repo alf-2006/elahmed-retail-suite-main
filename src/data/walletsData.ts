@@ -391,7 +391,7 @@ type SaleCashInfo = Pick<Sale, 'total' | 'paymentMethod'> & Partial<Pick<Sale, '
 export function cashShareOfSale(sale: SaleCashInfo, amount: number): number {
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0) return 0;
-  if (sale.paymentMethod === 'card') return 0;
+  if (sale.paymentMethod === 'card' || sale.paymentMethod === 'credit') return 0;
   if (sale.paymentMethod === 'split') {
     const total = Number(sale.total) || 0;
     const cash = Math.max(0, Number(sale.cashAmount) || 0);

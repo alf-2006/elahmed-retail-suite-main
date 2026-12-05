@@ -15,6 +15,7 @@ import { saveAuditEntries } from '@/repositories/auditRepository';
 import { getAllInventoryProducts, incrementProductQuantity } from '@/repositories/productRepository';
 import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
+import { addCustomerDebt } from '@/data/customerDebtData';
 import { findBlacklistedProduct } from '@/data/blacklistData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -196,12 +197,22 @@ export default function CheckoutSidebar({
                     return null;
                 }
 
+                if (method === 'credit') {
+                    addCustomerDebt({
+                        saleId: result.sale.id,
+                        invoiceNumber: result.sale.invoiceNumber,
+                        customerId: selectedCustomer.id,
+                        customerName: selectedCustomer.name,
+                        amount: result.sale.total,
+                    });
+                }
+
                 // The sale is persisted and stock/audit are updated before the
                 // cart is cleared. Wallet posting is also serialized here.
                 onClearCart();
                 onCustomerReset?.();
                 try {
-                    await recordSalePayment(result.sale);
+                    if (method !== 'credit') await recordSalePayment(result.sale);
                 } catch {
                     postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
                 }
@@ -339,6 +350,8 @@ export default function CheckoutSidebar({
                     onConfirm={handlePaymentConfirm}
                     onBack={() => setMode('cart')}
                     isProcessing={isProcessing}
+                    selectedCustomerId={selectedCustomer.id}
+                    selectedCustomerName={selectedCustomer.name}
                 />
             </div>
         );

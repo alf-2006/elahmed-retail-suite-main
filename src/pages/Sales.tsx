@@ -12,6 +12,7 @@ import { saveMovements } from '@/repositories/stockRepository';
 import { markInvoiceReturned, voidSale } from '@/services/saleService';
 import { printInvoice } from '@/services/invoicePrinter';
 import { reverseSalePayment } from '@/data/walletsData';
+import { voidCustomerDebtBySaleId } from '@/data/customerDebtData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Sale } from '@/domain/types';
@@ -31,6 +32,7 @@ const paymentLabels: Record<string, string> = {
   cash: 'نقدي',
   card: 'بطاقة',
   split: 'مختلط',
+  credit: 'آجل / دين',
 };
 
 const IC = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all";
@@ -92,6 +94,7 @@ function QuickReturnDialog({ sale, onClose, onDone }: { sale: Sale; onClose: () 
         const { returnedSale, auditEntry } = markInvoiceReturned(sale, result.returnRecordId, user.id);
         saveSale(returnedSale);
         saveAuditEntries([auditEntry]);
+        if (sale.paymentMethod === 'credit') voidCustomerDebtBySaleId(sale.id);
       }
       toast({
         title: result.fullyReturned ? '✅ تم إرجاع الفاتورة بالكامل' : '✅ تم تسجيل المرتجع',
@@ -249,6 +252,7 @@ const Sales = () => {
       saveSale(voidedSale);
       saveMovements(stockMovements);
       saveAuditEntries([auditEntry]);
+      if (sale.paymentMethod === 'credit') voidCustomerDebtBySaleId(sale.id);
       stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
       try { await reverseSalePayment(sale); } catch {
         toast({ title: 'تم إلغاء الفاتورة مع ملاحظة', description: 'تعذر عكس الحركة المالية من الخزنة.' });

@@ -53,7 +53,7 @@ const CRITICAL_KEYS: (keyof typeof STORAGE_KEYS)[] = [
 // Important keys (recommended)
 const IMPORTANT_KEYS: (keyof typeof STORAGE_KEYS)[] = [
   'MOBILES', 'COMPUTERS', 'DEVICES', 'CARS',
-  'WALLETS', 'CUSTOMERS', 'SUPPLIERS',
+  'WALLETS', 'CUSTOMERS', 'CUSTOMER_DEBTS', 'SUPPLIERS',
   'EXPENSES', 'INSTALLMENTS',
   'MAINTENANCE', 'REPAIRS',
 ];

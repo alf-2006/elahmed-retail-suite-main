@@ -100,6 +100,9 @@ export function processSale(
   if (invoiceDiscount < 0) {
     throw new Error('خصم الفاتورة لا يمكن أن يكون سالباً');
   }
+  if (paymentMethod === 'credit' && (!customerId || customerId === '__cash__' || !customerName?.trim())) {
+    throw new Error('اختَر عميلاً مسجلاً قبل تسجيل البيع الآجل');
+  }
 
   // حد القيمة المالية: لو تجاوزنا MAX_MONEY_AMOUNT على مستوى الصنف أو الفاتورة
   // نرفض الحفظ برسالة واضحة بدلاً من تخزين رقم مشوه أو حذف سطر بصمت.

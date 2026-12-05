@@ -3,13 +3,14 @@
 // ============================================================
 
 import { useState, useMemo } from 'react';
-import { Users, Plus, Search, Pencil, Trash2, Phone, MapPin, Save, MessageSquare, Download } from 'lucide-react';
+import { Users, Plus, Search, Pencil, Trash2, Phone, MapPin, Save, MessageSquare, Download, Wallet } from 'lucide-react';
 import { exportToExcel, CUSTOMER_COLUMNS, prepareCustomersForExport } from '@/services/excelService';
 import {
     getCustomers, addCustomer, updateCustomer, deleteCustomer,
     type Customer,
 } from '@/data/customersData';
 import { getContracts } from '@/data/installmentsData';
+import { addCustomerDebtPayment, getCustomerDebts } from '@/data/customerDebtData';
 import { sameCustomerPhone, validateCustomerPhone } from '@/domain/customerContact';
 import { useConfirm } from '@/components/confirm/confirmContext';
 import { useToast } from '@/hooks/use-toast';
@@ -142,10 +143,28 @@ export default function CustomersPage() {
     const [search, setSearch] = useState('');
     const [showModal, setShowModal] = useState(false);
     const [editTarget, setEditTarget] = useState<Customer | undefined>();
+    const [debts, setDebts] = useState(getCustomerDebts);
     const { confirm } = useConfirm();
     const { toast } = useToast();
 
-    const refresh = () => setCustomers(getCustomers());
+    const refresh = () => { setCustomers(getCustomers()); setDebts(getCustomerDebts()); };
+
+    const collectDebt = (customer: Customer) => {
+        const openDebt = debts.find((debt) => debt.customerId === customer.id && debt.status === 'open');
+        if (!openDebt) {
+            toast({ title: 'لا يوجد دين مفتوح', description: `لا توجد مديونية مفتوحة على ${customer.name}.` });
+            return;
+        }
+        const raw = window.prompt(`المتبقي على ${customer.name}: ${openDebt.remaining} ج.م\nأدخل مبلغ الدفعة:`);
+        if (raw === null) return;
+        try {
+            addCustomerDebtPayment(openDebt.id, Number(raw), 'تحصيل من صفحة العملاء');
+            refresh();
+            toast({ title: 'تم تسجيل الدفعة', description: `الفاتورة ${openDebt.invoiceNumber} — المتبقي ${Math.max(0, openDebt.remaining - Number(raw))} ج.م` });
+        } catch (error) {
+            toast({ title: 'تعذر تسجيل الدفعة', description: error instanceof Error ? error.message : 'بيانات الدفعة غير صالحة', variant: 'destructive' });
+        }
+    };
 
     const filtered = useMemo(() =>
         customers.filter(c =>
@@ -259,6 +278,12 @@ export default function CustomersPage() {
                                         <span className="line-clamp-2">{c.notes}</span>
                                     </div>
                                 )}
+                                {debts.filter((debt) => debt.customerId === c.id && debt.status === 'open').map((debt) => (
+                                    <div key={debt.id} className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-2.5 py-2 text-xs">
+                                        <span className="font-bold text-amber-700 dark:text-amber-300">دين مفتوح: {debt.remaining.toLocaleString('ar-EG')} ج.م</span>
+                                        <button onClick={() => collectDebt(c)} className="flex items-center gap-1 rounded-md bg-amber-600 px-2 py-1 font-bold text-white hover:bg-amber-700"><Wallet className="h-3 w-3" /> تحصيل</button>
+                                    </div>
+                                ))}
                             </div>
 
                             {/* Actions */}

@@ -75,7 +75,7 @@ const CORE_DATA_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.EXPENSES, STORAGE_KEYS.OTHER_REVENUE, STORAGE_KEYS.DAMAGED,
     STORAGE_KEYS.WALLETS, STORAGE_KEYS.WALLET_TRANSACTIONS, STORAGE_KEYS.MAINTENANCE,
     STORAGE_KEYS.INSTALLMENTS, STORAGE_KEYS.REPAIRS, STORAGE_KEYS.REPAIR_TICKETS,
-    STORAGE_KEYS.REPAIR_PARTS, STORAGE_KEYS.REPAIR_TICKET_PARTS, STORAGE_KEYS.CUSTOMERS,
+    STORAGE_KEYS.REPAIR_PARTS, STORAGE_KEYS.REPAIR_TICKET_PARTS, STORAGE_KEYS.CUSTOMERS, STORAGE_KEYS.CUSTOMER_DEBTS,
     STORAGE_KEYS.SUPPLIERS, STORAGE_KEYS.SUPPLIER_TRANSACTIONS, STORAGE_KEYS.EMPLOYEES,
     STORAGE_KEYS.SALARY_RECORDS, STORAGE_KEYS.ADVANCES, STORAGE_KEYS.PARTNERS,
     STORAGE_KEYS.BLACKLIST, STORAGE_KEYS.REMINDERS, STORAGE_KEYS.SHIFT_CLOSINGS,
@@ -302,7 +302,7 @@ const LEGACY_SECTION_KEYS = [
     'devices', 'deviceAccessories', 'deviceSpareParts', 'usedDevices', 'cars', 'carOils', 'carSpareParts',
     'warehouseItems', 'batches', 'products', 'sales', 'returns', 'expenses', 'otherRevenue', 'damagedItems',
     'wallets', 'walletTransactions', 'purchaseInvoices', 'shiftClosings', 'stockMovements', 'auditLogs',
-    'customers', 'suppliers', 'supplierTransactions', 'employees', 'partners', 'blacklist', 'reminders',
+    'customers', 'customerDebts', 'suppliers', 'supplierTransactions', 'employees', 'partners', 'blacklist', 'reminders',
     'salaryRecords', 'advances', 'maintenances', 'installments', 'repairTickets', 'repairParts', 'users',
     'categories',
 ] as const;
@@ -396,6 +396,7 @@ export function importStructuredBackup(data: Record<string, unknown>): boolean {
 
         // ── CRM ───────────────────────────────────────────────────
         write(STORAGE_KEYS.CUSTOMERS,           data.customers);
+        write(STORAGE_KEYS.CUSTOMER_DEBTS,     data.customerDebts);
         write(STORAGE_KEYS.SUPPLIERS,           data.suppliers);
         write(STORAGE_KEYS.SUPPLIER_TRANSACTIONS, data.supplierTransactions);
         write(STORAGE_KEYS.EMPLOYEES,           data.employees);

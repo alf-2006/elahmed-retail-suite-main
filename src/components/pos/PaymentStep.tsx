@@ -5,26 +5,29 @@
 // ============================================================
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { ArrowRight, CreditCard, Banknote, Shuffle, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowRight, CreditCard, Banknote, Shuffle, Landmark, CheckCircle2, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { tenderedAmountError } from '@/domain/cashChange';
 
-export type PaymentMethodChoice = 'cash' | 'card' | 'split';
+export type PaymentMethodChoice = 'cash' | 'card' | 'split' | 'credit';
 
 interface PaymentStepProps {
     grandTotal: number;
     onConfirm: (method: PaymentMethodChoice, amountTendered: number, splitCash?: number) => void;
     onBack: () => void;
     isProcessing: boolean;
+    selectedCustomerId?: string;
+    selectedCustomerName?: string;
 }
 
 const METHODS: { id: PaymentMethodChoice; label: string; icon: React.ElementType; color: string; activeColor: string }[] = [
     { id: 'cash', label: 'نقدي', icon: Banknote, color: 'border-border/60 bg-card text-muted-foreground hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10', activeColor: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shadow-sm' },
     { id: 'card', label: 'بطاقة', icon: CreditCard, color: 'border-border/60 bg-card text-muted-foreground hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10', activeColor: 'border-blue-500 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 shadow-sm' },
     { id: 'split', label: 'مختلط', icon: Shuffle, color: 'border-border/60 bg-card text-muted-foreground hover:border-violet-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-500/10', activeColor: 'border-violet-500 bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-400 shadow-sm' },
+    { id: 'credit', label: 'آجل / دين', icon: Landmark, color: 'border-border/60 bg-card text-muted-foreground hover:border-amber-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10', activeColor: 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 shadow-sm' },
 ];
 
-export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessing }: PaymentStepProps) {
+export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessing, selectedCustomerId, selectedCustomerName }: PaymentStepProps) {
     const [method, setMethod] = useState<PaymentMethodChoice>('cash');
     const [amountStr, setAmountStr] = useState<string>(() => (grandTotal > 0 ? String(grandTotal) : ''));
     const [splitCashStr, setSplitCashStr] = useState<string>('');
@@ -41,6 +44,9 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
     const change = amountTendered - grandTotal;
     // فكة خيالية = إدخال غلط (رقم زيادة)؛ ماينفعش تتسجل في الفاتورة
     const tenderedError = method === 'cash' ? tenderedAmountError(amountTendered, grandTotal) : null;
+    const creditError = method === 'credit' && (!selectedCustomerId || selectedCustomerId === '__cash__' || !selectedCustomerName?.trim())
+        ? 'اختَر عميلاً مسجلاً قبل تسجيل البيع الآجل'
+        : null;
 
     // Split payment: the cash part is entered by the user, the card part is the rest.
     const splitCash = Math.min(Math.max(parseFloat(splitCashStr) || 0, 0), grandTotal);
@@ -48,7 +54,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
     const splitValid = method !== 'split' || (splitCash > 0 && splitCard > 0) || grandTotal === 0;
 
     const hasEnoughTendered = method === 'card' || method === 'split' || amountTendered >= grandTotal;
-    const canConfirm = !isProcessing && splitValid && !tenderedError && (method === 'card' || method === 'split' || amountTendered > 0);
+    const canConfirm = !isProcessing && splitValid && !tenderedError && !creditError && (method === 'card' || method === 'split' || method === 'credit' || amountTendered > 0);
 
     const handleConfirm = useCallback(() => {
         if (!canConfirm || !hasEnoughTendered) return;
@@ -111,7 +117,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                 {/* Payment method selection */}
                 <div>
                     <p className="text-xs font-bold text-muted-foreground mb-2">طريقة الدفع</p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                         {METHODS.map(({ id, label, icon: Icon, color, activeColor }) => (
                             <button
                                 key={id}
@@ -180,6 +186,14 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                         <p className="text-xs text-blue-600 dark:text-blue-400/70 mt-0.5">
                             لا حاجة لإدخال مبلغ يدوي
                         </p>
+                    </div>
+                )}
+
+                {method === 'credit' && (
+                    <div className="rounded-xl border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-500/10 p-3 text-center">
+                        <p className="text-sm font-bold text-amber-700 dark:text-amber-400">سيسجل المبلغ دينًا على العميل</p>
+                        <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-1">العميل: {selectedCustomerName || 'غير محدد'} — لا توجد حركة نقدية الآن</p>
+                        {creditError && <p role="alert" className="mt-2 text-xs font-bold text-red-600">{creditError}</p>}
                     </div>
                 )}
 
@@ -273,7 +287,7 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                     </span>
                     <div className="flex items-center gap-2">
                         {/* Show correct amount for card/split */}
-                        {method !== 'cash' && (
+                        {method !== 'cash' && method !== 'credit' && (
                             <span className="text-white/80 font-bold">{grandTotal.toLocaleString('ar-EG')} ج.م</span>
                         )}
                         <kbd className="rounded-lg bg-white/20 px-2 py-0.5 text-xs font-mono font-bold">↵</kbd>
