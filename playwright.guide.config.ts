@@ -15,7 +15,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npx vite preview --host 127.0.0.1 --port 4767 --strictPort',
+    command: 'npm run build:web && npx vite preview --host 127.0.0.1 --port 4767 --strictPort',
     url: 'http://127.0.0.1:4767',
     reuseExistingServer: false,
     timeout: 120_000,
