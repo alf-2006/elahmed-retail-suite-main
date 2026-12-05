@@ -6,7 +6,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { CartItem, CartLine, Product } from '@/domain/types';
 import { identifyCartLines, sameScanSnapshot } from '@/domain/cartLine';
 import { getCartTotals } from '@/services/saleService';
-import { AUTH_LOGOUT_EVENT, STORAGE_KEYS } from '@/config';
+import { AUTH_LOGOUT_EVENT, CART_MIGRATION_AUTHORIZED_EVENT, STORAGE_KEYS } from '@/config';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
 import { maxSellableQty } from '@/domain/posStock';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
@@ -15,6 +15,8 @@ import type { UserRole } from '@/domain/types';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
 import { CASH_CUSTOMER, type SelectedCustomer } from '@/domain/posCustomers';
 import { useAuth } from '@/contexts/AuthContext';
+import { canUseLicensedFeatures } from '@/domain/licensing';
+import { getLicenseState } from '@/data/licenseData';
 import {
     clampLineDiscount,
     clampInvoiceDiscount,
@@ -70,7 +72,7 @@ const INVOICE_DISCOUNT_KEY = STORAGE_KEYS.INVOICE_DISCOUNT;
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: ReactNode; customerScope?: string | null }> = ({ children, customerScope }) => {
+export const CartProvider: React.FC<{ children: ReactNode; customerScope?: string | null; persistMigrations?: boolean }> = ({ children, customerScope, persistMigrations = true }) => {
     // Session-only draft context survives LicenseGate unmounting POS, not app restart.
     // Do not persist customer identity into a machine-wide cart or inherit it on logout.
     const [customerDraft, setCustomerDraft] = useState<{ scope: typeof customerScope; customer: SelectedCustomer }>({ scope: customerScope, customer: CASH_CUSTOMER });
@@ -124,13 +126,14 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     // Persist cart to localStorage
     useEffect(() => {
         if (persistedCart.current === cart) return;
+        if (!persistMigrations && cartNeedsMigration.current) return;
         if (cart.length === 0) {
             removeStorageItem(CART_KEY);
         } else {
             setStorageItem(CART_KEY, cart);
         }
         persistedCart.current = cart;
-    }, [cart]);
+    }, [cart, persistMigrations]);
 
     // Persist the invoice-level discount together with the cart so a reload
     // restores the same total instead of silently dropping the discount.
@@ -156,9 +159,28 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     // Persist held invoices
     useEffect(() => {
         if (persistedHeld.current === heldInvoices) return;
+        if (!persistMigrations && heldInvoicesNeedMigration.current) return;
         setStorageItem(HELD_INVOICES_KEY, heldInvoices);
         persistedHeld.current = heldInvoices;
-    }, [heldInvoices]);
+    }, [heldInvoices, persistMigrations]);
+
+    useEffect(() => {
+        if (persistMigrations) return;
+        const authorizeMigration = () => {
+            if (cartNeedsMigration.current) {
+                setStorageItem(CART_KEY, cartRef.current);
+                persistedCart.current = cartRef.current;
+                cartNeedsMigration.current = false;
+            }
+            if (heldInvoicesNeedMigration.current) {
+                setStorageItem(HELD_INVOICES_KEY, heldInvoices);
+                persistedHeld.current = heldInvoices;
+                heldInvoicesNeedMigration.current = false;
+            }
+        };
+        window.addEventListener(CART_MIGRATION_AUTHORIZED_EVENT, authorizeMigration);
+        return () => window.removeEventListener(CART_MIGRATION_AUTHORIZED_EVENT, authorizeMigration);
+    }, [heldInvoices, persistMigrations]);
 
     /** Read the live «منع البيع بدون مخزون» setting (enabled by default). */
     const isStockBlockEnabled = (): boolean => {
@@ -423,7 +445,14 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
 /** Keep only draft customer identity scoped to the current authenticated session. */
 export const SessionCartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const { user } = useAuth();
-    return <CartProvider customerScope={user?.id ?? null}>{children}</CartProvider>;
+    const [migrationAuthorized] = useState(() => {
+        try {
+            return canUseLicensedFeatures(getLicenseState());
+        } catch {
+            return false;
+        }
+    });
+    return <CartProvider customerScope={user?.id ?? null} persistMigrations={migrationAuthorized}>{children}</CartProvider>;
 };
 
 export const useCart = () => {
