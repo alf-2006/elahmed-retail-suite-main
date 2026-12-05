@@ -78,3 +78,28 @@ for (const paper of ['58', '80'] as const) {
     });
   }
 }
+
+test('A4 keeps three barcode labels on one printable page in order', async ({ page }) => {
+  const tempDir = mkdtempSync(join(tmpdir(), 'barcode-print-pdf-a4-'));
+  const pdfPath = join(tempDir, 'a4-3.pdf');
+
+  try {
+    const profile = await renderPdf(page, 'a4', 3, pdfPath);
+    const info = commandOutput('pdfinfo', [pdfPath]);
+    expect(info).toMatch(/Pages:\s+1\b/);
+    const pageInfo = commandOutput('pdfinfo', ['-f', '1', '-l', '1', pdfPath]);
+    const match = pageInfo.match(/Page\s+(?:\d+\s+)?size:\s+([\d.]+) x ([\d.]+) pts/);
+    expect(match, 'missing A4 PDF geometry').not.toBeNull();
+    expect(Number(match?.[1])).toBeCloseTo(millimetresToPoints(profile.paperWidthMm), 0);
+    expect(Number(match?.[2])).toBeCloseTo(millimetresToPoints(profile.paperHeightMm), 0);
+
+    await test.info().attach('a4-3.pdf', { path: pdfPath, contentType: 'application/pdf' });
+    const text = commandOutput('pdftotext', ['-layout', pdfPath, '-']);
+    expect(text).toContain('LABEL-a4-1');
+    expect(text).toContain('LABEL-a4-2');
+    expect(text).toContain('LABEL-a4-3');
+    expect(text).not.toContain('HIDDEN-a4-');
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
