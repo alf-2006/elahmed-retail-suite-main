@@ -2977,7 +2977,7 @@ function buildReturnModal(data) {
           <div id="returnErrorMsg" style="color:var(--danger);font-size:13px;font-weight:500;"></div>
           <div style="display:flex;gap:12px;">
             <button onclick="closeAccessoryReturnModal()" style="padding:12px 24px;background:var(--bg-secondary);color:var(--text-secondary);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-weight:600;transition:all 0.2s;">إلغاء</button>
-            <button id="confirmReturnBtn" onclick="executeAccessoryReturn()" style="padding:12px 28px;background:linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;transition:all 0.2s;">
+            <button id="confirmReturnBtn" onclick="executeRepairPartReturn()" style="padding:12px 28px;background:linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;transition:all 0.2s;">
               <span>↩️</span>
               <span>تأكيد الإرجاع</span>
             </button>
