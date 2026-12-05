@@ -3,7 +3,7 @@
 // ============================================================
 import { describe, it, expect, beforeEach } from 'vitest';
 import { STORAGE_KEYS } from '@/config';
-import { addCustomer, deleteCustomer, getCustomers, updateCustomer } from '@/data/customersData';
+import { addCustomer, deleteCustomer, findOrCreateCustomerForInstallment, getCustomers, updateCustomer } from '@/data/customersData';
 import { normalizeCustomerPhone, sameCustomerPhone } from '@/domain/customerContact';
 import type { Sale } from '@/domain/types';
 
@@ -102,5 +102,25 @@ describe('deleteCustomer guards', () => {
             updatedAt: '2026-01-01',
         }]));
         expect(() => deleteCustomer(c.id)).toThrow(/عقد تقسيط/);
+    });
+});
+
+describe('installment customer linkage', () => {
+    it('creates and reuses a CRM customer instead of leaving a contract unlinked', () => {
+        const created = findOrCreateCustomerForInstallment({
+            name: 'عميل عقد',
+            phone: '+20 101 234 5678',
+            address: 'الجيزة',
+        });
+        const reused = findOrCreateCustomerForInstallment({
+            name: 'اسم مختلف في العقد',
+            phone: '0101-234-5678',
+            address: 'عنوان مختلف',
+        });
+
+        expect(created.id).toBe(reused.id);
+        expect(getCustomers()).toHaveLength(1);
+        expect(reused.name).toBe('عميل عقد');
+        expect(reused.phone).toBe('01012345678');
     });
 });

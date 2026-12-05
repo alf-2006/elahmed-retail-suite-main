@@ -1,4 +1,7 @@
 import Database from 'better-sqlite3';
+import { sameCustomerPhone, normalizeCustomerPhone } from '../src/domain/customerContact';
+import { independentTransactionError } from '../src/domain/installmentTransaction';
+import { CUSTOMER_PROFILE_LIMITS } from '../src/domain/customerProfileText';
 
 type DB = ReturnType<typeof Database>;
 type UnknownRecord = Record<string, unknown>;
@@ -51,40 +54,26 @@ function serializeJson(value: unknown): string | null {
 }
 
 function ensureCustomerRecord(db: DB, contract: UnknownRecord): string | null {
+  const columns = new Set((db.prepare('PRAGMA table_info(customers)').all() as Array<{ name: string }>).map(column => column.name));
+  const activeFilter = `${columns.has('deletedAt') ? ' AND deletedAt IS NULL' : ''}${columns.has('isArchived') ? ' AND COALESCE(isArchived, 0) = 0' : ''}`;
   const explicitCustomerId = asNullableText(contract.customerId);
   if (explicitCustomerId) {
-    const existing = db.prepare('SELECT id FROM customers WHERE id = ?').get(explicitCustomerId) as { id: string } | undefined;
+    const existing = db.prepare(`SELECT id FROM customers WHERE id = ?${activeFilter}`).get(explicitCustomerId) as { id: string } | undefined;
     if (existing) return existing.id;
+    throw new Error('العميل المرتبط غير متاح؛ راجع سجل العميل');
   }
 
   const customerName = asText(contract.customerName).trim();
   if (!customerName) return null;
 
-  const customerPhone = asNullableText(contract.customerPhone);
+  if (customerName.length > CUSTOMER_PROFILE_LIMITS.name.max) throw new Error('اسم العميل لا يمكن أن يتجاوز 80 حرف');
+  const customerPhone = normalizeCustomerPhone(asNullableText(contract.customerPhone));
   const customerAddress = asNullableText(contract.customerAddress);
   const customerNationalId = asNullableText(contract.customerIdCard);
-
   const byPhone = customerPhone
-    ? (db.prepare('SELECT id FROM customers WHERE phone = ? LIMIT 1').get(customerPhone) as { id: string } | undefined)
+    ? (db.prepare(`SELECT id, phone FROM customers WHERE 1 = 1${activeFilter}`).all() as Array<{ id: string; phone: string }>).find(customer => sameCustomerPhone(customer.phone, customerPhone))
     : undefined;
-  if (byPhone) {
-    db.prepare(`
-      UPDATE customers
-      SET name = ?, address = COALESCE(?, address), nationalId = COALESCE(?, nationalId), updatedAt = ?
-      WHERE id = ?
-    `).run(customerName, customerAddress, customerNationalId, new Date().toISOString(), byPhone.id);
-    return byPhone.id;
-  }
-
-  const byName = db.prepare('SELECT id FROM customers WHERE name = ? LIMIT 1').get(customerName) as { id: string } | undefined;
-  if (byName) {
-    db.prepare(`
-      UPDATE customers
-      SET phone = COALESCE(?, phone), address = COALESCE(?, address), nationalId = COALESCE(?, nationalId), updatedAt = ?
-      WHERE id = ?
-    `).run(customerPhone, customerAddress, customerNationalId, new Date().toISOString(), byName.id);
-    return byName.id;
-  }
+  if (byPhone) return byPhone.id;
 
   const id = explicitCustomerId || crypto.randomUUID();
   const now = new Date().toISOString();
@@ -287,6 +276,10 @@ export function readInstallmentContracts(db: DB): UnknownRecord[] {
 }
 
 export function replaceInstallmentContracts(db: DB, contracts: UnknownRecord[]): UnknownRecord[] {
+  for (const contract of contracts) {
+    const referenceError = independentTransactionError(contract, contracts, String(contract.id));
+    if (referenceError) throw new Error(referenceError);
+  }
   const insertContract = db.prepare(`
     INSERT INTO installments (
       id, contractNumber, contractType, customerId, customerName, customerPhone, customerAddress,
