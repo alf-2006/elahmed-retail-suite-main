@@ -81,11 +81,22 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     useEffect(() => {
         setCustomerDraft({ scope: customerScope, customer: CASH_CUSTOMER });
     }, [customerScope]);
-    const [cart, setCart] = useState<CartLine[]>(() => identifyCartLines(getStorageItem<CartItem[]>(CART_KEY, [])));
+    const cartNeedsMigration = useRef(false);
+    const [cart, setCart] = useState<CartLine[]>(() => {
+        const persisted = getStorageItem<CartItem[]>(CART_KEY, []);
+        const identified = identifyCartLines(persisted);
+        cartNeedsMigration.current = persisted.some((item, index) => item.lineId !== identified[index]?.lineId);
+        return identified;
+    });
+    const heldInvoicesNeedMigration = useRef(false);
     const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() =>
-        getStorageItem<HeldInvoice[]>(HELD_INVOICES_KEY, []).map(invoice => ({
-            ...invoice, cart: identifyCartLines(invoice.cart),
-        })));
+        getStorageItem<HeldInvoice[]>(HELD_INVOICES_KEY, []).map(invoice => {
+            const identified = identifyCartLines(invoice.cart);
+            if (invoice.cart.some((item, index) => item.lineId !== identified[index]?.lineId)) {
+                heldInvoicesNeedMigration.current = true;
+            }
+            return { ...invoice, cart: identified };
+        }));
     const [invoiceDiscount, setInvoiceDiscount] = useState(() => {
         const saved = Number(getStorageItem<number>(INVOICE_DISCOUNT_KEY, 0));
         return Number.isFinite(saved) && saved > 0 ? saved : 0;
@@ -93,9 +104,9 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     // This provider must stay above LicenseGate to preserve the in-session
     // draft. Hydration is a read, not an edit: do not rewrite/delete its storage
     // just because the gate is still verifying or storage is unavailable.
-    const persistedCart = useRef(cart);
+    const persistedCart = useRef<CartLine[] | null>(cartNeedsMigration.current ? null : cart);
     const persistedDiscount = useRef(invoiceDiscount);
-    const persistedHeld = useRef(heldInvoices);
+    const persistedHeld = useRef<HeldInvoice[] | null>(heldInvoicesNeedMigration.current ? null : heldInvoices);
     // تعليق فاتورة فور إضافة صنف كان يستخدم نسخة render القديمة من السلة
     // فيعلّق سلة فارغة؛ نقرأ دائمًا آخر قيمة من ref.
     const cartRef = useRef(cart);
