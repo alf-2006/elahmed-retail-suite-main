@@ -87,7 +87,8 @@ export function buildInvoiceHtml(sale: Sale): string {
   const timeStr = date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
   const paymentLabel = sale.paymentMethod === 'cash' ? 'نقدي' :
-    sale.paymentMethod === 'card' ? 'بطاقة' : 'تقسيم';
+    sale.paymentMethod === 'card' ? 'بطاقة' :
+      sale.paymentMethod === 'credit' ? 'آجل — دين عميل' : 'تقسيم';
 
   const template = getInvoiceTemplateSettings();
   // Paper width follows the «عرض الورقة» setting (80mm / 58mm).

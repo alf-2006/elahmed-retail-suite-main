@@ -18,6 +18,7 @@ const METHOD_LABELS: Record<string, string> = {
     cash: 'نقدي',
     card: 'بطاقة',
     split: 'مختلط',
+    credit: 'آجل / دين عميل',
 };
 
 export default function TransactionSuccess({

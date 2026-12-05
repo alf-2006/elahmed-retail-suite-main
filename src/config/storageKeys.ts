@@ -51,6 +51,7 @@ export const STORAGE_KEYS = {
   REPAIR_TICKET_PARTS: 'gx_repair_ticket_parts',
 
   CUSTOMERS: 'gx_customers',
+  CUSTOMER_DEBTS: 'gx_customer_debts_v1',
   SUPPLIERS: 'gx_suppliers',
   SUPPLIER_TRANSACTIONS: 'gx_supplier_transactions',
   EMPLOYEES: 'gx_employees',

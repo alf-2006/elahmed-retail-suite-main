@@ -188,6 +188,8 @@ export function buildShiftSummary(closedBy: string, actualCash: number, notes?: 
       const card = sale.cardAmount ?? Math.max(0, sale.total - cash);
       salesCash += cash;
       salesCard += card;
+    } else if (sale.paymentMethod === 'credit') {
+      // البيع الآجل دين عميل وليس نقدًا محصلًا في هذه الوردية.
     } else salesTransfer += sale.total;
   });
 

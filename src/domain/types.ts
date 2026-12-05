@@ -66,7 +66,7 @@ export interface CartLine extends CartItem {
   lineId: string;
 }
 
-export type PaymentMethod = 'cash' | 'card' | 'split';
+export type PaymentMethod = 'cash' | 'card' | 'split' | 'credit';
 
 export interface SaleItem {
   productId: string;
