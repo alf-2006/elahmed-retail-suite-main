@@ -92,3 +92,17 @@
 يثبت #285 إصلاح مصدر مرتجعات مشتريات الموردين مع FIFO/provenance، الذرية والـrollback، تسوية دين المورد، رد الزيادة النقدية، منع التكرار، backup/restore، ومساري Web وElectron/SQLite الاصطناعيين. فشلت Frontend في CI الأول بسبب استدعاء reconciliation قبل وجود جداول SQLite legacy؛ أُصلح ذلك بحارس schema في `electron/purchaseReturnDb.ts`، ثم نجحت حزمة CI الثانية.
 
 تُحدّث بذلك حالة F-14/F-21 إلى: **إصلاح مصدر واختبار وقبول اصطناعي مثبت لمسار مرتجع الشراء، لا إثبات للواقعة التاريخية أو سبب أرصدة الموردين، ولا إثبات لتزامن SQLite الحقيقي على أجهزة متعددة**. لا تُربط نتيجة #285 بشق قائمة قطع غيار الصيانة أو بأي خسارة تاريخية دون دليل مستقل.
+
+
+## تصحيح حالة F-20/#247 بعد successor #291 — 2026-12-06
+
+أُغلق #247 القديم كـ`superseded` بعد إعادة تأسيسه على `main` الحالي ودمج successor [#291](https://github.com/alf-2006/elahmed-retail-suite-main/pull/291) عند `8f98a95d79dc796b2ead8bd961e594a74fad3423`. الإصلاح يثبت browser storage journal/rollback مع `CUSTOMER_DEBTS`، ويوصل Electron checkout فعليًا عبر `db-sync:checkout:status` و`db-sync:checkout:commit` داخل SQLite transaction ذرية تشمل invoice/items وFIFO والمخزون والحركات والتدقيق والخزنة وتنظيف draft، مع idempotency ومنع retry بعد الكتابة غير المؤكدة.
+
+الدليل: targeted regression **4 suites / 26 tests**، full Vitest **236 suites / 1506 tests**، typecheck وarchitecture وdiff check وbuild:web خضراء، وPlaywright **3/3**. CI PR #291 أخضر، وCI main run `47577986555` أخضر. هذا يغلق عيب F-20 القابل لإعادة الإنتاج ضمن Web وElectron/SQLite الاصطناعي، لكنه لا يثبت Windows packaged installer أو طابعة حرارية حقيقية أو SQLite multi-device concurrency. لا يثبت أيضًا سبب أي واقعة تاريخية غير موثقة؛ الحكم التجاري العام يبقى **لا يُباع** بسبب الحرجيات والبوابات المفتوحة.
+
+## تقييم #249/#250 مقابل main — 2026-12-06
+
+- **#249 / F-18:** PR اختبار فقط (`SettingsPageF18.test.tsx`) بلا إصلاح مصدر أو قبول browser جديد على main الحالي؛ لم يُدمج وأُغلق كـsuperseded/non-mergeable. لا تُنسب له حالة إصلاح إنتاجي.
+- **#250 / F-07:** PR اختبار E2E فقط لبيعين متتاليين على متجر اصطناعي جديد. يثبت اتساقًا محدودًا لذلك السيناريو ولا يثبت سبب فقد 15,700 التاريخي أو واقعة تكرار الفاتورة، مع فشل Vercel القديم بسبب `build-rate-limit`. لم يُدمج وأُغلق، وتبقى F-07 مفتوحة.
+
+الحكم التجاري لا يتغير: **لا يُباع**. لا يجوز استخدام اختبارات synthetic أو CI قديم لإغلاق واقعة تاريخية بلا أثر.
