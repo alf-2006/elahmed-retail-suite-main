@@ -207,7 +207,7 @@ describe('F19 cash tender UI regression', () => {
     fireEvent.click(confirmButton());
     await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeInTheDocument());
 
-    expect(doubles.processSale).toHaveBeenCalledWith(expect.anything(), 0, 'card', 'user-1', 'Tester', undefined, 'عميل نقدي');
+    expect(doubles.processSale).toHaveBeenCalledWith(expect.anything(), 0, 'card', 'user-1', 'Tester', undefined, 'عميل نقدي', true);
     expect(doubles.recordSalePayment).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('الفكة')).not.toBeInTheDocument();
   });
@@ -220,7 +220,7 @@ describe('F19 cash tender UI regression', () => {
     fireEvent.click(confirmButton());
 
     await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeInTheDocument());
-    expect(doubles.processSale).toHaveBeenCalledWith(expect.anything(), 0, 'split', 'user-1', 'Tester', undefined, 'عميل نقدي');
+    expect(doubles.processSale).toHaveBeenCalledWith(expect.anything(), 0, 'split', 'user-1', 'Tester', undefined, 'عميل نقدي', true);
     expect(doubles.recordSalePayment).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('الفكة')).not.toBeInTheDocument();
   });

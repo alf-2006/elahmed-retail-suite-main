@@ -17,6 +17,9 @@ import { printInvoice } from '@/services/invoicePrinter';
 import { recordSalePayment } from '@/data/walletsData';
 import { addCustomerDebt } from '@/data/customerDebtData';
 import { findBlacklistedProduct } from '@/data/blacklistData';
+import { withSaleStorageTransaction } from '@/services/saleTransaction';
+import { hasElectronIpc } from '@/lib/electronDataBridge';
+import { assertElectronSaleReady, saveElectronCheckout } from '@/services/electronSaleCheckout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/confirm/confirmContext';
@@ -163,7 +166,8 @@ export default function CheckoutSidebar({
                     user?.fullName ?? 'Admin',
                     selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
                     selectedCustomer.name,
-                    ...(method === 'cash' ? [amountTendered] : [])
+                    ...(method === 'cash' ? [amountTendered] : []),
+                    !hasElectronIpc(),
                 );
                 if (method === 'split') {
                     const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
@@ -172,9 +176,14 @@ export default function CheckoutSidebar({
                 }
                 attemptedSale = result.sale;
                 saleWriteAttempted = true;
-                saveSale(result.sale);
-                salePersisted = true;
-                try {
+                const completed = await withSaleStorageTransaction(liveCart, async () => {
+                    if (hasElectronIpc()) {
+                        assertElectronSaleReady();
+                        const warning = saveElectronCheckout(result, liveCart, !isStockBlockEnabled());
+                        if (warning) postSaleWarning = warning;
+                        return result.sale;
+                    }
+                    saveSale(result.sale);
                     saveMovements(result.stockMovements);
                     saveAuditEntries(result.auditEntries);
 
@@ -182,42 +191,33 @@ export default function CheckoutSidebar({
                     // the same critical section as the sale and its live reads.
                     const allowOversell = !isStockBlockEnabled();
                     result.stockMovements.forEach(m => incrementProductQuantity(m.productId, m.quantityChange, allowOversell));
-                } catch (stockError) {
-                    // الفاتورة محفوظة بالفعل؛ لا نعيدها كأنها فشلت ولا نُبقي السلة
-                    // ممتلئة (كان يمكن بيع نفس الأصناف مرتين).
-                    console.error('Sale saved but stock/audit persistence failed', stockError);
-                    onClearCart();
-                    onCustomerReset?.();
-                    setMode('cart');
-                    toast({
-                        title: 'تم حفظ الفاتورة مع ملاحظة',
-                        description: 'الفاتورة مسجلة لكن تعذر تحديث المخزون/سجل التدقيق. راجع كميات الأصناف يدويًا.',
-                        variant: 'destructive',
-                    });
-                    return null;
-                }
 
-                if (method === 'credit') {
-                    addCustomerDebt({
-                        saleId: result.sale.id,
-                        invoiceNumber: result.sale.invoiceNumber,
-                        customerId: selectedCustomer.id,
-                        customerName: selectedCustomer.name,
-                        amount: result.sale.total,
-                    });
-                }
+                    if (method === 'credit') {
+                        addCustomerDebt({
+                            saleId: result.sale.id,
+                            invoiceNumber: result.sale.invoiceNumber,
+                            customerId: selectedCustomer.id,
+                            customerName: selectedCustomer.name,
+                            amount: result.sale.total,
+                        });
+                    }
 
-                // The sale is persisted and stock/audit are updated before the
-                // cart is cleared. Wallet posting is also serialized here.
-                onClearCart();
-                onCustomerReset?.();
-                try {
-                    if (method !== 'credit') await recordSalePayment(result.sale);
-                } catch {
-                    postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
-                }
-
-                return result.sale;
+                    // Wallet posting is part of the sale transaction for browser
+                    // storage; a failed posting is reported without pretending the
+                    // sale itself failed.
+                    try {
+                        if (method !== 'credit') await recordSalePayment(result.sale);
+                    } catch {
+                        postSaleWarning = 'تم البيع لكن فشل تسجيل الحركة في الخزنة.';
+                    }
+                    return result.sale;
+                });
+                salePersisted = true;
+                // UI cleanup must not turn a durable sale into an apparent
+                // failed checkout or cause the cashier to retry it.
+                try { onClearCart(); } catch { /* keep the committed sale visible */ }
+                try { onCustomerReset?.(); } catch { /* keep the committed sale visible */ }
+                return completed;
             });
 
             if (!completedSale) return;
@@ -252,10 +252,10 @@ export default function CheckoutSidebar({
             const message = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
             if (salePersisted) {
                 // لا نعيد الفاتورة المحفوظة إلى السلة أبدًا
-                onClearCart();
-                onCustomerReset?.();
+                try { onClearCart(); } catch { /* UI cleanup is best-effort after a durable commit */ }
+                try { onCustomerReset?.(); } catch { /* keep the committed-sale state visible */ }
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
-            } else if (saleWriteAttempted && !message.includes('مساحة التخزين ممتلئة')) {
+            } else if (saleWriteAttempted && !message.includes('مساحة التخزين')) {
                 // A missing/mismatched acknowledgement is not proof of a failed
                 // write. FIFO may already be committed; do not generate another
                 // sale or show success, clear the cart, post money, or print.
@@ -271,7 +271,7 @@ export default function CheckoutSidebar({
                 setMode('payment');
                 return;
             } else {
-                const recovery = message.includes('مساحة التخزين ممتلئة')
+                const recovery = message.includes('مساحة التخزين')
                     ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
                     : message;
                 toast({

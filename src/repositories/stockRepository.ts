@@ -17,6 +17,8 @@ export function invalidateMovementsCache(): void {
   movementStore = null;
 }
 
+export const invalidateStockMovementCache = invalidateMovementsCache;
+
 function toNumber(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;

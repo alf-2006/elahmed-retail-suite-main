@@ -78,12 +78,18 @@ vi.mock('@/repositories/saleRepository', () => ({
     if (failures.save) throw new Error('مساحة التخزين ممتلئة — لم يتم حفظ البيانات (gx_sales_v2).');
     order.push('saveSale');
   },
+  invalidateSaleCache: vi.fn(),
 }));
 vi.mock('@/repositories/stockRepository', () => ({
   saveMovements: () => undefined,
+  invalidateStockMovementCache: vi.fn(),
 }));
 vi.mock('@/repositories/auditRepository', () => ({
   saveAuditEntries: () => undefined,
+  invalidateAuditCache: vi.fn(),
+}));
+vi.mock('@/data/batchesData', () => ({
+  invalidateBatchesCache: vi.fn(),
 }));
 vi.mock('@/repositories/productRepository', () => ({
   getAllInventoryProducts: () => [fakeProduct],
@@ -222,6 +228,15 @@ describe('CheckoutSidebar — cart lifecycle after a successful sale', () => {
     fireEvent.click(screen.getByRole('button', { name: /إعادة طباعة الفاتورة/ }));
     expect(printedSales).toEqual([fakeSale]);
     expect(order.filter((event) => event === 'saveSale')).toHaveLength(1);
+  });
+
+  it('never offers another confirmation if UI draft cleanup throws after a committed sale', async () => {
+    renderSidebar(() => { throw new Error('synthetic UI cleanup failure'); });
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeTruthy());
+    expect(order.filter(item => item === 'saveSale')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /تأكيد الدفع/ })).toBeNull();
   });
 
   it('shows the success panel after the cart is already empty', async () => {

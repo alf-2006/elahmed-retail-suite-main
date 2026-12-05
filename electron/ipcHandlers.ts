@@ -6,6 +6,7 @@ import Database from 'better-sqlite3';
 import { readInstallmentContracts, replaceInstallmentContracts } from './installmentsDb';
 import { buildShiftSummaryFromDb } from './shiftSummary';
 import { commitDamagedStockChange, type DamagedStockCommand } from './damagedStockDb';
+import { commitSaleCheckout, type CheckoutPayload } from './saleCheckout';
 
 // Payloads arrive over IPC from the renderer; they are untrusted JSON,
 // so they are typed as plain records and validated/defaulted below.
@@ -346,6 +347,56 @@ function replySync<T>(event: Electron.IpcMainEvent, label: string, fallback: T, 
     console.error(`${label} error:`, error);
     event.returnValue = fallback;
   }
+}
+
+function persistCheckoutSale(db: DB, sale: CheckoutPayload['sale']) {
+  db.prepare(`
+    INSERT INTO sales (
+      id, invoiceNumber, date, subtotal, discount, total, totalCost, grossProfit, marginPct,
+      paymentMethod, employee, voidedAt, voidReason, voidedBy,
+      cashAmount, cardAmount, customerId, customerName, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    sale.id,
+    sale.invoiceNumber,
+    sale.date,
+    sale.subtotal ?? 0,
+    sale.discount ?? 0,
+    sale.total ?? 0,
+    sale.totalCost ?? 0,
+    sale.grossProfit ?? 0,
+    sale.marginPct ?? 0,
+    sale.paymentMethod ?? 'cash',
+    sale.employee ?? 'system',
+    sale.voidedAt ?? null,
+    sale.voidReason ?? null,
+    sale.voidedBy ?? null,
+    sale.cashAmount ?? null,
+    sale.cardAmount ?? null,
+    sale.customerId ?? null,
+    sale.customerName ?? null,
+    sale.status ?? (sale.voidedAt ? 'voided' : 'completed'),
+  );
+
+  const itemStmt = db.prepare(`
+    INSERT INTO sale_items (id, saleId, productId, name, qty, price, cost, lineDiscount, warehouseId, batches)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const item of sale.items) {
+    itemStmt.run(
+      crypto.randomUUID(),
+      sale.id,
+      item.productId,
+      item.name,
+      item.qty ?? 0,
+      item.price ?? 0,
+      item.cost ?? 0,
+      item.lineDiscount ?? 0,
+      item.warehouseId ?? null,
+      item.batches ? JSON.stringify(item.batches) : null,
+    );
+  }
+  return readSales(db, false, String(sale.id))[0] ?? null;
 }
 
 export function setupIpcHandlers(db: DB) {
@@ -1290,6 +1341,20 @@ export function setupIpcHandlers(db: DB) {
 
   ipcMain.on('db-sync:sales:get', (event, activeOnly = false) => {
     replySync(event, 'db-sync:sales:get', [], () => readSales(db, Boolean(activeOnly)));
+  });
+  ipcMain.on('db-sync:checkout:status', (event) => {
+    replySync(event, 'db-sync:checkout:status', { ok: false, recovery: null }, () => ({
+      ok: true,
+      recovery: readSettingJson(db, 'gx_sale_recovery', null),
+    }));
+  });
+  ipcMain.on('db-sync:checkout:commit', (event, payload: CheckoutPayload) => {
+    try {
+      event.returnValue = commitSaleCheckout(db, payload, (sale) => persistCheckoutSale(db, sale));
+    } catch (error) {
+      console.error('db-sync:checkout:commit error:', error);
+      event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'تعذر حفظ البيع الذري' };
+    }
   });
   ipcMain.on('db-sync:sales:invoiceHighwater', (event, prefix: string) => {
     // A separate confirmed response: the legacy max endpoint below uses the
