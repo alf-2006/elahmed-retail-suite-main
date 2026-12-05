@@ -67,3 +67,6 @@ dist-electron/
 .genkit/
 artifacts/
 out.txt
+
+# Acceptance-only cache
+.vite-backup-acceptance/

@@ -203,12 +203,53 @@ function isRestorableKey(key: string): boolean {
         && !PRESERVED_KEYS.includes(key);
 }
 
+/** Native dumps have no manifest: refuse a missing current section in the full-restore UI. */
+export function isIncompleteNativeBackup(parsed: unknown): boolean {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    const record = parsed as Record<string, unknown>;
+    if (!Object.values(record).every(value => typeof value === 'string')) return false;
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && isRestorableKey(key) && !SENSITIVE_EXPORT_KEYS.has(key)
+            && !Object.prototype.hasOwnProperty.call(record, key)) return true;
+    }
+    return false;
+}
+
 /**
  * Restores the manifest-based backup format (see `createBackup` in lib/backupRestore.ts).
  * Maps raw key names (USERS, MOBILES, WALLETS…) back to their real versioned storage keys.
  */
 export function importManifestBackup(data: Record<string, unknown>): boolean {
     try {
+        // A manifest is a typed backup envelope, not an arbitrary JSON object.
+        // Reject a declared section with the wrong shape before collecting any
+        // entries; silently skipping it could turn a full restore into a
+        // misleading partial restore and leave business keys inconsistent.
+        for (const keyName of ['users', 'sales', 'returns'] as const) {
+            if (data[keyName] !== undefined && !Array.isArray(data[keyName])) return false;
+        }
+        if (data.invoice_counter !== undefined
+            && (typeof data.invoice_counter !== 'string' && typeof data.invoice_counter !== 'number')) {
+            return false;
+        }
+        if (data.inventory !== undefined
+            && (typeof data.inventory !== 'object' || data.inventory === null || Array.isArray(data.inventory))) {
+            return false;
+        }
+        if (data.settings !== undefined
+            && (typeof data.settings !== 'object' || data.settings === null || Array.isArray(data.settings))) {
+            return false;
+        }
+        if (data.inventory && typeof data.inventory === 'object') {
+            for (const [keyName, value] of Object.entries(data.inventory as Record<string, unknown>)) {
+                // Unknown sections are ignored for forward compatibility, but
+                // every section mapped to an application key has an array
+                // contract in the manifest format.
+                if (STORAGE_KEYS[keyName as keyof typeof STORAGE_KEYS] && !Array.isArray(value)) return false;
+            }
+        }
+
         // Build the full list of entries first and only touch localStorage
         // after we know the file actually contains restorable data — a
         // manifest with a bad shape must never wipe the current data.
