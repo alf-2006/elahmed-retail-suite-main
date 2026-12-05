@@ -213,8 +213,10 @@ export default function CheckoutSidebar({
                     return result.sale;
                 });
                 salePersisted = true;
-                onClearCart();
-                onCustomerReset?.();
+                // UI cleanup must not turn a durable sale into an apparent
+                // failed checkout or cause the cashier to retry it.
+                try { onClearCart(); } catch { /* keep the committed sale visible */ }
+                try { onCustomerReset?.(); } catch { /* keep the committed sale visible */ }
                 return completed;
             });
 
@@ -250,10 +252,10 @@ export default function CheckoutSidebar({
             const message = e instanceof Error ? e.message : 'حدث خطأ غير متوقع';
             if (salePersisted) {
                 // لا نعيد الفاتورة المحفوظة إلى السلة أبدًا
-                onClearCart();
-                onCustomerReset?.();
+                try { onClearCart(); } catch { /* UI cleanup is best-effort after a durable commit */ }
+                try { onCustomerReset?.(); } catch { /* keep the committed-sale state visible */ }
                 toast({ title: 'تم حفظ الفاتورة مع ملاحظة', description: message, variant: 'destructive' });
-            } else if (saleWriteAttempted && !message.includes('مساحة التخزين ممتلئة')) {
+            } else if (saleWriteAttempted && !message.includes('مساحة التخزين')) {
                 // A missing/mismatched acknowledgement is not proof of a failed
                 // write. FIFO may already be committed; do not generate another
                 // sale or show success, clear the cart, post money, or print.
@@ -269,7 +271,7 @@ export default function CheckoutSidebar({
                 setMode('payment');
                 return;
             } else {
-                const recovery = message.includes('مساحة التخزين ممتلئة')
+                const recovery = message.includes('مساحة التخزين')
                     ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
                     : message;
                 toast({

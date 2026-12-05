@@ -78,12 +78,18 @@ vi.mock('@/repositories/saleRepository', () => ({
     if (failures.save) throw new Error('مساحة التخزين ممتلئة — لم يتم حفظ البيانات (gx_sales_v2).');
     order.push('saveSale');
   },
+  invalidateSaleCache: vi.fn(),
 }));
 vi.mock('@/repositories/stockRepository', () => ({
   saveMovements: () => undefined,
+  invalidateStockMovementCache: vi.fn(),
 }));
 vi.mock('@/repositories/auditRepository', () => ({
   saveAuditEntries: () => undefined,
+  invalidateAuditCache: vi.fn(),
+}));
+vi.mock('@/data/batchesData', () => ({
+  invalidateBatchesCache: vi.fn(),
 }));
 vi.mock('@/repositories/productRepository', () => ({
   getAllInventoryProducts: () => [fakeProduct],
