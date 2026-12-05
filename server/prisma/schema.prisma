@@ -219,6 +219,7 @@ enum PaymentMethod {
   cash
   card
   split
+  credit
 }
 
 // ============================================================
