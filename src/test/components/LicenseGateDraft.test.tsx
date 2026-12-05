@@ -16,9 +16,11 @@ vi.mock('@/data/categoriesData',()=>({loadCats:()=>[]}));
 vi.mock('@/components/pos/POSProductGrid',()=>({default:()=>null}));
 vi.mock('@/components/pos/TransferTab',()=>({default:()=>null}));
 vi.mock('@/components/pos/HeldInvoicesPanel',()=>({default:()=>null}));
-vi.mock('@/components/pos/CustomerSelector',()=>({default:({selected,onChange}:any)=><button onClick={()=>onChange({id:'temporary-customer',name:'عميل مسودة'})}>{selected.name}</button>}));
+type MockCustomer = {id:string;name:string};
+type MockCheckoutProps = {selectedCustomer:MockCustomer;invoiceDiscount:number|string;cart:unknown;onClearCart:()=>void};
+vi.mock('@/components/pos/CustomerSelector',()=>({default:({selected,onChange}:{selected:MockCustomer;onChange:(customer:MockCustomer)=>void})=><button onClick={()=>onChange({id:'temporary-customer',name:'عميل مسودة'})}>{selected.name}</button>}));
 // Only checkout rendering is mocked. POS and CartProvider are the production implementations.
-vi.mock('@/components/pos/CheckoutSidebar',()=>({default:(props:any)=><div data-testid="draft"><span data-testid="customer">{props.selectedCustomer.id}</span><span data-testid="discount">{props.invoiceDiscount}</span><span data-testid="cart">{JSON.stringify(props.cart)}</span><button onClick={props.onClearCart}>مسح اختبار</button></div>}));
+vi.mock('@/components/pos/CheckoutSidebar',()=>({default:(props:MockCheckoutProps)=><div data-testid="draft"><span data-testid="customer">{props.selectedCustomer.id}</span><span data-testid="discount">{props.invoiceDiscount}</span><span data-testid="cart">{JSON.stringify(props.cart)}</span><button onClick={props.onClearCart}>مسح اختبار</button></div>}));
 const decision = (overrides:Partial<LicenseState>={}):LicenseState=>({status:'trial',daysLeft:5,trialEndsAt:'2026-12-07T09:00:00Z',licenseKey:null,clockRolledBack:false,...overrides});
 function mount(){return render(<MemoryRouter><CartProvider><LicenseGate><POS/></LicenseGate></CartProvider></MemoryRouter>);}
 function refresh(state:LicenseState){mocks.read.mockReturnValue(state);act(()=>vi.advanceTimersByTime(60000));}
