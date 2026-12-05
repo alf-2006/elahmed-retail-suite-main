@@ -12,6 +12,8 @@ import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { getDiscountLimits, maxDiscountAmount } from '@/domain/discount';
 import type { UserRole } from '@/domain/types';
 import { getAllInventoryProducts } from '@/repositories/productRepository';
+import { CASH_CUSTOMER, type SelectedCustomer } from '@/domain/posCustomers';
+import { useAuth } from '@/contexts/AuthContext';
 import {
     clampLineDiscount,
     clampInvoiceDiscount,
@@ -27,6 +29,8 @@ interface CartTotals {
 
 interface CartContextType {
     cart: CartItem[];
+    selectedCustomer: SelectedCustomer;
+    setSelectedCustomer: (customer: SelectedCustomer) => void;
     addToCart: (product: Product, qty?: number) => void;
     removeFromCart: (productId: string) => void;
     updateCartItemQty: (productId: string, qty: number) => void;
@@ -65,13 +69,29 @@ const INVOICE_DISCOUNT_KEY = STORAGE_KEYS.INVOICE_DISCOUNT;
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const CartProvider: React.FC<{ children: ReactNode; customerScope?: string | null }> = ({ children, customerScope }) => {
+    // Session-only draft context survives LicenseGate unmounting POS, not app restart.
+    // Do not persist customer identity into a machine-wide cart or inherit it on logout.
+    const [customerDraft, setCustomerDraft] = useState<{ scope: typeof customerScope; customer: SelectedCustomer }>({ scope: customerScope, customer: CASH_CUSTOMER });
+    const selectedCustomer = customerDraft.scope === customerScope ? customerDraft.customer : CASH_CUSTOMER;
+    const setSelectedCustomer = useCallback((customer: SelectedCustomer) => {
+        setCustomerDraft({ scope: customerScope, customer });
+    }, [customerScope]);
+    useEffect(() => {
+        setCustomerDraft({ scope: customerScope, customer: CASH_CUSTOMER });
+    }, [customerScope]);
     const [cart, setCart] = useState<CartItem[]>(() => getStorageItem(CART_KEY, []));
     const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>(() => getStorageItem(HELD_INVOICES_KEY, []));
     const [invoiceDiscount, setInvoiceDiscount] = useState(() => {
         const saved = Number(getStorageItem<number>(INVOICE_DISCOUNT_KEY, 0));
         return Number.isFinite(saved) && saved > 0 ? saved : 0;
     });
+    // This provider must stay above LicenseGate to preserve the in-session
+    // draft. Hydration is a read, not an edit: do not rewrite/delete its storage
+    // just because the gate is still verifying or storage is unavailable.
+    const persistedCart = useRef(cart);
+    const persistedDiscount = useRef(invoiceDiscount);
+    const persistedHeld = useRef(heldInvoices);
     // تعليق فاتورة فور إضافة صنف كان يستخدم نسخة render القديمة من السلة
     // فيعلّق سلة فارغة؛ نقرأ دائمًا آخر قيمة من ref.
     const cartRef = useRef(cart);
@@ -88,21 +108,25 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Persist cart to localStorage
     useEffect(() => {
+        if (persistedCart.current === cart) return;
         if (cart.length === 0) {
             removeStorageItem(CART_KEY);
-            return;
+        } else {
+            setStorageItem(CART_KEY, cart);
         }
-        setStorageItem(CART_KEY, cart);
+        persistedCart.current = cart;
     }, [cart]);
 
     // Persist the invoice-level discount together with the cart so a reload
     // restores the same total instead of silently dropping the discount.
     useEffect(() => {
+        if (persistedDiscount.current === invoiceDiscount) return;
         if (invoiceDiscount <= 0) {
             removeStorageItem(INVOICE_DISCOUNT_KEY);
-            return;
+        } else {
+            setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
         }
-        setStorageItem(INVOICE_DISCOUNT_KEY, invoiceDiscount);
+        persistedDiscount.current = invoiceDiscount;
     }, [invoiceDiscount]);
 
     // أي تغيير في السلة (حذف صنف، تقليل كمية، استرجاع فاتورة معلقة) لازم
@@ -116,7 +140,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Persist held invoices
     useEffect(() => {
+        if (persistedHeld.current === heldInvoices) return;
         setStorageItem(HELD_INVOICES_KEY, heldInvoices);
+        persistedHeld.current = heldInvoices;
     }, [heldInvoices]);
 
     /** Read the live «منع البيع بدون مخزون» setting (enabled by default). */
@@ -257,7 +283,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const clearCart = useCallback(() => {
         applyCart(() => []);
         setInvoiceDiscount(0);
-    }, []);
+        setSelectedCustomer(CASH_CUSTOMER);
+    }, [setSelectedCustomer]);
 
     // AuthProvider stays independent from CartContext. The event lets logout
     // clear both React state and persisted cart-only values in the same SPA.
@@ -351,6 +378,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         <CartContext.Provider
             value={{
                 cart,
+                selectedCustomer,
+                setSelectedCustomer,
                 addToCart,
                 removeFromCart,
                 updateCartItemQty,
@@ -372,6 +401,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             {children}
         </CartContext.Provider>
     );
+};
+
+/** Keep only draft customer identity scoped to the current authenticated session. */
+export const SessionCartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const { user } = useAuth();
+    return <CartProvider customerScope={user?.id ?? null}>{children}</CartProvider>;
 };
 
 export const useCart = () => {

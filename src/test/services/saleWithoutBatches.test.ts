@@ -4,6 +4,7 @@ import { saveBatches, getBatches } from '@/data/batchesData';
 import { applyFifoCommit } from '@/domain/calculations/fifo';
 import { STORAGE_KEYS } from '@/config';
 import type { CartItem, ProductBatch } from '@/domain/types';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 function makeProduct(overrides: Record<string, unknown> = {}) {
   return {
@@ -73,6 +74,7 @@ describe('applyFifoCommit', () => {
 describe('processSale for products without purchase batches', () => {
   beforeEach(() => {
     localStorage.clear();
+    seedOrdinaryTrial();
   });
 
   it('completes the sale instead of failing on the synthetic batch', () => {

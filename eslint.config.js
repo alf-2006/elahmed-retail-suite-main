@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import unusedImports from "eslint-plugin-unused-imports";
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-electron", "resources_extracted", "server/dist", "temp_elos_source", "release", "build"] },
+  { ignores: ["dist", "dist-electron", "**/resources_extracted/**", "server/dist", "**/temp_elos_source/**", "release", "build"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

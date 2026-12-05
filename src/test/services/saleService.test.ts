@@ -54,6 +54,7 @@ vi.mock('@/data/batchesData', () => {
 // Import AFTER mocks are hoisted
 import { processSale, voidSale, getCartTotals, generateInvoiceNumber } from '@/services/saleService';
 import type { CartItem, PaymentMethod } from '@/domain/types';
+import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
 // ─── Fixtures ────────────────────────────────────────────────
 
@@ -119,6 +120,7 @@ const makeSale = (overrides = {}) => ({
 
 beforeEach(async () => {
     localStorage.clear();
+    seedOrdinaryTrial();
     const mod = await import('@/data/batchesData') as unknown as { __setMockBatches: (b: unknown[]) => void };
     mod.__setMockBatches([makeBatch()]);
     vi.clearAllMocks();

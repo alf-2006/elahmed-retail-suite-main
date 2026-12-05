@@ -1,0 +1,29 @@
+{
+  "source": "38c5492f2a5dc06a129d6f8dac081535794dd60a",
+  "status": "passed",
+  "scope": "Natural first launch, real Linux Electron and SQLite, no changes to clock/license; positive control only.",
+  "checks": {
+    "allFourInvalidInputsBlockedWithoutBusinessMutation": true,
+    "warningAndDisabledSubmit": true,
+    "ordinaryEnterDidNotConfirmOrPrint": true,
+    "normalTender200Total180VisibleChange20": true,
+    "oneUniqueDurableReceipt": true,
+    "oneLinkedDrawerDeposit180": true,
+    "stockAndFifo2To1": true,
+    "wholeProcessRestartStable": true
+  },
+  "native": [
+    {
+      "pid": 129430,
+      "electron": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    },
+    {
+      "pid": 130340,
+      "electron": "33.4.11",
+      "abi": "130",
+      "packaged": false
+    }
+  ]
+}

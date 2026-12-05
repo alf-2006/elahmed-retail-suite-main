@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { CartProvider, useCart, type HeldInvoice } from '@/contexts/CartContext';
@@ -31,6 +31,25 @@ const makeProduct = (overrides = {}) => ({
 function wrapper({ children }: { children: ReactNode }) {
     return <CartProvider>{children}</CartProvider>;
 }
+
+describe('CartContext session-only customer draft', () => {
+    it('retains a customer in the same scope but never inherits it in another session', () => {
+        localStorage.clear();
+        let current!: ReturnType<typeof useCart>;
+        function Probe() { current = useCart(); return null; }
+        const tree = (scope: string | null) => <CartProvider customerScope={scope}><Probe /></CartProvider>;
+        const { rerender } = render(tree('cashier-a'));
+        act(() => current.setSelectedCustomer({ id: 'temporary-customer', name: 'عميل مسودة' }));
+        rerender(tree('cashier-a'));
+        expect(current.selectedCustomer.id).toBe('temporary-customer');
+        rerender(tree(null));
+        expect(current.selectedCustomer.id).toBe('__cash__');
+        rerender(tree('cashier-b'));
+        expect(current.selectedCustomer.id).toBe('__cash__');
+        rerender(tree('cashier-a'));
+        expect(current.selectedCustomer.id).toBe('__cash__');
+    });
+});
 
 describe('CartContext getTotals', () => {
     beforeEach(() => {
