@@ -122,6 +122,28 @@ describe('sale storage transaction', () => {
 
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES)!)).toEqual([{ id: 'sale-a' }]);
   });
+
+  it('retries when another tab wins the journal reservation race', async () => {
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    let injected = false;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      originalSetItem(key, value);
+      if (key === SALE_RECOVERY_KEY && !injected) {
+        injected = true;
+        originalSetItem(SALE_RECOVERY_KEY, JSON.stringify({
+          id: 'other-tab',
+          keys: saleStorageKeys(cart),
+          startedAt: Date.now(),
+          entries: {},
+        }));
+        setTimeout(() => localStorage.removeItem(SALE_RECOVERY_KEY), 5);
+      }
+    });
+
+    await expect(withSaleStorageTransaction(cart, async () => 'committed')).resolves.toBe('committed');
+    expect(injected).toBe(true);
+    expect(localStorage.getItem(SALE_RECOVERY_KEY)).toBeNull();
+  });
 });
 
 describe('guarded recovery regressions', () => {

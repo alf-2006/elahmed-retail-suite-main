@@ -18,6 +18,7 @@
 - `src/lib/saleWriteJournal.ts`
   - journal يحمل `keys` و`startedAt`.
   - `beginSaleWrites` أصبح async وينتظر journal حديثًا حتى 8 ثوانٍ، ويرفض fail-closed journal بلا `startedAt` أو الأقدم من 15 ثانية أو المنتهي.
+  - يتحقق من claim بعد `setItem`؛ لأن localStorage لا يوفر compare-and-swap، فإن callback الذي يجد journal مختلفًا يعيد المحاولة بدل أن ينجح ظاهريًا بنفس رقم الفاتورة.
   - لا يحذف تبويب آخر journal stale أو journal نشطًا.
   - يحمي مفاتيح السلة ومفاتيح معاملة البيع من كتابات/حذوفات persistence المتأخرة.
   - يسجل الحذف داخل journal مثل الكتابة.
@@ -27,12 +28,12 @@
 
 ## Regression المحلي
 
-- `saleTransaction.test.ts`: **8/8 ناجحة** بعد fix-6، وتشمل rollback عند quota failure، حذف السلة داخل transaction، منع تبويب آخر من حذف المسودة، منع الكتابة المتأخرة على مفتاح بيع محمي، ورفض retry الفوري بعد rollback غير مكتمل.
-- فشل التشغيل الأول قبل جمع الاختبارات بسبب إعداد Vitest تاريخي يحل `./src/test/setup.ts` إلى `/home/ubuntu/retail-dec/repo/src/test/setup.ts` خارج worktree؛ لم يكن فشل مصدر. أُعيد التشغيل بإعداد مؤقت خارج source ثم حُذف، ونجحت 8/8.
+- `saleTransaction.test.ts`: **9/9 ناجحة** بعد fix-6 وإصلاح claim race، وتشمل rollback عند quota failure، حذف السلة داخل transaction، منع تبويب آخر من حذف المسودة، منع الكتابة المتأخرة على مفتاح بيع محمي، رفض retry الفوري بعد rollback غير مكتمل، وإعادة المحاولة بعد فقدان reservation أمام تبويب منافس.
+- فشل التشغيل الأول قبل جمع الاختبارات بسبب إعداد Vitest تاريخي يحل `./src/test/setup.ts` إلى `/home/ubuntu/retail-dec/repo/src/test/setup.ts` خارج worktree؛ لم يكن فشل مصدر. أُعيد التشغيل بإعداد مؤقت داخل worktree ثم حُذف، ونجحت 9/9.
 
 ## قبول F-30 على fresh build
 
-الأمر شُغّل على preview ثابت `http://127.0.0.1:4192` مبني من الشجرة الحالية، دون الاعتماد على Service Worker cache:
+الأمر شُغّل على preview ثابت `http://127.0.0.1:4192` بعد fresh build من الرأس النهائي، دون الاعتماد على Service Worker cache. محاولة الرأس الأول بعد إضافة `startedAt=0` سجلت `stock=5` عند 9/10: نافذتان أظهرتا نجاحًا بنفس `ACC-000001` لكن الحفظ الفعلي كان فاتورة واحدة؛ هذا أثبت race claim الثاني ولم يُقبل.
 
 ```bash
 F30_LABEL=fix6-stock5 F30_BASE_URL=http://127.0.0.1:4192 \
@@ -50,7 +51,7 @@ F30_OUTPUT=/tmp/f30-fix6-last npx playwright test --repeat-each=10 \
 
 - `stock=5`: **10/10 ناجحة**؛ فاتورتان مختلفتان، المخزون 5→3، حركتا درج، والإجمالي المتوقع 87,980 ج.م، مع ثبات الحالة بعد reload.
 - `last-unit`: **10/10 ناجحة**؛ بيع واحد ناجح ورفض الثاني بسبب المخزون، المخزون 1→0، فاتورة واحدة، حركة درج واحدة بقيمة 43,990 ج.م، والسلة محفوظة فارغة بعد الإتمام.
-- المجموع: **20/20**. الأدلة الخام في `/tmp/f30-fix6-stock5` و`/tmp/f30-fix6-last` داخل بيئة العمل الحالية.
+- المجموع على الرأس النهائي: **20/20**. الدليل الخام الأحدث في `/tmp/f30-pr6071fcd-race2-stock5` و`/tmp/f30-pr6071fcd-race2-last`؛ أما `/tmp/f30-pr6071fcd-stock5` فيحفظ محاولة 9/10 التي كشفت race claim قبل الإصلاح الثاني.
 
 ## فحوص المصدر
 
@@ -67,4 +68,4 @@ F30_OUTPUT=/tmp/f30-fix6-last npx playwright test --repeat-each=10 \
 
 ## الخطوة التالية
 
-تثبيت التغييرات في commit مع trailer الإسناد المطلوب، push إلى الفرع، فتح PR، انتظار CI الأخضر على رأس PR، ثم الدمج وإعادة تشغيل CI على `main` وتسجيل SHA وروابط التشغيل. بعد ذلك ننتقل إلى F-19 ثم باقي الحرجيّات وبقية نطاق F-01…F-33 دون إعلان جاهزية للبيع.
+تثبيت إصلاح claim race في commit جديد، push إلى PR #297، انتظار CI الأخضر على الرأس النهائي، ثم الدمج وإعادة تشغيل CI على `main` وتسجيل SHA وروابط التشغيل. بعد ذلك ننتقل إلى F-19 ثم باقي الحرجيّات وبقية نطاق F-01…F-33 دون إعلان جاهزية للبيع.

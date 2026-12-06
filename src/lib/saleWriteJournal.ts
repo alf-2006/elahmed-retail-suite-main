@@ -29,19 +29,33 @@ export async function beginSaleWrites(keys: readonly string[]): Promise<void> {
   // callbacks acquiring together. Wait for a fresh owner to finish; stale
   // recovery still fails closed and is never deleted by another tab.
   const waitUntil = Date.now() + 8_000;
-  while (localStorage.getItem(SALE_RECOVERY_KEY) !== null) {
+  while (true) {
     const raw = localStorage.getItem(SALE_RECOVERY_KEY);
-    let startedAt = 0;
-    try { startedAt = Number((JSON.parse(raw!) as Partial<Journal>).startedAt) || 0; } catch { /* fail below */ }
-    if (!startedAt || Date.now() - startedAt > 15_000 || Date.now() >= waitUntil) {
+    if (raw !== null) {
+      let startedAt = 0;
+      try { startedAt = Number((JSON.parse(raw) as Partial<Journal>).startedAt) || 0; } catch { /* fail below */ }
+      if (!startedAt || Date.now() - startedAt > 15_000 || Date.now() >= waitUntil) {
+        throw new Error('توجد عملية بيع تحتاج مراجعة أو ما زالت جارية. أوقف إعادة المحاولة وراجع البيانات قبل البيع.');
+      }
+      await new Promise<void>(resolve => setTimeout(resolve, 25));
+      continue;
+    }
+    const expected = new Map(keys.map(key => [key, localStorage.getItem(key)]));
+    const journal: Journal = { id: crypto.randomUUID(), keys: [...keys], startedAt: Date.now(), entries: {} };
+    const serialized = JSON.stringify(journal);
+    localStorage.setItem(SALE_RECOVERY_KEY, serialized);
+    // localStorage has no compare-and-swap. A second callback can overwrite
+    // our reservation between the empty read and setItem; only the callback
+    // that still reads its exact journal back owns the transaction.
+    if (localStorage.getItem(SALE_RECOVERY_KEY) === serialized) {
+      active = { journal, expected };
+      return;
+    }
+    if (Date.now() >= waitUntil) {
       throw new Error('توجد عملية بيع تحتاج مراجعة أو ما زالت جارية. أوقف إعادة المحاولة وراجع البيانات قبل البيع.');
     }
     await new Promise<void>(resolve => setTimeout(resolve, 25));
   }
-  const expected = new Map(keys.map(key => [key, localStorage.getItem(key)]));
-  const journal: Journal = { id: crypto.randomUUID(), keys: [...keys], startedAt: Date.now(), entries: {} };
-  localStorage.setItem(SALE_RECOVERY_KEY, JSON.stringify(journal));
-  active = { journal, expected };
 }
 
 /** All browser POS writes must use this function; unrelated keys are unchanged. */
