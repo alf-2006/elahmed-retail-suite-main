@@ -294,3 +294,12 @@ PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d
 - التزامن native المؤقت: حالتا 2 وحدات أعطتا commitين وفاتورتين وكمية `0`، وآخر وحدة أعطت commitًا واحدًا ورفضًا واحدًا، مع `integrity_check=ok` في الحالتين. ليس اختبار عمليتي Electron مستقلتين/أجهزة متعددة، فلا يغلق F-30 packaged.
 - targeted evidence بعد إعادة ABI: F-17/F-19 **85/85**، F-24/F-08/F-04 **47/47**، F-18/F-25/F-29/F-30 الحالية **38/38**، A4/58/80 digital **45/45**. هذه تثبت المنطق/الصفحة/CSS والـnative المحلي حيث ذُكر، ولا تثبت packaged business flow أو طابعة/PDF حقيقية.
 - الباقي غير المنفذ: PostgreSQL/Prisma multi-client مع `VITE_API_BASE`، full first-day F-29، دفتر F-18/انحراف `1,100`، وF-25 demo مقابل الحقيقي على تقارير كاملة. تبقى هذه البنود مفتوحة صراحة، والحكم **لا يُباع**.
+
+
+### ملحق أدلة 2026-12-06 — PR #363 وWindows QA run 47694763705
+
+- دُمج PR #363 من `482c46b` إلى `main@cbbf31d`; رأس CI `47694156672` أخضر، ثم CI main `47694454720` أخضر.
+- Windows QA `47694763705` على SHA نفسه فشل في smoke المعبأ. artifact التشخيص: `windows-qa-startup-diagnostics-cbbf31ddc3471fbb2c1efa64a3432bdb20ba83d1/windows-startup.log`.
+- الدليل المثبت يفصل الطبقات: handler كتب ورأى `products:add changes:1` و`product_batches:add changes:1` مع صفوف كاملة؛ القراءة المستقلة readonly لم تصل إلى assertion الدفعة لأن `sendSync` التالية انتهت بـ`page.evaluate: Target page, context or browser has been closed`.
+- لا يحتوي startup log على `Fatal startup error` أو `Uncaught exception` أو native crash. لذلك لا يُسجل هذا كفشل SQL مثبت ولا كـroot cause، ولا يُعد retry قبولًا. F-19/F-24/F-30 وبوابة Electron/SQLite packaged تبقى مفتوحة.
+- الحد: hosted Windows unsigned QA فقط؛ لا متجر حقيقي، ولا توقيع، ولا طابعة، ولا multi-device. الحكم: **لا يُباع**.

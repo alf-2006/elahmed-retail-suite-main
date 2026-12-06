@@ -2,7 +2,7 @@
 
 **تاريخ التقرير:** 2026-12-06
 
-**مرجع الحقيقة:** `origin/main@9a572fcd453e311e6f3266d17e48a2cf1585b8a8`، PR #344 وPR التوثيق #345 مدمجان، ولا توجد PRs مفتوحة عند إعداد هذا التقرير.
+**مرجع الحقيقة:** `origin/main@cbbf31ddc3471fbb2c1efa64a3432bdb20ba83d1`، PR #363 مدمج، وCI main run `47694454720` أخضر عند تحديث هذا التقرير.
 
 **الحالة:** تقرير ختامي مقيد بالأدلة المنفذة والحدود المعلنة؛ ليس إعلان جاهزية للبيع.
 
@@ -133,3 +133,19 @@
 الاختبارات المستهدفة بعد إعادة ABI إلى Node: F-17/F-19 المنطقية **5 ملفات/85 اختبارًا**، F-24/F-08/F-04 native **7 ملفات/47 اختبارًا**، F-18/F-25/F-29/F-30 الحالية **7 ملفات/38 اختبارًا**، وقبول الطباعة الرقمي A4/58/80 **5 ملفات/45 اختبارًا**. A4 يثبت CSS/layout ومقاييس `A4` والهوامش وعدم قص المحتوى؛ لا يثبت print-to-PDF أو طابعة حقيقية. F-17/F-19/F-24/F-08/F-29 تبقى مفتوحة كـpackaged business acceptance لعدم وجود harness مستقل يقود التطبيق المعبأ لكل سيناريو.
 
 ما لم يُنفذ بعد في هذه الموجة: عميلان متزامنان فعليًا ضد PostgreSQL/Prisma مع `VITE_API_BASE`، تدفق F-29 الكامل (تثبيت جديد ثم تجربة/ترخيص ثم إعداد ثم بيع أول ومساعدة)، ودفتر F-18/آلية انحراف `1,100` وF-25 demo مقابل الحقيقي على التقارير الكاملة. لا يجوز تحويل الاختبارات الحالية أو harness المؤقت إلى إغلاق لهذه البنود. الحكم التجاري: **لا يُباع**.
+
+## 11. تحديث بوابة Windows بعد PR #363 — 2026-12-06 22:08 EET
+
+بعد خضرة رأس PR #363 في run `47694156672` ودمجه إلى `main@cbbf31ddc3471fbb2c1efa64a3432bdb20ba83d1`، نجح CI الرئيسي `47694454720`. أُعيد تشغيل workflow `windows-qa-installer.yml` على هذا الرأس في run `47694763705`، وانتهى **FAILURE** في خطوة smoke الخاصة بالمثبت المعبأ.
+
+إضافة retry في `scripts/qa/windows-smoke.cjs` تستخدم القراءة المستقلة الحقيقية نفسها (`better-sqlite3`، `readonly: true`، ملف `retail_prod.sqlite` الحقيقي) حتى 10 محاولات بفاصل 100ms، دون SQL كتابة صناعية، ودون تخفيف assertion أو استبدال مسار IPC. نتيجة التشغيل لم تحقق قبول packaged: سجل الـhandler داخل artifact يثبت:
+
+- `db-sync:products:add`: `changes:1` وصف كامل للصف `qa-packaged-product`.
+- `db-sync:product_batches:add`: `changes:1` وصف كامل للصف `qa-packaged-batch`.
+- بعدها فشل smoke عند `sendSync` التالية برسالة Playwright الحرفية: `page.evaluate: Target page, context or browser has been closed` في `windows-smoke.cjs:136:49`، مع stack من `runPackagedBusinessAcceptance`، وليس برسالة SQLite أو exception من handler.
+
+الـartifact `windows-qa-startup-diagnostics-cbbf31ddc3471fbb2c1efa64a3432bdb20ba83d1` يحتوي `windows-startup.log` (2517 bytes). السجل يثبت `Database initialized` و`Data migration completed` و`IPC handlers registered` و`did-finish-load`، ثم traces الإدخالين، ولا يحتوي `Fatal startup error` أو `Uncaught exception` أو native crash. عملية Electron لم تُثبت كسبب أصلي؛ رسالة إغلاق السياق ظهرت أثناء smoke قبل cleanup.
+
+الاستنتاج المسموح: #363 أضاف حد انتظار محدودًا، لكنه **لم يثبت** أن القراءة المستقلة ترى صف الدفعة على Windows hosted، ولم يغلق قبول Electron/SQLite المعبأ أو F-19/F-24/F-30. لا يجوز إعلان root fix أو packaged acceptance، ولا يجوز استنتاج أن handler فشل: الكتابة داخل اتصال handler نجحت بدليل `changes:1`. تبقى الفرضية التشغيلية المقيدة هي مشكلة visibility/reader lifecycle في مسار القارئ readonly المستقل أو إغلاق السياق على Windows hosted، من غير root cause مثبت.
+
+حدود التشغيل: Windows GitHub-hosted فقط، unsigned QA installer، ليس Windows متجرًا حقيقيًا، ولا طابعة أو توقيعًا أو تزامن أجهزة متعددة. يحتفظ GitHub بسجل run `47694763705` والـartifact؛ لا تُحذف محاولات الفشل السابقة. الحكم التجاري لم يتغير: **لا يُباع**.
