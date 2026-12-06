@@ -1,0 +1,165 @@
+{
+  "harness": "GLEAMEX VOLUME SQLite baseline",
+  "generatedAt": "2026-12-06T04:19:04.131Z",
+  "node": "v22.23.4",
+  "platform": "linux",
+  "arch": "x64",
+  "sqlite": "3.51.2",
+  "seed": 20261202,
+  "fixture": {
+    "products": 5000,
+    "invoices": 30000,
+    "lineItems": 75000,
+    "dateRange": {
+      "start": "2026-02-01",
+      "endExclusive": "2026-03-01"
+    }
+  },
+  "database": {
+    "path": "/tmp/gleamex-volume-e09Dvn/volume-fixture.sqlite",
+    "journalMode": "wal",
+    "pageCount": 4265,
+    "pageSize": 4096
+  },
+  "buildMs": 762.056,
+  "correctness": {
+    "counts": {
+      "products": 5000,
+      "invoices": 30000,
+      "lineItems": 75000
+    },
+    "expectedReport": {
+      "productCount": 5000,
+      "invoiceCount": 30000,
+      "lineItemCount": 75000,
+      "reportInvoiceCount": 9352,
+      "reportItemQty": 46593,
+      "reportTotal": 810182.81,
+      "reportTotalCost": 500757.25,
+      "reportGrossProfit": 309425.56
+    },
+    "checks": [
+      {
+        "name": "product_search_exact",
+        "result": [
+          {
+            "id": "product-01234",
+            "name": "Fixture Product 01234",
+            "barcode": "FV-01234"
+          }
+        ]
+      },
+      {
+        "name": "product_search_prefix",
+        "result": [
+          {
+            "id": "product-01230",
+            "name": "Fixture Product 01230",
+            "barcode": "FV-01230"
+          },
+          {
+            "id": "product-01231",
+            "name": "Fixture Product 01231",
+            "barcode": "FV-01231"
+          },
+          {
+            "id": "product-01232",
+            "name": "Fixture Product 01232",
+            "barcode": "FV-01232"
+          },
+          {
+            "id": "product-01233",
+            "name": "Fixture Product 01233",
+            "barcode": "FV-01233"
+          },
+          {
+            "id": "product-01234",
+            "name": "Fixture Product 01234",
+            "barcode": "FV-01234"
+          },
+          {
+            "id": "product-01235",
+            "name": "Fixture Product 01235",
+            "barcode": "FV-01235"
+          },
+          {
+            "id": "product-01236",
+            "name": "Fixture Product 01236",
+            "barcode": "FV-01236"
+          },
+          {
+            "id": "product-01237",
+            "name": "Fixture Product 01237",
+            "barcode": "FV-01237"
+          },
+          {
+            "id": "product-01238",
+            "name": "Fixture Product 01238",
+            "barcode": "FV-01238"
+          },
+          {
+            "id": "product-01239",
+            "name": "Fixture Product 01239",
+            "barcode": "FV-01239"
+          }
+        ]
+      },
+      {
+        "name": "report_date_range",
+        "result": [
+          {
+            "invoiceCount": 9352,
+            "total": 810182.81,
+            "totalCost": 500757.25,
+            "grossProfit": 309425.56,
+            "itemQty": 46593
+          }
+        ]
+      },
+      {
+        "name": "line_item_integrity",
+        "result": [
+          {
+            "lineItemCount": 75000,
+            "invoiceCount": 30000
+          }
+        ]
+      }
+    ]
+  },
+  "timings": [
+    {
+      "name": "product_search_exact",
+      "runs": 7,
+      "medianMs": 0.0056,
+      "p95Ms": 0.008,
+      "minMs": 0.0052,
+      "maxMs": 0.008
+    },
+    {
+      "name": "product_search_prefix",
+      "runs": 7,
+      "medianMs": 0.5725,
+      "p95Ms": 0.616,
+      "minMs": 0.5588,
+      "maxMs": 0.616
+    },
+    {
+      "name": "report_date_range",
+      "runs": 7,
+      "medianMs": 41.7769,
+      "p95Ms": 42.208,
+      "minMs": 41.4948,
+      "maxMs": 42.208
+    },
+    {
+      "name": "line_item_integrity",
+      "runs": 7,
+      "medianMs": 9.6418,
+      "p95Ms": 9.8673,
+      "minMs": 9.5939,
+      "maxMs": 9.8673
+    }
+  ],
+  "interpretation": "SQL timings only; excludes React rendering, browser localStorage, Electron IPC, and network."
+}
