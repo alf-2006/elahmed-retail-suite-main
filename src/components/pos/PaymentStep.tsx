@@ -253,12 +253,12 @@ export default function PaymentStep({ grandTotal, onConfirm, onBack, isProcessin
                                     <span className="text-sm font-bold text-emerald-500 mr-1">ج.م</span>
                                 </p>
                             </>
-                        ) : (
-                            <>
-                                <div className="flex items-center justify-center gap-1.5 mb-1">
-                                    <AlertCircle className="h-4 w-4 text-red-500" />
-                                    <p className="text-xs font-bold text-red-600 dark:text-red-400">المبلغ غير كافٍ</p>
-                                </div>
+							) : (
+								<>
+									<div className="flex items-center justify-center gap-1.5 mb-1">
+										<AlertCircle className="h-4 w-4 text-red-500" />
+										<p className="text-xs font-bold text-red-600 dark:text-red-400">متبقي للدفع</p>
+									</div>
                                 <p className="text-2xl font-black tabular-nums text-red-600">
                                     ناقص {Math.abs(change).toLocaleString('ar-EG', { minimumFractionDigits: 2 })} ج.م
                                 </p>
