@@ -293,6 +293,12 @@ process.on('unhandledRejection', (reason) => {
   writeStartupLog('Unhandled rejection', reason);
 });
 
+// Synchronous final breadcrumb for a normal process exit. Native termination may
+// bypass this hook; that distinction is itself useful in hosted packaged QA.
+process.on('exit', (exitCode) => {
+  writeStartupLog(`Node process exit: code=${String(exitCode)}`);
+});
+
 // IPC Handler example
 ipcMain.handle('ping', () => 'pong');
 
