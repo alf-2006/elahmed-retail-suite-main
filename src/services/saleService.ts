@@ -71,9 +71,15 @@ export function generateInvoiceNumber(): string {
   const candidate = formatInvoiceNumber('sales', sequence, numbering);
   try {
     localStorage.setItem(counterKey, String(sequence));
-  } catch {
-    // A failed counter write is not a receipt acknowledgement. Durable source
-    // highwater/UNIQUE still protect saved numbers; saveSale must confirm itself.
+  } catch (error) {
+    // The counter is part of the sale's durable identity. Do not continue with
+    // a receipt whose sequence was not persisted: after a reload the same
+    // number could be generated again if the sale itself is later rolled back.
+    throw new Error(
+      error instanceof DOMException && error.name === 'QuotaExceededError'
+        ? 'تعذر حفظ عداد الفاتورة بسبب امتلاء مساحة التخزين.'
+        : 'تعذر حفظ عداد الفاتورة — راجع مساحة التخزين وسجل المبيعات قبل إعادة المحاولة.',
+    );
   }
   return candidate;
 }

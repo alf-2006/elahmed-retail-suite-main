@@ -271,12 +271,15 @@ export default function CheckoutSidebar({
                 setMode('payment');
                 return;
             } else {
-                const recovery = message.includes('مساحة التخزين')
-                    ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
-                    : message;
+                const counterFailure = message.includes('عداد الفاتورة');
+                const recovery = counterFailure
+                    ? `${message} مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.`
+                    : message.includes('مساحة التخزين')
+                        ? 'مساحة هذا المتصفح ممتلئة. اطلب من صاحب النظام حفظ نسخة احتياطية ومعالجة مساحة التخزين؛ لا تمسح بيانات المتصفح.'
+                        : message;
                 toast({
-                    title: saleWriteAttempted ? 'تعذر حفظ البيع' : 'حدث خطأ',
-                    description: saleWriteAttempted
+                    title: saleWriteAttempted || counterFailure ? 'تعذر حفظ البيع' : 'حدث خطأ',
+                    description: saleWriteAttempted || counterFailure
                         ? `${recovery} لم تُسجل فاتورة بيع. بقيت المنتجات في السلة؛ عالج المشكلة ثم أعد المحاولة.`
                         : message,
                     variant: 'destructive',

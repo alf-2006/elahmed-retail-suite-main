@@ -148,8 +148,18 @@ function persistInvoiceSequence(type: InvoiceNumberingType, sequence: number): v
   try {
     const current = storedInvoiceSequence(type);
     if (sequence > current) writeSaleStorage(key, String(sequence));
-  } catch {
-    /* ignore quota errors — الرقم يظل فريدًا داخل الجلسة */
+  } catch (error) {
+    // A sequence that was not persisted must not be presented as a durable
+    // receipt identity. Callers inside a transaction must roll back instead
+    // of accepting a sale that could reuse this number after reload.
+    const name = error && typeof error === 'object' && 'name' in error
+      ? String((error as { name?: unknown }).name)
+      : '';
+    throw new Error(
+      name === 'QuotaExceededError'
+        ? 'تعذر حفظ عداد الفاتورة بسبب امتلاء مساحة التخزين.'
+        : 'تعذر حفظ عداد الفاتورة — راجع مساحة التخزين وسجل المبيعات قبل إعادة المحاولة.',
+    );
   }
 }
 
