@@ -129,6 +129,32 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
   });
   const productRow = await readOne('SELECT id, quantity FROM products WHERE id = ?', productId);
   if (!productRow || productRow.id !== productId) {
+    const productProbe = await electronApp.evaluate((_electron, { userData }) => {
+      const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+      const path = nodeRequire('node:path');
+      const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+      const db = new Database(path.join(userData, 'retail_prod.sqlite'), { fileMustExist: true });
+      const schema = db.prepare('PRAGMA table_info(products)').all();
+      let error = null;
+      try {
+        db.transaction(() => {
+          db.prepare(`INSERT INTO products (
+            id, name, model, barcode, deviceType, category, condition, storage, ram, color,
+            brand, description, boxNumber, taxExcluded, quantity, oldCostPrice, newCostPrice,
+            salePrice, profitMargin, minStock, supplier, source, warehouseId, serialNumber,
+            imei2, processor, isArchived, notes, image, createdAt, updatedAt, deletedAt
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+            .run('qa-probe-product', 'QA packaged product', null, null, null, null, null, null, null, null,
+              null, null, null, 0, 2, 0, 100, 150, 0, 0, null, 'mobile', null, null, null, null,
+              0, null, null, new Date().toISOString(), new Date().toISOString(), null);
+          throw new Error('rollback probe');
+        })();
+      } catch (probeError) {
+        if (probeError?.message !== 'rollback probe') error = String(probeError?.message ?? probeError);
+      }
+      db.close();
+      return { error, schema };
+    }, { userData });
     const startupLog = await electronApp.evaluate((_electron, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       const fs = nodeRequire('node:fs');
@@ -136,7 +162,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
       const file = path.join(userData, 'startup.log');
       return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').slice(-4000) : '<startup.log missing>';
     }, { userData });
-    throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} dbRow=${JSON.stringify(productRow)} startupTail=${startupLog}`);
+    throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} dbRow=${JSON.stringify(productRow)} probe=${JSON.stringify(productProbe)} startupTail=${startupLog}`);
   }
   const batch = sendSync('db-sync:product_batches:add', {
     id: 'qa-packaged-batch', productId, productName: 'QA packaged product',
