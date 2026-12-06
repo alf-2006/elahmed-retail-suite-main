@@ -285,4 +285,4 @@
 
 بعد `npm ci` داخل `server` نجح `typecheck:server` و`server build` واختبارات Backend **26/26**. لم تُشغّل PostgreSQL/Redis multi-client acceptance لغياب قاعدة اختبار موصولة، كما أن `src/lib/repoAbstraction.ts:40` يتطلب `VITE_API_BASE` قبل تفعيل API. F-02 Server/WAL وتزامن العميل المنشور يظلان مفتوحين.
 
-PR #346 التوثيقي دُمج، ورأس `main` هو `8277d049e716412d7420d72e54b247b37b076e75`، وCI main run `47663095853` أخضر. لا source/workflow تغيّر في PR، لذلك لا Windows QA إضافي لهذه الوثائق؛ الحكم **لا يُباع** باقٍ، وتبقى F-07 التاريخية، F-17/F-19/F-24/F-30 packaged/Windows، F-02 Server/WAL، والطابعة/التوقيع/التدريب/الأجهزة الخارجية مفتوحة بأسمائها.
+PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d1285a209bb45120b88`، وCI main run `47664242915` أخضر. لا source/workflow تغيّر في PR، لذلك لا Windows QA إضافي لهذه الوثائق؛ الحكم **لا يُباع** باقٍ، وتبقى F-07 التاريخية، F-17/F-19/F-24/F-30 packaged/Windows، F-02 Server/WAL، والطابعة/التوقيع/التدريب/الأجهزة الخارجية مفتوحة بأسمائها.
