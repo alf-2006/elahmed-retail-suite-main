@@ -4,7 +4,7 @@ import { Search, X, RotateCcw, Check, AlertCircle, History, ChevronDown, Chevron
 import { Sale } from '@/domain/types';
 import { restoreBatchQty } from '@/data/batchesData';
 // NEW: import getReturnRecords for history table
-import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, StoredReturnRecord } from '@/data/returnsData';
+import { getReturnedQuantitiesBySaleId, getReturnsBySaleId, addReturnRecord, getReturnRecords, reserveNextReturnNumber, StoredReturnRecord } from '@/data/returnsData';
 import { calculateAlreadyReturnedQty, calculateNetUnitPriceForProduct, isFullReturn, planBatchRestoration, processReturn } from '@/domain/returns';
 import { buildReturnSnapshot, describeReturnSnapshotChange, diffReturnSnapshot, soldQtyForProduct, type ReturnSnapshot } from '@/domain/returnSnapshot';
 import { withLockAsync } from '@/lib/crossTabLock';
@@ -238,6 +238,7 @@ export default function ReturnsPage() {
           existingReturns
         );
 
+        const returnNumber = reserveNextReturnNumber();
         // الاسترداد يُسجَّل في الخزنة قبل أي تعديل على المخزون أو الفاتورة: لو فشل
         // تسجيله نوقف العملية بالكامل بدل ما نرجّع بضاعة ونحذف فاتورة بدون فلوس.
         try {
@@ -262,6 +263,7 @@ export default function ReturnsPage() {
         stockMovements.forEach((movement) => updateProductQuantity(movement.productId, movement.newQuantity));
 
         const savedReturn = addReturnRecord({
+          returnNumber,
           originalInvoiceNumber: sale.invoiceNumber,
           originalSaleId: sale.id,
           date: returnDate,
@@ -349,6 +351,7 @@ export default function ReturnsPage() {
           existingReturnsForFull
         );
 
+        const returnNumber = reserveNextReturnNumber();
         try {
           await recordSaleRefund(sale, returnRecord.totalRefund);
         } catch (err) {
@@ -366,6 +369,7 @@ export default function ReturnsPage() {
         });
 
         const savedFullReturn = addReturnRecord({
+          returnNumber,
           originalInvoiceNumber: sale.invoiceNumber,
           originalSaleId: sale.id,
           date: returnDate,

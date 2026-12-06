@@ -69,8 +69,17 @@ export default function Expenses() {
             updateExpense(editingId, form);
             toast({ title: '✏️ تم التعديل', description: `${form.description} — ${form.amount.toLocaleString()} ج.م` });
         } else {
-            addExpense(form);
-            toast({ title: 'تمت الإضافة', description: `${form.description} — ${form.amount.toLocaleString()} ج.م` });
+            try {
+                const saved = addExpense(form);
+                toast({ title: 'تمت الإضافة', description: `${saved.invoiceNumber ?? ''} — ${form.description} — ${form.amount.toLocaleString()} ج.م` });
+            } catch (error) {
+                toast({
+                    title: 'خطأ',
+                    description: error instanceof Error ? error.message : 'فشلت عملية حفظ المصروف',
+                    variant: 'destructive',
+                });
+                return;
+            }
         }
         setForm(emptyForm);
         setEditingId(null);

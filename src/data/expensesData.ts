@@ -11,11 +11,13 @@ import { postExpenseMovement, reverseExpenseMovement } from '@/data/walletsData'
 import { postExpenseAdjustment } from '@/data/walletsData';
 import { moneyAmountError } from '@/domain/money';
 import { toLocalDateKey } from '@/domain/dateKeys';
+import { nextInvoiceNumber } from '@/lib/invoiceNumbering';
 
 const KEY = STORAGE_KEYS.EXPENSES;
 
 interface ExpenseRow {
   id: string;
+  invoiceNumber?: string | null;
   category: ExpenseCategory;
   description?: string | null;
   amount: number;
@@ -28,6 +30,7 @@ interface ExpenseRow {
 function normalizeExpense(row: Partial<ExpenseRow>): Expense {
   return {
     id: String(row.id ?? crypto.randomUUID()),
+    invoiceNumber: row.invoiceNumber ? String(row.invoiceNumber) : undefined,
     date: String(row.date ?? toLocalDateKey(new Date())),
     description: normalizeExpenseDescription(String(row.description ?? '')),
     amount: Number(row.amount ?? 0),
@@ -40,6 +43,7 @@ function normalizeExpense(row: Partial<ExpenseRow>): Expense {
 function toExpenseRow(expense: Expense) {
   return {
     id: expense.id,
+    invoiceNumber: expense.invoiceNumber || null,
     category: expense.category,
     description: expense.description,
     amount: expense.amount,
@@ -106,8 +110,13 @@ export function addExpense(expense: Omit<Expense, 'id' | 'createdAt'>): Expense 
   if (amountError) {
     throw new Error(amountError);
   }
+  const existingExpenses = getExpenses();
+  // حجز العداد قبل ترحيل الخزنة والحفظ: فشل quota هنا يوقف العملية
+  // بالكامل، لا أن يترك حركة مصروف بلا قيد مرئي.
+  const invoiceNumber = nextInvoiceNumber('expense', existingExpenses.map((item) => item.invoiceNumber));
   const newExpense = normalizeExpense({
     ...expense,
+    invoiceNumber,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   });

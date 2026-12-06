@@ -101,6 +101,11 @@ export function getReturnsBySaleId(originalSaleId: string): StoredReturnRecord[]
   return getReturnRecords().filter((record) => record.originalSaleId === originalSaleId);
 }
 
+/** يحجز رقم المرتجع قبل الخزنة/المخزون؛ فشل الحصة يوقف السيناريو بلا آثار جزئية. */
+export function reserveNextReturnNumber(): string {
+  return getNextReturnNumber(getReturnRecords());
+}
+
 export function getReturnedQuantitiesBySaleId(originalSaleId: string): Record<string, number> {
   return getReturnsBySaleId(originalSaleId).reduce<Record<string, number>>((acc, record) => {
     record.items.forEach((item) => {
@@ -111,14 +116,14 @@ export function getReturnedQuantitiesBySaleId(originalSaleId: string): Record<st
 }
 
 export function addReturnRecord(
-  data: Omit<StoredReturnRecord, 'id' | 'returnNumber' | 'createdAt'>,
+  data: Omit<StoredReturnRecord, 'id' | 'returnNumber' | 'createdAt'> & { returnNumber?: string },
 ): StoredReturnRecord {
   if (hasElectronIpc()) {
     const saved = callElectronSync<StoredReturnRecord>('db-sync:returns:add', data);
     const record = normalizeRecord(saved ?? {
       ...data,
       id: crypto.randomUUID(),
-      returnNumber: '',
+      returnNumber: data.returnNumber ?? '',
       createdAt: new Date().toISOString(),
     });
     const records = refreshElectronReturns();
@@ -130,7 +135,7 @@ export function addReturnRecord(
   const record: StoredReturnRecord = normalizeRecord({
     ...data,
     id: crypto.randomUUID(),
-    returnNumber: getNextReturnNumber(records),
+    returnNumber: data.returnNumber || getNextReturnNumber(records),
     createdAt: new Date().toISOString(),
   });
 
