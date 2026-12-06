@@ -136,6 +136,7 @@ export default function PurchaseInvoicesPage() {
         const items = meaningfulItems.map(item => ({
             ...item,
             productName: item.productName.trim(),
+            category: item.productId ? item.category?.trim() : (item.category?.trim() || 'خدمة/مصروف'),
             totalPrice: item.quantity * item.unitPrice,
         }));
         const computedTotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
