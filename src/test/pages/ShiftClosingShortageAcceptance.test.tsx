@@ -58,4 +58,31 @@ describe('F-15 real shift-closing shortage acceptance', () => {
     expect(screen.getByText(/عجز في الصندوق بقيمة ٢٠٠ ج\.م/)).toBeTruthy();
     expect(screen.getByText(/راجع الحركات واكتب سبب الفرق قبل الإقفال/)).toBeTruthy();
   });
+
+  it('labels an overage as زيادة and never as عجز', () => {
+    render(<ShiftClosingPage />);
+
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '1200' } });
+
+    expect(screen.getByText('✅ فائض')).toBeTruthy();
+    expect(screen.getByText(/\+٢٠٠\s+ج\.م/)).toBeTruthy();
+    expect(screen.queryByText('⚠️ عجز')).toBeNull();
+    expect(screen.queryByText(/عجز في الصندوق/)).toBeNull();
+  });
+
+  it('labels an exact match as مطابق, opens confirmation without notes, and shows no warning', () => {
+    render(<ShiftClosingPage />);
+
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '1000' } });
+
+    expect(screen.getByText('✓ مطابق')).toBeTruthy();
+    expect(screen.queryByText('⚠️ عجز')).toBeNull();
+    expect(screen.queryByText('✅ فائض')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إقفال الوردية الآن' }));
+
+    expect(screen.getByRole('heading', { name: 'تأكيد الإقفال' })).toBeTruthy();
+    expect(screen.getByText('الرصيد الفعلي مطابق للرصيد المتوقع.')).toBeTruthy();
+    expect(screen.queryByText(/عجز في الصندوق/)).toBeNull();
+  });
 });
