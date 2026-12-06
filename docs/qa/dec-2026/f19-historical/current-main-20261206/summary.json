@@ -1,0 +1,51 @@
+{
+  "source": "origin/main current-main compiled run",
+  "timezone": "Africa/Cairo",
+  "cases": [
+    {
+      "file": "due150-tender999999999.json",
+      "case": {
+        "id": "due150-tender999999999",
+        "due": 150,
+        "tender": "999999999"
+      },
+      "observedAt": "2026-12-06T03:51:28.907Z",
+      "visibleTender": "999999999",
+      "confirmEnabled": false,
+      "blockedByPublicUI": true,
+      "reopenedSalesText": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nلا توجد فواتير",
+      "reopenedDrawerText": "💵\nF19 synthetic cash\n\n٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (0)\n\nلا توجد عمليات",
+      "reopenedStockTable": "\tالنوع\tالموديل\tالفئة\tالحالة\tIMEI\tالكمية\tسعر البيع\tهامش الربح\tإجراءات\n\t\nF19 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٥٠\t٥٠ ج.م • 33.3%\t"
+    },
+    {
+      "file": "due180-tender999999999.json",
+      "case": {
+        "id": "due180-tender999999999",
+        "due": 180,
+        "tender": "999999999"
+      },
+      "observedAt": "2026-12-06T03:51:34.428Z",
+      "visibleTender": "999999999",
+      "confirmEnabled": false,
+      "blockedByPublicUI": true,
+      "reopenedSalesText": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nلا توجد فواتير",
+      "reopenedDrawerText": "💵\nF19 synthetic cash\n\n٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (0)\n\nلا توجد عمليات",
+      "reopenedStockTable": "\tالنوع\tالموديل\tالفئة\tالحالة\tIMEI\tالكمية\tسعر البيع\tهامش الربح\tإجراءات\n\t\nF19 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٨٠\t٨٠ ج.م • 44.4%\t"
+    },
+    {
+      "file": "due180-tender999999999999.json",
+      "case": {
+        "id": "due180-tender999999999999",
+        "due": 180,
+        "tender": "999999999999"
+      },
+      "observedAt": "2026-12-06T03:51:39.803Z",
+      "visibleTender": "999999999999",
+      "confirmEnabled": false,
+      "blockedByPublicUI": true,
+      "reopenedSalesText": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nلا توجد فواتير",
+      "reopenedDrawerText": "💵\nF19 synthetic cash\n\n٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (0)\n\nلا توجد عمليات",
+      "reopenedStockTable": "\tالنوع\tالموديل\tالفئة\tالحالة\tIMEI\tالكمية\tسعر البيع\tهامش الربح\tإجراءات\n\t\nF19 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٨٠\t٨٠ ج.م • 44.4%\t"
+    }
+  ]
+}

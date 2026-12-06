@@ -1,0 +1,319 @@
+{
+  "case": {
+    "id": "due180-tender999999999",
+    "due": 180,
+    "tender": "999999999"
+  },
+  "observedAt": "2026-12-06T03:51:34.428Z",
+  "actions": "ordinary UI cash entry, single confirm, close tab/reopen, public sales/drawer/stock pages",
+  "beforeDrawerText": "💵\nF19 synthetic cash\n\n٠ ج.م",
+  "beforeStockRow": "\t\nF19 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٨٠\t٨٠ ج.م • 44.4%\t",
+  "beforeSales": "لا توجد فواتير",
+  "visibleTender": "999999999",
+  "inputMax": null,
+  "paymentPanelText": "إتمام الدفع\n\nالمبلغ المستحق\n\n١٨٠٫٠٠\n\nجنيه مصري\n\nطريقة الدفع\n\nنقدي\nبطاقة\nمختلط\nآجل / دين\n\nالمبلغ المدفوع\n\nج.م\n\nالفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع\n\nالمبلغ الكامل\n50\n100\n200\nتأكيد الدفع\n↵\n← رجوع للسلةEsc",
+  "confirmEnabled": false,
+  "blockedByPublicUI": true,
+  "reopenedSalesText": "رقم الفاتورة\tالتاريخ\tالعناصر\tالمبلغ\tطريقة الدفع\tالموظف\tإجراءات\nلا توجد فواتير",
+  "reopenedDrawerText": "💵\nF19 synthetic cash\n\n٠ ج.م\n\nإيداع\nسحب\nكشف الحساب (0)\n\nلا توجد عمليات",
+  "reopenedStockTable": "\tالنوع\tالموديل\tالفئة\tالحالة\tIMEI\tالكمية\tسعر البيع\tهامش الربح\tإجراءات\n\t\nF19 synthetic phone\n\t—\tmobiles\tجديد\t\n—\n\t2\t١٨٠\t٨٠ ج.م • 44.4%\t",
+  "reopenedBatchText": "سجل الدفعات النشطة\n\nF19 synthetic phone\n\nدفعة #1\n\nالمورد: fixture\n\n١ يناير ٢٠٢٦\nالوقت: ٠٢:٠٠ ص\n\nالكمية المتبقية\n\n2 من أصل 2\n\nتكلفة الوحدة\n\n١٠٠ ج.م\n\nسعر البيع\n\n١٨٠ ج.م\n\nالربح المتوقع\n\n٨٠ ج.م",
+  "servedJavaScript": {
+    "/assets/index-DfOVJjvA.js": {
+      "sha256": "67f0241b6eb63bf6c8c514f2f5d9b2c9479f6700e7954f98b424fced066ecfca",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ErrorBoundary-Biy67xTB.js": {
+      "sha256": "376596aea126df3aacf4746f8b41132124d87d1b1c38532d8399a4e7ca52634c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ConfirmDialog-WHh2FTZg.js": {
+      "sha256": "a969f998706e50d893c3a9f619a61b2b00497f26b89277938fcb0975999273c4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/createLucideIcon-D5pjI9Os.js": {
+      "sha256": "6f9f1797db231d7c0d672589ca48e447645552817cb2e4c45da411be091d3251",
+      "matchesBuiltDisk": true
+    },
+    "/assets/DemoPage-CHpMncI9.js": {
+      "sha256": "947602a961edbf68fcd4796e9631e396290799644868c896b1a5e26de5ad2333",
+      "matchesBuiltDisk": true
+    },
+    "/assets/App-Crfev0A1.js": {
+      "sha256": "ac5a0706933b730b8d844494c7b5d6fa3c5a63a9f3b5645a8785379e4e7d4418",
+      "matchesBuiltDisk": true
+    },
+    "/assets/margins-BaQcfDiF.js": {
+      "sha256": "30098c95b197d58d378bd53b4a37e77a3fbf523bd0d1a3cd0c42b9429eed0a27",
+      "matchesBuiltDisk": true
+    },
+    "/assets/maintenanceData-ClKP2NAZ.js": {
+      "sha256": "4f5b6c4acfd3d472368e4f33831f2eb4586f4e4a42edb628c6361235a050e1df",
+      "matchesBuiltDisk": true
+    },
+    "/assets/Dashboard-CpWeyFSU.js": {
+      "sha256": "74dc2634adb2060881474f74bfa3fa6a556be504c395d6d1282080546532f325",
+      "matchesBuiltDisk": true
+    },
+    "/assets/installmentsData-BdGzeSaP.js": {
+      "sha256": "158d156ce0813336cefe4dcf6114b08a3ac17a858ba2c67d33d9760d30528027",
+      "matchesBuiltDisk": true
+    },
+    "/assets/monthlyResetData-DWoLiMgH.js": {
+      "sha256": "3aaafec8fa352628cddeec6f771db9b1a966d3114aa799a97bd1e5473130a86d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/expensesData-DiIkpiLh.js": {
+      "sha256": "db444715f55dedce48d2eeb16a9fb8bfeefb0ebbd6b940454d57ecb380c61985",
+      "matchesBuiltDisk": true
+    },
+    "/assets/damagedData-DyzXmlZj.js": {
+      "sha256": "3b8676ecaaac62c5d6238a2d8aebfe89e0a030c28d61e2377d5b60c7bcd21655",
+      "matchesBuiltDisk": true
+    },
+    "/assets/salesAnalytics-BD-lU1e9.js": {
+      "sha256": "1289ea90b2d54386010fa2474257a0f093f474159cc80ddf58a3f32711958864",
+      "matchesBuiltDisk": true
+    },
+    "/assets/stockRepository-BGuhbNcS.js": {
+      "sha256": "8a41132f25322d6a00e6215b4a3712bd235963aed5e59fd20afdc4dd9825f932",
+      "matchesBuiltDisk": true
+    },
+    "/assets/suppliersData-D5J4czex.js": {
+      "sha256": "35079210acd34285623f61cc869da50454c1065ff9bbd358cfa10e8eee927411",
+      "matchesBuiltDisk": true
+    },
+    "/assets/remindersData-CgbCCLRk.js": {
+      "sha256": "628220126b23b491cbdcc2650bf1e0a94a709ee58de7b3cc5958f5fe1622b34b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/batchStockSync-PTYNklOx.js": {
+      "sha256": "5a86e00106b851b70c23a9ae99376a1339af355d2b6d1670c39f8cfbc18ed7c3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/format-B5--G5eg.js": {
+      "sha256": "90d4c96036a633ad8e9673dc24994c0384ddf118c06feeefbee8d14eee979820",
+      "matchesBuiltDisk": true
+    },
+    "/assets/search-C6ZN04_1.js": {
+      "sha256": "3ad046f719e650dde1b6843d2c8a352719da1af087784e79853e35b4951d960a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/trending-up-BzDuB3q8.js": {
+      "sha256": "cb5ae319771e4023f11be79cd4b3b2f91032c8bdee63557feaa92527d00480a3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/purchaseInvoicesData-RLfeZSIu.js": {
+      "sha256": "8ac69b367c50d22bbb2b0f98a6a6221e9fa8c4bb3dbd222c289b3447853b4097",
+      "matchesBuiltDisk": true
+    },
+    "/assets/arrow-left-CvYgFDuI.js": {
+      "sha256": "71e0ddbbce0730a15eb0f5bee0b90f72de5dba7fb0149be3968e338e0b90cbec",
+      "matchesBuiltDisk": true
+    },
+    "/assets/useRefreshableMemo-DY3MTb6_.js": {
+      "sha256": "3000953400f997723fbaa777c037d944b42304aa7ab66080b6b9f2f8b47e0561",
+      "matchesBuiltDisk": true
+    },
+    "/assets/percent-BXnqHoPY.js": {
+      "sha256": "409c43ca546c0c4d7c26a52c15c0c35cbb3bda06045b0d50253d57871b9d51a4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/credit-card-DYAfiQk2.js": {
+      "sha256": "c7db2782b41025c4a8fde90a5dc277c63498b52b55438f85d0bc26051c7da62a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-alert-CsFQehi3.js": {
+      "sha256": "a92e0516eeb18b0f7397f9230282b11f32559e3111a8b520759116e4e4906388",
+      "matchesBuiltDisk": true
+    },
+    "/assets/star-DyT2hH54.js": {
+      "sha256": "c7255df1298551649b63cb6a462c0d6744724dc53eb801e58bf5f4a7c29c77e7",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-check-CxutgUp7.js": {
+      "sha256": "0bafa7844c1c747f5183f890851b6603e5113346003c1eee23f86cdc9345662d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/WalletsPage-DsNrupdT.js": {
+      "sha256": "634c8c07c70b00361b674496cf0459e93fc836cabfc9756de2af19f4d061cef7",
+      "matchesBuiltDisk": true
+    },
+    "/assets/errors-CtYKTTTX.js": {
+      "sha256": "573c68a1cfa98f44cf7be90354e9219c782fbb24d7f42174b1e7622a8fb1cdfc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/transferSettingsData-CcTiUMAc.js": {
+      "sha256": "edf105bd97b760887e09f78bdcb802fa0441235bf704eac0b85ddcff89059583",
+      "matchesBuiltDisk": true
+    },
+    "/assets/AccessibleModal-CZKTaAZ3.js": {
+      "sha256": "f0ff70420f6219af9e14306acd07632daa24d2c29cf8e5624276f473140c58c9",
+      "matchesBuiltDisk": true
+    },
+    "/assets/plus-D6IyU1cM.js": {
+      "sha256": "474db190e19a1cd51c09dfe43093cc8a70afbe1b55d51e1a756e25170617c21b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/trash-2-DIKWD5u8.js": {
+      "sha256": "8078872aa376a6f6426e2d7b474911f8edec36477ca4e1c0f20e7dd82c81aa55",
+      "matchesBuiltDisk": true
+    },
+    "/assets/save-DcxMor9h.js": {
+      "sha256": "81b8f41b0f70bc59145b792bb9a57c3bbc93e6fd98b586fbb914ba871f8ebbc4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/image-plus-Pq1iqOmE.js": {
+      "sha256": "5da24dcd29737205b7f2ec3d53beb8045c9a05dce79f5abd3c4f3c454b4ce4bc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/tag-BaOLU764.js": {
+      "sha256": "c2641371ae2e5556a75d2f918a4403379f1617838e321b2bb8aaad425da81b13",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ProductDetailsModal-BM32_kf-.js": {
+      "sha256": "d1c5edfe185fd5a9318558656613044330fefa912eb4a0c9320c0dbdac5164f6",
+      "matchesBuiltDisk": true
+    },
+    "/assets/shield-BO184siJ.js": {
+      "sha256": "83ad8da013bdb9d5c6d634f7f6e15167996341e1dd8051f1830cea834a44dcc3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/MobilesInventory-CoOCWOSX.js": {
+      "sha256": "981238c7446ecaec8e34fc517ca1e065815b30d7aa777adaab0ece208aea98b5",
+      "matchesBuiltDisk": true
+    },
+    "/assets/map-pin-FzBDSZb1.js": {
+      "sha256": "1b837cf53aaf9b1853e5a8fa47361faeb361c2cdc1d82faf9e93776510b93323",
+      "matchesBuiltDisk": true
+    },
+    "/assets/hash-C0cruZeg.js": {
+      "sha256": "3f0769168c2eadf5adc84104d4378a706779c3e3d8d4d1a7fa961e0f7603f520",
+      "matchesBuiltDisk": true
+    },
+    "/assets/PaginationBar-D6_OEX2R.js": {
+      "sha256": "11a80b17ee02dce0a983ed22b4c8d4e8999ee33063f722be7f392d73e5477968",
+      "matchesBuiltDisk": true
+    },
+    "/assets/calendar-Z1PH-nJr.js": {
+      "sha256": "e3b39c49133028b0196b946a9863c994fe09e791a6c6fca6424fd2c2ebf18a3d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/excelService-BYYe1BV_.js": {
+      "sha256": "eed8581f41e0db2ee9ae2a82b8f3800d6d1db97b38b8b4d3455213ab42193cfc",
+      "matchesBuiltDisk": true
+    },
+    "/assets/inventoryImport-MN2Q0UWN.js": {
+      "sha256": "a3689e7eb63ecf19522bdf0e54208349ed2ad12bda446e644e282a2a39265329",
+      "matchesBuiltDisk": true
+    },
+    "/assets/useInventoryData-D0imYIqy.js": {
+      "sha256": "43897f74ff88a15c5005de011f9cdadea8a4acb3610af2b1c66f1fe4d3c313a6",
+      "matchesBuiltDisk": true
+    },
+    "/assets/headphones-CU-21QW5.js": {
+      "sha256": "3f762196a48bbbf5d1ba339480d6429167d089a4f8f38bd95d9ef23012f351b5",
+      "matchesBuiltDisk": true
+    },
+    "/assets/upload-BSn_1c_g.js": {
+      "sha256": "da0443666748b44eb71b2e2a8e7c1cd46d4db0f23fcaa6c49182d487534904c7",
+      "matchesBuiltDisk": true
+    },
+    "/assets/sliders-horizontal-XTZD51l8.js": {
+      "sha256": "8184eb7b63a988d3c443f9c897567a51e37ee90dd854d1123c3a28515895192b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/InventoryProductCard-D2bb-miB.js": {
+      "sha256": "e6b793f4d4e785cccd9531ca48556c6640b1ef70db6ff5b69c9758eb94910efa",
+      "matchesBuiltDisk": true
+    },
+    "/assets/pencil-BpL5a_lS.js": {
+      "sha256": "27698540240d2adda9b963e126583d353a3c249a68759da76419342ebb62032f",
+      "matchesBuiltDisk": true
+    },
+    "/assets/ExcelColumnMappingDialog-ZaoB5Xtw.js": {
+      "sha256": "429b982c376614bf21151a3d1a8060ebf2b62c6c8b6710b4e14438eab4a39992",
+      "matchesBuiltDisk": true
+    },
+    "/assets/filter-B36f0W_8.js": {
+      "sha256": "e1f711c9dba32d08bc3789a636b42aa8549451173a6fa39978392da2b9a9973d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/align-left-C9ZSJJVk.js": {
+      "sha256": "d0fc4851a4cf527768d4d38a758cf1e62783c0a4a076fd918410b6a6fbab7d8d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/xlsx-Cp5cRVoJ.js": {
+      "sha256": "5163744e68a2802cd0f16a585246099f2d359380585723876478f4e5e5f28fe3",
+      "matchesBuiltDisk": true
+    },
+    "/assets/Sales-Ceh10NjQ.js": {
+      "sha256": "c326c85ba69cebff99953794dfc482764817d2d37c86f82a5e28a3c1ccadcf9a",
+      "matchesBuiltDisk": true
+    },
+    "/assets/auditRepository-rmYBz15p.js": {
+      "sha256": "0d0ff48719984905fcaaf9bab545416a465d7d05c402ad659cc9c9b89f4013d4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/invoicePrinter-DJky5_1w.js": {
+      "sha256": "9843b2f51aeeb738f5431945b60bad6c3930e3bbba2f4bcf87fdc5ce7d56b0b4",
+      "matchesBuiltDisk": true
+    },
+    "/assets/receiptPaper-BNzQLuTd.js": {
+      "sha256": "dfbfbd4b79f508bf8ead89bdc3e8a5b3f80edc61de3cd6ccb7e96750f1ab3fc7",
+      "matchesBuiltDisk": true
+    },
+    "/assets/printHtml-V-Bt3PKq.js": {
+      "sha256": "1d9390ea8fa32c3e221370d1c9f963a8ad851a837a882e90425789e03d8d1703",
+      "matchesBuiltDisk": true
+    },
+    "/assets/customerDebtData-DfNtfQvH.js": {
+      "sha256": "dd30a69c30c684820a4c5eda15e00495524b08eaf4523a0776ac85ca44447c1b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/printer-DmMJjNHI.js": {
+      "sha256": "f99797a9b7ff1ffd8726b03a8c6e48e42dfbf92037b94d06cbc7786ad886ffea",
+      "matchesBuiltDisk": true
+    },
+    "/assets/external-link-CdvGtXqT.js": {
+      "sha256": "24cc113a9274978dc00b803f2502913c1d2c5bb4ffad9a5e407de05d2dcba81c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/returns-BSRvnhGR.js": {
+      "sha256": "18cb738310e4d4dc8d7e53a22da8af1fa162fe33910fd9e480540ae2269171e0",
+      "matchesBuiltDisk": true
+    },
+    "/assets/send-CCjdsSlG.js": {
+      "sha256": "f39fef254469868c07a6ab19e0a97e0e3f7a5e79024cbdb67862ff48c2ef564c",
+      "matchesBuiltDisk": true
+    },
+    "/assets/blacklistData-Lx24M0aF.js": {
+      "sha256": "3f70f3df7d22f3b5f07b4508c9bfc39ec62e56aa54161007ab268c615b02c394",
+      "matchesBuiltDisk": true
+    },
+    "/assets/POS-CdM7J2dK.js": {
+      "sha256": "6ea75d47bc9582497fbca7df2d71f499adba2671a29391c073e87698dbf58d0b",
+      "matchesBuiltDisk": true
+    },
+    "/assets/browserLock-Cet9FrJY.js": {
+      "sha256": "081b975255cc87cf6a9dad75fb7c2724109adbd93b6f87fd5156b90e0bf24338",
+      "matchesBuiltDisk": true
+    },
+    "/assets/minus-DrYLV0Q1.js": {
+      "sha256": "b681bc78ccc556347e561bc0f7949df51c5262758371b3574bbd56a1baa995db",
+      "matchesBuiltDisk": true
+    },
+    "/assets/circle-help-CDpO3BIu.js": {
+      "sha256": "0f97a88787fdce008ea6c2d8e3330639b1a55f2b27a62583e1ac0d0cfc2cb702",
+      "matchesBuiltDisk": true
+    },
+    "/assets/customersData-CFV6CdnN.js": {
+      "sha256": "44761ec369f9b49949bdd9f3d2b65ef6e770d64424518376e96552f968c2e62d",
+      "matchesBuiltDisk": true
+    },
+    "/assets/phone-DTpkNyO2.js": {
+      "sha256": "3e6a31708de6c3bb7d9d504aec8cc91fab3fb6b83255dc90aca4441bf275ea12",
+      "matchesBuiltDisk": true
+    }
+  }
+}
