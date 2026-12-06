@@ -3,6 +3,7 @@ import index from '../../../docs/guide/README.md?raw';
 import handbook from '../../../docs/guide/shopkeeper-handbook.md?raw';
 import faq from '../../../docs/guide/faq-troubleshooting.md?raw';
 import checklist from '../../../docs/guide/first-day-checklist.md?raw';
+import { splitGuideLines } from './guideParser';
 
 const documents: Record<string, string> = {
   'README.md': index,
@@ -35,7 +36,7 @@ export default function GuideDocument({ file, fragment, onNavigate }: {
   });
   return (
     <article id="guide-document" data-testid="guide-document" dir="rtl" className="space-y-3 rounded-2xl border border-border bg-card p-5 text-sm leading-7">
-      {(documents[file] || index).split('\n').map((line, i) => {
+      {splitGuideLines(documents[file] || index).map((line, i) => {
         if (!line.trim()) return null;
         if (line === '---') return <hr key={i} />;
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
