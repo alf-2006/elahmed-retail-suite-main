@@ -178,11 +178,15 @@ export default function ShiftClosingPage() {
                                 <span>{previewSummary.cashDifference >= 0 ? '+' : ''}{fmt(previewSummary.cashDifference)} ج.م</span>
                             </div>
                         </div>
-                        {previewSummary.cashDifference < 0 && (
-                            <div className="flex items-center gap-2 rounded-xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
-                                <AlertTriangle className="h-4 w-4 shrink-0" /> {shiftDifferenceMessage(previewSummary.cashDifference)}
+                        <div className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${previewSummary.cashDifference < 0
+                            ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400'
+                            : previewSummary.cashDifference > 0
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400'
+                                : 'border-gray-200 bg-gray-50 text-muted-foreground dark:border-gray-700 dark:bg-gray-800/50'}`}
+                        >
+                            {previewSummary.cashDifference < 0 && <AlertTriangle className="h-4 w-4 shrink-0" />}
+                            {shiftDifferenceMessage(previewSummary.cashDifference)}
                             </div>
-                        )}
                         <div className="flex gap-2">
                             <button onClick={handleClose} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white hover:bg-rose-500">
                                 <Check className="h-4 w-4" /> تأكيد الإقفال
