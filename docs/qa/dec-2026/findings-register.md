@@ -200,3 +200,53 @@
 نجح run `47652277838` لكل مراحل Windows QA: typecheck، اختبارات Node/SQLite، Electron/native rebuild، NSIS، تثبيت وتشغيل smoke، manifest، ورفع artifact. artifact ID `15989435559` ورابطه [windows-qa-installer-3687383d7d0dc7407ab215243f513a8b59b58ff3](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47652277838/artifacts/15989435559). installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` حجمه `112,890,040` bytes، وSHA256 `c838a408285d0b74b2908b16185dc5d6479b30f1afc2a73cda9c5f3a14d3314c`، ونجح التحقق المحلي `sha256sum --check`.
 
 يثبت smoke packaged/SQLite integrity وwrite-reopen/WAL وstartup migration وrenderer/preload IPC على Windows hosted VM فقط. الحزمة unsigned وQA-only؛ لا يثبت Windows متجر حقيقيًا أو طابعة أو تزامن أجهزة أو إصدارًا صالحًا للبيع. الحكم التجاري العام **لا يُباع**.
+
+
+## المطابقة النهائية المؤرخة 2026-12-06
+
+هذا القسم هو الحالة الحالية على `origin/main@237f4b767250789118af3ba3cd3c2b5e4bdffe88`، ولا يعدّل أي وصف تاريخي أو لقطة PR في الأقسام السابقة. الدليل المفصل والحدود التجارية موجودان في `final-audit-report-ar.md`.
+
+| المعرف | المثبت الحالي | الناقص/الحد الخارجي المحدد | الحكم |
+|---|---|---|---|
+| F-01 | PR #237 وقبول إعدادات Web/local | شرح/legacy مستقل | جزئية |
+| F-02 | PR #239 لترجمة الفرع | Server/WAL وتزامن فعلي | مفتوحة جزئيًا |
+| F-03 | PR #241 وقبول الإيداع/الإلغاء | خزنة فعلية | مغلقة Web/local |
+| F-04 | PR #251 وقبول تحديث المحفظة | native/دفتر تاريخي | جزئية |
+| F-05 | PR #240/#248 وقبول عدم مضاعفة الاستيراد | أثر 280 صنفًا التاريخي | مغلقة Web/local |
+| F-06 | قبول إغلاق الحوار عند النجاح وبقائه عند quota failure | دفتر إنتاج | مغلقة Web/local |
+| F-07 | قبول synthetic `1/1` لـ13 بيعًا و`2/2` للهوية/المرتجع | أثر فقد 15,700 وتكرار الرقم | مفتوحة حرجة |
+| F-08 | PR #238 وحد وقت الإقفال | تحديث session/native المستقل | جزئية |
+| F-09 | PR #245 لجلسة التبويب | UI بيع آجل/دين/درج | مفتوحة جزئيًا |
+| F-10 | قبول «متبقي للدفع» | لا حدود خارج Web/local | مغلقة Web/local |
+| F-11 | PR #255 وبقاء نجاح البيع | جهاز متجر | مغلقة Web/local |
+| F-12 | قبول 41 فاتورة/3 صفحات و`expectedCash=4100` داخل الوردية | خارج الوردية غير مثبت | مغلقة بحد الفترة |
+| F-13 | رفض شراء حر على UI `1/1` بلا أثر | تأكيد الشراء ودين المورد وقراءة المقدم | مغلقة جزئيًا |
+| F-14 | PR #338، `a2a99e68`، CI `47649371271`، quota للأنواع الأربعة | native/Windows | مغلقة Web/local |
+| F-15 | PR #321 وCI `47643789487`، الفروع الثلاثة ونافذة التأكيد | خزنة فعلية | مغلقة Web/local |
+| F-16 | F-16 `1/1` وbackup الجولة `38/38` | native/تزامن أجهزة | Web/local فقط |
+| F-17 | synthetic time/license tests | native/Windows packaged | مفتوحة حرجة |
+| F-18 | استبدال إعدادات وافتتاح مورد 1,100 | حركة تفسر الانحراف التاريخي | مغلقة جزئيًا |
+| F-19 | Cairo Web/local | packaged/native/Windows ميداني | جزئية |
+| F-20 | PR #325/#326: quota، net sales 15,650، counter guard | أجهزة متعددة/native | مغلقة Web/local |
+| F-21 | PR #340، `1c034d35`، CI `47651255516`، UI `3/3` ومساند `24/24` | Electron/SQLite/Windows/طابعة | مغلقة Web/local |
+| F-22 | UI `2/2`، contract `6/6`، invoice `1/1` | لا ربط تلقائي بعقد POS | جزئية Web/local |
+| F-23 | قبول الدرج والإيداع | القراءات التاريخية الأخرى | مغلقة بحد الدليل |
+| F-24 | synthetic FIFO/cost/return وclean-store | native/packaged ودفتر 50,000 | مفتوحة حرجة |
+| F-25 | clean-store/KPI بعد migration | الأرصدة التاريخية المختلطة | مفتوحة جزئيًا |
+| F-26 | إعدادات وقالب الفاتورة | طباعة فعلية | مغلقة Web/local |
+| F-27 | PR #333 وCI `47643789487`، قبول `2/2` | packaged/طابعة | مغلقة Web/local |
+| F-28 | مسح/تحذير/إلغاء ضمن المسار | دفتر متجر حقيقي | مغلقة ضمن المسار |
+| F-29 | فتح الدليل الحقيقي `8/8` وPR #335 | تدريب ميداني ومثبت Windows | مفتوحة جزئيًا |
+| F-30 | Web/local وWindows hosted smoke عام | multi-device/`retail_prod.sqlite` | جزئية |
+| F-31 | تنظيف السلة | هوية الكاشير/طباعة ميدانية | جزئية |
+| F-32 | المسار الحالي لا يثبت القراءة الأصلية كاملة | بحث اسم العميل في UI/التقارير | مفتوحة جزئيًا |
+| F-33 | PR #335 ومصفوفة `14/14` | Server/Electron/multi-device RBAC | مغلقة Web/local |
+
+### الجولة الثالثة والـpackaged — الحالة الحالية
+
+- اختبارات backup/restore/permissions/print على `origin/main`: **38/38**، منها permissions **6/6**، و`printLayout` **4/4** على 58/80 مم. لا يوجد قبول A4 فعلي ولا طابعة حقيقية.
+- ملف backup المعدل مرفوض بالبصمة، وrestore يفشل ذريًا عند quota ويعيد الحالة السابقة. هذه localStorage وليست قاعدة إنتاج SQLite.
+- `volume-harness.mjs` لم ينتج أرقامًا: التشغيل المحدد فشل حرفيًا قبل إنشاء DB بسبب `better_sqlite3.node: invalid ELF header`. لا median/p95 أو حجم صالح للنشر.
+- F-20 أصلح فشل quota الصامت وrollback وكتابة عداد البيع ضمن Web/local؛ لا يثبت native volume أو جهاز متجر ممتلئ.
+- Windows QA النهائي run `47652277838`، artifact `15989435559`، installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`، `112,890,040` bytes، SHA256 `c838a408285d0b74b2908b16185dc5d6479b30f1afc2a73cda9c5f3a14d3314c`؛ يثبت hosted unsigned smoke فقط، ولا ينفذ F-07/F-17/F-24 business acceptance.
+- لم تُعد Windows QA في موجة التقرير لأن التغيير توثيقي فقط ولم يغير source أو packaged tests؛ المرجع هو run أعلاه. الحكم التجاري: **لا يُباع**.
