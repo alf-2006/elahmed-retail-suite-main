@@ -74,9 +74,14 @@ async function main() {
     const packagedNativeBinary = path.join(packagedResourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
     const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog);
     assert.equal(packagedExit, null, `Packaged Electron exited before final state evaluation: ${JSON.stringify(packagedExit)}`);
-    const evidence = await electronApp.evaluate(({ app }, { userData, packagedDatabaseModule, packagedNativeBinary }) => {
+    const evidence = await electronApp.evaluate((_electron, payload) => {
+      const { userData, packagedDatabaseModule, packagedNativeBinary } = payload;
+      const app = _electron.app;
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       if (typeof nodeRequire !== 'function') throw new Error('Electron evaluate context cannot load Node modules');
+      if (typeof userData !== 'string' || !userData) throw new Error(`Final-state userData payload missing: ${JSON.stringify(payload)}`);
+      if (typeof packagedDatabaseModule !== 'string' || !packagedDatabaseModule) throw new Error(`Final-state database module payload missing: ${JSON.stringify(payload)}`);
+      if (typeof packagedNativeBinary !== 'string' || !packagedNativeBinary) throw new Error(`Final-state native binary payload missing: ${JSON.stringify(payload)}`);
       const fs = nodeRequire('node:fs');
       const path = nodeRequire('node:path');
       const assert = nodeRequire('node:assert/strict');
