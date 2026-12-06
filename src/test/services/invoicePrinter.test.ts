@@ -74,6 +74,12 @@ describe('receipt content', () => {
         expect(html).toContain('منها خصومات أصناف');
     });
 
+    it('prints the cashier identity from the committed sale on the receipt', () => {
+        setSettings({ printerName: '80mm Thermal Printer' });
+        const html = buildInvoiceHtml(makeSale({ employee: 'كاشير F31 الحقيقي' }));
+        expect(html).toContain('<strong>الكاشير:</strong> كاشير F31 الحقيقي');
+    });
+
     it('marks a fully returned invoice clearly', () => {
         setSettings({ printerName: '80mm Thermal Printer' });
         const html = buildInvoiceHtml(makeSale({ status: 'returned', returnedAt: '2026-12-02T00:00:00.000Z' }));
