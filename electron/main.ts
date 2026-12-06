@@ -143,6 +143,15 @@ function createWindow() {
     }
   });
 
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    writeStartupLog(`Renderer process gone: ${JSON.stringify(details)}`);
+  });
+  mainWindow.webContents.on('crashed', (_event, killed) => {
+    writeStartupLog(`Renderer crashed: killed=${String(killed)}`);
+  });
+  mainWindow.on('unresponsive', () => writeStartupLog('Main window became unresponsive'));
+  mainWindow.on('responsive', () => writeStartupLog('Main window became responsive'));
+
   mainWindow.on('closed', () => {
     writeStartupLog('Main window closed');
     if (revealFallbackTimer) {
@@ -264,7 +273,12 @@ if (hasSingleInstanceLock) app.whenReady().then(() => {
   }
 });
 
+app.on('before-quit', () => writeStartupLog('App before-quit'));
+app.on('will-quit', () => writeStartupLog('App will-quit'));
+app.on('quit', (_event, exitCode) => writeStartupLog(`App quit: exitCode=${String(exitCode)}`));
+
 app.on('window-all-closed', () => {
+  writeStartupLog(`All windows closed on ${process.platform}; requesting quit`);
   if (process.platform !== 'darwin') {
     app.quit();
   }
