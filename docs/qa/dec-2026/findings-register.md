@@ -286,3 +286,11 @@
 بعد `npm ci` داخل `server` نجح `typecheck:server` و`server build` واختبارات Backend **26/26**. لم تُشغّل PostgreSQL/Redis multi-client acceptance لغياب قاعدة اختبار موصولة، كما أن `src/lib/repoAbstraction.ts:40` يتطلب `VITE_API_BASE` قبل تفعيل API. F-02 Server/WAL وتزامن العميل المنشور يظلان مفتوحين.
 
 PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d1285a209bb45120b88`، وCI main run `47664242915` أخضر. لا source/workflow تغيّر في PR، لذلك لا Windows QA إضافي لهذه الوثائق؛ الحكم **لا يُباع** باقٍ، وتبقى F-07 التاريخية، F-17/F-19/F-24/F-30 packaged/Windows، F-02 Server/WAL، والطابعة/التوقيع/التدريب/الأجهزة الخارجية مفتوحة بأسمائها.
+
+## موجة Electron/SQLite والقبولات الموسعة — 2026-12-06
+
+- ABI: `@electron/rebuild` لـElectron `33.4.11` نجح (`Rebuild Complete`)، ثم شُغّل backup harness عبر Electron الحقيقي `modules=130` ونجحت **6/6** حالات healthy/corrupt/truncated/partial/mid-restore rollback/retry على **51 جدولًا**. SHA الحالة الصحية `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02`، وSHA قبل/بعد rollback `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. بعد ذلك أُعيد Node ABI بنجاح قبل اختبارات Node.
+- Volume الموسع المؤقت: **100 منتج / 500 فاتورة / 500 سطر / 3 قياسات**، WAL، SQLite `3.51.2`، 21 صفحة × 4096؛ sale commit median/p95=`0.0586/0.3027ms`، backup=`1.3776/2.4268ms`، restore+integrity=`1.0991/1.5803ms`. هذه SQLite-only وليست أداء التطبيق أو Windows.
+- التزامن native المؤقت: حالتا 2 وحدات أعطتا commitين وفاتورتين وكمية `0`، وآخر وحدة أعطت commitًا واحدًا ورفضًا واحدًا، مع `integrity_check=ok` في الحالتين. ليس اختبار عمليتي Electron مستقلتين/أجهزة متعددة، فلا يغلق F-30 packaged.
+- targeted evidence بعد إعادة ABI: F-17/F-19 **85/85**، F-24/F-08/F-04 **47/47**، F-18/F-25/F-29/F-30 الحالية **38/38**، A4/58/80 digital **45/45**. هذه تثبت المنطق/الصفحة/CSS والـnative المحلي حيث ذُكر، ولا تثبت packaged business flow أو طابعة/PDF حقيقية.
+- الباقي غير المنفذ: PostgreSQL/Prisma multi-client مع `VITE_API_BASE`، full first-day F-29، دفتر F-18/انحراف `1,100`، وF-25 demo مقابل الحقيقي على تقارير كاملة. تبقى هذه البنود مفتوحة صراحة، والحكم **لا يُباع**.
