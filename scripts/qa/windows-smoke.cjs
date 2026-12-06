@@ -47,6 +47,7 @@ async function main() {
     const userData = await window.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
+    const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData);
     const evidence = await electronApp.evaluate(({ app }, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       if (typeof nodeRequire !== 'function') throw new Error('Electron evaluate context cannot load Node modules');
@@ -95,6 +96,7 @@ async function main() {
       sourceSHA: process.env.GITHUB_SHA, runnerOS: process.env.RUNNER_OS,
       imageOS: process.env.ImageOS, imageVersion: process.env.ImageVersion,
       silentNSISInstall: 'passed', betterSqlite3: lock.packages['node_modules/better-sqlite3'].version,
+      packagedBusiness,
       ...evidence,
     }, null, 2) + '\n');
     console.log('QA runner smoke passed: silent NSIS install, packaged Electron, migrated DB, native SQLite write/reopen, renderer and preload IPC. NOT a customer Windows field test.');
@@ -103,6 +105,117 @@ async function main() {
     // Runner is disposable; registry uninstall entry is also QA-specific.
     fs.rmSync(sandbox, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
   }
+}
+
+async function runPackagedBusinessAcceptance(window, electronApp, userData) {
+  const sendSync = (channel, ...args) => window.evaluate(({ channel, args }) => (
+    window.electron.ipcRenderer.sendSync(channel, ...args)
+  ), { channel, args });
+  const now = new Date().toISOString();
+  const productId = 'qa-packaged-product';
+  const damageProductId = 'qa-packaged-damage-product';
+  const product = sendSync('db-sync:products:add', {
+    id: productId, name: 'QA packaged product', source: 'mobile', quantity: 2,
+    newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
+  });
+  assert.ok(product && product.id === productId, 'Packaged IPC product creation failed');
+  const batch = sendSync('db-sync:product_batches:add', {
+    id: 'qa-packaged-batch', productId, productName: 'QA packaged product',
+    inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
+    remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
+  });
+  assert.ok(batch && batch.id === 'qa-packaged-batch', 'Packaged IPC batch creation failed');
+
+  function checkout(id, invoiceNumber, previousQuantity, newQuantity) {
+    return sendSync('db-sync:checkout:commit', {
+      sale: { id, invoiceNumber, date: now, items: [{ productId, name: 'QA packaged product', qty: 1,
+        price: 150, cost: 100, lineDiscount: 0,
+        batches: [{ batchId: 'qa-packaged-batch', qtyFromBatch: 1, costPrice: 100, salePrice: 150, profit: 50 }] }],
+        subtotal: 150, discount: 0, total: 150, totalCost: 100, grossProfit: 50, marginPct: 33.3,
+        paymentMethod: 'cash', cashAmount: 150, employee: 'QA packaged cashier',
+        voidedAt: null, voidReason: null, voidedBy: null },
+      stockMovements: [{ id: `qa-movement-${id}`, productId, type: 'sale', quantityChange: -1,
+        previousQuantity, newQuantity, reason: 'QA packaged acceptance', referenceId: id,
+        userId: 'qa-packaged-cashier', timestamp: now }],
+      auditEntries: [{ id: `qa-audit-${id}`, userId: 'qa-packaged-cashier', action: 'sale_completed',
+        entityType: 'sale', entityId: id, beforeState: null, afterState: { qa: true },
+        machineId: 'qa-windows', timestamp: now }],
+      sources: { [productId]: 'mobile' }, allowOversell: false,
+    });
+  }
+  const saleA = checkout('qa-sale-a', 'QA-WIN-0001', 2, 1);
+  const saleB = checkout('qa-sale-b', 'QA-WIN-0002', 1, 0);
+  assert.deepEqual(saleA, { ok: true, saleId: 'qa-sale-a', alreadyCommitted: false });
+  assert.deepEqual(saleB, { ok: true, saleId: 'qa-sale-b', alreadyCommitted: false });
+  const duplicate = checkout('qa-sale-b', 'QA-WIN-0002', 0, 0);
+  assert.equal(duplicate.alreadyCommitted, true, 'Packaged checkout must be idempotent');
+
+  const shift = sendSync('db-sync:shift_closings:buildSummary', 'qa-packaged-cashier', 300, 'QA packaged acceptance');
+  assert.equal(shift.salesCash, 300, 'Packaged shift summary must include both cash sales');
+  assert.equal(shift.expectedCash, 300, 'Packaged shift summary expected cash mismatch');
+
+  const damageProduct = sendSync('db-sync:products:add', {
+    id: damageProductId, name: 'QA damaged product', source: 'computer', quantity: 2,
+    newCostPrice: 100, salePrice: 200, createdAt: now, updatedAt: now,
+  });
+  assert.ok(damageProduct && damageProduct.id === damageProductId, 'Packaged damage product creation failed');
+  sendSync('db-sync:product_batches:add', {
+    id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',
+    inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
+    remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
+  });
+  const damaged = sendSync('db-sync:damaged_items:commitStockChange', {
+    expected: null,
+    next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId: damageProductId,
+      quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
+      category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
+    userId: 'qa-packaged-cashier',
+  });
+  assert.equal(damaged.ok, true, `Packaged damaged-stock IPC failed: ${JSON.stringify(damaged)}`);
+
+  const dbState = await electronApp.evaluate(({ userData }) => {
+    const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+    const path = nodeRequire('node:path');
+    const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+    const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
+    const result = {
+      sales: db.prepare("SELECT id, invoiceNumber, total, employee FROM sales WHERE id LIKE 'qa-sale-%' ORDER BY id").all(),
+      product: db.prepare('SELECT id, quantity FROM products WHERE id IN (?, ?) ORDER BY id').all('qa-packaged-product', 'qa-packaged-damage-product'),
+      movements: db.prepare("SELECT productId, quantityChange, referenceId FROM stock_movements WHERE referenceId IN ('qa-sale-a', 'qa-sale-b', 'qa-damaged-1') ORDER BY referenceId").all(),
+      damaged: db.prepare("SELECT id, productId, quantity, estimatedLoss FROM damaged_items WHERE id = 'qa-damaged-1'").all(),
+      integrity: db.pragma('integrity_check', { simple: true }),
+    };
+    db.close();
+    return result;
+  }, { userData });
+  assert.equal(dbState.integrity, 'ok');
+  assert.equal(dbState.sales.length, 2, 'Packaged business acceptance must persist exactly two sales');
+  assert.deepEqual(dbState.sales.map((row) => row.invoiceNumber), ['QA-WIN-0001', 'QA-WIN-0002']);
+  assert.deepEqual(dbState.product, [
+    { id: damageProductId, quantity: 0 },
+    { id: productId, quantity: 0 },
+  ]);
+  assert.equal(dbState.damaged[0].estimatedLoss, 200);
+  const evidence = {
+    status: 'passed',
+    channel: 'packaged Electron renderer IPC -> main process -> retail_prod.sqlite',
+    cases: {
+      checkout_two_sales_and_idempotent_retry: 'passed',
+      shift_summary_cash: 'passed',
+      damaged_stock_atomic_fifo: 'passed',
+    },
+    persistedSales: dbState.sales,
+    persistedProductQuantities: dbState.product,
+    persistedDamage: dbState.damaged,
+    sqliteIntegrity: dbState.integrity,
+    boundaries: [
+      'This is one packaged Electron process on a hosted Windows runner, not two independent OS processes or devices.',
+      'It does not prove a physical store, signed installer, thermal printer, or field training.',
+      'It does not reconstruct historical incidents or prove PostgreSQL/Redis multi-client behavior.',
+    ],
+  };
+  fs.writeFileSync(path.resolve('release-qa', 'windows-business.json'), JSON.stringify(evidence, null, 2) + '\n');
+  return evidence;
 }
 
 if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
