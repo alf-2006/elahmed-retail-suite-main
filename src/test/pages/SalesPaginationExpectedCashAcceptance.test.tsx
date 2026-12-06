@@ -5,7 +5,7 @@ import type { Sale } from '@/domain/types';
 import Sales from '@/pages/Sales';
 import { buildShiftSummary } from '@/data/shiftData';
 
-const { getAllSalesMock } = vi.hoisted(() => {
+const { fixtureSales, getAllSalesMock } = vi.hoisted(() => {
   const sales: Sale[] = Array.from({ length: 41 }, (_, index) => {
     const sequence = index + 1;
     return {
@@ -34,7 +34,7 @@ const { getAllSalesMock } = vi.hoisted(() => {
       voidedBy: null,
     };
   });
-  return { getAllSalesMock: vi.fn(() => sales) };
+  return { fixtureSales: sales, getAllSalesMock: vi.fn(() => sales) };
 });
 
 vi.mock('@/contexts/LanguageContext', () => ({
@@ -103,6 +103,10 @@ describe('F-12 Sales real-page pagination acceptance', () => {
 
     const expectedCash = buildShiftSummary('tester', 0).expectedCash;
     expect(expectedCash).toBe(41 * 100);
+
+    const outsideShiftSale = { ...fixtureSales[0], id: 'f12-outside-shift', invoiceNumber: 'F12-OUTSIDE', date: '2026-12-05T23:59:00.000Z' };
+    getAllSalesMock.mockReturnValueOnce([...fixtureSales, outsideShiftSale]);
+    expect(buildShiftSummary('tester', 0).expectedCash).toBe(41 * 100);
 
     const pageTotal = () => screen.getAllByRole('row').slice(1).reduce((total, row) => {
       const amount = within(row).getByText('100.00 ج.م');
