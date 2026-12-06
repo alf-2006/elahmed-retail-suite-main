@@ -118,7 +118,16 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     id: productId, name: 'QA packaged product', source: 'mobile', quantity: 2,
     newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
   });
-  assert.ok(product && product.id === productId, 'Packaged IPC product creation failed');
+  if (!product || product.id !== productId) {
+    const startupLog = await electronApp.evaluate(({ userData }) => {
+      const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+      const fs = nodeRequire('node:fs');
+      const path = nodeRequire('node:path');
+      const file = path.join(userData, 'startup.log');
+      return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').slice(-4000) : '<startup.log missing>';
+    }, { userData });
+    throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} startupTail=${startupLog}`);
+  }
   const batch = sendSync('db-sync:product_batches:add', {
     id: 'qa-packaged-batch', productId, productName: 'QA packaged product',
     inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
