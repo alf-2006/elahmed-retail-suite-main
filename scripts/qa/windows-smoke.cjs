@@ -72,7 +72,7 @@ async function main() {
     assert.ok(fs.existsSync(packagedResourcesPath), 'Installed Electron resources directory must exist');
     const packagedDatabaseModule = resolvePackagedModulePath(packagedResourcesPath, 'node_modules', 'better-sqlite3');
     const packagedNativeBinary = path.join(packagedResourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
-    const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog);
+    const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog, packagedDatabaseModule);
     assert.equal(packagedExit, null, `Packaged Electron exited before final state evaluation: ${JSON.stringify(packagedExit)}`);
     const evidence = await electronApp.evaluate((_electron, payload) => {
       const { userData, packagedDatabaseModule, packagedNativeBinary } = payload;
@@ -154,7 +154,7 @@ async function main() {
   }
 }
 
-async function runPackagedBusinessAcceptance(window, electronApp, userData, retryLog) {
+async function runPackagedBusinessAcceptance(window, electronApp, userData, retryLog, packagedDatabaseModule) {
   const sendSync = (channel, ...args) => window.evaluate(({ channel, args }) => (
     window.electron.ipcRenderer.sendSync(channel, ...args)
   ), { channel, args });
@@ -315,10 +315,13 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   });
   assert.ok(damaged, 'Packaged damaged-stock IPC returned no response; DB proof follows');
 
-  const dbState = await electronApp.evaluate(({ userData }) => {
+  const dbState = await electronApp.evaluate((_electron, payload) => {
+    const { userData, packagedDatabaseModule } = payload;
+    if (typeof userData !== 'string' || !userData) throw new Error(`dbState userData payload missing: ${JSON.stringify(payload)}`);
+    if (typeof packagedDatabaseModule !== 'string' || !packagedDatabaseModule) throw new Error(`dbState database module payload missing: ${JSON.stringify(payload)}`);
     const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
     const path = nodeRequire('node:path');
-    const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+    const Database = nodeRequire(packagedDatabaseModule);
     const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
     const result = {
       sales: db.prepare("SELECT id, invoiceNumber, total, employee FROM sales WHERE id LIKE 'qa-sale-%' ORDER BY id").all(),
@@ -330,7 +333,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
     };
     db.close();
     return result;
-  }, { userData });
+  }, { userData, packagedDatabaseModule });
   assert.equal(dbState.integrity, 'ok');
   assert.equal(dbState.sales.length, 2, 'Packaged business acceptance must persist exactly two sales');
   assert.deepEqual(dbState.cash, [{ relatedId: 'qa-sale-a', amount: 150 }, { relatedId: 'qa-sale-b', amount: 150 }]);
