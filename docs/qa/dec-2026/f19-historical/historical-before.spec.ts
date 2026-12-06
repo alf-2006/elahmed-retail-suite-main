@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { seedApp, loginAsOwner } from '../historical/e2e/support/app';
+import { seedApp, loginAsOwner } from '../../../../e2e/support/app';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -7,8 +7,11 @@ import path from 'node:path';
 // Executes against the unchanged build:web output. No checkout handler is imported,
 // called, replaced or patched. The repository's synthetic login helper is reused;
 // no credentials, storage-state dumps, database exports or browser profiles emitted.
-const output = __dirname;
-const root = path.resolve(__dirname, '../historical');
+const output = path.resolve(process.env.F19_OUTPUT_DIR ?? __dirname);
+// The former immutable historical worktree is not present in this repository.
+// Run this repaired scenario against the checked-out current source/build
+// rather than silently resolving a nonexistent ../historical directory.
+const root = path.resolve(__dirname, '../../../..');
 const cases = [
   { id: 'due150-tender999999999', due: 150, tender: '999999999' },
   { id: 'due180-tender999999999', due: 180, tender: '999999999' },
