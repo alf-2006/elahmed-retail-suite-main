@@ -88,6 +88,15 @@ jobs:
           node scripts/qa/windows-smoke.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Installed Windows QA smoke failed; no installer upload allowed' }
 
+      - name: Upload packaged startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-qa-startup-diagnostics-${{ github.sha }}
+          path: release-qa/windows-startup.log
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Measure installer, hash and write provenance manifest
         run: |
           node scripts/qa/manifest.cjs
