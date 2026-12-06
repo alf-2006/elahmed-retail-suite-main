@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { useToast } from '@/hooks/use-toast';
-import { barcodeSvgHtml } from '@/components/BarcodeSVG';
+import { barcodeSvgHtml } from '@/lib/barcodeSvgHtml';
 import { printHtml } from '@/lib/printHtml';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ProductFormDialog } from '@/components/ProductFormDialog';

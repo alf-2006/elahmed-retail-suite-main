@@ -183,7 +183,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     }, [heldInvoices, persistMigrations]);
 
     /** Read the live «منع البيع بدون مخزون» setting (enabled by default). */
-    const isStockBlockEnabled = (): boolean => {
+    const isStockBlockEnabled = useCallback((): boolean => {
         try {
             const raw = localStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
             const parsed = raw ? JSON.parse(raw) : {};
@@ -191,7 +191,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
         } catch {
             return true;
         }
-    };
+    }, []);
 
     const [discountWarning, setDiscountWarning] = useState<string | null>(null);
     const dismissDiscountWarning = useCallback(() => setDiscountWarning(null), []);
@@ -199,17 +199,17 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
     const dismissCartWarning = useCallback(() => setCartWarning(null), []);
 
     /** دور المستخدم الحالي لتقييد الخصومات حسب الصلاحيات. */
-    const currentDiscountRole = (): UserRole => {
+    const currentDiscountRole = useCallback((): UserRole => {
         try {
             const stored = getStorageItem<{ role?: UserRole } | null>(STORAGE_KEYS.AUTH_USER, null);
             return stored?.role ?? 'owner';
         } catch {
             return 'owner';
         }
-    };
+    }, []);
 
     /** يقص الخصم لو أكبر من حد الدور ويرجع رسالة تحذير، أو null لو مسموح. */
-    const enforceDiscountLimit = (requested: number, base: number, kind: 'line' | 'invoice'): { value: number; warning: string | null } => {
+    const enforceDiscountLimit = useCallback((requested: number, base: number, kind: 'line' | 'invoice'): { value: number; warning: string | null } => {
         if (!Number.isFinite(requested) || requested <= 0 || !Number.isFinite(base) || base <= 0) {
             return { value: Number.isFinite(requested) ? Math.max(0, requested) : 0, warning: null };
         }
@@ -224,11 +224,11 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
             };
         }
         return { value: requested, warning: null };
-    };
+    }, [currentDiscountRole]);
 
     // Never allow the cart to exceed the live stock quantity — unless the shop
     // turned the "block sale without stock" guard off.
-    const availableQty = (product: Product, otherLineQty = 0) => {
+    const availableQty = useCallback((product: Product, otherLineQty = 0) => {
         // الكمية في نسخة المنتج المضافة للسلة بتبقى قديمة بعد أي تعديل مخزون
         // من صفحة تانية؛ نقرأ الكمية الحقيقية من المخزون قبل تحديد السقف.
         let liveQuantity = product.quantity;
@@ -247,7 +247,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
             return Math.min(stockCap, Math.floor(MAX_MONEY_AMOUNT / price));
         }
         return stockCap;
-    };
+    }, [isStockBlockEnabled]);
 
     const addToCart = useCallback((product: Product, qty: number = 1) => {
         applyCart(prev => {
@@ -273,7 +273,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
             }
             return identifyCartLines([...prev, { product: { ...product }, qty: Math.min(available, requested), lineDiscount: 0 }]);
         });
-    }, [applyCart]);
+    }, [applyCart, availableQty]);
 
     const removeFromCart = useCallback((lineId: string) => {
         applyCart(prev => prev.filter(item => item.lineId !== lineId));
@@ -302,7 +302,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
                 });
             });
         }
-    }, [applyCart, removeFromCart]);
+    }, [applyCart, availableQty, removeFromCart]);
 
     const updateLineDiscount = useCallback((lineId: string, discount: number) => {
         applyCart(prev =>
@@ -317,13 +317,13 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
                 return item;
             })
         );
-    }, [applyCart]);
+    }, [applyCart, enforceDiscountLimit]);
 
     const clearCart = useCallback(() => {
         applyCart(() => []);
         setInvoiceDiscount(0);
         setSelectedCustomer(CASH_CUSTOMER);
-    }, [setSelectedCustomer]);
+    }, [applyCart, setSelectedCustomer]);
 
     // AuthProvider stays independent from CartContext. The event lets logout
     // clear both React state and persisted cart-only values in the same SPA.
@@ -345,7 +345,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
         const capped = enforceDiscountLimit(Number.isFinite(discount) ? discount : 0, subtotal, 'invoice');
         if (capped.warning) setDiscountWarning(capped.warning);
         setInvoiceDiscount(capped.value);
-    }, []);
+    }, [enforceDiscountLimit]);
 
     const getTotals = useCallback((): CartTotals => {
         // القيمة المكتوبة قد تتجاوز الحد لدورة عرض واحدة قبل أن يطبّق
@@ -407,7 +407,7 @@ export const CartProvider: React.FC<{ children: ReactNode; customerScope?: strin
         // فاتورة معلقة قديمة قد تحتوي خصماً أكبر من قيمة السلة الحالية
         setInvoiceDiscount(clampInvoiceDiscount(invoice.discount, invoice.cart));
         return invoice;
-    }, [heldInvoices]);
+    }, [applyCart, heldInvoices]);
 
     const removeHeldInvoice = useCallback((invoiceId: string) => {
         setHeldInvoices(prev => prev.filter(h => h.id !== invoiceId));
