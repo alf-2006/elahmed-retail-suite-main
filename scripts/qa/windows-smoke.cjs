@@ -66,7 +66,10 @@ async function main() {
     userDataForDiagnostics = userData;
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
-    const packagedResourcesPath = await electronApp.evaluate(() => process.resourcesPath);
+    // The runner owns installDir; derive the packaged resources path outside Electron
+    // so cleanup or Electron evaluate context cannot turn process.resourcesPath into undefined.
+    const packagedResourcesPath = path.join(installDir, 'resources');
+    assert.ok(fs.existsSync(packagedResourcesPath), 'Installed Electron resources directory must exist');
     const packagedDatabaseModule = resolvePackagedModulePath(packagedResourcesPath, 'node_modules', 'better-sqlite3');
     const packagedNativeBinary = path.join(packagedResourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
     const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog);
