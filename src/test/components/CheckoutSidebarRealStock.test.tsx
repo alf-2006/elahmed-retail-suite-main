@@ -7,6 +7,7 @@ import { getAllMovements } from '@/repositories/stockRepository';
 import { getWallets, getTransactions } from '@/data/walletsData';
 import { saveBatches, getBatches } from '@/data/batchesData';
 import type { Product } from '@/domain/types';
+import { storedInvoiceSequence } from '@/lib/invoiceNumbering';
 import { withUncontendedCheckoutLock } from '../checkoutLockFixture';
 import { seedOrdinaryTrial } from '@/test/licenseFixture';
 
@@ -165,5 +166,53 @@ describe('ordinary local POS payment scenario — real service and repositories'
     expect(localStorage.getItem('gx_invoice_counter_sales')).toBe('75');
     setItem.mockRestore();
     console.log('F20 REAL POS ACCEPT: quota failure visible; no bogus invoice/movement/stock/drawer change; retry after release committed exactly once');
+  });
+
+  it('fails visibly when the invoice counter itself is full, then reloads storage and retries with a unique number', async () => {
+    const clear = renderCheckout(3);
+    const storage = window.localStorage;
+    const originalSetItem = storage.setItem;
+    let quotaBlocked = true;
+    const setItem = vi.spyOn(storage, 'setItem').mockImplementation(function (key, value) {
+      if (quotaBlocked && key === 'gx_invoice_counter_sales') {
+        throw new DOMException('quota exhausted', 'QuotaExceededError');
+      }
+      return originalSetItem.call(storage, key, value);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+
+    await waitFor(() => expect(effects.toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'تعذر حفظ البيع',
+      description: expect.stringContaining('عداد الفاتورة'),
+    })));
+    expect(clear).not.toHaveBeenCalled();
+    expect(effects.print).not.toHaveBeenCalled();
+    expect(getAllSales()).toHaveLength(0);
+    expect(getAllMovements()).toHaveLength(0);
+    expect(getProductById(product.id)?.quantity).toBe(8);
+    expect(await getTransactions()).toHaveLength(0);
+    expect((await getWallets())[0].balance).toBe(0);
+    expect(localStorage.getItem('gx_invoice_counter_sales')).toBe('73');
+
+    // Simulate a fresh UI read after reload: no in-memory reservation is used,
+    // and the persisted high-water mark remains 73.
+    cleanup();
+    expect(storedInvoiceSequence('sales')).toBe(73);
+
+    quotaBlocked = false;
+    const retryClear = renderCheckout(3);
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeInTheDocument());
+
+    expect(retryClear).toHaveBeenCalledTimes(1);
+    expect(getAllSales()).toHaveLength(1);
+    expect(getAllSales()[0].invoiceNumber).toBe('ACC-000074');
+    expect(new Set(getAllSales().map((sale) => sale.invoiceNumber)).size).toBe(1);
+    expect(localStorage.getItem('gx_invoice_counter_sales')).toBe('74');
+    setItem.mockRestore();
+    console.log('COUNTER QUOTA ACCEPT: visible failure with no sale effects; fresh storage read retained 73; retry committed unique ACC-000074');
   });
 });
