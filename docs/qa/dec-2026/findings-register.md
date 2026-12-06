@@ -138,3 +138,18 @@
 القرار الدقيق: F-22 **مغلقة جزئيًا ضمن Web/local** في ربط عقد التقسيط بعميل CRM وظهور هوية المحل على قالب فاتورة محفوظة الإعدادات. صفحة المصدر تصف عقد التقسيط صراحة بأنه مستقل وغير مرتبط بفاتورة بيع؛ لذلك لا يُدعى ربط تلقائي بين العقد وفاتورة POS، ولا يُخلط المقدم مع إيراد مبيعات. لا يثبت هذا Windows packaged أو SQLite المعبأ أو طابعة حرارية فعلية أو تزامن عدة أجهزة، ولا يثبت أي واقعة تاريخية.
 
 دُمج PR #327 عند `32829181c89989bb31707484b77840a104f326c9` بعد خضرة CI الرأس بالكامل، ثم نجح CI `main` في run `47632434539`. تشغيل Windows QA المستقل `47630070513` على `447a988` فشل في اختبار `HelpPage.test.tsx` قبل بناء NSIS، مع `1 failed | 244 passed` وغياب artifacts؛ لذلك تبقى بوابة Windows مفتوحة ولا تُنسب نتيجة فشلها إلى F-22.
+
+
+## تحديث Windows QA بعد إصلاح CRLF وharness والاحتفاظ بالـartifact — 2026-12-06
+
+فشل Windows QA الأول في run `47630070513` قبل بناء NSIS بسبب عدم العثور على heading «قائمة فحص اليوم الأول» في `HelpPage.test.tsx`. أكد فحص المصدر أن `GuideDocument` كان يستخدم `split('\\n')` مع مطابقة صارمة لأسطر Markdown؛ أُصلح المصدر في PR #329 عبر parser يطبع `\\r\\n` و`\\r` و`\\n`، وأضيف regression CRLF مستقل يثبت العنوان و21 checkbox والروابط. نجح القبول المحلي **4/4** (regression `2/2` وHelpPage `2/2`) مع typecheck/lint/architecture/diff خضراء.
+
+بعد ذلك وصل run `47634718832` على `main@0949b461` إلى بناء unsigned NSIS وإعادة بناء `better-sqlite3`، لكنه كشف عيبًا مستقلاً في harness عند `scripts/qa/windows-smoke.cjs:41:40`: `electronApplication.evaluate: ReferenceError: require is not defined`. أُصلح في PR #330 باستخدام require من main module داخل سياق Electron evaluate مع regression Node `1/1`، ثم نجح CI `main` run `47635964683` بعد الدمج عند `fd1c55c3`.
+
+كشفت نتيجة Windows QA الناجحة `47636274915` أن workflow كان ينشئ manifest على runner ولا يرفع artifact. أضيف رفع مضبوط في PR #331 بعد smoke/manifest، مع `if-no-files-found: error` واحتفاظ 7 أيام، ثم نجح CI `main` run `47637515846` بعد الدمج عند `03cc00df`.
+
+أُعيد تشغيل `windows-qa-installer.yml` على `main@03cc00df646fdc24142f5f1cdfa6c487f18479e3` في run `47637758940` ونجحت كل خطوات `qa-installer`: typecheck، اختبارات Node/SQLite، build Electron، rebuild native SQLite، NSIS، تثبيت وتشغيل packaged smoke، manifest، ورفع artifact. artifact هو [windows-qa-installer-03cc00df646fdc24142f5f1cdfa6c487f18479e3](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47637758940/artifacts/15983230076)، معرّفه `15983230076`، حجمه `112,903,242` bytes، وصالح حتى `2026-12-13`.
+
+الـinstaller داخل artifact اسمه `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` وحجمه `112,892,299` bytes (`107.66 MiB`). SHA256 المثبت هو `3e0168c39a504cb08e11d46497779e4de5ef972b47f9ff7fbafa25c542574eb2`؛ نزّلته محليًا عبر API، ونجح `sha256sum --check` في مطابقة `SHA256SUMS.txt`، كما طابق `qa-manifest.json` source SHA `03cc00df` وrun `47637758940`. SHA256 ZIP artifact المسجل من `upload-artifact` هو `5ca033f70ce8d31b88476afd16d0ed949e4fa12408143c2ff97ddf2cd83a9903`.
+
+يثبت smoke أن الحزمة packaged وأن SQLite integrity وwrite/reopen عبر WAL نجحا على Windows hosted VM. لا يثبت ذلك كمبيوتر محل حقيقيًا، أو طابعة حرارية فعلية، أو تزامن SQLite متعدد الأجهزة، أو توقيعًا/إصدارًا صالحًا للبيع. لذلك تبقى هذه بوابة **مغلقة فقط ضمن QA hosted غير الموقّع**، ويبقى الحكم التجاري العام **لا يُباع**.
