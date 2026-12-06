@@ -1519,34 +1519,33 @@ export default function MobilesInventory() {
                 open={showExcelImport}
                 onOpenChange={setShowExcelImport}
                 inventoryType="mobile"
-                onSuccess={() => undefined}
-                onDataSave={(data) => {
-                    let skipped = 0;
-                    let duplicatesSkipped = 0;
-                    const deduper = createInventoryImportDeduper(mobiles);
-                    data.forEach(row => {
-                      try {
-                        const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
-                        const mobile: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'> = {
-                            name: r.name || '', barcode: r.barcode || '', deviceType: r.deviceType || 'mobile',
-                            category: r.category || '', condition: parseProductCondition(r.condition),
-                            quantity: Number(r.quantity) || 0, storage: r.storage || '', ram: r.ram || '',
-                            color: r.color || '', model: r.model || '', supplier: r.supplier || '',
-                            oldCostPrice: Number(r.oldCostPrice) || 0, newCostPrice: Number(r.newCostPrice) || 0,
-                            salePrice: Number(r.salePrice) || 0, profitMargin: Number(r.profitMargin) || 0, serialNumber: r.serialNumber || '',
-                            boxNumber: r.boxNumber || '', source: r.source || '', taxExcluded: Boolean(r.taxExcluded),
-                            notes: r.notes || '', description: r.description || '',
-                        };
-                        if (deduper.isDuplicate(mobile)) {
-                            duplicatesSkipped += 1;
-                            return;
-                        }
-                        addMobile(mobile);
-                      } catch { skipped += 1; }
-                    });
-                    if (skipped > 0) toast({ title: '⚠️ تم تجاهل صفوف بأسعار غير صحيحة', description: `${skipped} صف لم يُستورد`, variant: 'destructive' });
-                    if (duplicatesSkipped > 0) toast({ title: 'تم تجاهل صفوف مكررة', description: `${duplicatesSkipped} صفًا موجود مسبقًا ولم تُنشأ منتجات أو دفعات جديدة` });
-                }}
+				 onSuccess={() => undefined}
+				onDataSave={(data) => {
+					let saved = 0;
+					let duplicatesSkipped = 0;
+					const deduper = createInventoryImportDeduper(mobiles);
+					data.forEach(row => {
+						const r = row as unknown as Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'>;
+						const mobile: Omit<MobileItem, 'id' | 'createdAt' | 'updatedAt'> = {
+							name: r.name || '', barcode: r.barcode || '', deviceType: r.deviceType || 'mobile',
+							category: r.category || '', condition: parseProductCondition(r.condition),
+							quantity: Number(r.quantity) || 0, storage: r.storage || '', ram: r.ram || '',
+							color: r.color || '', model: r.model || '', supplier: r.supplier || '',
+							oldCostPrice: Number(r.oldCostPrice) || 0, newCostPrice: Number(r.newCostPrice) || 0,
+							salePrice: Number(r.salePrice) || 0, profitMargin: Number(r.profitMargin) || 0, serialNumber: r.serialNumber || '',
+							boxNumber: r.boxNumber || '', source: r.source || '', taxExcluded: Boolean(r.taxExcluded),
+							notes: r.notes || '', description: r.description || '',
+						};
+						if (deduper.isDuplicate(mobile)) {
+							duplicatesSkipped += 1;
+							return;
+						}
+						addMobile(mobile);
+						saved += 1;
+					});
+					if (duplicatesSkipped > 0) toast({ title: 'تم تجاهل صفوف مكررة', description: `${duplicatesSkipped} صفًا موجود مسبقًا ولم تُنشأ منتجات أو دفعات جديدة` });
+					return saved;
+				}}
             />
         </div >
     );
