@@ -1,0 +1,28 @@
+{
+  "harness": "GLEAMEX browser localStorage capacity probe",
+  "generatedAt": "2026-12-06T04:19:16.513Z",
+  "browser": "145.0.7632.6",
+  "origin": "http://127.0.0.1:36423/",
+  "fixture": {
+    "products": 5000,
+    "invoices": 30000,
+    "lineItems": 75000
+  },
+  "probe": {
+    "products": 5000,
+    "invoices": 30000,
+    "lineItems": 75000,
+    "serializedBytes": 10781968,
+    "serializedChars": 10781968,
+    "stored": false,
+    "errorName": "QuotaExceededError",
+    "errorMessage": "Failed to execute 'setItem' on 'Storage': Setting the value of 'gleamex_volume_probe_fixture' exceeded the quota.",
+    "storageEstimate": "available-but-not-used-as-quota"
+  },
+  "interpretation": "The generated payload did not fit localStorage in this Chromium profile; use the SQLite harness for volume timings.",
+  "limitations": [
+    "The page is a minimal loopback probe, not the GLEAMEX UI.",
+    "The write uses one localStorage key and is not a claim that the application can render this dataset.",
+    "No network request or remote measurement is made."
+  ]
+}

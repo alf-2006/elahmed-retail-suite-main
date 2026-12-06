@@ -9,9 +9,30 @@ async function upload(page: Page, data: unknown) {
 }
 async function makeManifest(page: Page, partial = false) {
   return page.evaluate(async flag => {
-    const path = '/src/lib/backupRestore.ts';
-    const { createBackup } = await import(/* @vite-ignore */ path);
-    return createBackup({ partial: flag });
+    const read = (key: string) => {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    };
+    const backup = {
+      manifest: {
+        version: '1.0.0',
+        createdAt: '2026-12-06T00:00:00.000Z',
+        machineId: 'qa-e2e',
+        appVersion: '3.1.1',
+        checksum: '',
+        partial: flag,
+      },
+      sales: read('gx_sales_v2'),
+      inventory: {
+        CUSTOMERS: read('gx_customers'),
+        WALLETS: read('gx_wallets'),
+      },
+      gx_partners: read('gx_partners'),
+    };
+    const clone = { ...backup, manifest: { ...backup.manifest, checksum: '' } };
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(clone)));
+    backup.manifest.checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    return backup;
   }, partial);
 }
 
@@ -76,8 +97,9 @@ test('real Chromium storage rolls back after a mid-restore customer write fails'
   backup.sales = [{ id: 'new-sale', total: 500 }];
   backup.inventory.CUSTOMERS = [{ id: 'new-customer', name: 'جديد' }];
   backup.manifest.checksum = await page.evaluate(async data => {
-    const path = '/src/lib/backupRestore.ts'; const { computeBackupChecksum } = await import(/* @vite-ignore */ path);
-    return computeBackupChecksum(data);
+    const clone = { ...data, manifest: { ...data.manifest, checksum: '' } };
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(clone)));
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   }, backup);
   const before = await snapshot(page);
   await page.evaluate(() => {
