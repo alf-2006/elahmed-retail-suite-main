@@ -276,3 +276,13 @@
 - Backend المحلي لم يُشغّل لأن `server/node_modules` غير موجود. فحص المصدر وجد Express/Prisma/PostgreSQL كخدمة منفصلة، لكن العميل لا يفعّلها دون `VITE_API_BASE`; لذلك F-02 Server/WAL وتعدد العملاء مفتوحة.
 - لم تُضف تغييرات source/workflow في هذه المحاولة، ولم تُغلق F-17/F-19/F-24/F-08/F-30 أو F-18/F-25/F-04/F-29. Windows QA run `47657791357` يظل smoke عامًا فقط، وليس business acceptance.
 - الحكم التجاري ثابت: **لا يُباع**.
+
+## تصحيح موجة native وBackend — 2026-12-06
+
+لا تُعامل نتيجة `invalid ELF header` في المحاولة الأولى كحالة نهائية. أُعيد بناء `better-sqlite3` محليًا بنجاح عبر `npm rebuild better-sqlite3 --build-from-source`، ثم نجحت الملفات التسعة المطلوبة **9/9 و71/71 اختبارًا** باستخدام إعداد Vitest ذي المسارات المطلقة. التشغيل الكامل المصحح نجح **255/255 ملفًا و1,552/1,552 اختبارًا**. هذا يثبت قابلية native Linux/Node في هذه البيئة فقط، ولا يغلق Windows packaged أو متجرًا حقيقيًا أو تزامن أجهزة.
+
+نجح `volume-harness` على fixture معلن **100 منتج / 500 فاتورة / 3 قياسات**: **1,250 line items**، WAL، SQLite `3.51.2`، `page_count=84`، `page_size=4096`، `buildMs=12.139`، وmedian/p95 للعمليات: exact `0.0069/0.0335ms`، prefix `0.0289/0.0396ms`، report `0.5011/0.5401ms`، integrity `0.1351/0.1372ms`. التفسير محدود بـSQL على Linux ولا يشمل React/IPC/network.
+
+بعد `npm ci` داخل `server` نجح `typecheck:server` و`server build` واختبارات Backend **26/26**. لم تُشغّل PostgreSQL/Redis multi-client acceptance لغياب قاعدة اختبار موصولة، كما أن `src/lib/repoAbstraction.ts:40` يتطلب `VITE_API_BASE` قبل تفعيل API. F-02 Server/WAL وتزامن العميل المنشور يظلان مفتوحين.
+
+PR #346 التوثيقي دُمج، ورأس `main` هو `8277d049e716412d7420d72e54b247b37b076e75`، وCI main run `47663095853` أخضر. لا source/workflow تغيّر في PR، لذلك لا Windows QA إضافي لهذه الوثائق؛ الحكم **لا يُباع** باقٍ، وتبقى F-07 التاريخية، F-17/F-19/F-24/F-30 packaged/Windows، F-02 Server/WAL، والطابعة/التوقيع/التدريب/الأجهزة الخارجية مفتوحة بأسمائها.
