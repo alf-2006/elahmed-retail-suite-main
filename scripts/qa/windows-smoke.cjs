@@ -137,15 +137,25 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     window.electron.ipcRenderer.sendSync(channel, ...args)
   ), { channel, args });
   const now = new Date().toISOString();
-  const readOne = (sql, ...params) => electronApp.evaluate((_electron, { userData, sql, params }) => {
-    const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
-    const path = nodeRequire('node:path');
-    const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
-    const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
-    const row = db.prepare(sql).get(...params) ?? null;
-    db.close();
-    return row;
-  }, { userData, sql, params });
+  const readOne = async (sql, ...params) => {
+    // On hosted Windows, a separate readonly WAL reader can briefly lag the
+    // writer connection. Retry the same real SQLite read without changing the
+    // IPC path or replacing the proof with synthetic SQL writes.
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      const row = await electronApp.evaluate((_electron, { userData, sql, params }) => {
+        const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+        const path = nodeRequire('node:path');
+        const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+        const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
+        const value = db.prepare(sql).get(...params) ?? null;
+        db.close();
+        return value;
+      }, { userData, sql, params });
+      if (row) return row;
+      if (attempt < 10) await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return null;
+  };
   const productId = 'qa-packaged-product';
   const damageProductId = 'qa-packaged-damage-product';
   const product = sendSync('db-sync:products:add', {
