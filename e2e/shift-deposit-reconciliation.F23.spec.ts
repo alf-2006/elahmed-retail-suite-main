@@ -28,6 +28,7 @@ test('F23: real wallet deposit UI reconciles drawer, not bank, and survives clos
   await dialog.locator('input[type="number"]').fill('5000');
   await dialog.getByPlaceholder('سبب العملية...').fill('إيداع نقدي للاختبار');
   await dialog.getByRole('button', { name: 'تأكيد', exact: true }).click();
+  await page.getByRole('button', { name: 'تسجيل الإيداع', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const drawerCard = page.getByRole('heading', { name: 'درج الاختبار', exact: true }).locator('xpath=ancestor::div[contains(@class,"overflow-hidden")][1]');
   await drawerCard.getByRole('button', { name: /كشف الحساب/ }).click();
@@ -40,6 +41,7 @@ test('F23: real wallet deposit UI reconciles drawer, not bank, and survives clos
   await dialog.locator('input[type="number"]').fill('5000');
   await dialog.getByPlaceholder('سبب العملية...').fill('إيداع بنكي للاختبار');
   await dialog.getByRole('button', { name: 'تأكيد', exact: true }).click();
+  await page.getByRole('button', { name: 'تسجيل الإيداع', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const ledger = await page.evaluate(() => JSON.parse(localStorage.getItem('gx_wallet_transactions')!));
   expect(ledger).toHaveLength(2);
