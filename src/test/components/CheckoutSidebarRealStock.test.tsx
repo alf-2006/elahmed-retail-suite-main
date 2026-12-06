@@ -114,4 +114,56 @@ describe('ordinary local POS payment scenario — real service and repositories'
     expect((await getWallets())[0].balance).toBe(99920);
     console.log('REAL POS ACCEPT: 5+3=8, stock=0, counter=74, invoice=1, movements=-8, drawer=99920, clear/print exactly once');
   });
+
+  it('shows a visible quota error, rolls back every sale side effect, then succeeds after storage is released', async () => {
+    const clear = renderCheckout(3);
+    const storage = window.localStorage;
+    const originalSetItem = storage.setItem;
+    let quotaBlocked = true;
+    const setItem = vi.spyOn(storage, 'setItem').mockImplementation(function (key, value) {
+      if (quotaBlocked && key === 'gx_stock_movements_v2') {
+        throw new DOMException('quota exhausted', 'QuotaExceededError');
+      }
+      return originalSetItem.call(storage, key, value);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+
+    await waitFor(() => expect(effects.toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'تعذر حفظ البيع',
+      description: expect.stringContaining('لم تُسجل فاتورة بيع'),
+    })));
+    expect(effects.toast).toHaveBeenCalledWith(expect.objectContaining({
+      description: expect.stringContaining('مساحة هذا المتصفح ممتلئة'),
+    }));
+    expect(clear).not.toHaveBeenCalled();
+    expect(effects.print).not.toHaveBeenCalled();
+    expect(getAllSales()).toHaveLength(0);
+    expect(getAllMovements()).toHaveLength(0);
+    expect(getProductById(product.id)?.quantity).toBe(8);
+    expect(await getTransactions()).toHaveLength(0);
+    expect((await getWallets())[0].balance).toBe(0);
+    // The counter is intentionally monotonic: reserving a number is not a
+    // durable invoice, and avoiding reuse is safer than recycling it after a
+    // failed write.
+    expect(localStorage.getItem('gx_invoice_counter_sales')).toBe('74');
+    expect(localStorage.getItem('gx_sale_recovery_v1')).toBeNull();
+
+    quotaBlocked = false;
+    fireEvent.click(screen.getByRole('button', { name: /إتمام البيع/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /تأكيد الدفع/ }));
+    await waitFor(() => expect(screen.getByText('تمت العملية!')).toBeInTheDocument());
+
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(effects.print).toHaveBeenCalledTimes(1);
+    expect(getAllSales()).toHaveLength(1);
+    expect(getAllMovements()).toHaveLength(2);
+    expect(getProductById(product.id)?.quantity).toBe(0);
+    expect(await getTransactions()).toHaveLength(1);
+    expect((await getWallets())[0].balance).toBe(99920);
+    expect(localStorage.getItem('gx_invoice_counter_sales')).toBe('75');
+    setItem.mockRestore();
+    console.log('F20 REAL POS ACCEPT: quota failure visible; no bogus invoice/movement/stock/drawer change; retry after release committed exactly once');
+  });
 });

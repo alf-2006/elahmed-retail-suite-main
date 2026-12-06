@@ -496,7 +496,7 @@ export default function Dashboard() {
 
       {/* ═══════ ZONE B2 — 4 Hero KPIs ═══════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <HeroKPI label="صافي المبيعات" value={`${fmtMoney(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} accent="primary" trend="up" linkTo="/sales" />
+        <HeroKPI label="صافي المبيعات" value={`${fmtMoney(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • إجمالي ${fmtMoney(salesSummary.totalRevenue)} − مرتجعات ${fmtMoney(returnsImpact.refund)}`} accent="primary" trend="up" linkTo="/sales" />
         {canSeeProfit && (
           <HeroKPI label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}% من ${fmt(totalIncomeRevenue)} ج.م`} accent={netProfit >= 0 ? 'emerald' : 'red'} trend={netProfit >= 0 ? 'up' : 'down'} />
         )}
