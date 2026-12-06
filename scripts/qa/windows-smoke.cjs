@@ -5,6 +5,15 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { _electron } = require('@playwright/test');
 
+function requireFromElectronEvaluate(moduleName) {
+  const mainModuleRequire = process.mainModule?.require?.bind(process.mainModule);
+  const evaluateRequire = mainModuleRequire || globalThis.require;
+  if (typeof evaluateRequire !== 'function') {
+    throw new Error(`Electron evaluate context cannot load Node module: ${moduleName}`);
+  }
+  return evaluateRequire(moduleName);
+}
+
 async function main() {
   assert.equal(process.platform, 'win32', 'This is a Windows runner test, not Linux emulation');
   const output = path.resolve('release-qa');
@@ -39,12 +48,14 @@ async function main() {
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
     const evidence = await electronApp.evaluate(({ app }, { userData }) => {
-      const fs = require('node:fs');
-      const path = require('node:path');
-      const assert = require('node:assert/strict');
+      const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+      if (typeof nodeRequire !== 'function') throw new Error('Electron evaluate context cannot load Node modules');
+      const fs = nodeRequire('node:fs');
+      const path = nodeRequire('node:path');
+      const assert = nodeRequire('node:assert/strict');
       assert.ok(app.isPackaged);
       assert.equal(app.getVersion(), '3.1.2-rc.1');
-      const Database = require(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+      const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
       const nativePath = path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
       assert.ok(fs.existsSync(nativePath), 'Native binary must be unpacked');
       // The real application already initialized and migrated this database.
@@ -93,4 +104,7 @@ async function main() {
     fs.rmSync(sandbox, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
   }
 }
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+
+if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
+
+module.exports = { requireFromElectronEvaluate };
