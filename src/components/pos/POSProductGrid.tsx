@@ -218,7 +218,10 @@ export default function POSProductGrid({ products, onAdd, cartProductIds, select
                             tabIndex={selectedIndex === index ? 0 : -1}
                             aria-disabled={blocked || locked}
                             aria-label={`${p.name} — ${p.sellingPrice.toLocaleString('ar-EG')} جنيه${outOfStock ? ' — نفد المخزون' : inCart ? ' — في السلة' : ''}`}
-                            onClick={() => activateProduct(p)}
+                            onClick={() => {
+                                setSelectedIndex(index);
+                                activateProduct(p);
+                            }}
                             onKeyDown={(e) => handleKeyDown(e, p, index)}
                             onFocus={() => setSelectedIndex(index)}
                             className={cn(
