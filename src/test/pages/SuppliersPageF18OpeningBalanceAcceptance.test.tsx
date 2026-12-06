@@ -34,6 +34,16 @@ describe('F-18 supplier opening-balance acceptance', () => {
     expect(screen.getByText(/يشمل الأرصدة الافتتاحية والمتبقي على فواتير الشراء/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPPLIER_TRANSACTIONS) ?? '[]')).toEqual([]);
 
+    fireEvent.click(screen.getByRole('button', { name: 'دفع' }));
+    const paymentDialog = screen.getByRole('dialog');
+    fireEvent.change(within(paymentDialog).getByRole('spinbutton'), { target: { value: '200' } });
+    fireEvent.click(within(paymentDialog).getByRole('button', { name: 'تأكيد الدفع' }));
+
+    expect(screen.getAllByText(/٩٠٠ ج\.م/).length).toBeGreaterThan(0);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPPLIER_TRANSACTIONS) ?? '[]')).toEqual(
+      expect.arrayContaining([expect.objectContaining({ type: 'payment', amount: 200, balanceBefore: 1100, balanceAfter: 900 })]),
+    );
+
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: '✅ تمت الإضافة' }));
   });
 });
