@@ -149,3 +149,24 @@
 الاستنتاج المسموح: #363 أضاف حد انتظار محدودًا، لكنه **لم يثبت** أن القراءة المستقلة ترى صف الدفعة على Windows hosted، ولم يغلق قبول Electron/SQLite المعبأ أو F-19/F-24/F-30. لا يجوز إعلان root fix أو packaged acceptance، ولا يجوز استنتاج أن handler فشل: الكتابة داخل اتصال handler نجحت بدليل `changes:1`. تبقى الفرضية التشغيلية المقيدة هي مشكلة visibility/reader lifecycle في مسار القارئ readonly المستقل أو إغلاق السياق على Windows hosted، من غير root cause مثبت.
 
 حدود التشغيل: Windows GitHub-hosted فقط، unsigned QA installer، ليس Windows متجرًا حقيقيًا، ولا طابعة أو توقيعًا أو تزامن أجهزة متعددة. يحتفظ GitHub بسجل run `47694763705` والـartifact؛ لا تُحذف محاولات الفشل السابقة. الحكم التجاري لم يتغير: **لا يُباع**.
+
+
+## 12. Windows QA #22 — per-attempt raw trace — 2026-12-06 23:20 EET
+
+على `main@3e0877dda3d9d9e34a7d72142eb5c68e2d30dd0d`، وبعد دمج PR #365 وCI main `47700309348` الأخضر، شُغّل Windows QA #22 في run [47701272422](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47701272422). النتيجة **FAILURE** في `Smoke test actual installed executable on hosted Windows VM`، exit code 1. تخطيتا `Measure installer, hash and write provenance manifest` و`Upload unsigned QA installer and provenance`، ولذلك **لا يوجد SHA256 للمثبت في هذا التشغيل** ولا يجوز اختراع واحد.
+
+الـartifact الوحيد هو `windows-qa-startup-diagnostics-3e0877dda3d9d9e34a7d72142eb5c68e2d30dd0d`، GitHub artifact ID `16009208517`، وحجم archive في GitHub `1,181 bytes`. بعد تنزيله: `windows-startup.log` = 2,517 bytes وSHA256 `d1f8c54411c02cf3ae94a83570df75381e862638b12e3ea60ddae0aebb33b914`؛ `windows-read-retry.log` = 578 bytes وSHA256 `4f799ffe99b2ba5358f04d8f9b14ecfbc0959bed47b4d3589a696af5ce8f1098`. SHA256 لأرشيف artifact ZIP الذي نُزّل محليًا هو `bb4c55cd080a5a7b07101d0bd231132508acbe3e5222b85608190e0c7e52d03c`؛ هذا **هاش artifact archive، وليس هاش installer**.
+
+الـraw trace الكامل من `windows-read-retry.log` (القارئ المستقل readonly الحقيقي، بلا كتابة صناعية) هو:
+
+```text
+product-after-ipc-insert: attempt 1, 24ms, row {id: qa-packaged-product, quantity: 2}
+batch-after-ipc-insert: attempt 1, 7ms, null
+batch-after-ipc-insert: attempt 2, 7ms, row {id: qa-packaged-batch, remainingQty: 2}
+damage-product-after-ipc-insert: attempt 1, 9ms, null
+damage-product-after-ipc-insert: attempt 2, 4ms, row {id: qa-packaged-damage-product, quantity: 2}
+```
+
+إجمالي القراءات المسجلة **5**: المنتج 1/1، الدفعة 2/2، ومنتج التلف 2/2. هذا يثبت أن retry وصل إلى الصف في القراءة الثانية للدفعة والتلف، لكنه لا يثبت قبول الأعمال المعبأة كاملة: بعد ذلك سجل الـjob traces `changes:1` وصفًا كاملًا لإضافتي المنتج والدفعة ومنتج التلف، ثم `PACKAGED ELECTRON PROCESS EXIT: code=0 signal=null`، وفشل عند تقييم الحالة النهائية برسالة `electronApplication.evaluate: TypeError: The "path" argument must be of type string. Received undefined` في `windows-smoke.cjs:298:37`. startup log لا يحتوي `Fatal startup error` أو `Uncaught exception` أو native crash.
+
+الاستنتاج المقيد: PR #365 أثبت قابلية تسجيل المحاولات وأظهر أن القراءة readonly قد تنتقل من `null` إلى `row` خلال 100ms، لكنه لم يثبت root cause لخروج العملية ولم يحقق smoke ناجحًا. تبقى F-19/F-24/F-30 وبوابة Electron/SQLite packaged مفتوحة؛ لا يُغلق أي critical بهذا التشغيل. الحد هو Windows GitHub-hosted unsigned QA فقط، وليس متجرًا حقيقيًا أو توقيعًا أو طابعة أو تزامن أجهزة متعددة. الحكم التجاري: **لا يُباع**.

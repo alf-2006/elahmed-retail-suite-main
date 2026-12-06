@@ -303,3 +303,11 @@ PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d
 - الدليل المثبت يفصل الطبقات: handler كتب ورأى `products:add changes:1` و`product_batches:add changes:1` مع صفوف كاملة؛ القراءة المستقلة readonly لم تصل إلى assertion الدفعة لأن `sendSync` التالية انتهت بـ`page.evaluate: Target page, context or browser has been closed`.
 - لا يحتوي startup log على `Fatal startup error` أو `Uncaught exception` أو native crash. لذلك لا يُسجل هذا كفشل SQL مثبت ولا كـroot cause، ولا يُعد retry قبولًا. F-19/F-24/F-30 وبوابة Electron/SQLite packaged تبقى مفتوحة.
 - الحد: hosted Windows unsigned QA فقط؛ لا متجر حقيقي، ولا توقيع، ولا طابعة، ولا multi-device. الحكم: **لا يُباع**.
+
+
+### ملحق أدلة Windows QA #22 — run 47701272422
+
+- الرأس: `main@3e0877d`; CI main: `47700309348` Success. Windows QA: `47701272422` Failure في smoke، ولا يوجد installer SHA لأن manifest/رفع المثبت تخطيا بعد الفشل.
+- artifact الوحيد: `windows-qa-startup-diagnostics-3e0877dda3d9d9e34a7d72142eb5c68e2d30dd0d`، ID `16009208517`، GitHub archive `1,181 bytes`. ZIP المحلي SHA256 `bb4c55cd080a5a7b07101d0bd231132508acbe3e5222b85608190e0c7e52d03c` — ليس installer hash.
+- `windows-read-retry.log` سجل 5 محاولات: product `row` في 1، batch `null` ثم `row` في 2، damage product `null` ثم `row` في 2. SHA256 الملف `4f799ffe99b2ba5358f04d8f9b14ecfbc0959bed47b4d3589a696af5ce8f1098`.
+- بعد القراءات الناجحة نسبيًا خرج Electron `code=0 signal=null` وفشل التقييم النهائي بـ`TypeError: The "path" argument must be of type string. Received undefined` عند السطر 298. لا fatal/native crash مثبت. لذلك لا packaged acceptance ولا إغلاق F-19/F-24/F-30.
