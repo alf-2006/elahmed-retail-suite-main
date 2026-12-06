@@ -540,6 +540,7 @@ export function setupIpcHandlers(db: DB) {
     ));
   });
   ipcMain.on('db-sync:product_batches:add', (event, batch: IpcPayload) => {
+    logIpcDiagnostic('db-sync:product_batches:add begin', { id: batch?.id ?? null, productId: batch?.productId ?? null, inventoryType: batch?.inventoryType ?? null });
     replySync(event, 'db-sync:product_batches:add', null, () => {
       const id = batch.id || crypto.randomUUID();
       const now = new Date().toISOString();
@@ -565,6 +566,7 @@ export function setupIpcHandlers(db: DB) {
       );
       const row = db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
       logIpcDiagnostic('db-sync:product_batches:add trace', { id, changes: result.changes, row: row ?? null });
+      logIpcDiagnostic('db-sync:product_batches:add end', { id, changes: result.changes });
       return row;
     });
   });
