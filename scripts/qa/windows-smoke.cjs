@@ -143,8 +143,35 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
     remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
   });
-  assert.deepEqual(await readOne('SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-packaged-batch'),
-    { id: 'qa-packaged-batch', remainingQty: 2 });
+  const batchRow = await readOne('SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-packaged-batch');
+  if (!batchRow) {
+    const batchProbe = await electronApp.evaluate((_electron, { userData }) => {
+      const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+      const path = nodeRequire('node:path');
+      const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+      const db = new Database(path.join(userData, 'retail_prod.sqlite'), { fileMustExist: true });
+      const schema = db.prepare('PRAGMA table_info(product_batches)').all();
+      const foreignKeys = db.prepare('PRAGMA foreign_key_list(product_batches)').all();
+      let error = null;
+      try {
+        db.transaction(() => {
+          db.prepare(`INSERT INTO product_batches (
+            id, productId, inventoryType, productName, costPrice, salePrice,
+            quantity, remainingQty, purchaseDate, supplier, notes, createdAt, updatedAt
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+            .run('qa-probe-batch', 'qa-packaged-product', 'mobile', 'QA packaged product',
+              100, 150, 2, 2, new Date().toISOString(), null, null, new Date().toISOString(), new Date().toISOString());
+          throw new Error('rollback probe');
+        })();
+      } catch (probeError) {
+        if (probeError?.message !== 'rollback probe') error = String(probeError?.message ?? probeError);
+      }
+      db.close();
+      return { error, schema, foreignKeys };
+    }, { userData });
+    throw new Error(`Packaged IPC batch creation failed: response=${JSON.stringify(batch)} dbRow=null probe=${JSON.stringify(batchProbe)}`);
+  }
+  assert.deepEqual(batchRow, { id: 'qa-packaged-batch', remainingQty: 2 });
 
   function checkout(id, invoiceNumber, previousQuantity, newQuantity) {
     return sendSync('db-sync:checkout:commit', {
