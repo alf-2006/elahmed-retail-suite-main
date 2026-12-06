@@ -4,7 +4,7 @@
 
 هذه نقطة حفظ مرحلية وليست تقرير جاهزية للبيع. الحكم التجاري العام يبقى **لا يُباع** بسبب F-07 التاريخية، الحرجيات والبوابات غير المثبتة، وحدود Windows packaged والطابعة الحرارية وتزامن SQLite متعدد الأجهزة.
 
-مرجع الموجة هو `main` بعد دمج #326 عند `447a988549b222e285b15e8c207cfc6057f7b7ae`، مع اختبار القبول المضاف في هذه الموجة على فرع العمل الحالي المبني فوقه. لم يُدَّعَ قبول Electron/SQLite المعبأ على Windows.
+مرجع الموجة هو `main` بعد دمج PR #327 عند `32829181c89989bb31707484b77840a104f326c9`، المبني فوق #326 عند `447a988549b222e285b15e8c207cfc6057f7b7ae`. اكتمل CI `main` بعد الدمج في run `47632434539` بحالة `success` مع خضرة Frontend وBackend وSecurity وDeploy Production. لم يُدَّعَ قبول Electron/SQLite المعبأ على Windows.
 
 ## ما أُعيد إنتاجه وقُبل
 
@@ -40,10 +40,18 @@
 
 هذا القبول Web/local فقط. لا يثبت Windows packaged Electron، ولا SQLite المعبأ على Windows، ولا طابعة حرارية فعلية، ولا تزامن عدة أجهزة. كما لا يغلق F-07 أو أي واقعة تاريخية.
 
+## Windows QA installer — نتيجة مستقلة
+
+شُغّل workflow `windows-qa-installer.yml` يدويًا على `main@447a988549b222e285b15e8c207cfc6057f7b7ae` في run `47630070513` على Windows hosted runner. فشل التشغيل في خطوة **Unit and SQLite tests under Node ABI (before Electron rebuild)** بسبب:
+
+`src/test/pages/HelpPage.test.tsx > Arabic cashier guides > opens the actual bundled checklist, handbook and FAQ with working cross links`
+
+النتيجة كانت `1 failed | 244 passed` للملفات و`1 failed | 1528 passed` للاختبارات، مع خطأ عدم العثور على heading «قائمة فحص اليوم الأول». لذلك تخطت الوظيفة بناء Electron وNSIS وWindows smoke وmanifest، ولم يُنشأ أي artifact (`artifact count = 0`) ولا حجم أو SHA256. هذا لا يُعد قبول Windows ولا دليلًا ضد F-22؛ وهو عائق QA مستقل يجب إصلاحه/إعادة تشغيله قبل ادعاء installer.
+
 ## قرار F-22
 
 **مغلقة جزئيًا ضمن حدود Web/local:** ربط العقد بعميل CRM وظهور هوية المحل على فاتورة محفوظة الإعدادات مثبتان بقبول UI مستقل. شق «ربط عقد التقسيط بفاتورة بيع POS» ليس سلوكًا في العقد الحالي، وممنوع اعتباره مثبتًا أو اختراع إصلاح يخلط المعاملة المستقلة بفاتورة بيع.
 
 ## الخطوة التالية
 
-تدقيق F-27 ثم F-33 ثم F-14/F-21 وقراءة F-13 الأولى، مع إبقاء الحكم **لا يُباع**، وتشغيل CI الرأس ثم دمج PR واحد فقط إذا بقي الاختبار والبوابات خضراء، ثم انتظار CI جديد على `main` وتسجيل رقمه.
+تدقيق F-27 ثم F-33 ثم F-14/F-21 وقراءة F-13 الأولى، مع إبقاء الحكم **لا يُباع**. عائق Windows QA (HelpPage) مفتوح، ويجب أن يبقى منفصلًا عن قبول Web/local.
