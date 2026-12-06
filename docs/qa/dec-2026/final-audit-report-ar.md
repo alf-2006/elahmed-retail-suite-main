@@ -2,7 +2,7 @@
 
 **تاريخ التقرير:** 2026-12-06
 
-**مرجع الحقيقة:** `origin/main@e2be806b05644fafcb6c93e8126afa01b6fec84c`، PR #344 مدمج، ولا توجد PRs مفتوحة عند إعداد هذا التقرير.
+**مرجع الحقيقة:** `origin/main@9a572fcd453e311e6f3266d17e48a2cf1585b8a8`، PR #344 وPR التوثيق #345 مدمجان، ولا توجد PRs مفتوحة عند إعداد هذا التقرير.
 
 **الحالة:** تقرير ختامي مقيد بالأدلة المنفذة والحدود المعلنة؛ ليس إعلان جاهزية للبيع.
 
@@ -98,3 +98,16 @@
 **البوابات الخارجية بالاسم:** Windows متجر حقيقي، توقيع installer، طابعة حرارية حقيقية وA4، تزامن أجهزة متعددة و`retail_prod.sqlite`، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب كاشير ميداني، والأثر الخام لواقعة F-07. الرصيد/الائتمان المذكور في نقطة التسليم هو `93,539 Events`؛ لم يحدث شراء أو تغيير خطة أو حساب.
 
 حتى إغلاق هذه الحرجيات والبوابات بدليل قابل للمراجعة، الحكم التجاري النهائي هو: **لا يُباع**.
+
+
+## 8. موجة الأدلة المتبقية — محاولة 2026-12-06
+
+أُعيد تشغيل بوابات الجودة المحلية بعد آخر `main`: `npm run typecheck` و`npm run lint` و`npm run check:architecture` نجحت. التشغيل الكامل الصحيح باستخدام إعداد Vitest مؤقت بمسارات مطلقة داخل worktree جمع **255 ملفًا / 1,552 اختبارًا**؛ نجح **246 ملفًا / 1,485 اختبارًا**، وفشل **9 ملفات / 67 اختبارًا** قبل تنفيذ assertions بسبب native binary غير صالح (`better_sqlite3.node: invalid ELF header`). الملفات المتأثرة هي: `installmentSqlite.test.ts`، `purchaseReturnSqlite.test.ts`، `shiftDepositReconciliation.test.ts`، `backupRestoreAcceptance.test.ts`، `cleanStoreKpi.test.ts`، `damagedStockIpc.test.ts`، `saleCheckout.test.ts`، `saleIntegrityIpc.test.ts`، و`shiftSummary.test.ts`. لا تُحسب هذه النتيجة خضراء ولا تُنسب إلى عيب منتج؛ لكنها أيضًا لا تثبت قبول Electron/SQLite المحلي.
+
+شغّل `scripts/volume-harness.mjs` على fixture صريح **100 منتج / 500 فاتورة / 3 قياسات**؛ فشل قبل إنشاء SQLite وبلا أرقام بسبب نفس الخطأ الحرفي `better_sqlite3.node: invalid ELF header`. لذلك لا يوجد حجم DB أو median/p95 صالح للنشر. فحص Backend المحلي لم يُشغّل لأن `server/node_modules` غير موجود؛ لم يُنفذ `npm install` كحل صامت، ويظل CI main هو دليل Backend الرسمي.
+
+فحص F-02 أثبت وجود `server/src/index.ts` وPrisma/PostgreSQL في الشجرة، لكنه لم يجد دليلًا أن العميل المنشور يستهلك هذا المسار؛ `src/lib/repoAbstraction.ts` يترك API غير مفعّل ما لم يُضبط `VITE_API_BASE`. لذلك F-02 تبقى مفتوحة: لا يُحوّل وجود Backend منفصل أو WAL المحلي إلى قبول Server/WAL متعدد العملاء.
+
+لم تُغلق F-17/F-19/F-24/F-08/F-30 أو F-18/F-25/F-04/F-29 بهذه الموجة: Windows QA السابق `47657791357` كان smoke عامًا ولم ينفذ business scenarios المطلوبة، والاختبارات native المحلية محجوبة بالـELF الخطأ. قبول F-30 متعدد الأجهزة، F-17 ساعة/ترخيص على packaged، F-24 دفتر FIFO/COGS/تالف packaged، F-08 packaged shift reopen، وF-19 packaged Cairo boundary يحتاج workflow/harness مخصصًا على Windows مع دليل مستقل؛ لا يُستبدل ذلك بالـsmoke العام.
+
+تظل حدود الجولة الثالثة كما هي: backup التالف المثبت حاليًا localStorage لا SQLite إنتاجي، معاينة 58/80 مم **4/4** بلا طابعة، وA4/الطابعة الحقيقية غير مثبتين. لا توجد أرقام أداء مصطنعة. الحكم التجاري: **لا يُباع**.

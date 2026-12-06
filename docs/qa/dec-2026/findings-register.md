@@ -266,3 +266,13 @@
 بسبب تغيير مسار الإيصال المعبأ، أُعيد Windows QA على `main@e2be806b...`: run [47657791357](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47657791357)، artifact `15991850395`، installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` بحجم **112,889,828 bytes**، SHA256 `4e2ed8a04b78b7d7c54288129263ecb17bd6985cf198710958197e5e69722027`، وsmoke ناجح (NSIS install، packaged SQLite integrity/write-reopen، migration، renderer، preload IPC). هذا **QA غير موقّع على GitHub-hosted Windows VM فقط**؛ لا يثبت Windows متجر حقيقيًا، طابعة، توقيعًا، تزامن أجهزة متعددة، أو جاهزية للبيع.
 
 يبقى الحكم التجاري: **لا يُباع**. تظل مفتوحة بالاسم: F-07 التاريخية بلا أثر خام لسبب فقد **15,700**/التكرار، F-17 وF-24 بحدود native/packaged الخاصة بهما، F-02 Server/WAL، F-30 متعدد الأجهزة، Windows متجر حقيقي، طابعة حقيقية، توقيع installer، تدوير `VITE_LICENSE_SECRET` خارج Git، التدريب الميداني، وأثر SQLite/الإنتاج غير المثبت.
+
+
+## محاولة موجة الأدلة المتبقية — 2026-12-06
+
+- بوابات local quality: `typecheck` و`lint` و`check:architecture` خضراء.
+- Vitest بالإعداد المؤقت الصحيح داخل worktree: **246/255 ملفًا** و**1,485/1,552 اختبارًا** نجحت؛ **9 ملفات / 67 اختبارًا** فشلت قبل assertions بسبب `better_sqlite3.node: invalid ELF header`. الملفات: `installmentSqlite`, `purchaseReturnSqlite`, `shiftDepositReconciliation`, `backupRestoreAcceptance`, `cleanStoreKpi`, `damagedStockIpc`, `saleCheckout`, `saleIntegrityIpc`, `shiftSummary`. هذه ليست green ولا تُنسب إلى المنتج؛ هي حد native يمنع قبول Electron/SQLite محليًا.
+- `volume-harness` على **100 منتج/500 فاتورة/3 قياسات** فشل قبل إنشاء DB بنفس الخطأ؛ لا أرقام حجم أو median/p95 منشورة.
+- Backend المحلي لم يُشغّل لأن `server/node_modules` غير موجود. فحص المصدر وجد Express/Prisma/PostgreSQL كخدمة منفصلة، لكن العميل لا يفعّلها دون `VITE_API_BASE`; لذلك F-02 Server/WAL وتعدد العملاء مفتوحة.
+- لم تُضف تغييرات source/workflow في هذه المحاولة، ولم تُغلق F-17/F-19/F-24/F-08/F-30 أو F-18/F-25/F-04/F-29. Windows QA run `47657791357` يظل smoke عامًا فقط، وليس business acceptance.
+- الحكم التجاري ثابت: **لا يُباع**.
