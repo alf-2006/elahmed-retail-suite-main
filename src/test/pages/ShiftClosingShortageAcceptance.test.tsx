@@ -68,6 +68,14 @@ describe('F-15 real shift-closing shortage acceptance', () => {
     expect(screen.getByText(/\+٢٠٠\s+ج\.م/)).toBeTruthy();
     expect(screen.queryByText('⚠️ عجز')).toBeNull();
     expect(screen.queryByText(/عجز في الصندوق/)).toBeNull();
+
+    fireEvent.change(screen.getByPlaceholderText('أي ملاحظات...'), { target: { value: 'مراجعة زيادة نقدية F15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'إقفال الوردية الآن' }));
+
+    expect(screen.getByRole('heading', { name: 'تأكيد الإقفال' })).toBeTruthy();
+    expect(screen.getByText(/زيادة في الصندوق بقيمة ٢٠٠ ج\.م/)).toBeTruthy();
+    expect(screen.getByText(/راجع الحركات واكتب سبب الفرق قبل الإقفال/)).toBeTruthy();
+    expect(screen.queryByText(/عجز في الصندوق/)).toBeNull();
   });
 
   it('labels an exact match as مطابق, opens confirmation without notes, and shows no warning', () => {
