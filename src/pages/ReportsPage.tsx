@@ -593,7 +593,7 @@ export default function ReportsPage() {
                 <div className="space-y-6">
                     {/* KPIs */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" trend={totalRevenue > 0 ? 'up' : null} />
+                        <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • إجمالي ${fmt(salesSummary.totalRevenue)} − مرتجعات ${fmt(returnsImpact.refund)}`} icon={ShoppingCart} color="bg-primary" trend={totalRevenue > 0 ? 'up' : null} />
                         <KPICard label="صافي الربح" value={`${netProfit >= 0 ? '+' : ''}${fmt(netProfit)} ج.م`} sub={`هامش صافي ${netMargin.toFixed(1)}% من ${fmt(totalIncomeRevenue)} ج.م`} icon={TrendingUp} color={netProfit >= 0 ? 'bg-emerald-500' : 'bg-red-500'} trend={netProfit >= 0 ? 'up' : 'down'} />
                         <KPICard label="إيراد الصيانة" value={`${fmt(maintRevenue)} ج.م`} sub={`${filteredMaint.length} طلب`} icon={Wrench} color="bg-violet-500" />
                         <KPICard label="قيمة المخزون" value={`${fmt(totalInvValue)} ج.م`} sub={`${allInventory.length} صنف`} icon={Package} color="bg-amber-500" />
@@ -677,7 +677,7 @@ export default function ReportsPage() {
             {activeTab === 'sales' && (
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • بعد المرتجعات`} icon={ShoppingCart} color="bg-primary" />
+                        <KPICard label="صافي المبيعات" value={`${fmt(totalRevenue)} ج.م`} sub={`${sales.length} فاتورة • إجمالي ${fmt(salesSummary.totalRevenue)} − مرتجعات ${fmt(returnsImpact.refund)}`} icon={ShoppingCart} color="bg-primary" />
                         <KPICard label="إجمالي الربح" value={`${fmt(totalProfit)} ج.م`} sub={`${profitMargin.toFixed(1)}% هامش إجمالي (مبيعات)`} icon={TrendingUp} color="bg-emerald-500" />
                         <KPICard label="متوسط الفاتورة" value={`${fmt(avgInvoice)} ج.م`} icon={Receipt} color="bg-blue-500" />
                         <KPICard label="فواتير اليوم" value={`${todaySalesCount}`} sub="مقارنة بالفترة المحددة" icon={Calendar} color="bg-amber-500" />

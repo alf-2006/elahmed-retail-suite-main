@@ -56,4 +56,27 @@ describe('ReportsPage net-sales card', () => {
     await waitFor(() => expect(screen.getAllByText(`${fmt(709813.4)} ج.م`)).toHaveLength(2));
     expect(screen.queryByText(`${fmt(709813)} ج.م`)).not.toBeInTheDocument();
   });
+
+  it('shows gross sales, only in-period partial refunds, and the resulting net sales on the real report card', async () => {
+    const inPeriod = new Date().toISOString();
+    const outsidePeriod = '2025-01-15T12:00:00.000Z';
+    mocks.getAllSales.mockReturnValue([{
+      id: 'period-sale', invoiceNumber: 'S-F20', date: inPeriod, total: 15800,
+      grossProfit: 5800, items: [{ productId: 'p1', name: 'Item', qty: 2, price: 7900, cost: 5000 }],
+      paymentMethod: 'cash', status: 'active', voidedAt: null,
+    }]);
+    mocks.getReturnRecords.mockReturnValue([
+      { id: 'partial-in-period', originalSaleId: 'period-sale', date: inPeriod, totalRefund: 150, items: [{ productId: 'p1', qty: 1, price: 150 }] },
+      { id: 'outside-period', originalSaleId: 'period-sale', date: outsidePeriod, totalRefund: 999, items: [{ productId: 'p1', qty: 1, price: 999 }] },
+    ]);
+
+    render(<ReportsPage />);
+
+    const card = screen.getByText('صافي المبيعات', { exact: true }).closest('div.rounded-2xl');
+    expect(card).toHaveTextContent(`${fmt(15800)}`);
+    expect(card).toHaveTextContent(`مرتجعات ${fmt(150)}`);
+    expect(card).toHaveTextContent(`${fmt(15650)} ج.م`);
+    expect(card).not.toHaveTextContent('999');
+    await waitFor(() => expect(card).toHaveTextContent('مرتجعات ١٥٠'));
+  });
 });

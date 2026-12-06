@@ -5,6 +5,7 @@
 // ============================================================
 import { STORAGE_KEYS } from '@/config';
 import { getStorageItem } from '@/lib/localStorageHelper';
+import { writeSaleStorage } from '@/lib/saleWriteJournal';
 
 export type InvoiceNumberingType = 'sales' | 'expense' | 'repair' | 'return_' | 'purchase';
 
@@ -146,7 +147,7 @@ function persistInvoiceSequence(type: InvoiceNumberingType, sequence: number): v
   if (!key) return;
   try {
     const current = storedInvoiceSequence(type);
-    if (sequence > current) localStorage.setItem(key, String(sequence));
+    if (sequence > current) writeSaleStorage(key, String(sequence));
   } catch {
     /* ignore quota errors — الرقم يظل فريدًا داخل الجلسة */
   }

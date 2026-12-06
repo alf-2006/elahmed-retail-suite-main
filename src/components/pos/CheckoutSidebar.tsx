@@ -158,25 +158,27 @@ export default function CheckoutSidebar({
                     return null;
                 }
 
-                const result = processSale(
-                    liveCart,
-                    invoiceDiscount,
-                    method,
-                    user?.id ?? 'user-1',
-                    user?.fullName ?? 'Admin',
-                    selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
-                    selectedCustomer.name,
-                    ...(method === 'cash' ? [amountTendered] : []),
-                    !hasElectronIpc(),
-                );
-                if (method === 'split') {
-                    const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
-                    result.sale.cashAmount = cash;
-                    result.sale.cardAmount = Math.max(0, result.sale.total - cash);
-                }
-                attemptedSale = result.sale;
-                saleWriteAttempted = true;
                 const completed = await withSaleStorageTransaction(liveCart, async () => {
+                    // Include invoice-number allocation in the same journal as the
+                    // sale writes; the sale is not acknowledged until all writes pass.
+                    const result = processSale(
+                        liveCart,
+                        invoiceDiscount,
+                        method,
+                        user?.id ?? 'user-1',
+                        user?.fullName ?? 'Admin',
+                        selectedCustomer.id === '__cash__' ? undefined : selectedCustomer.id,
+                        selectedCustomer.name,
+                        ...(method === 'cash' ? [amountTendered] : []),
+                        !hasElectronIpc(),
+                    );
+                    if (method === 'split') {
+                        const cash = Math.min(Math.max(splitCash ?? 0, 0), result.sale.total);
+                        result.sale.cashAmount = cash;
+                        result.sale.cardAmount = Math.max(0, result.sale.total - cash);
+                    }
+                    attemptedSale = result.sale;
+                    saleWriteAttempted = true;
                     if (hasElectronIpc()) {
                         assertElectronSaleReady();
                         const warning = saveElectronCheckout(result, liveCart, !isStockBlockEnabled());
