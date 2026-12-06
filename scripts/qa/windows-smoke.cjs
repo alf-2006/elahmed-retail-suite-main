@@ -40,6 +40,13 @@ async function main() {
   let userDataForDiagnostics;
   try {
     electronApp = await _electron.launch({ executablePath: executable, env, timeout: 90_000 });
+    const electronProcess = electronApp.process();
+    electronProcess.once('exit', (code, signal) => {
+      console.error(`PACKAGED ELECTRON PROCESS EXIT: code=${String(code)} signal=${String(signal)}`);
+    });
+    electronProcess.once('error', (error) => {
+      console.error(`PACKAGED ELECTRON PROCESS ERROR: ${error.stack ?? error.message}`);
+    });
     const window = await electronApp.firstWindow({ timeout: 90_000 });
     await window.waitForLoadState('domcontentloaded');
     await window.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
