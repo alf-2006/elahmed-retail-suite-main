@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addCustomer, findOrCreateCustomerForInstallment, getCustomers, deleteCustomer } from '@/data/customersData';
 import { addContract, getContracts, updateContract, addPaymentToContract } from '@/data/installmentsData';
 import { installmentPartiesError } from '@/domain/installmentParties';
@@ -46,17 +46,25 @@ describe('REM-234 identity and independent transaction', () => {
 
 // F13-ب: المبيعات ليست المقبوضات؛ لا نضيف المقدم إلى الإيراد مرتين.
 it('accounts for 2000 down payment in the drawer, not a fake sales invoice', async () => {
-  const c = addContract(draft('CASH-234'));
-  expect(await recordDefaultWalletMovement('deposit', 2000, 'مقدم اختبار', c.id, 'installment_down_payment')).toBe(true);
-  expect((await getWallets())[0].balance).toBe(2000);
-  const tx = await getTransactions();
-  expect(tx).toHaveLength(1);
-  expect(tx[0].reference).toBe(c.id);
-  expect(tx[0].subType).toBe('installment_down_payment');
-  const shift = buildShiftSummary('test-owner', 2000);
-  expect(shift.salesTotal).toBe(0);
-  expect(shift.expectedCash).toBe(2000);
-  expect(shift.cashDifference).toBe(0);
-  updateContract(c.id, { customerAddress: 'عنوان معدل' });
-  expect(await getTransactions()).toHaveLength(1);
+  vi.useFakeTimers();
+  try {
+    const c = addContract(draft('CASH-234'));
+    expect(await recordDefaultWalletMovement('deposit', 2000, 'مقدم اختبار', c.id, 'installment_down_payment')).toBe(true);
+    expect((await getWallets())[0].balance).toBe(2000);
+    const tx = await getTransactions();
+    expect(tx).toHaveLength(1);
+    expect(tx[0].reference).toBe(c.id);
+    expect(tx[0].subType).toBe('installment_down_payment');
+    // Keep the movement strictly before the exclusive closing boundary;
+    // equal millisecond timestamps belong to the next shift by contract.
+    vi.setSystemTime(new Date(Date.now() + 1));
+    const shift = buildShiftSummary('test-owner', 2000);
+    expect(shift.salesTotal).toBe(0);
+    expect(shift.expectedCash).toBe(2000);
+    expect(shift.cashDifference).toBe(0);
+    updateContract(c.id, { customerAddress: 'عنوان معدل' });
+    expect(await getTransactions()).toHaveLength(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });
