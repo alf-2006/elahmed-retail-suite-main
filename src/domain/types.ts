@@ -617,6 +617,8 @@ export type ExpenseCategory =
 
 export interface Expense {
   id: string;
+  /** رقم المصروف المحجوز من عداد المصروفات قبل أي ترحيل للخزنة. */
+  invoiceNumber?: string;
   date: string;
   description: string;
   amount: number;
