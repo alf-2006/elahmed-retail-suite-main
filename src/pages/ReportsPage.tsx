@@ -513,6 +513,7 @@ export default function ReportsPage() {
 
     // ── Installments ──────────────────────────────────────────
     const totalInstall = filteredContracts.reduce((s, c) => s + c.installmentPrice, 0);
+    const totalDownPayment = filteredContracts.reduce((s, c) => s + c.downPayment, 0);
     const totalCollected = filteredContracts.reduce((s, c) => s + c.paidTotal, 0);
     const totalRemaining = filteredContracts.reduce((s, c) => s + c.remaining, 0);
     const overdueCount = filteredContracts.filter(c => c.status === 'overdue').length;
@@ -939,8 +940,9 @@ export default function ReportsPage() {
           ═══════════════════════════════════════════════ */}
             {activeTab === 'installments' && (
                 <div className="space-y-6">
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                         <KPICard label="إجمالي التقسيط" value={`${fmt(totalInstall)} ج.م`} sub={`${filteredContracts.length} عقد`} icon={FileText} color="bg-primary" />
+                        <KPICard label="إجمالي المقدم" value={`${fmt(totalDownPayment)} ج.م`} sub="مقبوض عند إنشاء العقد" icon={DollarSign} color="bg-cyan-500" />
                         <KPICard label="المحصّل" value={`${fmt(totalCollected)} ج.م`} sub={`${totalInstall > 0 ? Math.round((totalCollected / totalInstall) * 100) : 0}%`} icon={TrendingUp} color="bg-emerald-500" />
                         <KPICard label="المتبقي" value={`${fmt(totalRemaining)} ج.م`} icon={CreditCard} color="bg-amber-500" />
                         <KPICard label="عقود متأخرة" value={`${overdueCount}`} sub={overdueCount > 0 ? 'تحتاج متابعة!' : 'لا متأخرات'} icon={AlertTriangle} color={overdueCount > 0 ? 'bg-red-500' : 'bg-emerald-500'} trend={overdueCount > 0 ? 'down' : 'up'} />
