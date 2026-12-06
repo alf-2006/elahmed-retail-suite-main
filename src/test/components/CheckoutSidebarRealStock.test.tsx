@@ -103,6 +103,7 @@ describe('ordinary local POS payment scenario — real service and repositories'
     expect(clear).toHaveBeenCalledTimes(1);
     expect(screen.getByText('تمت العملية!')).toBeTruthy();
     expect(getAllSales()).toHaveLength(1);
+    expect(getAllSales()[0].employee).toBe('Test');
     expect(getAllSales()[0].total).toBe(99920);
     expect(getAllMovements()).toHaveLength(2);
     expect(getAllMovements().reduce((sum, m) => sum + m.quantityChange, 0)).toBe(-8);
