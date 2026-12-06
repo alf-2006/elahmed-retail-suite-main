@@ -87,6 +87,21 @@ describe('F-13 reports installment down payment acceptance', () => {
       status: 'active',
       payments: [],
       schedule: [],
+    }, {
+      id: 'f13-outside-period',
+      contractNumber: 'INS-OLD',
+      createdAt: '2020-01-01T00:00:00.000Z',
+      updatedAt: '2020-01-01T00:00:00.000Z',
+      customerName: 'عقد خارج الفترة',
+      productName: 'منتج قديم',
+      cashPrice: 5000,
+      installmentPrice: 6000,
+      downPayment: 4000,
+      paidTotal: 4000,
+      remaining: 0,
+      status: 'completed',
+      payments: [],
+      schedule: [],
     }]);
     mocks.getExpenses.mockReturnValue([]);
     mocks.getCars.mockReturnValue([]);
@@ -112,6 +127,10 @@ describe('F-13 reports installment down payment acceptance', () => {
       expect(card).toBeTruthy();
       expect(card).toHaveTextContent('٢٬٠٠٠ ج.م');
       expect(card).toHaveTextContent('مقبوض عند إنشاء العقد');
+      expect(screen.getByText('إجمالي التقسيط').closest('.rounded-2xl')).toHaveTextContent('١٢٬٠٠٠ ج.م');
+      expect(screen.getByText('المحصّل').closest('.rounded-2xl')).toHaveTextContent('٣٬٠٠٠ ج.م');
+      expect(screen.getByText('المتبقي').closest('.rounded-2xl')).toHaveTextContent('٩٬٠٠٠ ج.م');
+      expect(card).not.toHaveTextContent('٦٬٠٠٠ ج.م');
     });
   });
 });
