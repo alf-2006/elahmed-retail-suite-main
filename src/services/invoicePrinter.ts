@@ -224,6 +224,7 @@ export function buildInvoiceHtml(sale: Sale): string {
         </div>
         <div>
           ${template.showClientDetails ? `<strong>العميل:</strong> ${escapeHtml(sale.customerName || 'عميل نقدي')}` : ''}
+          ${sale.employee ? `<br><strong>الكاشير:</strong> ${escapeHtml(sale.employee)}` : ''}
         </div>
       </div>
 
