@@ -11,7 +11,7 @@ vi.mock('jsbarcode', () => ({
   },
 }));
 import { printHtml } from '@/lib/printHtml';
-import { barcodeSvgHtml } from '@/components/BarcodeSVG';
+import { barcodeSvgHtml } from '@/lib/barcodeSvgHtml';
 
 describe('printHtml', () => {
   afterEach(() => {

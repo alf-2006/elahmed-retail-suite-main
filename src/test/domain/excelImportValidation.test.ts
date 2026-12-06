@@ -6,8 +6,8 @@ import {
   validateMappedRows,
   validateMoney,
   validateQuantity,
-} from '@/components/ExcelColumnMappingDialog';
-import type { FieldDefinition } from '@/components/ExcelColumnMappingDialog';
+} from '@/lib/excelImportValidation';
+import type { FieldDefinition } from '@/lib/excelImportValidation';
 import { MAX_ITEM_QUANTITY, MAX_MONEY_AMOUNT } from '@/domain/money';
 import { INVENTORY_SPREADSHEET_LABELS } from '@/lib/inventorySpreadsheetLabels';
 
