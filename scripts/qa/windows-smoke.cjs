@@ -37,6 +37,7 @@ async function main() {
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.VITE_DEV_SERVER_URL;
   let electronApp;
+  let userDataForDiagnostics;
   try {
     electronApp = await _electron.launch({ executablePath: executable, env, timeout: 90_000 });
     const window = await electronApp.firstWindow({ timeout: 90_000 });
@@ -45,6 +46,7 @@ async function main() {
     assert.match(await window.locator('#qa-build-warning').innerText(), /QA TESTING 3\.1\.2-rc\.1.*NOT FOR SALE/);
     assert.equal(await window.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
     const userData = await window.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
+    userDataForDiagnostics = userData;
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
     const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData);
@@ -102,6 +104,16 @@ async function main() {
     console.log('QA runner smoke passed: silent NSIS install, packaged Electron, migrated DB, native SQLite write/reopen, renderer and preload IPC. NOT a customer Windows field test.');
   } finally {
     if (electronApp) await electronApp.close();
+    if (userDataForDiagnostics) {
+      const startupLog = path.join(userDataForDiagnostics, 'startup.log');
+      if (fs.existsSync(startupLog)) {
+        const diagnosticCopy = path.join(output, 'windows-startup.log');
+        fs.copyFileSync(startupLog, diagnosticCopy);
+        console.error(`PACKAGED STARTUP LOG (${diagnosticCopy}):\n${fs.readFileSync(startupLog, 'utf8').slice(-12000)}`);
+      } else {
+        console.error(`PACKAGED STARTUP LOG MISSING: ${startupLog}`);
+      }
+    }
     // Runner is disposable; registry uninstall entry is also QA-specific.
     fs.rmSync(sandbox, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
   }
