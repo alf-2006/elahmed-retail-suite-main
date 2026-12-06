@@ -119,7 +119,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
   });
   if (!product || product.id !== productId) {
-    const startupLog = await electronApp.evaluate(({ userData }) => {
+    const startupLog = await electronApp.evaluate((_electron, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       const fs = nodeRequire('node:fs');
       const path = nodeRequire('node:path');
