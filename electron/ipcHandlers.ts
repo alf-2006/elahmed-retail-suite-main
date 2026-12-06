@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { app, ipcMain } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 import { exportPurchaseReturnBackup, importPurchaseReturnBackup } from './purchaseReturnBackup';
 import { commitPurchaseReturn, returnedPurchaseDebt, purchaseDue, purchaseStatus, reconcilePurchaseReturnDues } from './purchaseReturnDb';
 import type { CreatePurchaseReturnInput } from '../src/data/purchaseReturnsData';
@@ -340,11 +342,22 @@ const buildShiftSummary = buildShiftSummaryFromDb;
 
 // ─── Setup All Handlers ───────────────────────────────────────────────────────
 
+function logIpcError(label: string, error: unknown) {
+  const details = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  console.error(`${label} error:`, error);
+  try {
+    const logPath = path.join(app.getPath('userData'), 'startup.log');
+    fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${label} error\n${details}\n`);
+  } catch (logError) {
+    console.error(`${label} diagnostic log error:`, logError);
+  }
+}
+
 function replySync<T>(event: Electron.IpcMainEvent, label: string, fallback: T, action: () => T) {
   try {
     event.returnValue = action();
   } catch (error) {
-    console.error(`${label} error:`, error);
+    logIpcError(label, error);
     event.returnValue = fallback;
   }
 }
