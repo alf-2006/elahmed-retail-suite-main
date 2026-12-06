@@ -188,3 +188,8 @@
 أُعيد فصل شق قائمة قطع الصيانة عن وصف F-14 التاريخي. في `src/test/pages/RepairPartsAndMaintenanceF21Acceptance.test.tsx` نجح قبول Web/local المستقل **3/3** على `RepairPartsPage` و`Maintenance`: إنشاء/إعادة تحميل قطعة، فشل quota مرئي مع بقاء الحوار وصفر سجل وهمي، ثم إنشاء تذكرة حقيقية واختيار قطعة من المخزون وربط `part_id` و`ticket_id` وخصم الكمية. نجحت اختبارات البيانات والعقود المساندة **24/24**، مع خضرة typecheck/lint/architecture/diff check.
 
 لم يظهر عيب مصدر قابل لإعادة الإنتاج في المسار الحالي، لذلك لا تُنسب موجة F-21 إلى إصلاح مصدر غير موجود. الحالة قبل الدمج: **قبول Web/local جاهز لبوابة PR/CI**. لا يثبت هذا Electron/SQLite native أو `retail_prod.sqlite` أو Windows packaged أو جهاز متجر حقيقي أو طابعة أو تزامن متعدد الأجهزة؛ الحكم التجاري العام **لا يُباع**.
+
+
+### إغلاق F-21 ضمن Web/local — 2026-12-06
+
+دُمج PR #340 بعد خضرة CI الرأس بالكامل، squash عند `1c034d35fb0e7d411b69dee8167e42fc7708db82`. نجح CI `main` في run `47651255516` (Security وBackend وFrontend/typecheck/lint/tests/build)، مع تخطي Deploy Staging وعدم وجود نشر فعلي مطلوب لقبول الكود. لذلك F-21 **مغلقة ضمن Web/local فقط**. لا يثبت ذلك Electron/SQLite native أو Windows packaged أو جهاز متجر/طابعة حقيقية أو تزامن أجهزة؛ الحكم التجاري العام يظل **لا يُباع**.

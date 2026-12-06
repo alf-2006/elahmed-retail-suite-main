@@ -4,7 +4,7 @@
 
 **الفرع:** `fix/f21-repair-parts-ui-20261206` من `origin/main@92e1e6a554d02dcfec06d3932dbc5fe8c7e34fb1`
 
-**الحالة قبل الدمج:** قبول Web/local مستقل ناجح؛ لا يُسجل إغلاق رسمي قبل PR واحد، وخضرة CI الرأس، والدمج، ثم خضرة CI `main`.
+**الحالة:** **مغلقة ضمن Web/local فقط** بعد PR #340، الدمج squash عند `1c034d35fb0e7d411b69dee8167e42fc7708db82`، وCI `main` run `47651255516` بحالة `success`. لا يمتد الإغلاق إلى Electron/SQLite native أو Windows.
 
 ## نطاق القبول
 
@@ -34,6 +34,8 @@
 
 الحكم التجاري العام يبقى: **لا يُباع**. تبقى الحرجيات التاريخية F-07 وF-17 وF-24 وحدود F-19/F-30 وF-18 التاريخية والبوابات الخارجية مفتوحة أو جزئية حسب التقرير الحي.
 
-## بوابة الإغلاق التالية
+## بوابة الإغلاق التي اكتملت
 
-إنشاء commit واحد وPR واحد لـF-21، انتظار CI الرأس الكامل، ثم الدمج فقط بعد الخضرة. بعد الدمج انتظار CI `main` جديد وتسجيل commit/run قبل إعلان F-21 مغلقة ضمن Web/local. بعد ذلك إعادة تشغيل `windows-qa-installer.yml` على `main` النهائي وتوثيق artifact وSHA256 ونتيجة smoke، مع بقاء حد hosted/unsigned صريحًا.
+أُنشئ commit واحد وPR واحد لـF-21، ونجحت فحوص الرأس بالكامل، ثم دُمج PR #340 squash عند `1c034d35fb0e7d411b69dee8167e42fc7708db82`. نجح CI `main` run `47651255516` في Security وBackend وFrontend/typecheck/lint/tests/build، مع تخطي Deploy Staging، وإتمام Deploy Production دون نشر فعلي لغياب artifact deployment. لذلك تُسجل F-21 **مغلقة ضمن Web/local** فقط.
+
+الخطوة التالية خارج إغلاق F-21: إعادة تشغيل `windows-qa-installer.yml` على `main` النهائي وتوثيق artifact وSHA256 ونتيجة smoke، مع بقاء حد hosted/unsigned صريحًا وعدم اعتباره قبول متجر حقيقي.
