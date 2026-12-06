@@ -2,7 +2,7 @@ import { purchaseReturnStorageRaw } from './purchaseReturnStorage';
 // ============================================================
 // LocalStorage Helper — Type-safe get/set with error handling
 // ============================================================
-import { writeSaleStorage } from './saleWriteJournal';
+import { removeSaleStorage, writeSaleStorage } from './saleWriteJournal';
 
 /**
  * Read and parse a JSON value from localStorage.
@@ -114,6 +114,6 @@ export function removeStorageItem(key: string): void {
         dispatchStorageEvent(key);
         return;
     }
-    localStorage.removeItem(key);
+    removeSaleStorage(key);
     dispatchStorageEvent(key);
 }

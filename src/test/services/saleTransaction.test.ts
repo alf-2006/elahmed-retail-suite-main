@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEYS } from '@/config';
-import { setStorageItem } from '@/lib/localStorageHelper';
+import { removeStorageItem, setStorageItem } from '@/lib/localStorageHelper';
+import { SALE_RECOVERY_KEY } from '@/lib/saleWriteJournal';
 import type { CartItem } from '@/domain/types';
 import { saleStorageKeys, withSaleStorageTransaction } from '@/services/saleTransaction';
 
@@ -86,6 +87,40 @@ describe('sale storage transaction', () => {
     expect(keys).toContain(STORAGE_KEYS.MOBILES);
     expect(keys).not.toContain(STORAGE_KEYS.CUSTOMERS);
     expect(keys).not.toContain(STORAGE_KEYS.RETURNS);
+  });
+
+  it('journals cart-key removal during checkout and restores it on failure', async () => {
+    seed(STORAGE_KEYS.CURRENT_CART, [{ productId: 'draft', qty: 1 }]);
+    const before = localStorage.getItem(STORAGE_KEYS.CURRENT_CART);
+
+    await expect(withSaleStorageTransaction(cart, async () => {
+      removeStorageItem(STORAGE_KEYS.CURRENT_CART);
+      expect(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)).toBeNull();
+      throw new Error('checkout interrupted after cart cleanup');
+    })).rejects.toThrow('checkout interrupted');
+
+    expect(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)).toBe(before);
+  });
+
+  it('does not let another tab cleanup the cart while a sale journal is active', () => {
+    seed(STORAGE_KEYS.CURRENT_CART, [{ productId: 'draft', qty: 1 }]);
+    seed(SALE_RECOVERY_KEY, { id: 'other-tab', entries: {} });
+
+    removeStorageItem(STORAGE_KEYS.CURRENT_CART);
+
+    expect(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)).not.toBeNull();
+
+    setStorageItem(STORAGE_KEYS.CURRENT_CART, [{ productId: 'other-tab', qty: 9 }]);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)!)).toEqual([{ productId: 'draft', qty: 1 }]);
+  });
+
+  it('does not let a delayed tab write a protected sale key during another checkout', () => {
+    seed(STORAGE_KEYS.SALES, [{ id: 'sale-a' }]);
+    seed(SALE_RECOVERY_KEY, { id: 'checkout-b', keys: saleStorageKeys(cart), entries: {} });
+
+    setStorageItem(STORAGE_KEYS.SALES, [{ id: 'stale-tab-write' }]);
+
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES)!)).toEqual([{ id: 'sale-a' }]);
   });
 });
 
