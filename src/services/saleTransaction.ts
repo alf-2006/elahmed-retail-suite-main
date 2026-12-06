@@ -27,7 +27,7 @@ export function saleStorageKeys(cart: readonly CartItem[]): string[] {
 /** Guards recovery against other writers. Cross-tab serialization is #246's dependency. */
 export async function withSaleStorageTransaction<T>(cart: readonly CartItem[], work: () => Promise<T> | T): Promise<T> {
   if (typeof window === 'undefined' || window.electron?.ipcRenderer) return work();
-  beginSaleWrites(saleStorageKeys(cart));
+  await beginSaleWrites(saleStorageKeys(cart));
   try {
     const result = await work();
     // Clear the durable draft before acknowledging completion, not in a React effect.
