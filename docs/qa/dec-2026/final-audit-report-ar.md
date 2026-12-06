@@ -120,4 +120,4 @@
 
 بعد تثبيت `server` dependencies من lockfile، نجح `npm run typecheck:server` و`server npm run build`، ونجحت اختبارات Backend **26/26** في suiteين (`validation.test.ts`, `stockAdjust.test.ts`). لم تُنفذ PostgreSQL/Redis multi-client acceptance لأن لا قاعدة اختبار تشغيلية موصولة في هذه البيئة؛ كما يظل source wiring صريحًا: `src/lib/repoAbstraction.ts:40` لا يفعّل API إلا عند ضبط `VITE_API_BASE`. لذلك F-02 Server/WAL وتزامن العميل المنشور تبقيان مفتوحتين، رغم نجاح بوابة النوع والبناء والاختبارات الوحدية.
 
-رأس GitHub بعد دمج PR #346 التوثيقي هو `main@8277d049e716412d7420d72e54b247b37b076e75`، وCI main run `47663095853` أخضر. لم يتغير source أو workflow في PR #346، لذلك لا يلزم Windows QA جديد بسببه؛ آخر Windows QA يبقى run `47657791357` كـhosted/unsigned smoke فقط، وليس قبول business packaged. الحكم التجاري لم يتغير: **لا يُباع**.
+رأس GitHub بعد دمج PR #346 التوثيقي هو `main@09c1cd51e779d0df13424d1285a209bb45120b88`، وCI main run `47664242915` أخضر. لم يتغير source أو workflow في PR #346، لذلك لا يلزم Windows QA جديد بسببه؛ آخر Windows QA يبقى run `47657791357` كـhosted/unsigned smoke فقط، وليس قبول business packaged. الحكم التجاري لم يتغير: **لا يُباع**.
