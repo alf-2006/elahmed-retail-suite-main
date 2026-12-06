@@ -313,7 +313,8 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
       category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
     userId: 'qa-packaged-cashier',
   });
-  assert.ok(damaged, 'Packaged damaged-stock IPC returned no response; DB proof follows');
+  assert.equal(damaged?.ok, true, `Packaged damaged-stock IPC failed: ${JSON.stringify(damaged)}`);
+  assert.ok(damaged.item, `Packaged damaged-stock IPC returned no item: ${JSON.stringify(damaged)}`);
 
   const dbState = await electronApp.evaluate((_electron, payload) => {
     const { userData, packagedDatabaseModule } = payload;

@@ -962,7 +962,7 @@ export function setupIpcHandlers(db: DB) {
     try {
       event.returnValue = { ok: true, item: commitDamagedStockChange(db, command) };
     } catch (error) {
-      console.error('db-sync:damaged_items:commitStockChange error:', error);
+      logIpcError('db-sync:damaged_items:commitStockChange', error);
       event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'تعذر حفظ الهالك' };
     }
   });
