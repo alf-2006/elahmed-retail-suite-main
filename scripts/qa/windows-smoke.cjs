@@ -5,6 +5,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { _electron } = require('@playwright/test');
 
+function resolvePackagedModulePath(resourcesPath, ...parts) {
+  assert.equal(typeof resourcesPath, 'string', 'Packaged Electron resourcesPath must be captured before business acceptance');
+  assert.ok(resourcesPath.length > 0, 'Packaged Electron resourcesPath must not be empty');
+  return path.join(resourcesPath, 'app.asar', ...parts);
+}
+
 function requireFromElectronEvaluate(moduleName) {
   const mainModuleRequire = process.mainModule?.require?.bind(process.mainModule);
   const evaluateRequire = mainModuleRequire || globalThis.require;
@@ -43,7 +49,9 @@ async function main() {
   try {
     electronApp = await _electron.launch({ executablePath: executable, env, timeout: 90_000 });
     const electronProcess = electronApp.process();
+    let packagedExit = null;
     electronProcess.once('exit', (code, signal) => {
+      packagedExit = { code, signal };
       console.error(`PACKAGED ELECTRON PROCESS EXIT: code=${String(code)} signal=${String(signal)}`);
     });
     electronProcess.once('error', (error) => {
@@ -58,8 +66,12 @@ async function main() {
     userDataForDiagnostics = userData;
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
+    const packagedResourcesPath = await electronApp.evaluate(() => process.resourcesPath);
+    const packagedDatabaseModule = resolvePackagedModulePath(packagedResourcesPath, 'node_modules', 'better-sqlite3');
+    const packagedNativeBinary = path.join(packagedResourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
     const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog);
-    const evidence = await electronApp.evaluate(({ app }, { userData }) => {
+    assert.equal(packagedExit, null, `Packaged Electron exited before final state evaluation: ${JSON.stringify(packagedExit)}`);
+    const evidence = await electronApp.evaluate(({ app }, { userData, packagedDatabaseModule, packagedNativeBinary }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       if (typeof nodeRequire !== 'function') throw new Error('Electron evaluate context cannot load Node modules');
       const fs = nodeRequire('node:fs');
@@ -67,8 +79,8 @@ async function main() {
       const assert = nodeRequire('node:assert/strict');
       assert.ok(app.isPackaged);
       assert.equal(app.getVersion(), '3.1.2-rc.1');
-      const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
-      const nativePath = path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
+      const Database = nodeRequire(packagedDatabaseModule);
+      const nativePath = packagedNativeBinary;
       assert.ok(fs.existsSync(nativePath), 'Native binary must be unpacked');
       // The real application already initialized and migrated this database.
       const appDb = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
@@ -99,7 +111,7 @@ async function main() {
         appDatabaseIntegrity: 'ok', sqliteWriteReopenIntegrity: 'ok',
         startupMigration: 'passed', rendererLoaded: true, preloadIPC: 'pong',
       };
-    }, { userData });
+    }, { userData, packagedDatabaseModule, packagedNativeBinary });
     const lock = require('../../package-lock.json');
     assert.equal(evidence.electron, lock.packages['node_modules/electron'].version);
     fs.writeFileSync(path.join(output, 'windows-smoke.json'), JSON.stringify({
@@ -344,4 +356,4 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
 
 if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
 
-module.exports = { requireFromElectronEvaluate };
+module.exports = { requireFromElectronEvaluate, resolvePackagedModulePath };
