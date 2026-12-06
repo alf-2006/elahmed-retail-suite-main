@@ -17,6 +17,8 @@ function requireFromElectronEvaluate(moduleName) {
 async function main() {
   assert.equal(process.platform, 'win32', 'This is a Windows runner test, not Linux emulation');
   const output = path.resolve('release-qa');
+  const retryLog = path.join(output, 'windows-read-retry.log');
+  fs.writeFileSync(retryLog, '');
   const installers = fs.readdirSync(output).filter((name) => name.endsWith('-Setup.exe'));
   assert.equal(installers.length, 1, 'Exactly one QA NSIS installer required');
   const sandbox = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'retail-qa-'));
@@ -56,7 +58,7 @@ async function main() {
     userDataForDiagnostics = userData;
     assert.ok(path.relative(roaming, userData) && !path.relative(roaming, userData).startsWith('..'),
       'Installed app must keep all test data inside temporary APPDATA');
-    const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData);
+    const packagedBusiness = await runPackagedBusinessAcceptance(window, electronApp, userData, retryLog);
     const evidence = await electronApp.evaluate(({ app }, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       if (typeof nodeRequire !== 'function') throw new Error('Electron evaluate context cannot load Node modules');
@@ -132,25 +134,33 @@ async function main() {
   }
 }
 
-async function runPackagedBusinessAcceptance(window, electronApp, userData) {
+async function runPackagedBusinessAcceptance(window, electronApp, userData, retryLog) {
   const sendSync = (channel, ...args) => window.evaluate(({ channel, args }) => (
     window.electron.ipcRenderer.sendSync(channel, ...args)
   ), { channel, args });
   const now = new Date().toISOString();
-  const readOne = async (sql, ...params) => {
+  const readOne = async (label, sql, ...params) => {
     // On hosted Windows, a separate readonly WAL reader can briefly lag the
     // writer connection. Retry the same real SQLite read without changing the
     // IPC path or replacing the proof with synthetic SQL writes.
     for (let attempt = 1; attempt <= 10; attempt += 1) {
-      const row = await electronApp.evaluate((_electron, { userData, sql, params }) => {
-        const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
-        const path = nodeRequire('node:path');
-        const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
-        const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
-        const value = db.prepare(sql).get(...params) ?? null;
-        db.close();
-        return value;
-      }, { userData, sql, params });
+      const startedAt = Date.now();
+      let row;
+      try {
+        row = await electronApp.evaluate((_electron, { userData, sql, params }) => {
+          const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+          const path = nodeRequire('node:path');
+          const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+          const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
+          const value = db.prepare(sql).get(...params) ?? null;
+          db.close();
+          return value;
+        }, { userData, sql, params });
+        fs.appendFileSync(retryLog, `${JSON.stringify({ label, attempt, elapsedMs: Date.now() - startedAt, result: row ? 'row' : 'null', row: row ?? null })}\n`);
+      } catch (error) {
+        fs.appendFileSync(retryLog, `${JSON.stringify({ label, attempt, elapsedMs: Date.now() - startedAt, result: 'error', error: error?.stack ?? String(error) })}\n`);
+        throw error;
+      }
       if (row) return row;
       if (attempt < 10) await new Promise((resolve) => setTimeout(resolve, 100));
     }
@@ -162,7 +172,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     id: productId, name: 'QA packaged product', source: 'mobile', quantity: 2,
     newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
   });
-  const productRow = await readOne('SELECT id, quantity FROM products WHERE id = ?', productId);
+  const productRow = await readOne('product-after-ipc-insert', 'SELECT id, quantity FROM products WHERE id = ?', productId);
   if (!productRow || productRow.id !== productId) {
     const productProbe = await electronApp.evaluate((_electron, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
@@ -204,7 +214,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
     remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
   });
-  const batchRow = await readOne('SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-packaged-batch');
+  const batchRow = await readOne('batch-after-ipc-insert', 'SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-packaged-batch');
   if (!batchRow) {
     const batchProbe = await electronApp.evaluate((_electron, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
@@ -269,7 +279,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     id: damageProductId, name: 'QA damaged product', source: 'computer', quantity: 2,
     newCostPrice: 100, salePrice: 200, createdAt: now, updatedAt: now,
   });
-  assert.deepEqual(await readOne('SELECT id, quantity FROM products WHERE id = ?', damageProductId),
+  assert.deepEqual(await readOne('damage-product-after-ipc-insert', 'SELECT id, quantity FROM products WHERE id = ?', damageProductId),
     { id: damageProductId, quantity: 2 });
   sendSync('db-sync:product_batches:add', {
     id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',

@@ -93,7 +93,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-qa-startup-diagnostics-${{ github.sha }}
-          path: release-qa/windows-startup.log
+          path: |
+            release-qa/windows-startup.log
+            release-qa/windows-read-retry.log
           if-no-files-found: ignore
           retention-days: 7
 
