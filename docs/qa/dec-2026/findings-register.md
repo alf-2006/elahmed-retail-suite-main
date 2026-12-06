@@ -250,3 +250,19 @@
 - F-20 أصلح فشل quota الصامت وrollback وكتابة عداد البيع ضمن Web/local؛ لا يثبت native volume أو جهاز متجر ممتلئ.
 - Windows QA النهائي run `47652277838`، artifact `15989435559`، installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`، `112,890,040` bytes، SHA256 `c838a408285d0b74b2908b16185dc5d6479b30f1afc2a73cda9c5f3a14d3314c`؛ يثبت hosted unsigned smoke فقط، ولا ينفذ F-07/F-17/F-24 business acceptance.
 - لم تُعد Windows QA في موجة التقرير لأن التغيير توثيقي فقط ولم يغير source أو packaged tests؛ المرجع هو run أعلاه. الحكم التجاري: **لا يُباع**.
+
+
+## تحديث القبولات Web/local — 2026-12-06
+
+دُمجت موجة PR [#344](https://github.com/alf-2006/elahmed-retail-suite-main/pull/344) عند `main@e2be806b05644fafcb6c93e8126afa01b6fec84c` بعد خضرة فحوص الرأس (Frontend/Backend/Security وVercel). ثم نجح CI `main` في run [47657350666](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47657350666). لا توجد PRs مفتوحة بعد الدمج.
+
+- **F-01 — مغلقة Web/local فقط:** `F01F32WebLocalAcceptance.test.tsx` يثبت شرح إعدادات الفواتير، حفظ/قراءة إعدادات invoice legacy-shaped، وترحيل aliases القديمة للمتجر (`shopName`/`legalSuffix`/`branchName`) عبر `normalizeSettings`. الحد: لا يثبت كل legacy store production.
+- **F-09 — مغلقة Web/local فقط:** `CheckoutSidebarCreditF09.test.tsx` **2/2** يثبت بيعًا آجلًا حقيقيًا، دين عميل **1,500**، خفض المخزون، درجًا نقديًا بلا حركة، وإعادة قراءة الحالة، مع رفض البيع الآجل للعميل النقدي.
+- **F-13 — مغلقة Web/local فقط:** `PurchaseInvoicesUnlinkedAcceptance.test.tsx` **2/2** يثبت الرفض الآمن بلا فاتورة/دين/حركة/مخزون، والتأكيد لبند حر **250** يثبت فاتورة واحدة، دين مورد **250**، حركة purchase واحدة، وصفر مخزون/دفعات/FIFO. قبول تقرير مقدم التقسيط مستقل **1/1**. التصنيف خدمة/مصروف لا صنف مخزني في القبول؛ Electron/SQLite وWindows غير مثبتين.
+- **F-22 — مغلقة Web/local بتصميم مستقل مثبت:** `InstallmentsF22Acceptance.test.tsx` UI **2/2**، هوية العقد **6/6**، وهوية الفاتورة **1/1**؛ عقد التقسيط مربوط بعميل CRM ومستقل عن POS، ولا ينشئ `SALES` أو فاتورة POS، والمقدم ظاهر كمؤشر تقرير مستقل.
+- **F-31 — مغلقة Web/local فقط:** إصلاح المصدر في `invoicePrinter.ts` أضاف عرض `Sale.employee` بصيغة `الكاشير: ...`، مع regression مستقل وقبول UI `F31CashierIdentityAcceptance.test.tsx`. قبل الإصلاح كان `Sale.employee` محفوظًا لكن HTML receipt لا يعرضه؛ بعد الإصلاح ظهر حرفيًا `الكاشير: كاشير F31 الحقيقي` في إيصال بيع حقيقي. لا يثبت طابعة فعلية.
+- **F-32 — مغلقة Web/local فقط:** البحث بالاسم في `CustomerSelector` يعيد customer ID حقيقيًا، و`prepareSalesForExport` يحتفظ بـ`customerName`/`customerId` والمبلغ **320** في صف التقرير. الحد: لا ادعاء بأن كل واجهات التقارير تعرض بيانات العميل فعليًا.
+
+بسبب تغيير مسار الإيصال المعبأ، أُعيد Windows QA على `main@e2be806b...`: run [47657791357](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47657791357)، artifact `15991850395`، installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` بحجم **112,889,828 bytes**، SHA256 `4e2ed8a04b78b7d7c54288129263ecb17bd6985cf198710958197e5e69722027`، وsmoke ناجح (NSIS install، packaged SQLite integrity/write-reopen، migration، renderer، preload IPC). هذا **QA غير موقّع على GitHub-hosted Windows VM فقط**؛ لا يثبت Windows متجر حقيقيًا، طابعة، توقيعًا، تزامن أجهزة متعددة، أو جاهزية للبيع.
+
+يبقى الحكم التجاري: **لا يُباع**. تظل مفتوحة بالاسم: F-07 التاريخية بلا أثر خام لسبب فقد **15,700**/التكرار، F-17 وF-24 بحدود native/packaged الخاصة بهما، F-02 Server/WAL، F-30 متعدد الأجهزة، Windows متجر حقيقي، طابعة حقيقية، توقيع installer، تدوير `VITE_LICENSE_SECRET` خارج Git، التدريب الميداني، وأثر SQLite/الإنتاج غير المثبت.
