@@ -54,5 +54,28 @@ describe('F-18 real settings UI acceptance', () => {
     expect(screen.getByDisplayValue('متجر F18 الجديد')).toBeTruthy();
     expect(screen.getByDisplayValue('ش. ذ. م. م')).toBeTruthy();
     expect(screen.getByDisplayValue('فرع الاختبار')).toBeTruthy();
+
+    const secondPass = screen.getAllByRole('textbox');
+    fireEvent.change(secondPass[0], { target: { value: 'متجر F18 البديل' } });
+    fireEvent.change(secondPass[1], { target: { value: 'ذ.م.م' } });
+    fireEvent.change(secondPass[2], { target: { value: 'فرع بديل' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ' }));
+
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.APP_SETTINGS) ?? '{}')).toMatchObject({
+      companyName: 'متجر F18 البديل',
+      companySuffix: 'ذ.م.م',
+      branchName: 'فرع بديل',
+    });
+    expect(localStorage.getItem(STORAGE_KEYS.APP_SETTINGS)).not.toContain('متجر F18 الجديد');
+    expect(localStorage.getItem(STORAGE_KEYS.APP_SETTINGS)).not.toContain('فرع الاختبار');
+
+    cleanup();
+    renderSettings();
+
+    expect(screen.getByDisplayValue('متجر F18 البديل')).toBeTruthy();
+    expect(screen.getByDisplayValue('ذ.م.م')).toBeTruthy();
+    expect(screen.getByDisplayValue('فرع بديل')).toBeTruthy();
+    expect(screen.queryByDisplayValue('متجر F18 الجديد')).toBeNull();
+    expect(screen.queryByDisplayValue('فرع الاختبار')).toBeNull();
   });
 });
