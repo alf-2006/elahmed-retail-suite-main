@@ -123,6 +123,11 @@ describe('sale storage transaction', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES)!)).toEqual([{ id: 'sale-a' }]);
   });
 
+  it('allows ordinary draft persistence when no sale recovery journal exists', () => {
+    setStorageItem(STORAGE_KEYS.CURRENT_CART, [{ productId: 'draft', qty: 2 }]);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_CART)!)).toEqual([{ productId: 'draft', qty: 2 }]);
+  });
+
   it('retries when another tab wins the journal reservation race', async () => {
     const originalSetItem = localStorage.setItem.bind(localStorage);
     let injected = false;

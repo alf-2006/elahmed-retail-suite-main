@@ -19,6 +19,7 @@
   - journal يحمل `keys` و`startedAt`.
   - `beginSaleWrites` أصبح async وينتظر journal حديثًا حتى 8 ثوانٍ، ويرفض fail-closed journal بلا `startedAt` أو الأقدم من 15 ثانية أو المنتهي.
   - يتحقق من claim بعد `setItem`؛ لأن localStorage لا يوفر compare-and-swap، فإن callback الذي يجد journal مختلفًا يعيد المحاولة بدل أن ينجح ظاهريًا بنفس رقم الفاتورة.
+  - لا يمنع persistence الطبيعي لمسودة السلة عندما لا يوجد recovery journal؛ الحماية cross-tab تعمل فقط أثناء وجود journal فعلي.
   - لا يحذف تبويب آخر journal stale أو journal نشطًا.
   - يحمي مفاتيح السلة ومفاتيح معاملة البيع من كتابات/حذوفات persistence المتأخرة.
   - يسجل الحذف داخل journal مثل الكتابة.
@@ -28,8 +29,8 @@
 
 ## Regression المحلي
 
-- `saleTransaction.test.ts`: **9/9 ناجحة** بعد fix-6 وإصلاح claim race، وتشمل rollback عند quota failure، حذف السلة داخل transaction، منع تبويب آخر من حذف المسودة، منع الكتابة المتأخرة على مفتاح بيع محمي، رفض retry الفوري بعد rollback غير مكتمل، وإعادة المحاولة بعد فقدان reservation أمام تبويب منافس.
-- فشل التشغيل الأول قبل جمع الاختبارات بسبب إعداد Vitest تاريخي يحل `./src/test/setup.ts` إلى `/home/ubuntu/retail-dec/repo/src/test/setup.ts` خارج worktree؛ لم يكن فشل مصدر. أُعيد التشغيل بإعداد مؤقت داخل worktree ثم حُذف، ونجحت 9/9.
+- `saleTransaction.test.ts`: **10/10 ناجحة** بعد fix-6 وإصلاح claim race وحماية persistence، وتشمل rollback عند quota failure، حذف السلة داخل transaction، persistence الطبيعي للمسودة، منع تبويب آخر من حذف المسودة، منع الكتابة المتأخرة على مفتاح بيع محمي، رفض retry الفوري بعد rollback غير مكتمل، وإعادة المحاولة بعد فقدان reservation أمام تبويب منافس.
+- فشل التشغيل الأول قبل جمع الاختبارات بسبب إعداد Vitest تاريخي يحل `./src/test/setup.ts` إلى `/home/ubuntu/retail-dec/repo/src/test/setup.ts` خارج worktree؛ لم يكن فشل مصدر. أُعيد التشغيل بإعداد مؤقت داخل worktree ثم حُذف، ونجحت 10/10.
 
 ## قبول F-30 على fresh build
 

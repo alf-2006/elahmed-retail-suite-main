@@ -64,7 +64,7 @@ export function writeSaleStorage(key: string, value: string): void {
     // A React persistence effect in another tab must not overwrite a draft
     // owned by the active checkout transaction.
     const recovery = localStorage.getItem(SALE_RECOVERY_KEY);
-    if (SALE_DRAFT_KEYS.has(key) || protectsKey(recovery, key)) return;
+    if (recovery && (SALE_DRAFT_KEYS.has(key) || protectsKey(recovery, key))) return;
     localStorage.setItem(key, value);
     return;
   }
@@ -85,7 +85,7 @@ export function writeSaleStorage(key: string, value: string): void {
 export function removeSaleStorage(key: string): void {
   if (!active || !active.expected.has(key)) {
     const recovery = localStorage.getItem(SALE_RECOVERY_KEY);
-    if (SALE_DRAFT_KEYS.has(key) || protectsKey(recovery, key)) return;
+    if (recovery && (SALE_DRAFT_KEYS.has(key) || protectsKey(recovery, key))) return;
     localStorage.removeItem(key);
     return;
   }
