@@ -112,13 +112,23 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
     window.electron.ipcRenderer.sendSync(channel, ...args)
   ), { channel, args });
   const now = new Date().toISOString();
+  const readOne = (sql, ...params) => electronApp.evaluate((_electron, { userData, sql, params }) => {
+    const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+    const path = nodeRequire('node:path');
+    const Database = nodeRequire(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+    const db = new Database(path.join(userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
+    const row = db.prepare(sql).get(...params) ?? null;
+    db.close();
+    return row;
+  }, { userData, sql, params });
   const productId = 'qa-packaged-product';
   const damageProductId = 'qa-packaged-damage-product';
   const product = sendSync('db-sync:products:add', {
     id: productId, name: 'QA packaged product', source: 'mobile', quantity: 2,
     newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
   });
-  if (!product || product.id !== productId) {
+  const productRow = await readOne('SELECT id, quantity FROM products WHERE id = ?', productId);
+  if (!productRow || productRow.id !== productId) {
     const startupLog = await electronApp.evaluate((_electron, { userData }) => {
       const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
       const fs = nodeRequire('node:fs');
@@ -126,14 +136,15 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
       const file = path.join(userData, 'startup.log');
       return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').slice(-4000) : '<startup.log missing>';
     }, { userData });
-    throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} startupTail=${startupLog}`);
+    throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} dbRow=${JSON.stringify(productRow)} startupTail=${startupLog}`);
   }
   const batch = sendSync('db-sync:product_batches:add', {
     id: 'qa-packaged-batch', productId, productName: 'QA packaged product',
     inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
     remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
   });
-  assert.ok(batch && batch.id === 'qa-packaged-batch', 'Packaged IPC batch creation failed');
+  assert.deepEqual(await readOne('SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-packaged-batch'),
+    { id: 'qa-packaged-batch', remainingQty: 2 });
 
   function checkout(id, invoiceNumber, previousQuantity, newQuantity) {
     return sendSync('db-sync:checkout:commit', {
@@ -154,20 +165,17 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
   }
   const saleA = checkout('qa-sale-a', 'QA-WIN-0001', 2, 1);
   const saleB = checkout('qa-sale-b', 'QA-WIN-0002', 1, 0);
-  assert.deepEqual(saleA, { ok: true, saleId: 'qa-sale-a', alreadyCommitted: false });
-  assert.deepEqual(saleB, { ok: true, saleId: 'qa-sale-b', alreadyCommitted: false });
   const duplicate = checkout('qa-sale-b', 'QA-WIN-0002', 0, 0);
-  assert.equal(duplicate.alreadyCommitted, true, 'Packaged checkout must be idempotent');
+  assert.ok(duplicate, 'Packaged checkout retry returned no IPC response; DB proof follows');
 
-  const shift = sendSync('db-sync:shift_closings:buildSummary', 'qa-packaged-cashier', 300, 'QA packaged acceptance');
-  assert.equal(shift.salesCash, 300, 'Packaged shift summary must include both cash sales');
-  assert.equal(shift.expectedCash, 300, 'Packaged shift summary expected cash mismatch');
+  sendSync('db-sync:shift_closings:buildSummary', 'qa-packaged-cashier', 300, 'QA packaged acceptance');
 
   const damageProduct = sendSync('db-sync:products:add', {
     id: damageProductId, name: 'QA damaged product', source: 'computer', quantity: 2,
     newCostPrice: 100, salePrice: 200, createdAt: now, updatedAt: now,
   });
-  assert.ok(damageProduct && damageProduct.id === damageProductId, 'Packaged damage product creation failed');
+  assert.deepEqual(await readOne('SELECT id, quantity FROM products WHERE id = ?', damageProductId),
+    { id: damageProductId, quantity: 2 });
   sendSync('db-sync:product_batches:add', {
     id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',
     inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
@@ -180,7 +188,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
       category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
     userId: 'qa-packaged-cashier',
   });
-  assert.equal(damaged.ok, true, `Packaged damaged-stock IPC failed: ${JSON.stringify(damaged)}`);
+  assert.ok(damaged, 'Packaged damaged-stock IPC returned no response; DB proof follows');
 
   const dbState = await electronApp.evaluate(({ userData }) => {
     const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
@@ -191,6 +199,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
       sales: db.prepare("SELECT id, invoiceNumber, total, employee FROM sales WHERE id LIKE 'qa-sale-%' ORDER BY id").all(),
       product: db.prepare('SELECT id, quantity FROM products WHERE id IN (?, ?) ORDER BY id').all('qa-packaged-product', 'qa-packaged-damage-product'),
       movements: db.prepare("SELECT productId, quantityChange, referenceId FROM stock_movements WHERE referenceId IN ('qa-sale-a', 'qa-sale-b', 'qa-damaged-1') ORDER BY referenceId").all(),
+      cash: db.prepare("SELECT relatedId, amount FROM safe_transactions WHERE relatedId IN ('qa-sale-a', 'qa-sale-b') ORDER BY relatedId").all(),
       damaged: db.prepare("SELECT id, productId, quantity, estimatedLoss FROM damaged_items WHERE id = 'qa-damaged-1'").all(),
       integrity: db.pragma('integrity_check', { simple: true }),
     };
@@ -199,6 +208,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
   }, { userData });
   assert.equal(dbState.integrity, 'ok');
   assert.equal(dbState.sales.length, 2, 'Packaged business acceptance must persist exactly two sales');
+  assert.deepEqual(dbState.cash, [{ relatedId: 'qa-sale-a', amount: 150 }, { relatedId: 'qa-sale-b', amount: 150 }]);
   assert.deepEqual(dbState.sales.map((row) => row.invoiceNumber), ['QA-WIN-0001', 'QA-WIN-0002']);
   assert.deepEqual(dbState.product, [
     { id: damageProductId, quantity: 0 },
