@@ -103,7 +103,6 @@ async function main() {
     }, null, 2) + '\n');
     console.log('QA runner smoke passed: silent NSIS install, packaged Electron, migrated DB, native SQLite write/reopen, renderer and preload IPC. NOT a customer Windows field test.');
   } finally {
-    if (electronApp) await electronApp.close();
     if (userDataForDiagnostics) {
       const startupLog = path.join(userDataForDiagnostics, 'startup.log');
       if (fs.existsSync(startupLog)) {
@@ -112,6 +111,13 @@ async function main() {
         console.error(`PACKAGED STARTUP LOG (${diagnosticCopy}):\n${fs.readFileSync(startupLog, 'utf8').slice(-12000)}`);
       } else {
         console.error(`PACKAGED STARTUP LOG MISSING: ${startupLog}`);
+      }
+    }
+    if (electronApp) {
+      try {
+        await electronApp.close();
+      } catch (closeError) {
+        console.error(`Electron cleanup after packaged failure: ${String(closeError)}`);
       }
     }
     // Runner is disposable; registry uninstall entry is also QA-specific.
