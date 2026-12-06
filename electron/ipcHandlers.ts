@@ -353,6 +353,15 @@ function logIpcError(label: string, error: unknown) {
   }
 }
 
+function logIpcDiagnostic(label: string, details: unknown) {
+  try {
+    const logPath = path.join(app.getPath('userData'), 'startup.log');
+    fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${label} ${JSON.stringify(details)}\n`);
+  } catch (logError) {
+    console.error(`${label} diagnostic log error:`, logError);
+  }
+}
+
 function replySync<T>(event: Electron.IpcMainEvent, label: string, fallback: T, action: () => T) {
   try {
     event.returnValue = action();
@@ -534,7 +543,7 @@ export function setupIpcHandlers(db: DB) {
     replySync(event, 'db-sync:product_batches:add', null, () => {
       const id = batch.id || crypto.randomUUID();
       const now = new Date().toISOString();
-      db.prepare(`
+      const result = db.prepare(`
         INSERT INTO product_batches (
           id, productId, inventoryType, productName, costPrice, salePrice,
           quantity, remainingQty, purchaseDate, supplier, notes, createdAt, updatedAt
@@ -554,7 +563,9 @@ export function setupIpcHandlers(db: DB) {
         batch.createdAt ?? now,
         batch.updatedAt ?? now,
       );
-      return db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
+      const row = db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
+      logIpcDiagnostic('db-sync:product_batches:add trace', { id, changes: result.changes, row: row ?? null });
+      return row;
     });
   });
   ipcMain.on('db-sync:product_batches:update', (event, id: string, data: IpcPayload) => {
@@ -580,7 +591,7 @@ export function setupIpcHandlers(db: DB) {
     replySync(event, 'db-sync:products:add', null, () => {
       const id = product.id || crypto.randomUUID();
       const now = new Date().toISOString();
-      db.prepare(`
+      const result = db.prepare(`
         INSERT INTO products (
           id, name, model, barcode, deviceType, category, condition, storage, ram, color,
           brand, description, boxNumber, taxExcluded, quantity, oldCostPrice, newCostPrice,
@@ -621,7 +632,9 @@ export function setupIpcHandlers(db: DB) {
         product.updatedAt ?? now,
         product.deletedAt ?? null,
       );
-      return db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+      const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+      logIpcDiagnostic('db-sync:products:add trace', { id, changes: result.changes, row: row ?? null });
+      return row;
     });
   });
   ipcMain.on('db-sync:products:update', (event, id: string, data: IpcPayload) => {
