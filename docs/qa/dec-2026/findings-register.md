@@ -193,3 +193,10 @@
 ### إغلاق F-21 ضمن Web/local — 2026-12-06
 
 دُمج PR #340 بعد خضرة CI الرأس بالكامل، squash عند `1c034d35fb0e7d411b69dee8167e42fc7708db82`. نجح CI `main` في run `47651255516` (Security وBackend وFrontend/typecheck/lint/tests/build)، مع تخطي Deploy Staging وعدم وجود نشر فعلي مطلوب لقبول الكود. لذلك F-21 **مغلقة ضمن Web/local فقط**. لا يثبت ذلك Electron/SQLite native أو Windows packaged أو جهاز متجر/طابعة حقيقية أو تزامن أجهزة؛ الحكم التجاري العام يظل **لا يُباع**.
+
+
+## Windows QA النهائي بعد main@3687383d — 2026-12-06
+
+نجح run `47652277838` لكل مراحل Windows QA: typecheck، اختبارات Node/SQLite، Electron/native rebuild، NSIS، تثبيت وتشغيل smoke، manifest، ورفع artifact. artifact ID `15989435559` ورابطه [windows-qa-installer-3687383d7d0dc7407ab215243f513a8b59b58ff3](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47652277838/artifacts/15989435559). installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` حجمه `112,890,040` bytes، وSHA256 `c838a408285d0b74b2908b16185dc5d6479b30f1afc2a73cda9c5f3a14d3314c`، ونجح التحقق المحلي `sha256sum --check`.
+
+يثبت smoke packaged/SQLite integrity وwrite-reopen/WAL وstartup migration وrenderer/preload IPC على Windows hosted VM فقط. الحزمة unsigned وQA-only؛ لا يثبت Windows متجر حقيقيًا أو طابعة أو تزامن أجهزة أو إصدارًا صالحًا للبيع. الحكم التجاري العام **لا يُباع**.

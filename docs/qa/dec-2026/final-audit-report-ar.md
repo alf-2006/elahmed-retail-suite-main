@@ -79,6 +79,14 @@
 
 تُسجل هنا نتائج الحجم والأداء، النسخة الاحتياطية التالفة، الصلاحيات، الطباعة A4/المعاينة، والطباعة الحرارية 58/80. لا يُكتب «طباعة ناجحة» دون تشغيل طابعة فعلية. Windows QA في run `47637758940` غير موقّع وعلى hosted runner؛ يثبت packaged smoke وSQLite integrity وWAL write/reopen في تلك البيئة فقط، ولا يثبت كمبيوتر متجر أو طابعة أو تزامن أجهزة.
 
+### Windows QA النهائي بعد آخر دمج — 2026-12-06
+
+أُعيد تشغيل `windows-qa-installer.yml` على `main@3687383d7d0dc7407ab215243f513a8b59b58ff3` في run `47652277838`، ونجحت كل مراحل typecheck والاختبارات وElectron/native rebuild وبناء NSIS والتثبيت والتشغيل وsmoke وmanifest ورفع artifact. artifact الرسمي هو [windows-qa-installer-3687383d7d0dc7407ab215243f513a8b59b58ff3](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47652277838/artifacts/15989435559)، ومعرّفه `15989435559`.
+
+الـinstaller هو `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`، حجمه `112,890,040` bytes (`107.66 MiB`) وSHA256 المثبت محليًا هو `c838a408285d0b74b2908b16185dc5d6479b30f1afc2a73cda9c5f3a14d3314c`؛ طابقت `sha256sum --check` ملف `SHA256SUMS.txt`. يطابق manifest مصدر `3687383d` وrun `47652277838`، ويصرح `signing=none` و`publish=never` وقيمة ترخيص عشوائية مؤقتة للاختبار فقط.
+
+يثبت smoke تثبيت NSIS الصامت، `packaged=true`، سلامة قاعدة التطبيق، SQLite write/reopen integrity، startup migration، تحميل renderer و`preloadIPC=pong` على Windows hosted VM. لا يثبت كمبيوتر متجر حقيقيًا أو Windows ميدانيًا أو توقيع installer أو تحديثًا/توزيعًا إنتاجيًا أو طابعة حرارية أو تزامن SQLite متعدد الأجهزة؛ لذلك تبقى هذه البوابة **مغلقة فقط ضمن QA hosted غير الموقّع**، ويبقى الحكم التجاري **لا يُباع**.
+
 ## 6. ما ينقص للوصول إلى 10/10
 
 1. إغلاق F-07 بأثر خام يثبت سبب فقد 15,700 وتكرار رقم الفاتورة، أو إبقاؤها مفتوحة بلا تخمين.
