@@ -153,3 +153,10 @@
 الـinstaller داخل artifact اسمه `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` وحجمه `112,892,299` bytes (`107.66 MiB`). SHA256 المثبت هو `3e0168c39a504cb08e11d46497779e4de5ef972b47f9ff7fbafa25c542574eb2`؛ نزّلته محليًا عبر API، ونجح `sha256sum --check` في مطابقة `SHA256SUMS.txt`، كما طابق `qa-manifest.json` source SHA `03cc00df` وrun `47637758940`. SHA256 ZIP artifact المسجل من `upload-artifact` هو `5ca033f70ce8d31b88476afd16d0ed949e4fa12408143c2ff97ddf2cd83a9903`.
 
 يثبت smoke أن الحزمة packaged وأن SQLite integrity وwrite/reopen عبر WAL نجحا على Windows hosted VM. لا يثبت ذلك كمبيوتر محل حقيقيًا، أو طابعة حرارية فعلية، أو تزامن SQLite متعدد الأجهزة، أو توقيعًا/إصدارًا صالحًا للبيع. لذلك تبقى هذه بوابة **مغلقة فقط ضمن QA hosted غير الموقّع**، ويبقى الحكم التجاري العام **لا يُباع**.
+
+
+## تحديث F-27 بعد قبول Web/local — 2026-12-06
+
+كان الوصف التاريخي لـF-27 «اختيار منتج بلا تمييز بصري». أعادت PR [#333](https://github.com/alf-2006/elahmed-retail-suite-main/pull/333) تنفيذ القبول على `POSProductGrid` الحقيقي. قبل الإصلاح، كان النقر على بطاقة ثانية يضيف المنتج دون نقل `selectedIndex`؛ فشل السيناريو لأن `aria-activedescendant` بقي `product-0`. أصلح المصدر النقر ليحدّث الاختيار قبل التفعيل، وأضاف اختبار القبول المستقل `src/test/components/POSProductGridSelection.test.tsx`.
+
+النتيجة بعد الإصلاح **2/2**: اختيار افتراضي وتمييز `ring-2 ring-primary` و`aria-selected` صريح، ثم نقل الاختيار بالنقر وبـRTL `ArrowLeft` مع بقاء التمييز حصريًا. نجحت بوابات `typecheck` و`lint` و`check:architecture` و`git diff --check`. دُمجت PR #333 عند `3300561a7ae31f149ea5a8c034dca66b56c595a5` بعد خضرة CI الرأس، ثم نجح CI `main` في run [47643789487](https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/47643789487). الحالة الدقيقة: **مغلقة ضمن Web/local**؛ لا يمتد الدليل إلى Electron/SQLite المعبأ أو Windows ميدانيًا أو طابعة حرارية فعلية، ولا يغيّر الحكم التجاري العام الذي يبقى **لا يُباع**.
