@@ -195,7 +195,14 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData) {
       db.close();
       return { error, schema, foreignKeys };
     }, { userData });
-    throw new Error(`Packaged IPC batch creation failed: response=${JSON.stringify(batch)} dbRow=null probe=${JSON.stringify(batchProbe)}`);
+    const startupTail = await electronApp.evaluate((_electron, { userData }) => {
+      const nodeRequire = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+      const fs = nodeRequire('node:fs');
+      const path = nodeRequire('node:path');
+      const file = path.join(userData, 'startup.log');
+      return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').slice(-8000) : '<startup.log missing>';
+    }, { userData });
+    throw new Error(`Packaged IPC batch creation failed: response=${JSON.stringify(batch)} dbRow=null probe=${JSON.stringify(batchProbe)} startupTail=${startupTail}`);
   }
   assert.deepEqual(batchRow, { id: 'qa-packaged-batch', remainingQty: 2 });
 
