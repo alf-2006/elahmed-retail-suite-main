@@ -97,6 +97,7 @@ jobs:
 
           Get-Content release-qa/qa-manifest.json | Add-Content $env:GITHUB_STEP_SUMMARY
           Get-Content release-qa/windows-smoke.json | Add-Content $env:GITHUB_STEP_SUMMARY
+          Get-Content release-qa/windows-business.json | Add-Content $env:GITHUB_STEP_SUMMARY
 
       - name: Upload unsigned QA installer and provenance (never publish)
         uses: actions/upload-artifact@v4
@@ -107,6 +108,7 @@ jobs:
             release-qa/SHA256SUMS.txt
             release-qa/qa-manifest.json
             release-qa/windows-smoke.json
+            release-qa/windows-business.json
             release-qa/QA-NOT-FOR-SALE.txt
           if-no-files-found: error
           retention-days: 7
