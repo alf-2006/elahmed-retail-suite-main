@@ -102,6 +102,8 @@ test('F-17 probes the license gate with a valid packaged sale payload', () => {
   assert.match(source, /rollbackUiError/);
   assert.match(source, /Expired license UI error/);
   assert.match(source, /Clock rollback UI error/);
+  assert.match(source, /F17-auth-login-submit/);
+  assert.match(source, /F17-pos-link-visible/);
 });
 
 test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {

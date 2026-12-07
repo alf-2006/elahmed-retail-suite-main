@@ -310,8 +310,22 @@ async function f17License(session, evidence) {
   const seedAt = await createProduct(session, productId, 2, 25);
   await createBatch(session, 'qa-critical-f17-batch', productId, 2, 25, seedAt);
   const baselineSales = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
+  const setupPassword = session.page.getByTestId('setup-password');
+  const setupVisible = await runStep('F17-auth-setup-detect', () => setupPassword.count(), session.logFile);
+  if (setupVisible) {
+    await runStep('F17-auth-setup-password-fill', () => setupPassword.fill('QA-F17-Owner-2026!'), session.logFile);
+    await runStep('F17-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill('QA-F17-Owner-2026!'), session.logFile);
+    await runStep('F17-auth-setup-submit', () => session.page.getByTestId('setup-submit').click(), session.logFile);
+  }
+  const loginUsername = session.page.locator('input[autocomplete="username"]');
+  const loginVisible = await runStep('F17-auth-login-detect', () => loginUsername.count(), session.logFile);
+  if (loginVisible) {
+    await runStep('F17-auth-login-username-fill', () => loginUsername.fill('admin'), session.logFile);
+    await runStep('F17-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F17-Owner-2026!'), session.logFile);
+    await runStep('F17-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), session.logFile);
+  }
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
-  await posLink.waitFor({ state: 'visible', timeout: 30_000 });
+  await runStep('F17-pos-link-visible', () => posLink.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
   await posLink.click();
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
   await search.waitFor({ state: 'visible', timeout: 30_000 });
