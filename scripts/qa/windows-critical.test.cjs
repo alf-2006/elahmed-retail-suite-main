@@ -36,6 +36,12 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /runStep\('F19-seed-batch'/);
   assert.match(source, /runStep\('F19-renderer-reload'/);
   assert.match(source, /runStep\('F19-root-rendered'/);
+  for (const marker of [
+    'F19-auth-setup-detect', 'F19-auth-login-detect', 'F19-auth-login-submit',
+    'F19-pos-link-visible', 'F19-pos-search-visible', 'F19-pos-category-click',
+    'F19-pos-search-enter', 'F19-checkout-button-click', 'F19-invalid-tender-alert-visible',
+    'F19-invalid-tender-sale-read', 'F19-valid-sale-read', 'F19-void-ipc', 'F19-return-ipc',
+  ]) assert.match(source, new RegExp(`runStep\\('${marker}'`));
   assert.match(source, /QA-F30-A/);
   assert.match(source, /QA-F30-B/);
   assert.match(mainSource, /requestSingleInstanceLock/);
@@ -51,7 +57,7 @@ test('critical harness covers the five requested evidence waves and emits raw tr
   assert.match(source, /getByTestId\('login-password'\)/);
   assert.match(source, /input\[autocomplete="username"\]/);
   assert.match(source, /getByRole\('link', \{ name: 'نقطة البيع' \}\)/);
-  assert.match(source, /await search\.waitFor\(\{ state: 'visible'/);
+  assert.match(source, /runStep\('F19-pos-search-visible'.*search\.waitFor\(\{ state: 'visible'/);
   assert.match(source, /getByRole\('tab', \{ name: \/كمبيوترات\/ \}\)/);
   assert.match(source, /المبلغ المدفوع من العميل/);
   assert.match(source, /تأكيد الدفع وإتمام البيع/);
