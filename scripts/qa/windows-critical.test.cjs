@@ -40,8 +40,9 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /catch \(error\) \{\n    if \(app\) \{\n      try \{ await app\.close\(\)/);
   assert.match(source, /runStep\('F19-seed-product'/);
   assert.match(source, /runStep\('F19-seed-batch'/);
-  assert.match(source, /runStep\('F19-renderer-reload'/);
-  assert.match(source, /runStep\('F19-root-rendered'/);
+  assert.match(source, /runStep\('F19-void-renderer-reset'/);
+  assert.match(source, /session\.page\.reload\(\{ waitUntil: 'commit', timeout: 30_000 \}\)/);
+  assert.match(source, /runStep\('F19-void-ready-state'/);
   for (const marker of [
     'F19-auth-setup-detect', 'F19-auth-login-detect', 'F19-auth-login-submit',
     'F19-pos-link-visible', 'F19-pos-search-visible', 'F19-pos-category-click',

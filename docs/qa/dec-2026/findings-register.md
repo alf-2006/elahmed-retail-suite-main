@@ -462,3 +462,23 @@ at openSession (.../scripts/qa/windows-critical.cjs:106:58)
 Artifact diagnostics: `windows-qa-startup-diagnostics-b5b801ff5db9cac35ded3590f3e1a0fa4d710a1c`; critical trace `1508` bytes، read-retry `2326` bytes، startup `3741` bytes. SHA256 المحلي: `432ddf49698e1ad81ede82d6bd328c9f3d20195f00524c99905363366a038083`، `54dd1b4de8627af8bbbbb62c934f5d45d486e8c358a0a0174f024611581f481a`، `b4bacae496e40da2cdc663e459b5146cef830552b53edef34a3902cfb3179bba`. هذه hashes diagnostics وليست installer SHA.
 
 الإصلاح التالي المميز يجعل banner إلزاميًا للجلسة الأساسية ويفحصه إن ظهر في الجلسة المنفصلة، لكن يسجل `qa-build-warning-absent` بدل timeout إذا غاب هناك؛ لا يغير assertions التجارية أو قناة IPC. regression `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` و`git diff --check` أخضرا. F-30 ما تزال جزئية، وكل الحرجيات الأخرى غير مغلقة، والحكم **لا يُباع**.
+
+
+## Finding F-19-QA53-2026-12-07 — packaged phases نجحت وreload ينتظر load غير موثوق
+
+Windows QA run `47819170313` على `main@8d274c3e5f9fba4a7ecbccabcadd65b75b03541b` بعد main CI `47818414055`: نجح smoke. الـraw trace سجل `F30-separate-store-open-complete` و`F30-phase:complete` و`critical-business-open:complete` و`F24-phase:complete`. ثم اكتملت owner setup/login، POS، اختيار `كمبيوترات`، رفض tender الخيالي، البيع الصحيح وقراءة البيع.
+
+الفشل الحرفي عند محاولة إصلاح renderer قبل void:
+
+```text
+page.reload: Timeout 30000ms exceeded.
+Call log:
+- waiting for navigation until "load"
+at windows-critical.cjs:263:63
+```
+
+الـtrace يحدد `F19-void-renderer-reset:begin` ثم error بعد 30 ثانية، قبل `F19-void-ipc:begin`؛ لم يظهر `db-sync:sales:upsert begin`، لذلك لا دليل بعد على void/return handler. startup/read-retry وlifecycle لا تظهر native crash؛ الإغلاق كان page-close ثم process-exit code=0. لا installer SHA لأن provenance تخطت بعد critical failure.
+
+Artifact diagnostics: `windows-qa-startup-diagnostics-8d274c3e5f9fba4a7ecbccabcadd65b75b03541b`؛ critical trace `7421` bytes، read-retry `2330` bytes، startup `3743` bytes. SHA256 المحلي: `6f504ee3f491d7cdedddfc876d9bfea53e6fb41c89f59da0764ef22a4fc68192`، `75716fbfe1742b94d00f5ddca6861a737947b4b128fba251ce3f291546c7b3ce`، `efedd9ccc59081a885bbeb3173df7801504607203add75d8ef77b9f0a68fd71f`. هذه hashes diagnostics وليست installer SHA.
+
+الإصلاح التالي المميز يغير reload إلى `page.reload({ waitUntil: 'commit', timeout: 30_000 })` ثم يبقي انتظار `readyState` و`#root` الصريحين؛ لا يضعف void/return assertions ولا يغير IPC. regression `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، وtypecheck/diff check أخضرا. F-19 مفتوحة حتى handler begin/complete وvoid/return rows، وF-30/F-24 جزئيتان، F-17/F-07 مفتوحتان، والحكم **لا يُباع**.
