@@ -333,3 +333,16 @@ PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d
 - **إعادة التنفيذ الحرفية:** Windows QA run `47733936932` نجح بالكامل. كل readonly reads في `windows-read-retry.log` نجحت attempt 1؛ batch response حمل المفاتيح الكاملة، damage response حمل `ok,item`، وElectron خرج `code=0`.
 - **installer provenance:** `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`, `112891948` bytes، installer SHA256 `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`. artifact installer ID `16022928446`, archive size `112904095` bytes، archive digest `9c6962a068a3eed1535d6569852d8322ffc0a8e5fe0009d024f51e9220d59102` (ليس installer SHA). تنزيل zip محليًا تعثر بـ`unexpected EOF`، لذلك لم تُدّعَ إعادة hash محلية.
 - **الحالة:** بوابة smoke/business hosted/unsigned مثبتة لهذا السيناريو فقط. الحكم التجاري العام **لا يُباع**؛ F-07 التاريخية، F-17/F-19/F-24/F-30 ضمن حدودها الخارجية/التجارية، التوقيع، Windows متجر حقيقي، الطابعة، multi-device، وVITE_LICENSE_SECRET خارج Git تبقى مفتوحة حسب السجل.
+
+
+## Finding F-CRITICAL-WAVE-2026-12-07 — حدود QA #34 وإعادة التنفيذ المحلي
+
+أعيد فحص artifact diagnostics لـQA #34 run `47733936932` على `main@f951fc3`. `windows-read-retry.log` يثبت attempt 1 لكل قراءة، رد batch كامل المفاتيح، رد damage بمفاتيح `ok,item`، وElectron exit `code=0`. كما أن `windows-smoke.cjs` يثبت داخل العملية المعبأة بيعين `QA-WIN-0001/0002`، retry idempotent، خصم الكمية إلى صفر، خسارة تالف `200`، و`integrity_check=ok`. هذا دليل packaged قابل للمراجعة لجزء F-30/F-24 فقط.
+
+حد F-30 الحاسم: السيناريو عملية Electron واحدة على Windows hosted، وليس عمليتي OS أو جهازين مستقلين، ولا يثبت WAL/locking وتزامن `retail_prod.sqlite` متعدد الأجهزة. حد F-24 الحاسم: المسار المعبأ synthetic ولا يعيد دفتر الواقعة التاريخية أو سبب التكلفة الصفرية وخسارة `50,000`. لذلك لا يغلق أي منهما كحرجية تجارية كاملة.
+
+الـregression المحلي بعد إعداد Vitest مؤقت ذي مسارات مطلقة نجح **15 suite / 119 اختبارًا**، وشمل multitab/transaction، FIFO والتالف، tender، license fail-closed/expiry، وF-07 bounded persistence. التشغيل المعتاد فشل أولًا قبل assertions لأن `setup.ts` حُسب من worktree الأب، ثم عُزل ذلك دون تغيير source أو assertions؛ النتيجة المحلية تبقى Web/Node/local فقط.
+
+F-17: pass محلي لفشل الترخيص الآمن وفحص expiry، بلا إعادة تنفيذ Windows packaged لتلاعب الساعة مع ترخيص إنتاجي. F-19: pass محلي لرفض tender الخيالي بلا آثار، بلا قبول packaged للواقعة التاريخية. F-07: لا raw trace تاريخي يربط sale ID/رقم الفاتورة/حركة الدرج/حالة الدفتر قبل وبعد؛ الاختبارات الاصطناعية لا تثبت سبب فقد `15,700` أو التكرار.
+
+إعادة تنزيل artifact installer #34 فشلت مرتين بـ`unexpected EOF`، والملف المحلي السابق غير صالح ZIP. لذلك لا يوجد re-hash محلي جديد للinstaller. SHA المثبتة المعتمدة من manifest/workflow تبقى `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`، وhash `9c6962...d59102` يخص archive artifact وليس installer. الحالة: F-07/F-17 مفتوحتان، F-19 مفتوحة، F-24/F-30 جزئيتان فقط؛ الحكم **لا يُباع**.
