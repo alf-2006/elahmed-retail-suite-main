@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const path = require('node:path');
-const { requireFromElectronEvaluate, resolvePackagedModulePath } = require('./windows-smoke.cjs');
+const { createRendererSendSync, requireFromElectronEvaluate, resolvePackagedModulePath } = require('./windows-smoke.cjs');
 
 test('Windows smoke resolver loads Node built-ins without a lexical require', () => {
   const loadedPath = requireFromElectronEvaluate('node:path');
@@ -14,6 +14,20 @@ test('Windows smoke resolver loads Node built-ins without a lexical require', ()
 test('packaged module paths require a captured resourcesPath', () => {
   assert.equal(resolvePackagedModulePath('C:\\app\\resources', 'node_modules', 'better-sqlite3'), path.join('C:\\app\\resources', 'app.asar', 'node_modules', 'better-sqlite3'));
   assert.throws(() => resolvePackagedModulePath(undefined, 'node_modules', 'better-sqlite3'), /resourcesPath must be captured/);
+});
+
+test('renderer sendSync awaits window.evaluate and returns the resolved IPC value', async () => {
+  const calls = [];
+  const sendSync = createRendererSendSync({
+    evaluate: async (_callback, payload) => {
+      calls.push(payload);
+      return { ok: true, id: 'resolved-row' };
+    },
+  });
+  const response = await sendSync('db-sync:product_batches:add', { id: 'resolved-row' });
+  assert.deepEqual(response, { ok: true, id: 'resolved-row' });
+  assert.deepEqual(calls, [{ channel: 'db-sync:product_batches:add', args: [{ id: 'resolved-row' }] }]);
+  assert.equal(response instanceof Promise, false);
 });
 
 
@@ -27,4 +41,10 @@ test('damage smoke has correlated handler completion and renderer lifecycle evid
   assert.match(source, /page-close/);
   assert.match(source, /page-crash/);
   assert.match(source, /electron-process-exit/);
+  assert.match(source, /const product = await sendSync/);
+  assert.match(source, /const batch = await sendSync/);
+  assert.match(source, /const duplicate = await checkout/);
+  assert.match(source, /await sendSync\('db-sync:shift_closings:buildSummary'/);
+  assert.match(source, /damageBatch = await sendSync/);
+  assert.match(source, /damaged = await sendSync/);
 });
