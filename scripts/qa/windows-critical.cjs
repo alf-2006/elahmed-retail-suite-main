@@ -194,7 +194,7 @@ async function f19TenderVoidReturn(session, evidence) {
     'SELECT id, invoiceNumber, total, paymentMethod, cashAmount FROM sales ORDER BY rowid DESC LIMIT 1', []);
   assert.equal(saleRows.length, 1, 'F-19 valid packaged UI sale was not persisted');
   assert.deepEqual(saleRows[0], { id: saleRows[0].id, invoiceNumber: saleRows[0].invoiceNumber,
-    total: 100, paymentMethod: 'cash', cashAmount: 100 });
+    total: 100, paymentMethod: 'cash', cashAmount: null });
   const sale = saleRows[0];
   const voided = await session.sendSync('db-sync:sales:upsert', {
     id: sale.id, invoiceNumber: sale.invoiceNumber, date: now, subtotal: 100, discount: 0,

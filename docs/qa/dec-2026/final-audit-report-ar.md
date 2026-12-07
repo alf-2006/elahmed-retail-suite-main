@@ -316,3 +316,28 @@ locator resolved to <button disabled aria-label="إتمام البيع — ٠ ج
 هذا ليس رفض tender ولا crash: PaymentStep لم يُفتح لأن السلة بقيت فارغة. السبب الحرفي من مصدر POS أن `selectedTab` يبدأ `mobiles`، بينما harness أنشأ المنتج بـ`source=computer`؛ البحث عبر Enter يعتمد `filteredProducts` للتبويب الحالي، لذلك لم يضف المنتج. diagnostics artifact ID `16034154920`، حجمه `2298` bytes، وZIP سليم؛ archive digest المحلي `sha256:02cd7bd6f10f133a3de5171048e893caa60afb196d63d8e02bb35e7ca1eed9b6`. لا installer SHA لأن قياس المثبت بعد critical تخطى.
 
 الإصلاح الجاري يختار تبويب `كمبيوترات` عبر role `tab` داخل POS قبل البحث والإضافة، مع regression ساكن **4/4** وESLint أخضر. لا يُحسب هذا قبولًا لـF-19 بعد؛ يلزم CI وmain CI وWindows rerun جديد يثبت رفض tender ثم البيع الصحيح والإلغاء والمرتجع. الحكم **لا يُباع**.
+
+
+## 24. Windows QA run 47766172434 — فشل assertion عقد cashAmount في F-19 — 2026-12-07
+
+أُطلق Windows QA على `main@9a7913dd3fde20d9148e863945447e7a9c7b563c` بعد نجاح CI الرئيسي `47765700134`. نجحت كل خطوات التحقق والبناء وإعادة بناء `better-sqlite3` وبناء NSIS و**Smoke test actual installed executable**. فشل التشغيل فقط في `Run literal packaged critical harnesses on hosted Windows VM` بعد `10m30s`، ولذلك تخطيتا قياس/hash المثبت ورفع installer؛ **لا يوجد installer SHA لهذا التشغيل**.
+
+النص الحرفي للفشل:
+
+```text
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
++   cashAmount: null,
+-   cashAmount: 100,
+    id: '9075bb86-a43c-4b1e-a54e-c2327c4716da',
+    invoiceNumber: 'ACC-000001',
+    paymentMethod: 'cash',
+    total: 100
+at f19TenderVoidReturn (scripts/qa/windows-critical.cjs:196:10)
+```
+
+التصنيف مثبت من المصدر: **فشل assertion في harness، وليس عيب منطق أعمال أو native crash**. عقد الإنتاج يحفظ `cashAmount` كـ`NULL` للبيع النقدي؛ `electron/saleCheckout.ts` يحسب حركة النقد للبيع `paymentMethod='cash'` من `sale.total`، بينما `cashAmount` قيمة اختيارية تُستخدم لتوزيع split. لذلك لم يكن التوقع `cashAmount: 100` صحيحًا، مع بقاء إثبات النقد التجاري المستقل هو صف `safe_transactions` الوحيد المرتبط بالبيع وبمبلغ `100`.
+
+الـdiagnostics artifact هو `windows-qa-startup-diagnostics-9a7913dd3fde20d9148e863945447e7a9c7b563c`، GitHub artifact ID `16036268364`، وحجم archive `2224` bytes. لا أخلط هذا بأرشيف installer، ولا توجد قيمة installer SHA لأن خطوات provenance تخطت بعد فشل critical. لا يُحسب هذا التشغيل قبولًا لـF-19 لأن assertion أوقف المسار قبل void/return، ولا يغلق F-30/F-24/F-17/F-07.
+
+أُصلح harness في `scripts/qa/windows-critical.cjs` ليطابق عقد الإنتاج (`cashAmount: null`) مع إبقاء assertion الصف النقدي الوحيد، وأضيف regression ساكن في `scripts/qa/windows-critical.test.cjs`. النتيجة المحلية: ESLint و`git diff --check` و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. يلزم الآن PR مستقل، CI رأس أخضر، merge وCI main أخضر، ثم Windows QA جديد؛ الحكم التجاري ثابت: **لا يُباع**.
