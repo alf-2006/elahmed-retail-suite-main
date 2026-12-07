@@ -368,14 +368,17 @@ async function f17License(session, evidence) {
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: expired } }), true);
   await confirm.click();
-  const expiredError = await session.page.getByRole('alert').last().innerText();
+  const toast = session.page.locator('[data-radix-toast-viewport] [data-state="open"]').last();
+  await runStep('F17-expired-license-toast-visible', () => toast.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
+  const expiredError = await toast.innerText();
   assert.match(expiredError, /ترخيص|الترخيص|license/i, `Expired license UI error: ${expiredError}`);
   const afterExpired = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
   assert.deepEqual(afterExpired, baselineSales, 'Expired license created a packaged UI sale');
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: future } }), true);
   await confirm.click();
-  const rollbackError = await session.page.getByRole('alert').last().innerText();
+  await runStep('F17-rollback-license-toast-visible', () => toast.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
+  const rollbackError = await toast.innerText();
   assert.match(rollbackError, /ترخيص|الترخيص|license/i, `Clock rollback UI error: ${rollbackError}`);
   const afterRollback = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
   assert.deepEqual(afterRollback, baselineSales, 'Clock rollback created a packaged UI sale');
