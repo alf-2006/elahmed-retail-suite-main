@@ -8,6 +8,7 @@ const { _electron } = require('@playwright/test');
 const { createRendererSendSync } = require('./windows-smoke.cjs');
 
 const LICENSE_KEY = 'gx_license_v1';
+const QA_OWNER_PASSWORD = 'QA-critical-owner-2026!';
 const OUTPUT = path.resolve('release-qa');
 
 function append(file, event, fields = {}) {
@@ -214,15 +215,15 @@ async function f19TenderVoidReturn(session, executable, evidence, logFile) {
   const setupPassword = session.page.getByTestId('setup-password');
   const setupVisible = await runStep('F19-auth-setup-detect', () => setupPassword.count(), logFile);
   if (setupVisible) {
-    await runStep('F19-auth-setup-password-fill', () => setupPassword.fill('QA-F19-Owner-2026!'), logFile);
-    await runStep('F19-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill('QA-F19-Owner-2026!'), logFile);
+    await runStep('F19-auth-setup-password-fill', () => setupPassword.fill(QA_OWNER_PASSWORD), logFile);
+    await runStep('F19-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill(QA_OWNER_PASSWORD), logFile);
     await runStep('F19-auth-setup-submit', () => session.page.getByTestId('setup-submit').click(), logFile);
   }
   const loginUsername = session.page.locator('input[autocomplete="username"]');
   const loginVisible = await runStep('F19-auth-login-detect', () => loginUsername.count(), logFile);
   if (loginVisible) {
     await runStep('F19-auth-login-username-fill', () => loginUsername.fill('admin'), logFile);
-    await runStep('F19-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F19-Owner-2026!'), logFile);
+    await runStep('F19-auth-login-password-fill', () => session.page.getByTestId('login-password').fill(QA_OWNER_PASSWORD), logFile);
     await runStep('F19-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), logFile);
   }
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
@@ -313,8 +314,8 @@ async function f17License(session, evidence) {
   const setupPassword = session.page.getByTestId('setup-password');
   const setupVisible = await runStep('F17-auth-setup-detect', () => setupPassword.count(), session.logFile);
   if (setupVisible) {
-    await runStep('F17-auth-setup-password-fill', () => setupPassword.fill('QA-F17-Owner-2026!'), session.logFile);
-    await runStep('F17-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill('QA-F17-Owner-2026!'), session.logFile);
+    await runStep('F17-auth-setup-password-fill', () => setupPassword.fill(QA_OWNER_PASSWORD), session.logFile);
+    await runStep('F17-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill(QA_OWNER_PASSWORD), session.logFile);
     await runStep('F17-auth-setup-submit', () => session.page.getByTestId('setup-submit').click(), session.logFile);
   }
   const loginUsername = session.page.locator('input[autocomplete="username"]');
@@ -328,7 +329,7 @@ async function f17License(session, evidence) {
     append(session.logFile, 'F17-auth-login-interactable', loginState);
     assert.deepEqual(loginState, { visible: true, enabled: true }, 'F17 login form was not interactable');
     await runStep('F17-auth-login-username-fill', () => loginUsername.fill('admin'), session.logFile);
-    await runStep('F17-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F17-Owner-2026!'), session.logFile);
+    await runStep('F17-auth-login-password-fill', () => session.page.getByTestId('login-password').fill(QA_OWNER_PASSWORD), session.logFile);
     await runStep('F17-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), session.logFile);
   }
   const postLoginState = await runStep('F17-auth-post-submit-state', () => session.page.waitForFunction(() => {
