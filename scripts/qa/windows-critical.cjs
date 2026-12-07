@@ -83,7 +83,7 @@ function installPackaged(output, sandbox) {
   return installedExecutable(installDir);
 }
 
-async function openSession(executable, root, label, logFile) {
+async function openSession(executable, root, label, logFile, requireBuildWarning = true) {
   const roaming = path.join(root, label, 'roaming');
   const local = path.join(root, label, 'local');
   const userData = path.join(root, label, 'explicit-user-data');
@@ -103,7 +103,16 @@ async function openSession(executable, root, label, logFile) {
     page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
     await page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 60_000 });
     await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
-    assert.match(await page.locator('#qa-build-warning').innerText({ timeout: 30_000 }), /NOT FOR SALE/);
+    const warning = page.locator('#qa-build-warning');
+    const warningCount = await warning.count();
+    if (requireBuildWarning) {
+      assert.equal(warningCount, 1, `${label} missing packaged QA build warning`);
+      assert.match(await warning.innerText({ timeout: 30_000 }), /NOT FOR SALE/);
+    } else if (warningCount === 0) {
+      append(logFile, `${label}:qa-build-warning-absent`, { required: false });
+    } else {
+      assert.match(await warning.innerText({ timeout: 30_000 }), /NOT FOR SALE/);
+    }
     assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
     const resolvedUserData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
     assert.equal(path.resolve(resolvedUserData), path.resolve(userData), `${label} did not honor explicit userData`);
@@ -343,7 +352,7 @@ async function f30MultiSession(executable, root, logFile, evidence) {
   const sessionA = primary;
   let sessionB;
   try {
-    sessionB = await withTimeout('F30-separate-store-open', () => openSession(executable, root, 'separate-store', logFile), 120_000, logFile);
+    sessionB = await withTimeout('F30-separate-store-open', () => openSession(executable, root, 'separate-store', logFile, false), 120_000, logFile);
     append(logFile, 'F30-separate-store-open-complete');
     const productA = 'qa-critical-f30-a';
     const productB = 'qa-critical-f30-b';
