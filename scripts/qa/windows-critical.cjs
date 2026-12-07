@@ -376,7 +376,12 @@ async function f17License(session, evidence) {
   assert.deepEqual(afterExpired, baselineSales, 'Expired license created a packaged UI sale');
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: future } }), true);
-  await confirm.click();
+  await runStep('F17-rollback-payment-step-reopen', async () => {
+    await session.page.getByRole('button', { name: /^إتمام البيع/ }).click();
+    await tender.fill('50');
+  }, session.logFile);
+  const rollbackConfirm = session.page.getByRole('button', { name: 'تأكيد الدفع وإتمام البيع' });
+  await rollbackConfirm.click();
   await runStep('F17-rollback-license-message-visible', () => licenseMessage.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
   const rollbackError = await licenseMessage.innerText();
   assert.match(rollbackError, /ترخيص|الترخيص|license/i, `Clock rollback UI error: ${rollbackError}`);
