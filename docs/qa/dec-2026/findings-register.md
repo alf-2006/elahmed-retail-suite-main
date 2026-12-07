@@ -416,3 +416,12 @@ Windows QA run `47768860977` على `main@d994a771fcc7efa3c5d1c066d8d95d13aaad69
 Diagnostics artifact ID `16040600316`، الاسم `windows-qa-startup-diagnostics-d994a771fcc7efa3c5d1c066d8d95d13aaad692e`، الحجم `2193` bytes، archive digest `c4d38643f5826dd186f9ec3de5576818a9e79dfbdc27ecdb558d301837884e15`. الـraw trace سجل `F30-same-userData-second-launch` بنتيجة status 0 بلا error، ثم لم يسجل فتح `separate-store` أو إكماله. lifecycle عند الإلغاء: page-close ثم process-exit code 0؛ لا native crash أو startup fatal.
 
 التصنيف: **harness timeout/diagnostic gap**، وليس فشل أعمال مثبتًا. لا installer SHA لأن خطوات provenance تخطت. أضيف إصلاح bounded: `withTimeout('F30-separate-store-open', ..., 120000, ...)`، breadcrumbs، وfinally لإغلاق الجلسات. regression المحلي ESLint/diff check وcritical tests = **5/5**. لا يُغلق F-30 ولا F-24/F-19/F-17/F-07؛ يلزم merge وCI/main وQA جديد. الحكم **لا يُباع**.
+
+
+## Finding F-30-QA41-2026-12-07 — bounded F-30 نجح جزئيًا لكن critical phase التالية علقت
+
+QA run `47776456586` على `main@6699dca8e6be2d8a7c9aad761f0c65b26e74beb3` بعد CI `47775847593`: Smoke نجح، وraw trace سجل `F30-separate-store-open-complete` ثم إغلاق الجلستين بـ`process-exit code=0`. هذا يثبت أن PR #391 عالج نقطة فتح separate-store السابقة.
+
+بقي harness عالقًا حتى 45 دقيقة وانتهى `cancelled`؛ لم يسجل trace مرحلة F24/F19/F17/F07، وسجل فقط `critical-business:page-close` و`process-exit code=0` عند الإلغاء. لا native crash، ولا assertion أعمال، ولا installer SHA لأن provenance تخطت. diagnostics artifact مرتبط بـrun `47776456586` واسم SHA `6699dca8e6be2d8a7c9aad761f0c65b26e74beb3`.
+
+التصنيف: **موضع تعليق harness غير محدد بعد، وليس عيب أعمال مثبتًا**. أضيف إصلاح phase breadcrumbs وحدود 120 ثانية لكل phase؛ regression المحلي 5/5. لا تُغلق F-30 أو F-24 أو F-19 أو F-17 أو F-07؛ الحكم **لا يُباع**.
