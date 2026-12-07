@@ -20,6 +20,8 @@ test('packaged module paths require a captured resourcesPath', () => {
 test('damage smoke has correlated handler completion and renderer lifecycle evidence', () => {
   const source = require('node:fs').readFileSync(require.resolve('./windows-smoke.cjs'), 'utf8');
   assert.match(source, /handler-begin/);
+  assert.match(source, /batch-handler-begin/);
+  assert.match(source, /damage-batch-after-ipc-insert/);
   assert.match(source, /handler-complete/);
   assert.match(source, /handler-error/);
   assert.match(source, /page-close/);
