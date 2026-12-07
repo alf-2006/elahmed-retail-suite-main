@@ -324,8 +324,9 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
         quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
         category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
       userId: 'qa-packaged-cashier',
+      requestId: damageRequestId,
     });
-    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-complete', requestId: damageRequestId, response: damaged })}\n`);
+    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-complete', requestId: damageRequestId, responseType: typeof damaged, responseKeys: damaged && typeof damaged === 'object' ? Object.keys(damaged) : [], response: damaged })}\n`);
   } catch (error) {
     fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-error', requestId: damageRequestId, error: error?.stack ?? String(error) })}\n`);
     throw error;

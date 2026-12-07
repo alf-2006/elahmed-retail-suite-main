@@ -959,11 +959,17 @@ export function setupIpcHandlers(db: DB) {
     replySync(event, 'db-sync:damaged_items:get', [], () => db.prepare('SELECT * FROM damaged_items ORDER BY date DESC, createdAt DESC').all());
   });
   ipcMain.on('db-sync:damaged_items:commitStockChange', (event, command: DamagedStockCommand) => {
+    const requestId = command?.requestId ?? null;
+    logIpcDiagnostic('db-sync:damaged_items:commitStockChange begin', { requestId, id: command?.next?.id ?? command?.expected?.id ?? null });
     try {
-      event.returnValue = { ok: true, item: commitDamagedStockChange(db, command) };
+      const item = commitDamagedStockChange(db, command);
+      event.returnValue = { ok: true, item };
+      logIpcDiagnostic('db-sync:damaged_items:commitStockChange end', { requestId, ok: true, itemId: item?.id ?? null });
     } catch (error) {
       logIpcError('db-sync:damaged_items:commitStockChange', error);
-      event.returnValue = { ok: false, error: error instanceof Error ? error.message : 'تعذر حفظ الهالك' };
+      const message = error instanceof Error ? error.message : 'تعذر حفظ الهالك';
+      event.returnValue = { ok: false, error: message };
+      logIpcDiagnostic('db-sync:damaged_items:commitStockChange end', { requestId, ok: false, error: message });
     }
   });
   // Existing CRUD channels remain snapshot/import primitives, not stock commands.

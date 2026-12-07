@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -232,10 +232,13 @@ describe('transactional native damaged FIFO through the production renderer IPC 
       next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId,
         quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
         category: 'computer', addedBy: 'qa-packaged-cashier', date: '2026-12-01', createdAt: now },
-      userId: 'qa-packaged-cashier',
+      userId: 'qa-packaged-cashier', requestId: 'local-qa-damage',
     });
     const after = db.prepare('SELECT quantity FROM products WHERE id = ?').get(productId);
     const batchAfter = db.prepare('SELECT id, quantity, remainingQty FROM product_batches WHERE id = ?').get('qa-damage-batch');
+    const startupLog = readFileSync(join(state.dir, 'startup.log'), 'utf8');
+    expect(startupLog).toMatch(/commitStockChange begin .*local-qa-damage/);
+    expect(startupLog).toMatch(/commitStockChange end .*local-qa-damage/);
     console.log(JSON.stringify({ product, batch, before, damaged, after, batchAfter }));
     expect((damaged as { ok: boolean }).ok).toBe(true);
     expect(after).toEqual({ quantity: 0 });

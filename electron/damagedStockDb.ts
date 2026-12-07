@@ -4,7 +4,7 @@ import { damagedStockSignature, parseDamagedStockEffect, planDamagedStockChange,
 import type { DamageStockProduct, DamagedStockDocument } from '../src/domain/damagedStock';
 
 type Row = Record<string, unknown>;
-export interface DamagedStockCommand { expected: DamagedStockDocument | null; next: DamagedItem | null; userId?: string }
+export interface DamagedStockCommand { expected: DamagedStockDocument | null; next: DamagedItem | null; userId?: string; requestId?: string }
 
 /** One main-process transaction covers document, quantity, exact lots and movements. */
 export function commitDamagedStockChange(db: Database.Database, command: DamagedStockCommand): DamagedItem | null {
