@@ -445,3 +445,20 @@ Windows QA #51 / run `47812889451` على `main@5307424568dd10c578a8d967370fdc52
 Artifacts diagnostics: `windows-qa-startup-diagnostics-5307424568dd10c578a8d967370fdc524d7fec3b`; الملفات: `windows-critical-trace.log` 6106 bytes، `windows-read-retry.log` 2329 bytes، `windows-startup.log` 3743 bytes. SHA256 المحلي للملفات على الترتيب: `acb6bc9c7849471fd76562249dfe3a85de035ad21d43c5da4777d7842f26561a`، `cc9f00201dd5922965d89e32d2c7d5cd25e7187b776aba2c01318ae6d8fb679d`، `187d4b5f9e077bb93ccffb4c43de071c7f406f79dd9c452926095e438657ed36`. هذه hashes لملفات diagnostics وليست installer hashes.
 
 أضيف إصلاح harness مميز على `fix/qa-critical-f19-renderer-reset`: إعادة تحميل renderer المعبأ بعد valid sale، انتظار `readyState` و`#root`، ثم preflight `ping` قبل `db-sync:sales:upsert`، مع بقاء void/return assertions وقناة IPC كما هي. regression الصحيح `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` أخضر. إعادة packaged جديدة مطلوبة بعد PR/head CI/merge/main CI؛ F-19 مفتوحة، وF-30/F-24 جزئيتان، وF-17/F-07 مفتوحتان، والحكم **لا يُباع**.
+
+
+## Finding F-30-QA52-2026-12-07 — separate-store تجاوز readyState لكن banner harness أوقف الفتح
+
+Windows QA بعد PR #399: run `47815652719` على `main@b5b801ff5db9cac35ded3590f3e1a0fa4d710a1c`. نجح smoke المعبأ، وفشل critical قبل `F30-separate-store-open-complete`. النص الحرفي:
+
+```text
+locator.innerText: Timeout 30000ms exceeded.
+waiting for locator('#qa-build-warning')
+at openSession (.../scripts/qa/windows-critical.cjs:106:58)
+```
+
+الـraw trace سجل `F30-phase:begin` وsame-userData second launch `status:0`، ثم إغلاق separate-store وprimary بـ`process-exit code=0`، ثم `F30-phase:error`. startup/read-retry أثبتا Electron ready، database/migrations/IPC registration وdid-finish-load، مع قراءات smoke-side attempt 1؛ لا native crash ولا business assertion ولا وصول إلى F-24/F-19. هذا فشل harness في افتراض banner تحذير build في كل جلسة، وليس إثباتًا أن separate-store أو SQLite رفضا المسار. لا installer SHA لأن provenance تخطت.
+
+Artifact diagnostics: `windows-qa-startup-diagnostics-b5b801ff5db9cac35ded3590f3e1a0fa4d710a1c`; critical trace `1508` bytes، read-retry `2326` bytes، startup `3741` bytes. SHA256 المحلي: `432ddf49698e1ad81ede82d6bd328c9f3d20195f00524c99905363366a038083`، `54dd1b4de8627af8bbbbb62c934f5d45d486e8c358a0a0174f024611581f481a`، `b4bacae496e40da2cdc663e459b5146cef830552b53edef34a3902cfb3179bba`. هذه hashes diagnostics وليست installer SHA.
+
+الإصلاح التالي المميز يجعل banner إلزاميًا للجلسة الأساسية ويفحصه إن ظهر في الجلسة المنفصلة، لكن يسجل `qa-build-warning-absent` بدل timeout إذا غاب هناك؛ لا يغير assertions التجارية أو قناة IPC. regression `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` و`git diff --check` أخضرا. F-30 ما تزال جزئية، وكل الحرجيات الأخرى غير مغلقة، والحكم **لا يُباع**.

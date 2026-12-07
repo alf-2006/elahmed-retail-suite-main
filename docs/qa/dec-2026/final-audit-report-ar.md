@@ -395,3 +395,20 @@ at scripts/qa/windows-critical.cjs:22:14
 Artifact diagnostics الوحيد هو `windows-qa-startup-diagnostics-5307424568dd10c578a8d967370fdc524d7fec3b`. أحجام الملفات: critical trace `6106` bytes، read retry `2329` bytes، startup `3743` bytes؛ hashes الملفات المحلية موثقة في findings register. تخطيت خطوات قياس/hash المثبت ورفع installer لأن critical فشل؛ لذلك **لا يوجد installer SHA256 لهذا التشغيل**، ولا يجوز خلط hashes ملفات diagnostics مع installer hash.
 
 الإصلاح التالي المميز على `fix/qa-critical-f19-renderer-reset` يعيد تحميل renderer المعبأ بعد البيع الصحيح، ينتظر `readyState` و`#root`، ويثبت ping preflight قبل طلب void، دون تغيير قناة `db-sync:sales:upsert` أو تخفيف assertions. regression المحلي الصحيح `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` أخضر. يلزم PR/head CI أخضر، merge، main CI أخضر، ثم Windows QA جديد. الحكم التجاري يبقى **لا يُباع**؛ F-19 مفتوحة، F-30/F-24 جزئيتان، F-17/F-07 مفتوحتان، والبوابات الخارجية قائمة.
+
+
+## ملحق QA #52 — 2026-12-07 — فشل harness في banner separate-store قبل assertions التجارية
+
+بعد دمج PR #399 (`b5b801ff5db9cac35ded3590f3e1a0fa4d710a1c`) ونجاح main CI `47815093309`، أُطلق QA run `47815652719`. نجح smoke المعبأ، لكن critical فشل قبل اكتمال فتح separate-store. الخطأ الحرفي:
+
+```text
+locator.innerText: Timeout 30000ms exceeded.
+waiting for locator('#qa-build-warning')
+at openSession (.../scripts/qa/windows-critical.cjs:106:58)
+```
+
+الـraw trace أثبت أن same-userData second launch عاد `status:0`، ثم أُغلقت separate-store وprimary بـ`process-exit code=0`، وبعدها `F30-phase:error`. لم يظهر F30 business assertion ولا `F30-separate-store-open-complete`، ولم يصل المسار إلى F-24 أو F-19. startup log سجل Electron ready وdatabase/migrations/IPC handlers و`did-finish-load` بلا native crash؛ read-retry سجل قراءات diagnostics السابقة attempt 1.
+
+التصنيف: **harness assumption failure** في إلزام وجود `#qa-build-warning` داخل كل جلسة، لا عيب SQLite أو business acceptance مثبت. تخطت provenance بعد فشل critical، لذلك لا يوجد installer SHA لهذا التشغيل. artifact diagnostics والـfile hashes موثقة في findings register، ولا تُخلط مع installer hash.
+
+الإصلاح التالي يميز بين الجلسة الأساسية والجلسة المنفصلة: banner إلزامي في الجلسة الأساسية، وفحصه إن ظهر في separate-store، مع breadcrumb `qa-build-warning-absent` إذا غاب دون تحويله إلى timeout. regression المحلي `6/6` وtypecheck أخضران. يلزم PR/head CI/main CI وWindows QA جديد؛ الحكم **لا يُباع**.
