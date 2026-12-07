@@ -34,6 +34,7 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /qa-build-warning-absent/);
   assert.match(source, /finally \{\n    await closeSession\(sessionB\);/);
   assert.match(source, /runPhase\('F30-phase'/);
+  assert.match(source, /runPhase\('F30-phase',[\s\S]*300_000\)/);
   assert.match(source, /runPhase\('critical-business-open'/);
   assert.match(source, /runPhase\('F24-phase'/);
   assert.match(source, /page\.waitForFunction\(\(\) => document\.readyState !== 'loading', null, \{ timeout: 60_000 \}\)/);
