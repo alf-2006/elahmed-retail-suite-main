@@ -248,6 +248,17 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   assert.deepEqual(saleRows[0], { id: saleRows[0].id, invoiceNumber: saleRows[0].invoiceNumber,
     total: 100, paymentMethod: 'cash', cashAmount: null });
   const sale = saleRows[0];
+  // PaymentStep can leave the renderer at a synchronous IPC boundary after the
+  // UI commit. Reset the same packaged renderer before the independent void
+  // contract, and prove the lifecycle is responsive before issuing sendSync.
+  await runStep('F19-void-renderer-reset', () => session.page.reload(), logFile);
+  await runStep('F19-void-ready-state', () => session.page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 60_000 }), logFile);
+  await runStep('F19-void-root-rendered', () => session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 }), logFile);
+  await runStep('F19-void-ipc-preflight', async () => {
+    const result = await session.page.evaluate(() => window.electron.ipcRenderer.invoke('ping'));
+    assert.equal(result, 'pong');
+    return result;
+  }, logFile);
   const voided = await runStep('F19-void-ipc', () => session.sendSync('db-sync:sales:upsert', {
     id: sale.id, invoiceNumber: sale.invoiceNumber, date: now, subtotal: 100, discount: 0,
     total: 100, totalCost: 50, grossProfit: 50, marginPct: 50, paymentMethod: 'cash', employee: 'QA critical cashier',

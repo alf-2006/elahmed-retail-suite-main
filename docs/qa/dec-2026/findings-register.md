@@ -434,3 +434,14 @@ QA run `47784893262` على `main@b49c42066dc2ddf48b2256353d86a8391031c48d` بع
 Diagnostics artifact ID `16045415722`، الاسم `windows-qa-startup-diagnostics-b49c42066dc2ddf48b2256353d86a8391031c48d`، الحجم `2488` bytes، ويحتوي trace `1629` bytes؛ لا `windows-critical.json` ولا installer SHA بسبب تخطي provenance. لا crash ولا assertion أعمال مثبت. التصنيف: harness substep غير محدد، لا إغلاق F-19.
 
 أضيف `runStep` بحد 30 ثانية وbreadcrumbs لـseed product/batch وreload وDOM/root قبل مواصلة السيناريو. regression المحلي 5/5. F-19/F-07/F-17 مفتوحة، F-30/F-24 جزئيتان فقط، والحكم **لا يُباع**.
+
+
+## Finding F-19-QA51-2026-12-07 — packaged F-30/F-24 وPaymentStep نجحت، وvoid IPC لم يصل إلى handler
+
+Windows QA #51 / run `47812889451` على `main@5307424568dd10c578a8d967370fdc524d7fec3b`: نجح smoke المعبأ، ثم فشل critical فقط في `F19-void-ipc` بالنص الحرفي `Error: F19-void-ipc timed out after 30000ms` عند `scripts/qa/windows-critical.cjs:22:14`. ظهر في raw trace `F30-separate-store-open-complete` و`F30-phase:complete` ثم `F24-phase:complete`. كما اكتملت مصادقة owner، الوصول إلى POS، اختيار تبويب `كمبيوترات`، رفض tender الخيالي، البيع النقدي الصحيح، وقراءة البيع الصحيحة.
+
+الحد الحرفي للفشل: `F19-void-ipc:begin` عند `11:48:52.762Z` ثم `F19-void-ipc:timeout` عند `11:49:22.763Z`؛ لم يظهر في `windows-startup.log` أو `windows-read-retry.log` أي `db-sync:sales:upsert begin/before-read/after-read/complete` أو `logIpcError`. ظهر فقط lifecycle إغلاق الصفحة ثم Electron `process-exit code=0`. لذلك التصنيف المسموح هو harness/renderer IPC-dispatch timeout غير مثبت كعيب منطق أعمال، وليس native crash، وليس دليلًا على نجاح void أو return. لا يوجد `windows-critical.json` ولا installer SHA لأن خطوات قياس/رفع provenance تخطت بعد فشل critical.
+
+Artifacts diagnostics: `windows-qa-startup-diagnostics-5307424568dd10c578a8d967370fdc524d7fec3b`; الملفات: `windows-critical-trace.log` 6106 bytes، `windows-read-retry.log` 2329 bytes، `windows-startup.log` 3743 bytes. SHA256 المحلي للملفات على الترتيب: `acb6bc9c7849471fd76562249dfe3a85de035ad21d43c5da4777d7842f26561a`، `cc9f00201dd5922965d89e32d2c7d5cd25e7187b776aba2c01318ae6d8fb679d`، `187d4b5f9e077bb93ccffb4c43de071c7f406f79dd9c452926095e438657ed36`. هذه hashes لملفات diagnostics وليست installer hashes.
+
+أضيف إصلاح harness مميز على `fix/qa-critical-f19-renderer-reset`: إعادة تحميل renderer المعبأ بعد valid sale، انتظار `readyState` و`#root`، ثم preflight `ping` قبل `db-sync:sales:upsert`، مع بقاء void/return assertions وقناة IPC كما هي. regression الصحيح `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` أخضر. إعادة packaged جديدة مطلوبة بعد PR/head CI/merge/main CI؛ F-19 مفتوحة، وF-30/F-24 جزئيتان، وF-17/F-07 مفتوحتان، والحكم **لا يُباع**.

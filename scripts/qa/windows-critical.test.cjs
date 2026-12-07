@@ -43,7 +43,8 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
     'F19-auth-setup-detect', 'F19-auth-login-detect', 'F19-auth-login-submit',
     'F19-pos-link-visible', 'F19-pos-search-visible', 'F19-pos-category-click',
     'F19-pos-search-enter', 'F19-checkout-button-click', 'F19-invalid-tender-alert-visible',
-    'F19-invalid-tender-sale-read', 'F19-valid-sale-read', 'F19-void-ipc', 'F19-return-ipc',
+    'F19-invalid-tender-sale-read', 'F19-valid-sale-read', 'F19-void-renderer-reset',
+    'F19-void-ready-state', 'F19-void-ipc-preflight', 'F19-void-ipc', 'F19-return-ipc',
   ]) assert.match(source, new RegExp(`runStep\\('${marker}'`));
   assert.match(source, /QA-F30-A/);
   assert.match(source, /QA-F30-B/);
