@@ -425,3 +425,12 @@ QA run `47776456586` على `main@6699dca8e6be2d8a7c9aad761f0c65b26e74beb3` بع
 بقي harness عالقًا حتى 45 دقيقة وانتهى `cancelled`؛ لم يسجل trace مرحلة F24/F19/F17/F07، وسجل فقط `critical-business:page-close` و`process-exit code=0` عند الإلغاء. لا native crash، ولا assertion أعمال، ولا installer SHA لأن provenance تخطت. diagnostics artifact مرتبط بـrun `47776456586` واسم SHA `6699dca8e6be2d8a7c9aad761f0c65b26e74beb3`.
 
 التصنيف: **موضع تعليق harness غير محدد بعد، وليس عيب أعمال مثبتًا**. أضيف إصلاح phase breadcrumbs وحدود 120 ثانية لكل phase؛ regression المحلي 5/5. لا تُغلق F-30 أو F-24 أو F-19 أو F-17 أو F-07؛ الحكم **لا يُباع**.
+
+
+## Finding F-19-QA42-2026-12-07 — F19-phase timeout بعد إكمال F-30 وF-24
+
+QA run `47784893262` على `main@b49c42066dc2ddf48b2256353d86a8391031c48d` بعد CI `47784305212`: Smoke نجح، وphase trace أثبت `F30-phase:complete` و`critical-business-open:complete` و`F24-phase:complete`. بدأ `F19-phase` ثم انتهى حرفيًا بـ`Error: F19-phase timed out after 120000ms` عند `windows-critical.cjs:22:14`.
+
+Diagnostics artifact ID `16045415722`، الاسم `windows-qa-startup-diagnostics-b49c42066dc2ddf48b2256353d86a8391031c48d`، الحجم `2488` bytes، ويحتوي trace `1629` bytes؛ لا `windows-critical.json` ولا installer SHA بسبب تخطي provenance. لا crash ولا assertion أعمال مثبت. التصنيف: harness substep غير محدد، لا إغلاق F-19.
+
+أضيف `runStep` بحد 30 ثانية وbreadcrumbs لـseed product/batch وreload وDOM/root قبل مواصلة السيناريو. regression المحلي 5/5. F-19/F-07/F-17 مفتوحة، F-30/F-24 جزئيتان فقط، والحكم **لا يُباع**.

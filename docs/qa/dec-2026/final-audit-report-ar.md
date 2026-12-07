@@ -361,3 +361,19 @@ at f19TenderVoidReturn (scripts/qa/windows-critical.cjs:196:10)
 مع ذلك بقي critical harness عالقًا حتى حد GitHub **45m0s** من `08:06:18Z` إلى `08:45:27Z`، وانتهى **cancelled**. لم يصل الأثر إلى `windows-critical.json` أو provenance؛ لا installer SHA. diagnostics artifact: الاسم `windows-qa-startup-diagnostics-6699dca8e6be2d8a7c9aad761f0c65b26e74beb3`، وحجمه سجله GitHub ضمن artifact diagnostics (يُحفظ مع run `47776456586`). الـraw trace لم يسجل أي F24/F19/F17/F07 phase؛ آخر lifecycle عند الإلغاء `critical-business:page-close` ثم `process-exit code=0`، بلا native crash أو Fatal startup error.
 
 الاستنتاج الدقيق: إصلاح PR #391 عالج boundedness الخاص بفتح `separate-store` فقط؛ موضع التعليق التالي غير مثبت بعد، ولا يجوز نسبته إلى F-24 أو F-19 أو SQLite. أضيف الآن `runPhase` مع breadcrumb begin/complete/error وحد 120 ثانية مستقل لكل من F30، فتح critical-business، F24، F19، F17، وF07، لكي يحدد التشغيل التالي المرحلة الحرفية دون انتظار 45 دقيقة. regression المحلي بعد الإضافة: ESLint، diff check، وcritical tests = **5/5**. F-30 ما تزال جزئية، F-24/F-17/F-19/F-07 مفتوحة، والحكم التجاري: **لا يُباع**.
+
+
+## 27. Windows QA run 47784893262 — F19-phase timed out بعد نجاح F-30 وF-24 — 2026-12-07
+
+أُعيد التشغيل على `main@b49c42066dc2ddf48b2256353d86a8391031c48d` بعد PR #392 وCI الرئيسي `47784305212`. نجحت build/native rebuild/NSIS وSmoke. فشل critical bounded بعد `12m26s` بدل انتظار حد الوظيفة العام.
+
+النص الحرفي من GitHub:
+
+```text
+Error: F19-phase timed out after 120000ms
+at scripts/qa/windows-critical.cjs:22:14
+```
+
+الـraw phase trace حسم الطبقات السابقة: `F30-phase:complete`، `critical-business-open:complete`، `F24-phase:complete`، ثم `F19-phase:begin` عند `09:06:01.118Z`، وبعد دقيقتين `F19-phase:timeout` و`F19-phase:error`. لم يظهر assertion أو native crash. diagnostics artifact ID `16045415722`، الاسم `windows-qa-startup-diagnostics-b49c42066dc2ddf48b2256353d86a8391031c48d`، الحجم `2488` bytes؛ الملفات الثلاثة: startup `3743` bytes، read-retry `2330` bytes، critical trace `1629` bytes. `windows-critical.json` غير موجود لأن critical لم يكتمل، وخطوات installer provenance تخطت؛ **لا يوجد installer SHA**.
+
+القرار الدقيق: F-30 bounded وF-24 packaged current ledger وصلا إلى `complete` في هذا التشغيل، لكن لا يغلقان الحرجية التجارية ضمن حدودهما المعلنة؛ F-19 لم يصل بعد إلى tender assertion. أضيف الآن `runStep` bounded بحد `30s` مع breadcrumbs لخطوات seed product، seed batch، renderer reload، DOM loaded، وroot rendered، لتحديد أول استدعاء معلق حرفيًا في التشغيل التالي. regression المحلي ESLint/diff check وcritical tests = **5/5**. الحكم التجاري: **لا يُباع**.

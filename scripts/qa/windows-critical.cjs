@@ -41,6 +41,18 @@ async function runPhase(label, operation, logFile) {
   }
 }
 
+async function runStep(label, operation, logFile) {
+  append(logFile, `${label}:begin`);
+  try {
+    const result = await withTimeout(label, operation, 30_000, logFile);
+    append(logFile, `${label}:complete`);
+    return result;
+  } catch (error) {
+    append(logFile, `${label}:error`, { error: error?.stack ?? String(error) });
+    throw error;
+  }
+}
+
 function installedExecutable(installDir) {
   const executable = path.join(installDir, 'ElAhmedRetailQA.exe');
   assert.ok(fs.existsSync(executable), `Missing packaged executable: ${executable}`);
@@ -175,13 +187,13 @@ async function f24Ledger(session, evidence) {
   evidence.F24 = { status: 'passed', sale, rows, boundary: 'This is a current packaged FIFO/damage ledger; it does not reconstruct the historical 50,000 incident.' };
 }
 
-async function f19TenderVoidReturn(session, evidence) {
+async function f19TenderVoidReturn(session, evidence, logFile) {
   const productId = 'qa-critical-f19-product';
-  const now = await createProduct(session, productId, 2, 50);
-  await createBatch(session, 'qa-critical-f19-batch', productId, 2, 50, now);
-  await session.page.reload();
-  await session.page.waitForLoadState('domcontentloaded');
-  await session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+  const now = await runStep('F19-seed-product', () => createProduct(session, productId, 2, 50), logFile);
+  await runStep('F19-seed-batch', () => createBatch(session, 'qa-critical-f19-batch', productId, 2, 50, now), logFile);
+  await runStep('F19-renderer-reload', () => session.page.reload(), logFile);
+  await runStep('F19-dom-content-loaded', () => session.page.waitForLoadState('domcontentloaded'), logFile);
+  await runStep('F19-root-rendered', () => session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 }), logFile);
   const setupPassword = session.page.getByTestId('setup-password');
   if (await setupPassword.count()) {
     await setupPassword.fill('QA-F19-Owner-2026!');
@@ -345,7 +357,7 @@ async function main() {
     await runPhase('F30-phase', () => f30MultiSession(executable, root, logFile, evidence), logFile);
     session = await runPhase('critical-business-open', () => openSession(executable, root, 'critical-business', logFile), logFile);
     await runPhase('F24-phase', () => f24Ledger(session, evidence), logFile);
-    await runPhase('F19-phase', () => f19TenderVoidReturn(session, evidence), logFile);
+    await runPhase('F19-phase', () => f19TenderVoidReturn(session, evidence, logFile), logFile);
     await runPhase('F17-phase', () => f17License(session, evidence), logFile);
     await runPhase('F07-phase', () => f07RawTrace(session, evidence, logFile), logFile);
     await closeSession(session);

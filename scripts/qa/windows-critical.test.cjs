@@ -32,6 +32,10 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /runPhase\('F30-phase'/);
   assert.match(source, /runPhase\('critical-business-open'/);
   assert.match(source, /runPhase\('F24-phase'/);
+  assert.match(source, /runStep\('F19-seed-product'/);
+  assert.match(source, /runStep\('F19-seed-batch'/);
+  assert.match(source, /runStep\('F19-renderer-reload'/);
+  assert.match(source, /runStep\('F19-root-rendered'/);
   assert.match(source, /QA-F30-A/);
   assert.match(source, /QA-F30-B/);
   assert.match(mainSource, /requestSingleInstanceLock/);
