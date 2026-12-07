@@ -92,20 +92,28 @@ async function openSession(executable, root, label, logFile) {
   fs.mkdirSync(userData, { recursive: true });
   const env = { ...process.env, APPDATA: roaming, LOCALAPPDATA: local };
   delete env.ELECTRON_RUN_AS_NODE;
-  const app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: 90_000 });
-  const page = await app.firstWindow({ timeout: 90_000 });
-  const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
-  page.on('close', () => lifecycle('page-close'));
-  page.on('crash', () => lifecycle('page-crash'));
-  page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
-  app.process().on('exit', (code, signal) => lifecycle('process-exit', { code, signal }));
-  await page.waitForLoadState('domcontentloaded');
-  await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
-  assert.match(await page.locator('#qa-build-warning').innerText(), /NOT FOR SALE/);
-  assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
-  const resolvedUserData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
-  assert.equal(path.resolve(resolvedUserData), path.resolve(userData), `${label} did not honor explicit userData`);
-  return { app, page, userData: resolvedUserData, sendSync: createRendererSendSync(page), logFile, userDataArg: userData };
+  let app;
+  try {
+    app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: 90_000 });
+    const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
+    app.process().on('exit', (code, signal) => lifecycle('process-exit', { code, signal }));
+    const page = await app.firstWindow({ timeout: 90_000 });
+    page.on('close', () => lifecycle('page-close'));
+    page.on('crash', () => lifecycle('page-crash'));
+    page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
+    await page.waitForLoadState('domcontentloaded', { timeout: 30_000 });
+    await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+    assert.match(await page.locator('#qa-build-warning').innerText({ timeout: 30_000 }), /NOT FOR SALE/);
+    assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
+    const resolvedUserData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
+    assert.equal(path.resolve(resolvedUserData), path.resolve(userData), `${label} did not honor explicit userData`);
+    return { app, page, userData: resolvedUserData, sendSync: createRendererSendSync(page), logFile, userDataArg: userData };
+  } catch (error) {
+    if (app) {
+      try { await app.close(); } catch { /* preserve original lifecycle error */ }
+    }
+    throw error;
+  }
 }
 
 async function closeSession(session) {
