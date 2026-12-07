@@ -226,6 +226,9 @@ describe('transactional native damaged FIFO through the production renderer IPC 
       inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
       remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
     });
+    expect(product).toMatchObject({ id: productId, quantity: 2 });
+    expect(batch).toMatchObject({ id: 'qa-damage-batch', remainingQty: 2 });
+    expect(Object.keys(batch as object)).toContain('productId');
     const before = db.prepare('SELECT quantity FROM products WHERE id = ?').get(productId);
     const damaged = invoke('db-sync:damaged_items:commitStockChange', {
       expected: null,

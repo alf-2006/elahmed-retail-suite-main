@@ -364,7 +364,14 @@ function logIpcDiagnostic(label: string, details: unknown) {
 
 function replySync<T>(event: Electron.IpcMainEvent, label: string, fallback: T, action: () => T) {
   try {
-    event.returnValue = action();
+    const result = action();
+    if (result === undefined) {
+      const error = new Error(`${label} action returned undefined`);
+      logIpcError(label, error);
+      event.returnValue = fallback;
+      return;
+    }
+    event.returnValue = result;
   } catch (error) {
     logIpcError(label, error);
     event.returnValue = fallback;
@@ -564,10 +571,12 @@ export function setupIpcHandlers(db: DB) {
         batch.createdAt ?? now,
         batch.updatedAt ?? now,
       );
-      const row = db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id);
+      const row = db.prepare('SELECT * FROM product_batches WHERE id = ?').get(id) as Record<string, unknown> | undefined;
       logIpcDiagnostic('db-sync:product_batches:add trace', { id, changes: result.changes, row: row ?? null });
+      if (result.changes !== 1 || !row) throw new Error('تم إدراج دفعة المخزون دون صف قابل للقراءة');
       logIpcDiagnostic('db-sync:product_batches:add end', { id, changes: result.changes });
-      return row;
+      // better-sqlite3 rows use a null prototype; return a plain structured-clone-safe object over Electron IPC.
+      return Object.fromEntries(Object.entries(row));
     });
   });
   ipcMain.on('db-sync:product_batches:update', (event, id: string, data: IpcPayload) => {
