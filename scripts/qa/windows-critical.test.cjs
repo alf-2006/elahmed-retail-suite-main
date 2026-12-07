@@ -104,9 +104,9 @@ test('F-17 probes the license gate with a valid packaged sale payload', () => {
   assert.match(source, /rollbackUiError/);
   assert.match(source, /Expired license UI error/);
   assert.match(source, /Clock rollback UI error/);
-  assert.match(source, /F17-expired-license-toast-visible/);
-  assert.match(source, /F17-rollback-license-toast-visible/);
-  assert.match(source, /data-radix-toast-viewport/);
+  assert.match(source, /F17-expired-license-message-visible/);
+  assert.match(source, /F17-rollback-license-message-visible/);
+  assert.match(source, /لا يمكن إتمام البيع\|الترخيص\|ترخيص/);
   assert.match(source, /F17-auth-login-submit/);
   assert.match(source, /F17-auth-login-visible/);
   assert.match(source, /F17-auth-login-interactable-state/);
