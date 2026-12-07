@@ -1,0 +1,291 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const { _electron } = require('@playwright/test');
+const { createRendererSendSync } = require('./windows-smoke.cjs');
+
+const LICENSE_KEY = 'gx_license_v1';
+const OUTPUT = path.resolve('release-qa');
+
+function append(file, event, fields = {}) {
+  fs.appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), event, ...fields })}\n`);
+}
+
+function installedExecutable(installDir) {
+  const executable = path.join(installDir, 'ElAhmedRetailQA.exe');
+  assert.ok(fs.existsSync(executable), `Missing packaged executable: ${executable}`);
+  return executable;
+}
+
+async function query(app, userData, sql, params = []) {
+  return app.evaluate((_electron, payload) => {
+    const req = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+    const path = req('node:path');
+    const Database = req(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+    const db = new Database(path.join(payload.userData, 'retail_prod.sqlite'), { readonly: true, fileMustExist: true });
+    const rows = db.prepare(payload.sql).all(...payload.params);
+    db.close();
+    return rows;
+  }, { userData, sql, params });
+}
+
+function installPackaged(output, sandbox) {
+  const installers = fs.readdirSync(output).filter((name) => name.endsWith('-Setup.exe'));
+  assert.equal(installers.length, 1, 'Exactly one QA installer is required');
+  const installDir = path.join(sandbox, 'installed-critical');
+  const result = spawnSync(path.join(output, installers[0]), ['/S', '/currentuser', `/D=${installDir}`], {
+    timeout: 180_000, windowsHide: true, stdio: 'pipe',
+  });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, `Critical harness NSIS install failed: ${result.stderr?.toString() ?? ''}`);
+  return installedExecutable(installDir);
+}
+
+async function openSession(executable, root, label, logFile) {
+  const roaming = path.join(root, label, 'roaming');
+  const local = path.join(root, label, 'local');
+  fs.mkdirSync(roaming, { recursive: true });
+  fs.mkdirSync(local, { recursive: true });
+  const env = { ...process.env, APPDATA: roaming, LOCALAPPDATA: local };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const app = await _electron.launch({ executablePath: executable, env, timeout: 90_000 });
+  const page = await app.firstWindow({ timeout: 90_000 });
+  const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
+  page.on('close', () => lifecycle('page-close'));
+  page.on('crash', () => lifecycle('page-crash'));
+  page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
+  app.process().on('exit', (code, signal) => lifecycle('process-exit', { code, signal }));
+  await page.waitForLoadState('domcontentloaded');
+  await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+  assert.match(await page.locator('#qa-build-warning').innerText(), /NOT FOR SALE/);
+  assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
+  const userData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
+  assert.ok(userData.includes(path.basename(roaming)) || userData.startsWith(roaming), `${label} userData escaped APPDATA: ${userData}`);
+  return { app, page, userData, sendSync: createRendererSendSync(page), logFile };
+}
+
+async function closeSession(session) {
+  try { await session.app.close(); } catch { /* diagnostics already recorded */ }
+}
+
+async function createProduct(session, id, quantity, cost = 100, inventoryType = 'computer') {
+  const now = new Date().toISOString();
+  const response = await session.sendSync('db-sync:products:add', {
+    id, name: `QA critical ${id}`, source: inventoryType, quantity,
+    newCostPrice: cost, salePrice: cost * 2, createdAt: now, updatedAt: now,
+  });
+  assert.ok(response, `products:add returned no response for ${id}`);
+  return now;
+}
+
+async function createBatch(session, id, productId, quantity, cost, now) {
+  const response = await session.sendSync('db-sync:product_batches:add', {
+    id, productId, productName: `QA critical ${productId}`, inventoryType: 'computer',
+    costPrice: cost, salePrice: cost * 2, quantity, remainingQty: quantity,
+    purchaseDate: now, createdAt: now, updatedAt: now,
+  });
+  assert.ok(response, `product_batches:add returned no response for ${id}`);
+}
+
+async function checkout(session, id, invoiceNumber, productId, quantity, cost, batches, cashAmount = quantity * cost * 2) {
+  const now = new Date().toISOString();
+  const response = await session.sendSync('db-sync:checkout:commit', {
+    sale: {
+      id, invoiceNumber, date: now, items: [{ productId, name: `QA critical ${productId}`, qty: quantity,
+        price: cost * 2, cost, lineDiscount: 0, batches }],
+      subtotal: quantity * cost * 2, discount: 0, total: quantity * cost * 2,
+      totalCost: quantity * cost, grossProfit: quantity * cost, marginPct: 50,
+      paymentMethod: 'cash', cashAmount, employee: 'QA critical cashier',
+      voidedAt: null, voidReason: null, voidedBy: null,
+    },
+    stockMovements: [{ id: `qa-critical-movement-${id}`, productId, type: 'sale',
+      quantityChange: -quantity, previousQuantity: 99, newQuantity: 99 - quantity,
+      reason: 'QA critical packaged acceptance', referenceId: id, userId: 'qa-critical-cashier',
+      timestamp: now }],
+    auditEntries: [{ id: `qa-critical-audit-${id}`, userId: 'qa-critical-cashier', action: 'sale_completed',
+      entityType: 'sale', entityId: id, beforeState: null, afterState: { qa: true },
+      machineId: 'qa-critical-windows', timestamp: now }],
+    sources: { [productId]: 'computer' }, allowOversell: false,
+  });
+  return response;
+}
+
+async function f24Ledger(session, evidence) {
+  const productId = 'qa-critical-f24-product';
+  const now = await createProduct(session, productId, 5, 100);
+  await createBatch(session, 'qa-critical-f24-b1', productId, 2, 100, now);
+  await createBatch(session, 'qa-critical-f24-b2', productId, 3, 120, now);
+  const sale = await checkout(session, 'qa-critical-f24-sale', 'QA-F24-0001', productId, 3, 100, [
+    { batchId: 'qa-critical-f24-b1', qtyFromBatch: 2, costPrice: 100, salePrice: 200, profit: 200 },
+    { batchId: 'qa-critical-f24-b2', qtyFromBatch: 1, costPrice: 120, salePrice: 200, profit: 80 },
+  ]);
+  assert.ok(sale?.ok !== false, `F-24 checkout failed: ${JSON.stringify(sale)}`);
+  const damage = await session.sendSync('db-sync:damaged_items:commitStockChange', {
+    expected: null,
+    next: { id: 'qa-critical-f24-damage', productName: `QA critical ${productId}`, productId,
+      quantity: 2, costPrice: 120, totalLoss: 240, reason: 'QA historical-ledger probe', category: 'computer',
+      addedBy: 'qa-critical-cashier', date: now.slice(0, 10), createdAt: now },
+    userId: 'qa-critical-cashier', requestId: `qa-critical-f24-${Date.now()}`,
+  });
+  assert.equal(damage?.ok, true, `F-24 damage commit failed: ${JSON.stringify(damage)}`);
+  const rows = {
+    product: await query(session.app, session.userData, 'SELECT id, quantity FROM products WHERE id = ?', [productId]),
+    batches: await query(session.app, session.userData, 'SELECT id, quantity, remainingQty, costPrice FROM product_batches WHERE productId = ? ORDER BY id', [productId]),
+    movements: await query(session.app, session.userData, 'SELECT type, quantityChange, referenceId FROM stock_movements WHERE productId = ? ORDER BY rowid', [productId]),
+    damage: await query(session.app, session.userData, 'SELECT id, quantity, costPrice, estimatedLoss FROM damaged_items WHERE id = ?', ['qa-critical-f24-damage']),
+  };
+  assert.deepEqual(rows.product, [{ id: productId, quantity: 0 }]);
+  assert.deepEqual(rows.batches, [
+    { id: 'qa-critical-f24-b1', quantity: 2, remainingQty: 0, costPrice: 100 },
+    { id: 'qa-critical-f24-b2', quantity: 3, remainingQty: 0, costPrice: 120 },
+  ]);
+  assert.deepEqual(rows.damage, [{ id: 'qa-critical-f24-damage', quantity: 2, costPrice: 120, estimatedLoss: 240 }]);
+  evidence.F24 = { status: 'passed', sale, rows, boundary: 'This is a current packaged FIFO/damage ledger; it does not reconstruct the historical 50,000 incident.' };
+}
+
+async function f19TenderVoidReturn(session, evidence) {
+  const productId = 'qa-critical-f19-product';
+  const now = await createProduct(session, productId, 2, 50);
+  await createBatch(session, 'qa-critical-f19-batch', productId, 2, 50, now);
+  const rejected = await checkout(session, 'qa-critical-f19-invalid', 'QA-F19-INVALID', productId, 1, 50,
+    [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50, salePrice: 100, profit: 50 }], 999999999);
+  assert.equal(rejected?.ok, false, `F-19 imaginary tender was not rejected: ${JSON.stringify(rejected)}`);
+  const sale = await checkout(session, 'qa-critical-f19-sale', 'QA-F19-0001', productId, 1, 50,
+    [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50, salePrice: 100, profit: 50 }], 100);
+  assert.ok(sale?.ok !== false, `F-19 valid tender failed: ${JSON.stringify(sale)}`);
+  const voided = await session.sendSync('db-sync:sales:upsert', {
+    id: 'qa-critical-f19-sale', invoiceNumber: 'QA-F19-0001', date: now, subtotal: 100, discount: 0,
+    total: 100, totalCost: 50, grossProfit: 50, marginPct: 50, paymentMethod: 'cash', employee: 'QA critical cashier',
+    voidedAt: now, voidReason: 'QA packaged cancellation', voidedBy: 'QA critical cashier', cashAmount: 100,
+    items: [{ id: 'qa-critical-f19-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, cost: 50, lineDiscount: 0,
+      batches: [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50 }] }], status: 'voided',
+  });
+  assert.ok(voided, 'F-19 void upsert returned no response');
+  const returned = await session.sendSync('db-sync:returns:add', {
+    id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalInvoiceNumber: 'QA-F19-0001',
+    originalSaleId: 'qa-critical-f19-sale', date: now.slice(0, 10), totalRefund: 100,
+    reason: 'QA packaged return', processedBy: 'QA critical cashier', createdAt: now,
+    items: [{ id: 'qa-critical-f19-return-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, reason: 'QA packaged return' }],
+  });
+  assert.ok(returned, 'F-19 return returned no response');
+  const rows = {
+    sale: await query(session.app, session.userData, 'SELECT id, invoiceNumber, voidedAt, voidReason, status FROM sales WHERE id = ?', ['qa-critical-f19-sale']),
+    returns: await query(session.app, session.userData, 'SELECT id, returnNumber, originalSaleId, totalRefund FROM return_records WHERE id = ?', ['qa-critical-f19-return']),
+    tender: await query(session.app, session.userData, 'SELECT relatedId, amount FROM safe_transactions WHERE relatedId LIKE ?', ['qa-critical-f19%']),
+  };
+  assert.equal(rows.sale[0].status, 'voided');
+  assert.deepEqual(rows.returns, [{ id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalSaleId: 'qa-critical-f19-sale', totalRefund: 100 }]);
+  assert.deepEqual(rows.tender, [{ relatedId: 'qa-critical-f19-sale', amount: 100 }]);
+  evidence.F19 = { status: 'passed', rejectedImaginaryTender: rejected, sale, voided, returned, rows,
+    boundary: 'This proves current packaged tender rejection, sale persistence, void persistence, and return linkage; it is not proof of the historical incident without its raw records.' };
+}
+
+async function f17License(session, evidence) {
+  const now = new Date();
+  const future = new Date(now.getTime() + 365 * 86400000).toISOString();
+  const expired = new Date(now.getTime() - 30 * 86400000).toISOString();
+  assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
+    { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: expired } }), true);
+  const deniedExpired = await session.sendSync('db-sync:checkout:commit', { sale: { id: 'qa-f17-expired', invoiceNumber: 'QA-F17-EXPIRED' } });
+  assert.equal(deniedExpired?.ok, false, `Expired license did not fail closed: ${JSON.stringify(deniedExpired)}`);
+  assert.match(String(deniedExpired?.error ?? ''), /ترخيص|الترخيص|license/i);
+  assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
+    { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: future } }), true);
+  const deniedRollback = await session.sendSync('db-sync:checkout:commit', { sale: { id: 'qa-f17-rollback', invoiceNumber: 'QA-F17-ROLLBACK' } });
+  assert.equal(deniedRollback?.ok, false, `Clock rollback did not fail closed: ${JSON.stringify(deniedRollback)}`);
+  assert.match(String(deniedRollback?.error ?? ''), /ترخيص|الترخيص|license/i);
+  const persisted = await query(session.app, session.userData, 'SELECT key, value FROM settings WHERE key = ?', [LICENSE_KEY]);
+  assert.equal(persisted.length, 1);
+  evidence.F17 = { status: 'passed', expiredResponse: deniedExpired, rollbackResponse: deniedRollback, persisted,
+    boundary: 'Packaged fail-closed/expiry and persisted future lastSeen probe passed. OS wall-clock mutation and production secret remain external gates; no production bypass was added.' };
+}
+
+async function f07RawTrace(session, evidence, retryLog) {
+  const labels = ['historical-ACC-000001', 'historical-ACC-000005', 'historical-drawer-movements'];
+  for (const label of labels) {
+    const rows = await query(session.app, session.userData,
+      label === 'historical-drawer-movements'
+        ? "SELECT relatedId, amount FROM safe_transactions WHERE relatedId LIKE 'ACC-%' ORDER BY createdAt"
+        : 'SELECT id, invoiceNumber, total, employee FROM sales WHERE invoiceNumber = ?',
+      label === 'historical-drawer-movements' ? [] : [label.replace('historical-', '')]);
+    append(retryLog, 'F07-raw-trace-read', { label, rows, result: rows.length ? 'found' : 'not-found' });
+  }
+  const trace = fs.readFileSync(retryLog, 'utf8');
+  assert.match(trace, /F07-raw-trace-read/);
+  evidence.F07 = { status: 'attempted', traceFile: path.basename(retryLog), traceLines: trace.split('\n').filter(Boolean).length,
+    boundary: 'The packaged read found only the current QA database state; no historical raw trace for loss 15,700 or duplicate invoices was present.' };
+}
+
+async function f30MultiSession(executable, root, logFile, evidence) {
+  const sharedRoot = path.join(root, 'same-store');
+  const primary = await openSession(executable, root, 'same-store-primary', logFile);
+  const sameRoaming = path.join(root, 'same-store-primary', 'roaming');
+  const sameLocal = path.join(root, 'same-store-primary', 'local');
+  const second = spawn(executable, [], { env: { ...process.env, APPDATA: sameRoaming, LOCALAPPDATA: sameLocal }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const secondResult = await new Promise((resolve) => {
+    let stdout = ''; let stderr = '';
+    second.stdout.on('data', (data) => { stdout += data.toString(); });
+    second.stderr.on('data', (data) => { stderr += data.toString(); });
+    const timer = setTimeout(() => { second.kill(); resolve({ code: null, signal: 'timeout', stdout, stderr }); }, 30_000);
+    second.once('exit', (code, signal) => { clearTimeout(timer); resolve({ code, signal, stdout, stderr }); });
+  });
+  append(logFile, 'F30-same-userData-second-launch', { result: secondResult });
+  assert.notEqual(secondResult.signal, 'timeout', 'Second same-userData packaged launch did not terminate under single-instance guard');
+  const sessionA = primary;
+  const sessionB = await openSession(executable, root, 'separate-store', logFile);
+  const productA = 'qa-critical-f30-a';
+  const productB = 'qa-critical-f30-b';
+  const nowA = await createProduct(sessionA, productA, 1, 10);
+  const nowB = await createProduct(sessionB, productB, 1, 10);
+  await createBatch(sessionA, 'qa-critical-f30-batch-a', productA, 1, 10, nowA);
+  await createBatch(sessionB, 'qa-critical-f30-batch-b', productB, 1, 10, nowB);
+  const saleA = await checkout(sessionA, 'qa-critical-f30-sale-a', 'QA-F30-A', productA, 1, 10, [{ batchId: 'qa-critical-f30-batch-a', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
+  const saleB = await checkout(sessionB, 'qa-critical-f30-sale-b', 'QA-F30-B', productB, 1, 10, [{ batchId: 'qa-critical-f30-batch-b', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
+  assert.ok(saleA?.ok !== false && saleB?.ok !== false);
+  const [dbA, dbB] = await Promise.all([
+    query(sessionA.app, sessionA.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
+    query(sessionB.app, sessionB.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
+  ]);
+  assert.deepEqual(dbA, [{ sales: 1, cash: 20 }]);
+  assert.deepEqual(dbB, [{ sales: 1, cash: 20 }]);
+  evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult, separatePackagedSessions: { dbA, dbB, saleA, saleB },
+    boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
+  await closeSession(sessionB);
+  await closeSession(sessionA);
+  void sharedRoot;
+}
+
+async function main() {
+  assert.equal(process.platform, 'win32', 'This is a Windows packaged critical harness, not Linux emulation');
+  fs.mkdirSync(OUTPUT, { recursive: true });
+  const root = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'retail-critical-'));
+  const logFile = path.join(OUTPUT, 'windows-critical-trace.log');
+  fs.writeFileSync(logFile, '');
+  let session;
+  const evidence = { status: 'passed', scope: 'hosted Windows packaged critical harness; NOT FOR SALE' };
+  try {
+    const executable = installPackaged(OUTPUT, root);
+    await f30MultiSession(executable, root, logFile, evidence);
+    session = await openSession(executable, root, 'critical-business', logFile);
+    await f24Ledger(session, evidence);
+    await f19TenderVoidReturn(session, evidence);
+    await f17License(session, evidence);
+    await f07RawTrace(session, evidence, logFile);
+    await closeSession(session);
+    fs.writeFileSync(path.join(OUTPUT, 'windows-critical.json'), JSON.stringify(evidence, null, 2) + '\n');
+    console.log('Critical packaged harness passed; evidence written to release-qa/windows-critical.json. NOT FOR SALE.');
+  } finally {
+    if (session) await closeSession(session);
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+  }
+}
+
+if (require.main === module) main().catch((error) => {
+  console.error(error?.stack ?? String(error));
+  process.exitCode = 1;
+});
+
+module.exports = { query, append, createProduct, createBatch, checkout };
