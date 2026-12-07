@@ -14,6 +14,21 @@ function append(file, event, fields = {}) {
   fs.appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), event, ...fields })}\n`);
 }
 
+async function withTimeout(label, operation, timeoutMs, logFile) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      append(logFile, `${label}:timeout`, { timeoutMs });
+      reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([operation(), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function installedExecutable(installDir) {
   const executable = path.join(installDir, 'ElAhmedRetailQA.exe');
   assert.ok(fs.existsSync(executable), `Missing packaged executable: ${executable}`);
@@ -278,26 +293,31 @@ async function f30MultiSession(executable, root, logFile, evidence) {
   assert.equal(secondResult.error, null, `Second same-userData launch did not terminate: ${JSON.stringify(secondResult)}`);
   assert.equal(secondResult.signal, null, `Second same-userData launch was killed: ${JSON.stringify(secondResult)}`);
   const sessionA = primary;
-  const sessionB = await openSession(executable, root, 'separate-store', logFile);
-  const productA = 'qa-critical-f30-a';
-  const productB = 'qa-critical-f30-b';
-  const nowA = await createProduct(sessionA, productA, 1, 10);
-  const nowB = await createProduct(sessionB, productB, 1, 10);
-  await createBatch(sessionA, 'qa-critical-f30-batch-a', productA, 1, 10, nowA);
-  await createBatch(sessionB, 'qa-critical-f30-batch-b', productB, 1, 10, nowB);
-  const saleA = await checkout(sessionA, 'qa-critical-f30-sale-a', 'QA-F30-A', productA, 1, 10, [{ batchId: 'qa-critical-f30-batch-a', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
-  const saleB = await checkout(sessionB, 'qa-critical-f30-sale-b', 'QA-F30-B', productB, 1, 10, [{ batchId: 'qa-critical-f30-batch-b', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
-  assert.ok(saleA?.ok !== false && saleB?.ok !== false);
-  const [dbA, dbB] = await Promise.all([
-    query(sessionA.app, sessionA.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
-    query(sessionB.app, sessionB.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
-  ]);
-  assert.deepEqual(dbA, [{ sales: 1, cash: 20 }]);
-  assert.deepEqual(dbB, [{ sales: 1, cash: 20 }]);
-  evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult, separatePackagedSessions: { dbA, dbB, saleA, saleB },
-    boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
-  await closeSession(sessionB);
-  await closeSession(sessionA);
+  let sessionB;
+  try {
+    sessionB = await withTimeout('F30-separate-store-open', () => openSession(executable, root, 'separate-store', logFile), 120_000, logFile);
+    append(logFile, 'F30-separate-store-open-complete');
+    const productA = 'qa-critical-f30-a';
+    const productB = 'qa-critical-f30-b';
+    const nowA = await createProduct(sessionA, productA, 1, 10);
+    const nowB = await createProduct(sessionB, productB, 1, 10);
+    await createBatch(sessionA, 'qa-critical-f30-batch-a', productA, 1, 10, nowA);
+    await createBatch(sessionB, 'qa-critical-f30-batch-b', productB, 1, 10, nowB);
+    const saleA = await checkout(sessionA, 'qa-critical-f30-sale-a', 'QA-F30-A', productA, 1, 10, [{ batchId: 'qa-critical-f30-batch-a', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
+    const saleB = await checkout(sessionB, 'qa-critical-f30-sale-b', 'QA-F30-B', productB, 1, 10, [{ batchId: 'qa-critical-f30-batch-b', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
+    assert.ok(saleA?.ok !== false && saleB?.ok !== false);
+    const [dbA, dbB] = await Promise.all([
+      query(sessionA.app, sessionA.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
+      query(sessionB.app, sessionB.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
+    ]);
+    assert.deepEqual(dbA, [{ sales: 1, cash: 20 }]);
+    assert.deepEqual(dbB, [{ sales: 1, cash: 20 }]);
+    evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult, separatePackagedSessions: { dbA, dbB, saleA, saleB },
+      boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
+  } finally {
+    await closeSession(sessionB);
+    await closeSession(sessionA);
+  }
 }
 
 async function main() {
