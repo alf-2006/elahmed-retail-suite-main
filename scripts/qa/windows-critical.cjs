@@ -101,7 +101,7 @@ async function openSession(executable, root, label, logFile) {
     page.on('close', () => lifecycle('page-close'));
     page.on('crash', () => lifecycle('page-crash'));
     page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
-    await page.waitForLoadState('domcontentloaded', { timeout: 30_000 });
+    await page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 30_000 });
     await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
     assert.match(await page.locator('#qa-build-warning').innerText({ timeout: 30_000 }), /NOT FOR SALE/);
     assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
