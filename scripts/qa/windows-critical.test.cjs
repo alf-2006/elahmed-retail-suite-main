@@ -8,6 +8,7 @@ const test = require('node:test');
 const source = fs.readFileSync(path.join(__dirname, 'windows-critical.cjs'), 'utf8');
 const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/windows-qa-installer.yml'), 'utf8');
 const mainSource = fs.readFileSync(path.join(__dirname, '../../electron/main.ts'), 'utf8');
+const ipcHandlersSource = fs.readFileSync(path.join(__dirname, '../../electron/ipcHandlers.ts'), 'utf8');
 
 test('critical harness is a real packaged Electron harness, not SQL-only emulation', () => {
   assert.match(source, /_electron\.launch/);
@@ -73,6 +74,14 @@ test('F-19 asserts the production cash contract and one cash ledger row', () => 
   assert.match(source, /total: 100, paymentMethod: 'cash', cashAmount: null/);
   assert.match(source, /SELECT relatedId, amount FROM safe_transactions WHERE relatedId = \\?/);
   assert.match(source, /assert\.deepEqual\(rows\.tender, \[\{ relatedId: sale\.id, amount: 100 \}\]\)/);
+});
+
+test('F-19 void IPC has raw begin, before-read, after-read, and complete breadcrumbs', () => {
+  assert.match(ipcHandlersSource, /db-sync:sales:upsert begin/);
+  assert.match(ipcHandlersSource, /db-sync:sales:upsert before-read/);
+  assert.match(ipcHandlersSource, /db-sync:sales:upsert after-read/);
+  assert.match(ipcHandlersSource, /db-sync:sales:upsert complete/);
+  assert.match(source, /runStep\('F19-void-ipc'/);
 });
 
 test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {
