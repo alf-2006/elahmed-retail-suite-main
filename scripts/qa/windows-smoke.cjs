@@ -162,10 +162,14 @@ async function main() {
   }
 }
 
-async function runPackagedBusinessAcceptance(window, electronApp, userData, retryLog, packagedDatabaseModule) {
-  const sendSync = (channel, ...args) => window.evaluate(({ channel, args }) => (
+function createRendererSendSync(window) {
+  return async (channel, ...args) => await window.evaluate(({ channel, args }) => (
     window.electron.ipcRenderer.sendSync(channel, ...args)
   ), { channel, args });
+}
+
+async function runPackagedBusinessAcceptance(window, electronApp, userData, retryLog, packagedDatabaseModule) {
+  const sendSync = createRendererSendSync(window);
   const now = new Date().toISOString();
   const readOne = async (label, sql, ...params) => {
     // On hosted Windows, a separate readonly WAL reader can briefly lag the
@@ -196,7 +200,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   };
   const productId = 'qa-packaged-product';
   const damageProductId = 'qa-packaged-damage-product';
-  const product = sendSync('db-sync:products:add', {
+  const product = await sendSync('db-sync:products:add', {
     id: productId, name: 'QA packaged product', source: 'mobile', quantity: 2,
     newCostPrice: 100, salePrice: 150, createdAt: now, updatedAt: now,
   });
@@ -237,7 +241,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
     }, { userData });
     throw new Error(`Packaged IPC product creation failed: response=${JSON.stringify(product)} dbRow=${JSON.stringify(productRow)} probe=${JSON.stringify(productProbe)} startupTail=${startupLog}`);
   }
-  const batch = sendSync('db-sync:product_batches:add', {
+  const batch = await sendSync('db-sync:product_batches:add', {
     id: 'qa-packaged-batch', productId, productName: 'QA packaged product',
     inventoryType: 'mobile', costPrice: 100, salePrice: 150, quantity: 2,
     remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
@@ -279,8 +283,8 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   }
   assert.deepEqual(batchRow, { id: 'qa-packaged-batch', remainingQty: 2 });
 
-  function checkout(id, invoiceNumber, previousQuantity, newQuantity) {
-    return sendSync('db-sync:checkout:commit', {
+  async function checkout(id, invoiceNumber, previousQuantity, newQuantity) {
+    return await sendSync('db-sync:checkout:commit', {
       sale: { id, invoiceNumber, date: now, items: [{ productId, name: 'QA packaged product', qty: 1,
         price: 150, cost: 100, lineDiscount: 0,
         batches: [{ batchId: 'qa-packaged-batch', qtyFromBatch: 1, costPrice: 100, salePrice: 150, profit: 50 }] }],
@@ -296,14 +300,14 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
       sources: { [productId]: 'mobile' }, allowOversell: false,
     });
   }
-  const saleA = checkout('qa-sale-a', 'QA-WIN-0001', 2, 1);
-  const saleB = checkout('qa-sale-b', 'QA-WIN-0002', 1, 0);
-  const duplicate = checkout('qa-sale-b', 'QA-WIN-0002', 0, 0);
+  const saleA = await checkout('qa-sale-a', 'QA-WIN-0001', 2, 1);
+  const saleB = await checkout('qa-sale-b', 'QA-WIN-0002', 1, 0);
+  const duplicate = await checkout('qa-sale-b', 'QA-WIN-0002', 0, 0);
   assert.ok(duplicate, 'Packaged checkout retry returned no IPC response; DB proof follows');
 
-  sendSync('db-sync:shift_closings:buildSummary', 'qa-packaged-cashier', 300, 'QA packaged acceptance');
+  await sendSync('db-sync:shift_closings:buildSummary', 'qa-packaged-cashier', 300, 'QA packaged acceptance');
 
-  const damageProduct = sendSync('db-sync:products:add', {
+  const damageProduct = await sendSync('db-sync:products:add', {
     id: damageProductId, name: 'QA damaged product', source: 'computer', quantity: 2,
     newCostPrice: 100, salePrice: 200, createdAt: now, updatedAt: now,
   });
@@ -313,7 +317,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'batch-handler-begin', requestId: damageBatchRequestId, channel: 'db-sync:product_batches:add' })}\n`);
   let damageBatch;
   try {
-    damageBatch = sendSync('db-sync:product_batches:add', {
+    damageBatch = await sendSync('db-sync:product_batches:add', {
       id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',
       inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
       remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
@@ -329,7 +333,7 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-begin', requestId: damageRequestId, channel: 'db-sync:damaged_items:commitStockChange' })}\n`);
   let damaged;
   try {
-    damaged = sendSync('db-sync:damaged_items:commitStockChange', {
+    damaged = await sendSync('db-sync:damaged_items:commitStockChange', {
       expected: null,
       next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId: damageProductId,
         quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
@@ -397,4 +401,4 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
 
 if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
 
-module.exports = { requireFromElectronEvaluate, resolvePackagedModulePath };
+module.exports = { createRendererSendSync, requireFromElectronEvaluate, resolvePackagedModulePath };
