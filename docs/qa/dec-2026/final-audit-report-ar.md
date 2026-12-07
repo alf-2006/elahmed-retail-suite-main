@@ -258,3 +258,14 @@ F-30 تبقى **جزئية packaged**: smoke يثبت بيعين داخل عمل
 طابق هذا تمامًا `SHA256SUMS.txt` عبر `sha256sum --check`، وطابق `qa-manifest.json` الذي يحمل `sourceSHA=9dc428ed84d3c4e67e04311fa7727d6b5d29b8b2` و`runId=47741121451`. هذه مطابقة installer محلية قابلة للمراجعة لـQA #36، وليست إعادة hash لـQA #35؛ artifact #35 ما زال غير قابل للتنزيل الكامل بسبب `unexpected EOF`.
 
 تبقى provenance #36 hosted/unsigned وQA-only. كما أن فحص `electron/main.ts` يثبت وجود `requestSingleInstanceLock()` مع تعليق مصدر صريح يمنع تشغيل نسختين على SQLite المحلي، لذلك لم يُفتح bypass إنتاجي فقط لإيهام قبول F-30. تزامن أجهزة حقيقي يتطلب مسار Server/WAL متعدد العملاء أو بيئة أجهزة مستقلة، وما زال خارج هذا hosted smoke. الحكم التجاري ثابت: **لا يُباع**.
+
+
+## 20. QA #25 — فشل assertion F-19 وحدود عقد IPC — 2026-12-07
+
+على `main@4b7157484ce6dd619cbbb465cc760c11f4018908`، وبعد PR #385 (`d5d878dd971185800a1c4ada74d9dee1740822b4`) وCI الرئيسي `47753238046`، أُطلق Windows QA #25 في run `47753587198`. نجح smoke الأساسي، لكن harness الحرج فشل بعد **9m42s** بخروج 1 عند `scripts/qa/windows-critical.cjs:157:10` بالنص الحرفي:
+
+`AssertionError [ERR_ASSERTION]: F-19 imaginary tender was not rejected: {"ok":true,"saleId":"qa-critical-f19-invalid","alreadyCommitted":false}`
+
+diagnostics artifact ID `16030948914`، وZIP صالح بحجم `2218` bytes. التصنيف: خطأ في assertion harness وحدود العقد، لا native crash ولا إثبات عيب source؛ `db-sync:checkout:commit` لا ينفذ `tenderedAmountError` الخاصة بمسار renderer/service في `saleService.ts` و`PaymentStep.tsx`.
+
+الإصلاح الجاري على `fix/qa-critical-f19-ui` يقود POS المعبأ الحقيقي: search، فتح PaymentStep، إدخال `999999999`، إثبات alert وتعطيل زر التأكيد وعدم إنشاء sale، ثم البيع الصحيح من UI وربط الإلغاء والمرتجع بالسجل الناتج. regression الساكن **4/4** وESLint أخضران محليًا. لم يُدمج الإصلاح ولم تُعد Windows QA بعد؛ لذلك F-19 مفتوحة. F-07/F-17/F-24 مفتوحة، وF-30 جزئية، والحكم التجاري **لا يُباع**.
