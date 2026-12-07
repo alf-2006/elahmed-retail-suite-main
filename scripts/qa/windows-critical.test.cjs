@@ -95,6 +95,8 @@ test('F-19 void IPC has raw begin, before-read, after-read, and complete breadcr
 });
 
 test('F-17 probes the license gate with a valid packaged sale payload', () => {
+  assert.match(source, /const QA_OWNER_PASSWORD =/);
+  assert.equal((source.match(/QA_OWNER_PASSWORD/g) || []).length >= 5, true);
   assert.match(source, /qa-critical-f17-product/);
   assert.match(source, /qa-critical-f17-batch/);
   assert.match(source, /getByRole\('button', \{ name: 'تأكيد الدفع وإتمام البيع' \}\)/);
