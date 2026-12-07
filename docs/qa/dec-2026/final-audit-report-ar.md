@@ -243,3 +243,18 @@ damage-product-after-ipc-insert: attempt 2, 4ms, row {id: qa-packaged-damage-pro
 F-30 تبقى **جزئية packaged**: smoke يثبت بيعين داخل عملية واحدة وidempotent retry، لا concurrency/store عبر جهازين أو عمليتي OS. F-24 تبقى **جزئية packaged**: smoke يثبت FIFO allocation لمسار تلف اصطناعي، لا دفتر التاريخ أو تفسير تكلفة الصفر وخسارة `50,000`. F-17 تبقى **مفتوحة** لعدم وجود تغيير ساعة النظام داخل packaged مع license gate. F-19 تبقى **مفتوحة** لعدم وجود packaged tender/cancel/return acceptance يطابق السيناريو الأصلي. F-07 تبقى **مفتوحة** لعدم وجود raw trace تاريخي يفسر فقد `15,700` أو تكرار الرقم.
 
 حدود التشغيل: Windows GitHub-hosted VM، installer unsigned، QA-only، وليس Windows متجرًا حقيقيًا أو توقيعًا أو طابعة حرارية أو تعدد أجهزة حقيقي. كما أن CI main بعد دمج PR #382 `47740248768` ناجح في وظائف الكود، لكن Vercel فشل بـ`Deployment rate limited — retry in 24 hours`؛ هذا قيد نشر خارجي ولا يُسجل كفشل source ولا يُعاد تشغيله قبل انتهاء الحد. الحكم التجاري ثابت: **لا يُباع**.
+
+
+## 19. إعادة hash محلية ناجحة لـQA #36 — 2026-12-07
+
+بعد فشل تنزيل artifact #35 المتكرر، نجح المسار البديل لتنزيل artifact installer لـWindows QA **#36 / run `47741121451` / artifact ID `16026341620`** عبر GitHub REST API. الملف الناتج حجمه `112,905,777` bytes، وSHA256 لأرشيف ZIP المحفوظ محليًا هو:
+
+`c8f07a43339e956a3c34d397f4279aa336207d62edc90fff25e70fc4b50a0eda`
+
+اختبار `unzip -t` مرّ بلا أخطاء، وأثبت وجود central directory وجميع الملفات الستة. بعد استخراج المثبت، كان حجمه `112,893,763` bytes، وحساب SHA256 المحلي أعطى:
+
+`e1870caa47a19d9e2d0764bd8088c3ec44f93f268599075f81045f022c60ee20`
+
+طابق هذا تمامًا `SHA256SUMS.txt` عبر `sha256sum --check`، وطابق `qa-manifest.json` الذي يحمل `sourceSHA=9dc428ed84d3c4e67e04311fa7727d6b5d29b8b2` و`runId=47741121451`. هذه مطابقة installer محلية قابلة للمراجعة لـQA #36، وليست إعادة hash لـQA #35؛ artifact #35 ما زال غير قابل للتنزيل الكامل بسبب `unexpected EOF`.
+
+تبقى provenance #36 hosted/unsigned وQA-only. كما أن فحص `electron/main.ts` يثبت وجود `requestSingleInstanceLock()` مع تعليق مصدر صريح يمنع تشغيل نسختين على SQLite المحلي، لذلك لم يُفتح bypass إنتاجي فقط لإيهام قبول F-30. تزامن أجهزة حقيقي يتطلب مسار Server/WAL متعدد العملاء أو بيئة أجهزة مستقلة، وما زال خارج هذا hosted smoke. الحكم التجاري ثابت: **لا يُباع**.

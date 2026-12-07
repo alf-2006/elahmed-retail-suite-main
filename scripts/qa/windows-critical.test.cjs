@@ -1,0 +1,47 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const source = fs.readFileSync(path.join(__dirname, 'windows-critical.cjs'), 'utf8');
+const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/windows-qa-installer.yml'), 'utf8');
+const mainSource = fs.readFileSync(path.join(__dirname, '../../electron/main.ts'), 'utf8');
+
+test('critical harness is a real packaged Electron harness, not SQL-only emulation', () => {
+  assert.match(source, /_electron\.launch/);
+  assert.match(source, /window\.electron\.ipcRenderer\.sendSync/);
+  assert.match(source, /retail_prod\.sqlite/);
+  assert.match(source, /better-sqlite3/);
+  assert.match(source, /query\(session\.app/);
+  assert.doesNotMatch(source, /INSERT INTO (sales|product_batches|damaged_items)/);
+});
+
+test('F-30 attempts both same-store guard and distinct packaged userData sessions', () => {
+  assert.match(source, /F30-same-userData-second-launch/);
+  assert.match(source, /same-store-primary/);
+  assert.match(source, /separate-store/);
+  assert.match(source, /QA-F30-A/);
+  assert.match(source, /QA-F30-B/);
+  assert.match(mainSource, /requestSingleInstanceLock/);
+  assert.doesNotMatch(source, /requestSingleInstanceLock\s*=|disable.*single|bypass.*lock/i);
+});
+
+test('critical harness covers the five requested evidence waves and emits raw traces', () => {
+  for (const marker of ['F24', 'F19', 'F17', 'F07', 'windows-critical-trace.log']) assert.match(source, new RegExp(marker));
+  assert.match(source, /QA-F24-0001/);
+  assert.match(source, /qa-critical-f24-damage/);
+  assert.match(source, /QA-F19-INVALID/);
+  assert.match(source, /db-sync:returns:add/);
+  assert.match(source, /db-sync:sales:upsert/);
+  assert.match(source, /gx_license_v1/);
+  assert.match(source, /historical-ACC-000001/);
+});
+
+test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {
+  assert.match(workflow, /node scripts\/qa\/windows-critical\.cjs/);
+  assert.match(workflow, /release-qa\/windows-critical\.json/);
+  assert.match(workflow, /release-qa\/windows-critical-trace\.log/);
+  assert.match(workflow, /no installer upload allowed/);
+});
