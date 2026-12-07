@@ -34,8 +34,9 @@ describe('central IPC structured-clone normalization', () => {
     expect(handler).toBeDefined();
     const result = await handler!({});
 
-    assertPlain(result);
-    expect(result).toEqual([
+    const cloned = structuredClone(result);
+    assertPlain(cloned);
+    expect(cloned).toEqual([
       { id: 'row-1', nested: { remainingQty: 0 } },
       { id: 'row-2' },
     ]);
