@@ -97,10 +97,11 @@ test('F-19 void IPC has raw begin, before-read, after-read, and complete breadcr
 test('F-17 probes the license gate with a valid packaged sale payload', () => {
   assert.match(source, /qa-critical-f17-product/);
   assert.match(source, /qa-critical-f17-batch/);
-  assert.match(source, /checkout\(session, 'qa-f17-expired'/);
-  assert.match(source, /checkout\(session, 'qa-f17-rollback'/);
-  assert.match(source, /Expired license did not fail closed/);
-  assert.match(source, /Clock rollback did not fail closed/);
+  assert.match(source, /getByRole\('button', \{ name: 'تأكيد الدفع وإتمام البيع' \}\)/);
+  assert.match(source, /expiredUiError/);
+  assert.match(source, /rollbackUiError/);
+  assert.match(source, /Expired license UI error/);
+  assert.match(source, /Clock rollback UI error/);
 });
 
 test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {

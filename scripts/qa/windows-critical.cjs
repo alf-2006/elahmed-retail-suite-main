@@ -309,21 +309,36 @@ async function f17License(session, evidence) {
   const productId = 'qa-critical-f17-product';
   const seedAt = await createProduct(session, productId, 2, 25);
   await createBatch(session, 'qa-critical-f17-batch', productId, 2, 25, seedAt);
+  const baselineSales = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
+  const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
+  await posLink.waitFor({ state: 'visible', timeout: 30_000 });
+  await posLink.click();
+  const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
+  await search.waitFor({ state: 'visible', timeout: 30_000 });
+  await session.page.getByRole('tab', { name: /كمبيوترات/ }).click();
+  await search.fill(`QA critical ${productId}`);
+  await search.press('Enter');
+  await session.page.getByRole('button', { name: /^إتمام البيع/ }).click();
+  const tender = session.page.getByLabel('المبلغ المدفوع من العميل');
+  await tender.fill('50');
+  const confirm = session.page.getByRole('button', { name: 'تأكيد الدفع وإتمام البيع' });
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: expired } }), true);
-  const deniedExpired = await checkout(session, 'qa-f17-expired', 'QA-F17-EXPIRED', productId, 1, 25,
-    [{ batchId: 'qa-critical-f17-batch', qtyFromBatch: 1, costPrice: 25 }]);
-  assert.equal(deniedExpired?.ok, false, `Expired license did not fail closed: ${JSON.stringify(deniedExpired)}`);
-  assert.match(String(deniedExpired?.error ?? ''), /ترخيص|الترخيص|license/i);
+  await confirm.click();
+  const expiredError = await session.page.getByRole('alert').last().innerText();
+  assert.match(expiredError, /ترخيص|الترخيص|license/i, `Expired license UI error: ${expiredError}`);
+  const afterExpired = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
+  assert.deepEqual(afterExpired, baselineSales, 'Expired license created a packaged UI sale');
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: future } }), true);
-  const deniedRollback = await checkout(session, 'qa-f17-rollback', 'QA-F17-ROLLBACK', productId, 1, 25,
-    [{ batchId: 'qa-critical-f17-batch', qtyFromBatch: 1, costPrice: 25 }]);
-  assert.equal(deniedRollback?.ok, false, `Clock rollback did not fail closed: ${JSON.stringify(deniedRollback)}`);
-  assert.match(String(deniedRollback?.error ?? ''), /ترخيص|الترخيص|license/i);
+  await confirm.click();
+  const rollbackError = await session.page.getByRole('alert').last().innerText();
+  assert.match(rollbackError, /ترخيص|الترخيص|license/i, `Clock rollback UI error: ${rollbackError}`);
+  const afterRollback = await query(session.app, session.userData, 'SELECT COUNT(*) AS count FROM sales', []);
+  assert.deepEqual(afterRollback, baselineSales, 'Clock rollback created a packaged UI sale');
   const persisted = await query(session.app, session.userData, 'SELECT key, value FROM settings WHERE key = ?', [LICENSE_KEY]);
   assert.equal(persisted.length, 1);
-  evidence.F17 = { status: 'passed', expiredResponse: deniedExpired, rollbackResponse: deniedRollback, persisted,
+  evidence.F17 = { status: 'passed', expiredUiError: expiredError, rollbackUiError: rollbackError, persisted,
     boundary: 'Packaged fail-closed/expiry and persisted future lastSeen probe passed. OS wall-clock mutation and production secret remain external gates; no production bypass was added.' };
 }
 
