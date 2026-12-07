@@ -152,14 +152,35 @@ async function f19TenderVoidReturn(session, evidence) {
   const productId = 'qa-critical-f19-product';
   const now = await createProduct(session, productId, 2, 50);
   await createBatch(session, 'qa-critical-f19-batch', productId, 2, 50, now);
-  const rejected = await checkout(session, 'qa-critical-f19-invalid', 'QA-F19-INVALID', productId, 1, 50,
-    [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50, salePrice: 100, profit: 50 }], 999999999);
-  assert.equal(rejected?.ok, false, `F-19 imaginary tender was not rejected: ${JSON.stringify(rejected)}`);
-  const sale = await checkout(session, 'qa-critical-f19-sale', 'QA-F19-0001', productId, 1, 50,
-    [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50, salePrice: 100, profit: 50 }], 100);
-  assert.ok(sale?.ok !== false, `F-19 valid tender failed: ${JSON.stringify(sale)}`);
+  await session.page.reload();
+  await session.page.waitForLoadState('domcontentloaded');
+  await session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+  const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
+  await search.fill(`QA critical ${productId}`);
+  await search.press('Enter');
+  const checkoutButton = session.page.getByRole('button', { name: /^إتمام البيع/ });
+  await checkoutButton.click();
+  const tenderInput = session.page.getByLabel('المبلغ المدفوع من العميل');
+  await tenderInput.fill('999999999');
+  const tenderError = session.page.getByRole('alert');
+  await tenderError.waitFor({ state: 'visible', timeout: 10_000 });
+  assert.match(await tenderError.innerText(), /أقصى|مبلغ|فكة|صحيح/);
+  const confirm = session.page.getByRole('button', { name: 'تأكيد الدفع وإتمام البيع' });
+  assert.equal(await confirm.isDisabled(), true, 'PaymentStep enabled imaginary tender confirmation');
+  const invalidRows = await query(session.app, session.userData, 'SELECT id FROM sales WHERE id = ?', ['qa-critical-f19-invalid']);
+  assert.deepEqual(invalidRows, [], 'Imaginary tender created a sale through the packaged UI');
+  const rejected = { uiError: await tenderError.innerText(), confirmationDisabled: await confirm.isDisabled(), persistedSales: invalidRows };
+  await tenderInput.fill('100');
+  await confirm.click();
+  await session.page.waitForTimeout(500);
+  const saleRows = await query(session.app, session.userData,
+    'SELECT id, invoiceNumber, total, paymentMethod, cashAmount FROM sales ORDER BY rowid DESC LIMIT 1', []);
+  assert.equal(saleRows.length, 1, 'F-19 valid packaged UI sale was not persisted');
+  assert.deepEqual(saleRows[0], { id: saleRows[0].id, invoiceNumber: saleRows[0].invoiceNumber,
+    total: 100, paymentMethod: 'cash', cashAmount: 100 });
+  const sale = saleRows[0];
   const voided = await session.sendSync('db-sync:sales:upsert', {
-    id: 'qa-critical-f19-sale', invoiceNumber: 'QA-F19-0001', date: now, subtotal: 100, discount: 0,
+    id: sale.id, invoiceNumber: sale.invoiceNumber, date: now, subtotal: 100, discount: 0,
     total: 100, totalCost: 50, grossProfit: 50, marginPct: 50, paymentMethod: 'cash', employee: 'QA critical cashier',
     voidedAt: now, voidReason: 'QA packaged cancellation', voidedBy: 'QA critical cashier', cashAmount: 100,
     items: [{ id: 'qa-critical-f19-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, cost: 50, lineDiscount: 0,
@@ -167,22 +188,22 @@ async function f19TenderVoidReturn(session, evidence) {
   });
   assert.ok(voided, 'F-19 void upsert returned no response');
   const returned = await session.sendSync('db-sync:returns:add', {
-    id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalInvoiceNumber: 'QA-F19-0001',
-    originalSaleId: 'qa-critical-f19-sale', date: now.slice(0, 10), totalRefund: 100,
+    id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalInvoiceNumber: sale.invoiceNumber,
+    originalSaleId: sale.id, date: now.slice(0, 10), totalRefund: 100,
     reason: 'QA packaged return', processedBy: 'QA critical cashier', createdAt: now,
     items: [{ id: 'qa-critical-f19-return-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, reason: 'QA packaged return' }],
   });
   assert.ok(returned, 'F-19 return returned no response');
   const rows = {
-    sale: await query(session.app, session.userData, 'SELECT id, invoiceNumber, voidedAt, voidReason, status FROM sales WHERE id = ?', ['qa-critical-f19-sale']),
+    sale: await query(session.app, session.userData, 'SELECT id, invoiceNumber, voidedAt, voidReason, status FROM sales WHERE id = ?', [sale.id]),
     returns: await query(session.app, session.userData, 'SELECT id, returnNumber, originalSaleId, totalRefund FROM return_records WHERE id = ?', ['qa-critical-f19-return']),
-    tender: await query(session.app, session.userData, 'SELECT relatedId, amount FROM safe_transactions WHERE relatedId LIKE ?', ['qa-critical-f19%']),
+    tender: await query(session.app, session.userData, 'SELECT relatedId, amount FROM safe_transactions WHERE relatedId = ?', [sale.id]),
   };
-  assert.equal(rows.sale[0].status, 'voided');
-  assert.deepEqual(rows.returns, [{ id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalSaleId: 'qa-critical-f19-sale', totalRefund: 100 }]);
-  assert.deepEqual(rows.tender, [{ relatedId: 'qa-critical-f19-sale', amount: 100 }]);
+  assert.equal(rows.sale[0]?.status, 'voided');
+  assert.deepEqual(rows.returns, [{ id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalSaleId: sale.id, totalRefund: 100 }]);
+  assert.deepEqual(rows.tender, [{ relatedId: sale.id, amount: 100 }]);
   evidence.F19 = { status: 'passed', rejectedImaginaryTender: rejected, sale, voided, returned, rows,
-    boundary: 'This proves current packaged tender rejection, sale persistence, void persistence, and return linkage; it is not proof of the historical incident without its raw records.' };
+    boundary: 'The imaginary-tender rejection is proven through the packaged PaymentStep UI; IPC commit is an internal persistence contract and was not treated as the UI validation gate. This is not proof of the historical incident without its raw records.' };
 }
 
 async function f17License(session, evidence) {

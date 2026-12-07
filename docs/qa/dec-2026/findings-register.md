@@ -366,3 +366,12 @@ CI main بعد PR #382 run `47740248768` ناجح في وظائف الكود، �
 تم تنزيل artifact ID `16026341620` الخاص بـWindows QA #36 / run `47741121451` عبر REST API بنجاح. حجم ZIP هو `112905777` bytes، وSHA256 للأرشيف هو `c8f07a43339e956a3c34d397f4279aa336207d62edc90fff25e70fc4b50a0eda`. فحص `unzip -t` مر بلا أخطاء وأثبت سلامة central directory. بعد الاستخراج: المثبت `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` حجمه `112893763` bytes، وSHA256 المحلي `e1870caa47a19d9e2d0764bd8088c3ec44f93f268599075f81045f022c60ee20`. أمر `sha256sum --check SHA256SUMS.txt` أعاد `OK`، والقيمة تطابق `qa-manifest.json` تمامًا.
 
 هذه مطابقة installer لـQA #36 فقط، وليست استرجاعًا لـQA #35؛ تنزيل artifact #35 ما زال ينتهي بـ`unexpected EOF` ولا توجد إعادة hash محلية سليمة له. كما أن QA #36 hosted/unsigned smoke محدود بعملية Electron واحدة؛ `requestSingleInstanceLock()` في `electron/main.ts` يمنع عمدًا تشغيل عمليتين محليتين فوق SQLite، ولم يُضف bypass إنتاجي. لذلك لا يغلق هذا finding أي F-item تجاري ولا يثبت F-30 متعدد الأجهزة. الحكم: **لا يُباع**.
+
+
+## Finding F-19-QA25-2026-12-07 — assertion harness غير صحيحة ثم تصحيح UI
+
+Windows QA #25 (`run 47753587198`) على `main@4b7157484ce6dd619cbbb465cc760c11f4018908` نجح smoke العام ثم فشل harness الحرج بعد 9m42s بخروج 1 عند `scripts/qa/windows-critical.cjs:157:10` بالنص الحرفي: `AssertionError [ERR_ASSERTION]: F-19 imaginary tender was not rejected: {"ok":true,"saleId":"qa-critical-f19-invalid","alreadyCommitted":false}`. diagnostics artifact `16030948914`، ZIP صالح، `2218` bytes.
+
+التصنيف: خطأ في طبقة الاختبار/حدود العقد، وليس native crash ولا إثبات عيب source. `db-sync:checkout:commit` persistence contract ولا ينفذ `tenderedAmountError` في `src/services/saleService.ts` و`src/components/pos/PaymentStep.tsx`. لا تُفسر نتيجة IPC المباشر كقبول UI ولا تُضعف assertion.
+
+التصحيح الجاري على `fix/qa-critical-f19-ui` يستخدم Electron packaged renderer الحقيقي: POS search، `المبلغ المدفوع من العميل`، إثبات alert وتعطيل `تأكيد الدفع وإتمام البيع` عند `999999999`، عدم وجود sale، ثم البيع الصحيح من UI وربط الإلغاء والمرتجع بالسجل الفعلي. regression الساكن **4/4** وESLint أخضران محليًا. لا يوجد merge أو Windows rerun بعد؛ F-19 مفتوحة، F-07/F-17/F-24 مفتوحة وF-30 جزئية، والحكم **لا يُباع**.

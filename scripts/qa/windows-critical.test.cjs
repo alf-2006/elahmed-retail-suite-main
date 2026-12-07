@@ -35,7 +35,11 @@ test('critical harness covers the five requested evidence waves and emits raw tr
   for (const marker of ['F24', 'F19', 'F17', 'F07', 'windows-critical-trace.log']) assert.match(source, new RegExp(marker));
   assert.match(source, /QA-F24-0001/);
   assert.match(source, /qa-critical-f24-damage/);
-  assert.match(source, /QA-F19-INVALID/);
+  assert.match(source, /بحث عن منتج — F1 للتركيز — Enter للإضافة/);
+  assert.match(source, /المبلغ المدفوع من العميل/);
+  assert.match(source, /تأكيد الدفع وإتمام البيع/);
+  assert.match(source, /Imaginary tender created a sale through the packaged UI/);
+  assert.match(source, /confirmationDisabled/);
   assert.match(source, /db-sync:returns:add/);
   assert.match(source, /db-sync:sales:upsert/);
   assert.match(source, /gx_license_v1/);
