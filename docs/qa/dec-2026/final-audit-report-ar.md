@@ -446,3 +446,67 @@ at windows-critical.cjs:263:63
 لم يصل التشغيل إلى `F19-void-ipc` أو handler `db-sync:sales:upsert`، ولا يوجد installer SHA لأن provenance تخطت. الاستنتاج المسموح: اعتماد harness على navigation event غير موثوق في هذا packaged Electron renderer؛ لا يوجد بعد دليل عيب void أو native crash.
 
 الإصلاح التالي المميز يستدعي `window.location.reload()` عبر `page.evaluate` دون انتظار navigation، ثم ينتظر `readyState` و`#root` كما هو، مع إبقاء كل assertions وقناة IPC. regression المحلي `6/6` وtypecheck أخضرا. الحكم **لا يُباع** حتى merge/CI/main وQA جديد يثبت void/return.
+
+
+# ملحق الحكم النهائي — 2026-12-08 — مقابل main@65f3ce1 وQA #69
+
+## نتيجة بوابات الكود المحلية
+
+أُعيد تشغيل فحوص المصدر بعد تصحيح مسار إعداد Vitest. النتيجة: `npm test -- --maxWorkers=2` = **256/256 ملفًا و1,554/1,554 اختبارًا**؛ `node --test scripts/qa/windows-critical.test.cjs` = **7/7**؛ `npm run typecheck` و`npm run lint` و`npm run check:architecture` و`npm run check:contract` ناجحة. هذا دليل Web/local فقط. أظهر `npm run perf:volume` صحة fixture بحجم 5,000 منتج و30,000 فاتورة و75,000 سطر، و`report_date_range` median `43.03ms` وp95 `45.2217ms`؛ القياس SQL/SQLite ولا يشمل React أو IPC أو الشبكة. لم يُعد تشغيل backup Electron في هذه اللقطة بسبب خطأ بيئي صريح `Cannot find module 'better-sqlite3'` رغم إعلان الحزمة في package manifest؛ لا يُسجل ذلك كفشل backup ولا كقبول جديد.
+
+## جدول الحكم لكل القضايا
+
+| القضية | المثبت القابل للمراجعة | الحد/البوابة المتبقية | الحكم الحالي |
+|---|---|---|---|
+| F-01 | Web/local وإعدادات الفواتير والـlegacy aliases | شرح legacy مستقل/قبول إنتاجي | جزئية |
+| F-02 | ترجمة الفرع/كود backend موجود | PostgreSQL/Prisma/WAL وتزامن فعلي مع `VITE_API_BASE` | مفتوحة جزئيًا |
+| F-03 | إيداع/إلغاء Web/local | خزنة فعلية | مغلقة Web/local |
+| F-04 | قبول wallet وتحديثه | native ودفتر تاريخي | جزئية |
+| F-05 | منع مضاعفة الاستيراد | أثر 280 صنفًا التاريخي | مغلقة Web/local |
+| F-06 | إغلاق الحوار عند النجاح وبقاؤه عند quota failure | دفتر إنتاج | مغلقة Web/local |
+| F-07 | synthetic identity/return ومحاولة raw trace | لا أثر يثبت فقد 15,700 أو duplicate invoices | **مفتوحة حرجة** |
+| F-08 | حد وقت الإقفال | session refresh/native مستقل | جزئية |
+| F-09 | واجهة بيع آجل/دين/درج محلية | قبول ميداني للدين/الدرج | مفتوحة جزئيًا |
+| F-10 | متبقي للدفع Web/local | حدود خارج Web/local | مغلقة Web/local |
+| F-11 | بقاء البيع بعد الإصلاح | جهاز متجر | مغلقة Web/local |
+| F-12 | 41 فاتورة/3 صفحات وexpected cash داخل الوردية | خارج الوردية | مغلقة بحد الفترة |
+| F-13 | رفض/تأكيد الشراء الحر وآثار UI | Electron/SQLite وقراءة المقدم | مغلقة جزئيًا |
+| F-14 | quota للأنواع الأربعة | native/Windows | مغلقة Web/local |
+| F-15 | فروع الإقفال ونافذة التأكيد | خزنة فعلية | مغلقة Web/local |
+| F-16 | backup/restore محلي و38/38 | native/تزامن أجهزة | Web/local فقط |
+| F-17 | fail-closed وexpiry محليًا وQA #69 عبر PaymentStep | Windows packaged clock mutation وترخيص production secret | **مفتوحة حرجة** |
+| F-18 | إعدادات وopening balance 1,100 | حركة تفسر الانحراف التاريخي | مغلقة جزئيًا |
+| F-19 | Web/local، وQA #69 أثبت UI tender/void/return في hosted unsigned | واقعة تاريخية/Windows متجر/طابعة | جزئية |
+| F-20 | quota/net sales/counter guard | أجهزة متعددة/native | مغلقة Web/local |
+| F-21 | UI ومساند محلية | Electron/SQLite/Windows/طابعة | مغلقة Web/local |
+| F-22 | UI/contract/invoice مستقلة | لا ربط POS تلقائي | جزئية Web/local |
+| F-23 | قبول درج وإيداع ضمن الدليل | قراءات تاريخية أخرى | مغلقة بحد الدليل |
+| F-24 | QA #69 packaged: FIFO إلى صفر، damage=2، loss=240 | دفتر 50,000 التاريخي وسبب cost-zero | **مفتوحة حرجة** |
+| F-25 | clean-store/KPI بعد migration | بيانات تاريخية مختلطة وdemo contamination | مفتوحة جزئيًا |
+| F-26 | إعدادات وقالب invoice | طباعة فعلية | مغلقة Web/local |
+| F-27 | قبول 2/2 محليًا | packaged/طابعة | مغلقة Web/local |
+| F-28 | مسح وتحذير وإلغاء ضمن المسار | دفتر متجر حقيقي | مغلقة ضمن المسار |
+| F-29 | دليل cashier و8/8 | تدريب ميداني ومثبت Windows | مفتوحة جزئيًا |
+| F-30 | QA #69 packaged distinct userData sessions وبيعان مستقلان | مزامنة multi-device/store حقيقية وWAL | جزئية |
+| F-31 | تنظيف السلة وهوية الكاشير في receipt HTML | cashier identity/printing ميداني | جزئية |
+| F-32 | بحث customer وexport محلي | إثبات القراءة الأصلية كاملة في كل التقارير | مفتوحة جزئيًا |
+| F-33 | RBAC matrix 14/14 محليًا | Server/Electron/multi-device RBAC | مغلقة Web/local |
+
+## الحرجيات والقرار التجاري
+
+QA #69 (`47930227912`) على `main@a0d9073a5f36b6aa7c3e5220d37c7dee7404e8e0` كان تشغيلًا معبأً أخضر كاملًا لسيناريوهاته: smoke وcritical وprovenance ورفع unsigned installer. المثبت هو `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`، حجمه `112893229` bytes، وSHA256 `55e111f841d12b0840cdc8984302dbe61c3bb71234b2d135bff9288663a22fc3`، مع artifact digest `sha256:2fe5d8e5d26fdced4f29a036bb904535b1f37a7d924b19487a4cc7759067a4b3`. هذه provenance لحزمة unsigned وليست قبول متجر أو توقيعًا تجاريًا.
+
+وعليه: **الحكم التجاري النهائي هو لا يُباع**. F-07 مفتوحة لأن الأثر الخام لا يثبت فقد 15,700 أو تكرار invoice؛ F-17 مفتوحة بسبب بوابة clock/production-secret خارج الدليل المعبأ الحالي؛ F-24 مفتوحة لأن QA synthetic ولم يعِد بناء حادثة 50,000؛ F-19 جزئية رغم اكتمال سيناريو QA #69؛ وF-30 جزئية لأن distinct userData sessions ليست مزامنة أجهزة/متاجر حقيقية. لا تُحوّل phase complete أو smoke إلى إغلاق تجاري.
+
+## إيه اللي ناقص عشان 10/10؟
+
+1. بوابة Windows Store/جهاز متجر حقيقي مع installer موقّع، واحتفاظ بسجل build/provenance قابل للتدقيق.
+2. تزامن PostgreSQL/Prisma/WAL متعدد العملاء والأجهزة والمتاجر على بيئة تشغيل حقيقية، لا distinct local userData فقط.
+3. إثبات F-07 من raw records مستقلة تربط sale ID ورقم الفاتورة والعداد وحركات الدرج وحالة backup قبل/بعد؛ إذا تعذر ذلك يبقى الادعاء التاريخي غير مثبت.
+4. إعادة بناء دفتر F-24 التاريخي وسبب التكلفة الصفرية/خسارة 50,000، لا synthetic FIFO فقط.
+5. تدوير `VITE_LICENSE_SECRET` خارج Git مع اختبار clock rollback على Windows packaged وترخيص production دون كشف السر.
+6. طابعة حرارية حقيقية 58mm/80mm وطابعة A4 حقيقية، مع أدلة مخرجات وفشل/استرجاع؛ الاختبارات الرقمية لا تكفي.
+7. تدريب cashier ميداني موثق first-day، وقياس UX/IPC/network تحت حمل فعلي، لا SQL timings وحدها.
+8. إكمال F-02/F-04/F-08/F-18/F-25/F-29 وبقية حدود Web/local على بيئاتها الخارجية، ثم إعادة إصدار installer تجاري جديد برقم إصدار جديد بعد اجتياز كل البوابات.
+
+حتى إغلاق هذه الحدود بدليل قابل للمراجعة، لا يوجد أساس مسؤول لعبارة «جاهز للبيع».
