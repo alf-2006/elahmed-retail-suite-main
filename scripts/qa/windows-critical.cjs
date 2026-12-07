@@ -261,7 +261,8 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   // UI commit. Reset the same packaged renderer before the independent void
   // contract, and prove the lifecycle is responsive before issuing sendSync.
   await runStep('F19-void-renderer-reset', () => session.page.evaluate(() => {
-    window.location.reload();
+    // Resolve evaluate before Chromium tears down the execution context.
+    setTimeout(() => window.location.reload(), 0);
     return true;
   }), logFile);
   await runStep('F19-void-ready-state', () => session.page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 60_000 }), logFile);
