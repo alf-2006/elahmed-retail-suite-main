@@ -43,6 +43,15 @@ function seed() {
 }
 const qty = () => (db.prepare('SELECT quantity FROM products WHERE id = ?').get('p') as { quantity: number }).quantity;
 const lots = () => db.prepare('SELECT id, remainingQty FROM product_batches ORDER BY purchaseDate').all();
+function assertCloneSafe(value: unknown): void {
+  if (value === null || value === undefined || typeof value !== 'object') return;
+  if (Array.isArray(value)) { value.forEach(assertCloneSafe); return; }
+  expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
+  Object.values(value).forEach(assertCloneSafe);
+}
+function expectExactKeys(value: unknown, keys: string[]): void {
+  expect(Object.keys(value as object).sort()).toEqual([...keys].sort());
+}
 const snapshot = () => Object.fromEntries(['products', 'accessories', 'cars_inventory', 'product_batches', 'stock_movements', 'damaged_items']
   .map(table => [table, db.prepare(`SELECT * FROM ${table} ORDER BY id`).all()]));
 
@@ -228,7 +237,12 @@ describe('transactional native damaged FIFO through the production renderer IPC 
     });
     expect(product).toMatchObject({ id: productId, quantity: 2 });
     expect(batch).toMatchObject({ id: 'qa-damage-batch', remainingQty: 2 });
-    expect(Object.keys(batch as object)).toContain('productId');
+    expectExactKeys(product, ['id', 'name', 'model', 'barcode', 'deviceType', 'category', 'condition', 'storage', 'ram', 'color', 'brand', 'description', 'boxNumber', 'taxExcluded', 'quantity', 'oldCostPrice', 'newCostPrice', 'salePrice', 'profitMargin', 'minStock', 'supplier', 'source', 'warehouseId', 'serialNumber', 'imei2', 'processor', 'isArchived', 'notes', 'image', 'createdAt', 'updatedAt', 'deletedAt']);
+    expectExactKeys(batch, ['id', 'productId', 'inventoryType', 'productName', 'costPrice', 'salePrice', 'quantity', 'remainingQty', 'purchaseDate', 'supplier', 'notes', 'createdAt', 'updatedAt']);
+    const batchList = invoke('db-sync:product_batches:get');
+    assertCloneSafe(product); assertCloneSafe(batch); assertCloneSafe(batchList);
+    expectExactKeys((batchList as unknown[])[0], ['id', 'productId', 'inventoryType', 'productName', 'costPrice', 'salePrice', 'quantity', 'remainingQty', 'purchaseDate', 'supplier', 'notes', 'createdAt', 'updatedAt']);
+    expect((batchList as Array<{ id: string }>).some((row) => row.id === 'qa-damage-batch')).toBe(true);
     const before = db.prepare('SELECT quantity FROM products WHERE id = ?').get(productId);
     const damaged = invoke('db-sync:damaged_items:commitStockChange', {
       expected: null,
@@ -244,6 +258,9 @@ describe('transactional native damaged FIFO through the production renderer IPC 
     expect(startupLog).toMatch(/commitStockChange end .*local-qa-damage/);
     console.log(JSON.stringify({ product, batch, before, damaged, after, batchAfter }));
     expect((damaged as { ok: boolean }).ok).toBe(true);
+    assertCloneSafe(damaged);
+    expectExactKeys(damaged, ['ok', 'item']);
+    expectExactKeys((damaged as { item: unknown }).item, ['id', 'productName', 'productId', 'category', 'quantity', 'costPrice', 'totalLoss', 'reason', 'addedBy', 'date', 'createdAt', 'stockEffect']);
     expect(after).toEqual({ quantity: 0 });
     expect(batchAfter).toMatchObject({ id: 'qa-damage-batch', quantity: 2, remainingQty: 0 });
   });

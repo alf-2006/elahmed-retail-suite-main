@@ -6,6 +6,7 @@ import { initializeDatabase, restoreDatabaseFromFile } from './db';
 import { runDataMigration } from './migration';
 import { setupIpcHandlers } from './ipcHandlers';
 import { setupRepairHandlers } from './repairHandlers';
+import { registerIpcHandle } from './ipcSerialization';
 
 // Register the local-img:// protocol BEFORE app ready
 // This lets Electron serve images saved by the save-image IPC handler
@@ -300,10 +301,10 @@ process.on('exit', (exitCode) => {
 });
 
 // IPC Handler example
-ipcMain.handle('ping', () => 'pong');
+registerIpcHandle('ping', () => 'pong');
 
 // Save image handler
-ipcMain.handle('save-image', async (event, base64Data: string) => {
+registerIpcHandle('save-image', async (event, base64Data: string) => {
   try {
     const userDataPath = app.getPath('userData');
     const imagesDir = path.join(userDataPath, 'images');
@@ -334,7 +335,7 @@ ipcMain.handle('save-image', async (event, base64Data: string) => {
 // Backup & Restore — SQLite database file
 // ─────────────────────────────────────────────────────────────────────────────
 
-ipcMain.handle('db:backup', async () => {
+registerIpcHandle('db:backup', async () => {
   try {
     const userDataPath = app.getPath('userData');
     const isDev = isDevelopmentMode();
@@ -356,7 +357,7 @@ ipcMain.handle('db:backup', async () => {
   }
 });
 
-ipcMain.handle('db:restore', async () => {
+registerIpcHandle('db:restore', async () => {
   try {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       title: 'استعادة قاعدة البيانات من نسخة احتياطية',
@@ -387,7 +388,7 @@ ipcMain.handle('db:restore', async () => {
   }
 });
 
-ipcMain.handle('db:getUserDataPath', () => app.getPath('userData'));
+registerIpcHandle('db:getUserDataPath', () => app.getPath('userData'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Automatic backups — في نسخة الديسكتوب لم يكن النسخ التلقائي يعمل أبداً:
@@ -480,9 +481,9 @@ export function runAutoBackupIfDue(): BackupEntry | null {
   }
 }
 
-ipcMain.handle('backup:list', () => listBackupFiles());
+registerIpcHandle('backup:list', () => listBackupFiles());
 
-ipcMain.handle('backup:runNow', () => {
+registerIpcHandle('backup:runNow', () => {
   try {
     const entry = createBackupFile('manual');
     pruneBackups();
@@ -492,7 +493,7 @@ ipcMain.handle('backup:runNow', () => {
   }
 });
 
-ipcMain.handle('backup:restore', async (_event, filename: unknown) => {
+registerIpcHandle('backup:restore', async (_event, filename: unknown) => {
   try {
     if (typeof filename !== 'string' || !/^[\w.-]+\.sqlite$/.test(filename) || filename.includes('..')) {
       return { success: false, error: 'اسم ملف غير صالح' };
