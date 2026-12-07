@@ -384,3 +384,10 @@ Windows QA #26 / run `47756210728` على `main@e7d5475e65b4bbed87a26168fcab936f
 التصنيف: harness route assumption، لا native crash ولا عيب tender. diagnostics artifact ID `16033255956`، حجمه `2223` bytes، ZIP صالح، archive digest `sha256:26f4b845b187267de83bdb4d06de01279230d55fb6695008981b53a65a9bbaa0`. raw trace: `critical-business:page-close` ثم process exit `code=0`؛ startup lifecycle كامل بلا Fatal/Uncaught؛ read-retry قرأ product/batch/damage attempt 1، وأثبت batch response كاملًا وdamage `{ok,item}`.
 
 إصلاح `fix/qa-critical-f19-pos-navigation` ينقر رابط `نقطة البيع` داخل renderer قبل PaymentStep وينتظر selector؛ regression المحلي **4/4** وESLint أخضران. لا يُعد هذا قبولًا packaged لـF-19؛ F-19 مفتوحة حتى CI وWindows rerun يثبت tender/valid sale/void/return. الحكم **لا يُباع**.
+
+
+## Finding F-19-QA27-2026-12-07 — packaged session بدأ دون owner authentication
+
+Windows QA run `47759154529` على `main@74ac9634deab0b64275d1705d2cc477767885c66`: smoke نجح، ثم فشل critical عند `windows-critical.cjs:161:16` بمهلة selector PaymentStep. raw trace أثبت page-close وElectron exit `code=0`، مع startup/IPC traces سليمة؛ لا native crash ولا tender assertion. Diagnostics artifact `16034485322` بحجم `2227` bytes، ولا installer SHA لأن hash steps skipped بعد فشل critical.
+
+السبب المؤكد: التطبيق المعبأ بدأ على owner setup/login، فلا يوجد رابط POS قبل المصادقة. الإصلاح `fix/qa-critical-f19-auth-pos` يستخدم owner setup/login production UI ثم رابط POS؛ regression **4/4** وESLint أخضران. لا قبول packaged لـF-19 بعد؛ F-19 مفتوحة والحكم **لا يُباع**.

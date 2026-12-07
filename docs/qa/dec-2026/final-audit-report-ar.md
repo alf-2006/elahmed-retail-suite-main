@@ -288,3 +288,17 @@ at f19TenderVoidReturn (.../scripts/qa/windows-critical.cjs:159:16)
 Diagnostics artifact ID `16033255956`، archive size `2223` bytes، وZIP صالح بعد `unzip -t`. digest الأرشيف المحلي `sha256:26f4b845b187267de83bdb4d06de01279230d55fb6695008981b53a65a9bbaa0`. الملفات: `windows-startup.log` 3743 bytes، `windows-read-retry.log` 2330 bytes، `windows-critical-trace.log` 662 bytes. لا يُخلط digest الأرشيف مع installer SHA.
 
 الإصلاح التالي على فرع `fix/qa-critical-f19-pos-navigation` ينقر رابط `نقطة البيع` داخل renderer المعبأ إن كانت الصفحة على dashboard، ثم ينتظر selector PaymentStep صراحة؛ وأضاف regression ساكنًا لذلك. محليًا ESLint وregression **4/4** أخضران. لا يُعاد تشغيل Windows QA قبل head CI وmain CI لهذا الإصلاح. الحكم التجاري: **لا يُباع**.
+
+
+## 22. Windows QA run 47759154529 — غياب owner setup/login قبل POS — 2026-12-07
+
+أُعيد تشغيل Windows QA على `main@74ac9634deab0b64275d1705d2cc477767885c66` بعد PR #387 وCI الرئيسي `47758526361`. نجح smoke المعبأ، وفشل critical فقط عند `scripts/qa/windows-critical.cjs:161:16` بالنص الحرفي:
+
+```text
+locator.waitFor: Timeout 30000ms exceeded.
+waiting for getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة') to be visible
+```
+
+الـraw trace لم يسجل click POS؛ سجل `critical-business:page-close` ثم Electron `process-exit code=0`. startup lifecycle وقراءات IPC نجحت بلا `Fatal startup error` أو `Uncaught exception`، والـhandler-complete للدفعة والتالف كان سليمًا. سبب الفشل المؤكد من بنية التطبيق هو أن packaged session يبدأ دون مصادقة؛ شاشة owner setup/login لا تعرض رابط POS أصلًا، لذلك محاولة التنقل من dashboard وحدها غير كافية.
+
+Diagnostics artifact ID `16034485322`، الحجم `2227` bytes، ويحتوي startup/read-retry/critical trace؛ لا installer SHA لأن خطوات hash بعد critical تخطت. لا يُصنف هذا كعيب F-19 أو native crash. الإصلاح التالي على `fix/qa-critical-f19-auth-pos` ينفذ owner setup/login عبر selectors الإنتاجية `setup-password` و`setup-confirm` و`setup-submit` أو login `admin` ثم ينقر رابط POS، بلا bypass أو كتابة session صناعية. regression المحلي **4/4** وESLint أخضران. F-19 ما تزال مفتوحة، والحكم **لا يُباع**.
