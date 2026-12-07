@@ -41,8 +41,7 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /runStep\('F19-seed-product'/);
   assert.match(source, /runStep\('F19-seed-batch'/);
   assert.match(source, /runStep\('F19-void-renderer-reset'/);
-  assert.match(source, /session\.page\.evaluate\(\(\) => \{\n    \/\/ Resolve evaluate before Chromium tears down/);
-  assert.match(source, /setTimeout\(\(\) => window\.location\.reload\(\), 0\)/);
+  assert.match(source, /session\.page\.keyboard\.press\('Control\+R'\)/);
   assert.match(source, /runStep\('F19-void-ready-state'/);
   for (const marker of [
     'F19-auth-setup-detect', 'F19-auth-login-detect', 'F19-auth-login-submit',
