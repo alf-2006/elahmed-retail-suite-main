@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const { _electron } = require('@playwright/test');
 const { createRendererSendSync } = require('./windows-smoke.cjs');
 
@@ -47,11 +47,13 @@ function installPackaged(output, sandbox) {
 async function openSession(executable, root, label, logFile) {
   const roaming = path.join(root, label, 'roaming');
   const local = path.join(root, label, 'local');
+  const userData = path.join(root, label, 'explicit-user-data');
   fs.mkdirSync(roaming, { recursive: true });
   fs.mkdirSync(local, { recursive: true });
+  fs.mkdirSync(userData, { recursive: true });
   const env = { ...process.env, APPDATA: roaming, LOCALAPPDATA: local };
   delete env.ELECTRON_RUN_AS_NODE;
-  const app = await _electron.launch({ executablePath: executable, env, timeout: 90_000 });
+  const app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: 90_000 });
   const page = await app.firstWindow({ timeout: 90_000 });
   const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
   page.on('close', () => lifecycle('page-close'));
@@ -62,9 +64,9 @@ async function openSession(executable, root, label, logFile) {
   await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
   assert.match(await page.locator('#qa-build-warning').innerText(), /NOT FOR SALE/);
   assert.equal(await page.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
-  const userData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
-  assert.ok(userData.includes(path.basename(roaming)) || userData.startsWith(roaming), `${label} userData escaped APPDATA: ${userData}`);
-  return { app, page, userData, sendSync: createRendererSendSync(page), logFile };
+  const resolvedUserData = await page.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
+  assert.equal(path.resolve(resolvedUserData), path.resolve(userData), `${label} did not honor explicit userData`);
+  return { app, page, userData: resolvedUserData, sendSync: createRendererSendSync(page), logFile, userDataArg: userData };
 }
 
 async function closeSession(session) {
@@ -220,20 +222,23 @@ async function f07RawTrace(session, evidence, retryLog) {
 }
 
 async function f30MultiSession(executable, root, logFile, evidence) {
-  const sharedRoot = path.join(root, 'same-store');
   const primary = await openSession(executable, root, 'same-store-primary', logFile);
-  const sameRoaming = path.join(root, 'same-store-primary', 'roaming');
-  const sameLocal = path.join(root, 'same-store-primary', 'local');
-  const second = spawn(executable, [], { env: { ...process.env, APPDATA: sameRoaming, LOCALAPPDATA: sameLocal }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  const secondResult = await new Promise((resolve) => {
-    let stdout = ''; let stderr = '';
-    second.stdout.on('data', (data) => { stdout += data.toString(); });
-    second.stderr.on('data', (data) => { stderr += data.toString(); });
-    const timer = setTimeout(() => { second.kill(); resolve({ code: null, signal: 'timeout', stdout, stderr }); }, 30_000);
-    second.once('exit', (code, signal) => { clearTimeout(timer); resolve({ code, signal, stdout, stderr }); });
-  });
+  const secondResult = (() => {
+    const second = spawnSync(executable, [`--user-data-dir=${primary.userDataArg}`], {
+      env: { ...process.env, APPDATA: path.join(root, 'same-store-primary', 'roaming'), LOCALAPPDATA: path.join(root, 'same-store-primary', 'local') },
+      timeout: 60_000, windowsHide: true, stdio: 'pipe',
+    });
+    return {
+      status: second.status,
+      signal: second.signal,
+      error: second.error ? String(second.error.message ?? second.error) : null,
+      stdout: second.stdout?.toString() ?? '',
+      stderr: second.stderr?.toString() ?? '',
+    };
+  })();
   append(logFile, 'F30-same-userData-second-launch', { result: secondResult });
-  assert.notEqual(secondResult.signal, 'timeout', 'Second same-userData packaged launch did not terminate under single-instance guard');
+  assert.equal(secondResult.error, null, `Second same-userData launch did not terminate: ${JSON.stringify(secondResult)}`);
+  assert.equal(secondResult.signal, null, `Second same-userData launch was killed: ${JSON.stringify(secondResult)}`);
   const sessionA = primary;
   const sessionB = await openSession(executable, root, 'separate-store', logFile);
   const productA = 'qa-critical-f30-a';
@@ -255,7 +260,6 @@ async function f30MultiSession(executable, root, logFile, evidence) {
     boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
   await closeSession(sessionB);
   await closeSession(sessionA);
-  void sharedRoot;
 }
 
 async function main() {
