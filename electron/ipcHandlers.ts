@@ -1430,6 +1430,7 @@ export function setupIpcHandlers(db: DB) {
     });
   });
   ipcMain.on('db-sync:sales:upsert', (event, sale: IpcPayload) => {
+    logIpcDiagnostic('db-sync:sales:upsert begin', { id: sale?.id ?? null, status: sale?.status ?? null, voidedAt: sale?.voidedAt ?? null });
     replySync(event, 'db-sync:sales:upsert', null, () => {
       const persistSale = db.transaction(() => {
         db.prepare(`
@@ -1501,10 +1502,15 @@ export function setupIpcHandlers(db: DB) {
 
         // The caller verifies this receipt, not an ID or an unrelated cache.
         // Bound the read to its header/items instead of scanning every receipt.
-        return readSales(db, false, String(sale.id))[0] ?? null;
+        logIpcDiagnostic('db-sync:sales:upsert before-read', { id: sale?.id ?? null });
+        const receipt = readSales(db, false, String(sale.id))[0] ?? null;
+        logIpcDiagnostic('db-sync:sales:upsert after-read', { id: sale?.id ?? null, found: Boolean(receipt) });
+        return receipt;
       });
 
-      return persistSale();
+      const result = persistSale();
+      logIpcDiagnostic('db-sync:sales:upsert complete', { id: sale?.id ?? null, found: Boolean(result) });
+      return result;
     });
   });
 
