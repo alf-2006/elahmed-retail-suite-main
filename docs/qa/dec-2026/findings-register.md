@@ -359,3 +359,10 @@ Raw trace #36: product/batch/damage reads attempt 1، batch response full keys،
 إعادة تنزيل artifact #35 (`16022928446`) عبر `gh run download` وREST API فشلت بـ`unexpected EOF`. الملف REST الجزئي `46514176` bytes وفشل `unzip -t` بغياب central directory. لا يوجد re-hash محلي صالح لـ#35؛ تبقى SHA `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d` قيمة manifest/workflow فقط. `9c6962...d59102` archive hash وليس installer hash.
 
 CI main بعد PR #382 run `47740248768` ناجح في وظائف الكود، مع Vercel failure خارجي `Deployment rate limited — retry in 24 hours`؛ لا يُعامل كفشل source. الحكم **لا يُباع**.
+
+
+## Finding F-REHASH-2026-12-07 — QA #36 installer re-hash محلي ناجح
+
+تم تنزيل artifact ID `16026341620` الخاص بـWindows QA #36 / run `47741121451` عبر REST API بنجاح. حجم ZIP هو `112905777` bytes، وSHA256 للأرشيف هو `c8f07a43339e956a3c34d397f4279aa336207d62edc90fff25e70fc4b50a0eda`. فحص `unzip -t` مر بلا أخطاء وأثبت سلامة central directory. بعد الاستخراج: المثبت `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` حجمه `112893763` bytes، وSHA256 المحلي `e1870caa47a19d9e2d0764bd8088c3ec44f93f268599075f81045f022c60ee20`. أمر `sha256sum --check SHA256SUMS.txt` أعاد `OK`، والقيمة تطابق `qa-manifest.json` تمامًا.
+
+هذه مطابقة installer لـQA #36 فقط، وليست استرجاعًا لـQA #35؛ تنزيل artifact #35 ما زال ينتهي بـ`unexpected EOF` ولا توجد إعادة hash محلية سليمة له. كما أن QA #36 hosted/unsigned smoke محدود بعملية Electron واحدة؛ `requestSingleInstanceLock()` في `electron/main.ts` يمنع عمدًا تشغيل عمليتين محليتين فوق SQLite، ولم يُضف bypass إنتاجي. لذلك لا يغلق هذا finding أي F-item تجاري ولا يثبت F-30 متعدد الأجهزة. الحكم: **لا يُباع**.
