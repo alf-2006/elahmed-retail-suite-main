@@ -8,7 +8,9 @@ export function toStructuredCloneSafe<T>(value: T): T {
   return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, toStructuredCloneSafe(entry)])) as T;
 }
 
-export function registerIpcHandle(channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown): void {
+type IpcHandleListener = Parameters<typeof ipcMain.handle>[1];
+
+export function registerIpcHandle(channel: string, handler: IpcHandleListener): void {
   ipcMain.handle(channel, async (event, ...args) => {
     const result = await handler(event, ...args);
     if (result === undefined) throw new Error(`${channel} handler returned undefined`);
