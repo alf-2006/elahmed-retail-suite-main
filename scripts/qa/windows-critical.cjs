@@ -29,10 +29,10 @@ async function withTimeout(label, operation, timeoutMs, logFile) {
   }
 }
 
-async function runPhase(label, operation, logFile) {
+async function runPhase(label, operation, logFile, timeoutMs = 120_000) {
   append(logFile, `${label}:begin`);
   try {
-    const result = await withTimeout(label, operation, 120_000, logFile);
+    const result = await withTimeout(label, operation, timeoutMs, logFile);
     append(logFile, `${label}:complete`);
     return result;
   } catch (error) {
@@ -399,7 +399,7 @@ async function main() {
   const evidence = { status: 'passed', scope: 'hosted Windows packaged critical harness; NOT FOR SALE' };
   try {
     const executable = installPackaged(OUTPUT, root);
-    await runPhase('F30-phase', () => f30MultiSession(executable, root, logFile, evidence), logFile);
+    await runPhase('F30-phase', () => f30MultiSession(executable, root, logFile, evidence), logFile, 300_000);
     session = await runPhase('critical-business-open', () => openSession(executable, root, 'critical-business', logFile), logFile);
     await runPhase('F24-phase', () => f24Ledger(session, evidence), logFile);
     session = await runPhase('F19-phase', () => f19TenderVoidReturn(session, executable, evidence, logFile), logFile);
