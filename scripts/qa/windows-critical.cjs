@@ -195,60 +195,65 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   await runStep('F19-dom-content-loaded', () => session.page.waitForLoadState('domcontentloaded'), logFile);
   await runStep('F19-root-rendered', () => session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 }), logFile);
   const setupPassword = session.page.getByTestId('setup-password');
-  if (await setupPassword.count()) {
-    await setupPassword.fill('QA-F19-Owner-2026!');
-    await session.page.getByTestId('setup-confirm').fill('QA-F19-Owner-2026!');
-    await session.page.getByTestId('setup-submit').click();
+  const setupVisible = await runStep('F19-auth-setup-detect', () => setupPassword.count(), logFile);
+  if (setupVisible) {
+    await runStep('F19-auth-setup-password-fill', () => setupPassword.fill('QA-F19-Owner-2026!'), logFile);
+    await runStep('F19-auth-setup-confirm-fill', () => session.page.getByTestId('setup-confirm').fill('QA-F19-Owner-2026!'), logFile);
+    await runStep('F19-auth-setup-submit', () => session.page.getByTestId('setup-submit').click(), logFile);
   }
   const loginUsername = session.page.locator('input[autocomplete="username"]');
-  if (await loginUsername.count()) {
-    await loginUsername.fill('admin');
-    await session.page.getByTestId('login-password').fill('QA-F19-Owner-2026!');
-    await session.page.getByRole('button', { name: /دخول|تسجيل/ }).click();
+  const loginVisible = await runStep('F19-auth-login-detect', () => loginUsername.count(), logFile);
+  if (loginVisible) {
+    await runStep('F19-auth-login-username-fill', () => loginUsername.fill('admin'), logFile);
+    await runStep('F19-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F19-Owner-2026!'), logFile);
+    await runStep('F19-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), logFile);
   }
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
-  await posLink.waitFor({ state: 'visible', timeout: 30_000 });
-  if (await posLink.count()) await posLink.click();
+  await runStep('F19-pos-link-visible', () => posLink.waitFor({ state: 'visible', timeout: 30_000 }), logFile);
+  const posLinkCount = await runStep('F19-pos-link-detect', () => posLink.count(), logFile);
+  if (posLinkCount) await runStep('F19-pos-link-click', () => posLink.click(), logFile);
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
-  await search.waitFor({ state: 'visible', timeout: 30_000 });
-  await session.page.getByRole('tab', { name: /كمبيوترات/ }).click();
-  await search.fill(`QA critical ${productId}`);
-  await search.press('Enter');
+  await runStep('F19-pos-search-visible', () => search.waitFor({ state: 'visible', timeout: 30_000 }), logFile);
+  await runStep('F19-pos-category-click', () => session.page.getByRole('tab', { name: /كمبيوترات/ }).click(), logFile);
+  await runStep('F19-pos-search-fill', () => search.fill(`QA critical ${productId}`), logFile);
+  await runStep('F19-pos-search-enter', () => search.press('Enter'), logFile);
   const checkoutButton = session.page.getByRole('button', { name: /^إتمام البيع/ });
-  await checkoutButton.click();
+  await runStep('F19-checkout-button-click', () => checkoutButton.click(), logFile);
   const tenderInput = session.page.getByLabel('المبلغ المدفوع من العميل');
-  await tenderInput.fill('999999999');
+  await runStep('F19-invalid-tender-fill', () => tenderInput.fill('999999999'), logFile);
   const tenderError = session.page.getByRole('alert');
-  await tenderError.waitFor({ state: 'visible', timeout: 10_000 });
-  assert.match(await tenderError.innerText(), /أقصى|مبلغ|فكة|صحيح/);
+  await runStep('F19-invalid-tender-alert-visible', () => tenderError.waitFor({ state: 'visible', timeout: 10_000 }), logFile);
+  const tenderErrorText = await runStep('F19-invalid-tender-error-read', () => tenderError.innerText(), logFile);
+  assert.match(tenderErrorText, /أقصى|مبلغ|فكة|صحيح/);
   const confirm = session.page.getByRole('button', { name: 'تأكيد الدفع وإتمام البيع' });
-  assert.equal(await confirm.isDisabled(), true, 'PaymentStep enabled imaginary tender confirmation');
-  const invalidRows = await query(session.app, session.userData, 'SELECT id FROM sales WHERE id = ?', ['qa-critical-f19-invalid']);
+  const confirmDisabled = await runStep('F19-invalid-tender-confirm-state', () => confirm.isDisabled(), logFile);
+  assert.equal(confirmDisabled, true, 'PaymentStep enabled imaginary tender confirmation');
+  const invalidRows = await runStep('F19-invalid-tender-sale-read', () => query(session.app, session.userData, 'SELECT id FROM sales WHERE id = ?', ['qa-critical-f19-invalid']), logFile);
   assert.deepEqual(invalidRows, [], 'Imaginary tender created a sale through the packaged UI');
-  const rejected = { uiError: await tenderError.innerText(), confirmationDisabled: await confirm.isDisabled(), persistedSales: invalidRows };
-  await tenderInput.fill('100');
-  await confirm.click();
-  await session.page.waitForTimeout(500);
-  const saleRows = await query(session.app, session.userData,
-    'SELECT id, invoiceNumber, total, paymentMethod, cashAmount FROM sales ORDER BY rowid DESC LIMIT 1', []);
+  const rejected = { uiError: tenderErrorText, confirmationDisabled: confirmDisabled, persistedSales: invalidRows };
+  await runStep('F19-valid-tender-fill', () => tenderInput.fill('100'), logFile);
+  await runStep('F19-valid-tender-confirm-click', () => confirm.click(), logFile);
+  await runStep('F19-valid-tender-settle', () => session.page.waitForTimeout(500), logFile);
+  const saleRows = await runStep('F19-valid-sale-read', () => query(session.app, session.userData,
+    'SELECT id, invoiceNumber, total, paymentMethod, cashAmount FROM sales ORDER BY rowid DESC LIMIT 1', []), logFile);
   assert.equal(saleRows.length, 1, 'F-19 valid packaged UI sale was not persisted');
   assert.deepEqual(saleRows[0], { id: saleRows[0].id, invoiceNumber: saleRows[0].invoiceNumber,
     total: 100, paymentMethod: 'cash', cashAmount: null });
   const sale = saleRows[0];
-  const voided = await session.sendSync('db-sync:sales:upsert', {
+  const voided = await runStep('F19-void-ipc', () => session.sendSync('db-sync:sales:upsert', {
     id: sale.id, invoiceNumber: sale.invoiceNumber, date: now, subtotal: 100, discount: 0,
     total: 100, totalCost: 50, grossProfit: 50, marginPct: 50, paymentMethod: 'cash', employee: 'QA critical cashier',
     voidedAt: now, voidReason: 'QA packaged cancellation', voidedBy: 'QA critical cashier', cashAmount: 100,
     items: [{ id: 'qa-critical-f19-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, cost: 50, lineDiscount: 0,
       batches: [{ batchId: 'qa-critical-f19-batch', qtyFromBatch: 1, costPrice: 50 }] }], status: 'voided',
-  });
+  }), logFile);
   assert.ok(voided, 'F-19 void upsert returned no response');
-  const returned = await session.sendSync('db-sync:returns:add', {
+  const returned = await runStep('F19-return-ipc', () => session.sendSync('db-sync:returns:add', {
     id: 'qa-critical-f19-return', returnNumber: 'RET-QA-F19-0001', originalInvoiceNumber: sale.invoiceNumber,
     originalSaleId: sale.id, date: now.slice(0, 10), totalRefund: 100,
     reason: 'QA packaged return', processedBy: 'QA critical cashier', createdAt: now,
     items: [{ id: 'qa-critical-f19-return-item', productId, name: `QA critical ${productId}`, qty: 1, price: 100, reason: 'QA packaged return' }],
-  });
+  }), logFile);
   assert.ok(returned, 'F-19 return returned no response');
   const rows = {
     sale: await query(session.app, session.userData, 'SELECT id, invoiceNumber, voidedAt, voidReason, status FROM sales WHERE id = ?', [sale.id]),
