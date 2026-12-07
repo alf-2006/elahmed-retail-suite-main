@@ -58,6 +58,14 @@ async function main() {
       console.error(`PACKAGED ELECTRON PROCESS ERROR: ${error.stack ?? error.message}`);
     });
     const window = await electronApp.firstWindow({ timeout: 90_000 });
+    const recordLifecycle = (event, details = {}) => {
+      fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'renderer-lifecycle', event, at: new Date().toISOString(), ...details })}\n`);
+    };
+    window.on('close', () => recordLifecycle('page-close'));
+    window.on('crash', () => recordLifecycle('page-crash'));
+    window.on('pageerror', (error) => recordLifecycle('page-error', { error: error?.stack ?? String(error) }));
+    electronApp.on('window', (page) => recordLifecycle('electron-window', { url: page.url() }));
+    electronProcess.on('exit', (code, signal) => recordLifecycle('electron-process-exit', { code, signal }));
     await window.waitForLoadState('domcontentloaded');
     await window.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
     assert.match(await window.locator('#qa-build-warning').innerText(), /QA TESTING 3\.1\.2-rc\.1.*NOT FOR SALE/);
@@ -306,13 +314,22 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
     inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
     remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
   });
-  const damaged = sendSync('db-sync:damaged_items:commitStockChange', {
-    expected: null,
-    next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId: damageProductId,
-      quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
-      category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
-    userId: 'qa-packaged-cashier',
-  });
+  const damageRequestId = `qa-damage-${Date.now()}-${process.pid}`;
+  fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-begin', requestId: damageRequestId, channel: 'db-sync:damaged_items:commitStockChange' })}\n`);
+  let damaged;
+  try {
+    damaged = sendSync('db-sync:damaged_items:commitStockChange', {
+      expected: null,
+      next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId: damageProductId,
+        quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
+        category: 'computer', addedBy: 'qa-packaged-cashier', date: now.slice(0, 10), createdAt: now },
+      userId: 'qa-packaged-cashier',
+    });
+    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-complete', requestId: damageRequestId, response: damaged })}\n`);
+  } catch (error) {
+    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-error', requestId: damageRequestId, error: error?.stack ?? String(error) })}\n`);
+    throw error;
+  }
   assert.equal(damaged?.ok, true, `Packaged damaged-stock IPC failed: ${JSON.stringify(damaged)}`);
   assert.ok(damaged.item, `Packaged damaged-stock IPC returned no item: ${JSON.stringify(damaged)}`);
 

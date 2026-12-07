@@ -214,6 +214,34 @@ describe('transactional native damaged FIFO through the production renderer IPC 
     expect(qty()).toBe(2);
   });
 
+  it('records the exact packaged IPC sequence and its raw damage result', () => {
+    const productId = 'qa-packaged-damage-product';
+    const now = '2026-12-01T00:00:00.000Z';
+    const product = invoke('db-sync:products:add', {
+      id: productId, name: 'QA damaged product', source: 'computer', quantity: 2,
+      newCostPrice: 100, salePrice: 200, createdAt: now, updatedAt: now,
+    });
+    const batch = invoke('db-sync:product_batches:add', {
+      id: 'qa-damage-batch', productId, productName: 'QA damaged product',
+      inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
+      remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
+    });
+    const before = db.prepare('SELECT quantity FROM products WHERE id = ?').get(productId);
+    const damaged = invoke('db-sync:damaged_items:commitStockChange', {
+      expected: null,
+      next: { id: 'qa-damaged-1', productName: 'QA damaged product', productId,
+        quantity: 2, costPrice: 100, totalLoss: 200, reason: 'QA packaged damage',
+        category: 'computer', addedBy: 'qa-packaged-cashier', date: '2026-12-01', createdAt: now },
+      userId: 'qa-packaged-cashier',
+    });
+    const after = db.prepare('SELECT quantity FROM products WHERE id = ?').get(productId);
+    const batchAfter = db.prepare('SELECT id, quantity, remainingQty FROM product_batches WHERE id = ?').get('qa-damage-batch');
+    console.log(JSON.stringify({ product, batch, before, damaged, after, batchAfter }));
+    expect((damaged as { ok: boolean }).ok).toBe(true);
+    expect(after).toEqual({ quantity: 0 });
+    expect(batchAfter).toMatchObject({ id: 'qa-damage-batch', quantity: 2, remainingQty: 0 });
+  });
+
   it('rejects stale stock command replay without a second deduction', () => {
     const saved = addDamagedItem(base);
     const before = snapshot();
