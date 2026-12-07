@@ -482,3 +482,23 @@ at windows-critical.cjs:263:63
 Artifact diagnostics: `windows-qa-startup-diagnostics-8d274c3e5f9fba4a7ecbccabcadd65b75b03541b`؛ critical trace `7421` bytes، read-retry `2330` bytes، startup `3743` bytes. SHA256 المحلي: `6f504ee3f491d7cdedddfc876d9bfea53e6fb41c89f59da0764ef22a4fc68192`، `75716fbfe1742b94d00f5ddca6861a737947b4b128fba251ce3f291546c7b3ce`، `efedd9ccc59081a885bbeb3173df7801504607203add75d8ef77b9f0a68fd71f`. هذه hashes diagnostics وليست installer SHA.
 
 الإصلاح التالي المميز يغير reload إلى `page.reload({ waitUntil: 'commit', timeout: 30_000 })` ثم يبقي انتظار `readyState` و`#root` الصريحين؛ لا يضعف void/return assertions ولا يغير IPC. regression `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، وtypecheck/diff check أخضرا. F-19 مفتوحة حتى handler begin/complete وvoid/return rows، وF-30/F-24 جزئيتان، F-17/F-07 مفتوحتان، والحكم **لا يُباع**.
+
+
+## Finding F-19-QA54-2026-12-07 — packaged reload لا يصدر navigation commit event
+
+Windows QA run `47821968077` على `main@ee8dcec8e7423c37b19a9af125d82fcd4b013832` بعد main CI `47821405222`: نجح smoke. raw trace سجل `F30-separate-store-open-complete` و`F30-phase:complete` و`F24-phase:complete`، ثم PaymentStep كاملًا حتى valid sale. توقف عند `F19-void-renderer-reset`.
+
+النص الحرفي بعد إصلاح QA #53:
+
+```text
+page.reload: Timeout 30000ms exceeded.
+Call log:
+- waiting for navigation until "commit"
+at windows-critical.cjs:263:63
+```
+
+لم يظهر `F19-void-ipc:begin` ولا `db-sync:sales:upsert begin`; لا دليل void/return handler بعد. startup/lifecycle لا يثبت native crash؛ cleanup انتهى page-close ثم process-exit code=0. لا installer SHA لأن provenance تخطت بعد critical failure.
+
+Artifact diagnostics: `windows-qa-startup-diagnostics-ee8dcec8e7423c37b19a9af125d82fcd4b013832`؛ critical trace `7425` bytes، read-retry `2330` bytes، startup `3743` bytes. SHA256 المحلي: `a155657efb3c668aa271c5600f77a2c0b807304d4361b1c70402f8a75edceb18`، `89b8934062887ac7795066d0c608226e910ca39f612319484d3afcf8c94cfca4`، `b7e63f7eeee4f54f184d33451faf00ead6d4dd8966dea2b9e46dd14446c3e9d1`. hashes diagnostics وليست installer SHA.
+
+الإصلاح التالي المميز يلغي اعتماد Playwright على navigation event تمامًا: يستدعي `window.location.reload()` داخل `page.evaluate` ويعود فورًا، ثم ينتظر `readyState` و`#root` بحدود صريحة قبل void. assertions التجارية وقناة IPC لا تتغير. regression `6/6`، typecheck وdiff check أخضرا. F-19 مفتوحة حتى void/return handler evidence، والحكم **لا يُباع**.

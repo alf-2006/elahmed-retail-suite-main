@@ -429,3 +429,20 @@ at windows-critical.cjs:263:63
 لم يصل إلى `F19-void-ipc`، ولم يظهر `db-sync:sales:upsert begin`؛ لذلك لا يوجد دليل packaged على void أو return في هذا التشغيل. لا native crash مثبت؛ lifecycle انتهى page-close ثم process-exit code=0. تخطت provenance بعد critical failure، فلا يوجد installer SHA لهذا التشغيل.
 
 الإصلاح التالي المميز يستخدم `page.reload({ waitUntil: 'commit', timeout: 30_000 })` ثم ينتظر `readyState` و`#root` صراحة؛ assertions التجارية وقناة IPC باقية دون تخفيف. regression المحلي `6/6` وtypecheck أخضرا. الحكم **لا يُباع** حتى PR/CI/main وQA جديد يثبت void/return والـhandler breadcrumbs.
+
+
+## ملحق QA #54 — 2026-12-07 — navigation commit غير موثوق قبل void
+
+بعد PR #401 وmain CI `47821405222` على `main@ee8dcec8e7423c37b19a9af125d82fcd4b013832`، نجح QA run `47821968077` في smoke وF-30/F-24 وPaymentStep والبيع الصحيح. توقف عند `F19-void-renderer-reset` حتى بعد استخدام `waitUntil:'commit'`.
+
+الخطأ الحرفي:
+
+```text
+page.reload: Timeout 30000ms exceeded.
+Call log: waiting for navigation until "commit"
+at windows-critical.cjs:263:63
+```
+
+لم يصل التشغيل إلى `F19-void-ipc` أو handler `db-sync:sales:upsert`، ولا يوجد installer SHA لأن provenance تخطت. الاستنتاج المسموح: اعتماد harness على navigation event غير موثوق في هذا packaged Electron renderer؛ لا يوجد بعد دليل عيب void أو native crash.
+
+الإصلاح التالي المميز يستدعي `window.location.reload()` عبر `page.evaluate` دون انتظار navigation، ثم ينتظر `readyState` و`#root` كما هو، مع إبقاء كل assertions وقناة IPC. regression المحلي `6/6` وtypecheck أخضرا. الحكم **لا يُباع** حتى merge/CI/main وQA جديد يثبت void/return.
