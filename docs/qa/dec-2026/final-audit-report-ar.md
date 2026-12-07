@@ -302,3 +302,17 @@ waiting for getByLabel('بحث عن منتج — F1 للتركيز — Enter ل�
 الـraw trace لم يسجل click POS؛ سجل `critical-business:page-close` ثم Electron `process-exit code=0`. startup lifecycle وقراءات IPC نجحت بلا `Fatal startup error` أو `Uncaught exception`، والـhandler-complete للدفعة والتالف كان سليمًا. سبب الفشل المؤكد من بنية التطبيق هو أن packaged session يبدأ دون مصادقة؛ شاشة owner setup/login لا تعرض رابط POS أصلًا، لذلك محاولة التنقل من dashboard وحدها غير كافية.
 
 Diagnostics artifact ID `16034485322`، الحجم `2227` bytes، ويحتوي startup/read-retry/critical trace؛ لا installer SHA لأن خطوات hash بعد critical تخطت. لا يُصنف هذا كعيب F-19 أو native crash. الإصلاح التالي على `fix/qa-critical-f19-auth-pos` ينفذ owner setup/login عبر selectors الإنتاجية `setup-password` و`setup-confirm` و`setup-submit` أو login `admin` ثم ينقر رابط POS، بلا bypass أو كتابة session صناعية. regression المحلي **4/4** وESLint أخضران. F-19 ما تزال مفتوحة، والحكم **لا يُباع**.
+
+
+## 23. Windows QA run 47761982299 — PaymentStep وصل، لكن تبويب المنتج خاطئ — 2026-12-07
+
+على `main@7b8f148213e540e0dc08b79ebd882280fb7c5f5c` بعد CI الرئيسي `47761391307`، نجح smoke المعبأ ونجحت المصادقة/الوصول إلى POS. فشل critical عند `scripts/qa/windows-critical.cjs:178:24` بالنص الحرفي:
+
+```text
+locator.click: Timeout 30000ms exceeded
+locator resolved to <button disabled aria-label="إتمام البيع — ٠ جنيه">
+```
+
+هذا ليس رفض tender ولا crash: PaymentStep لم يُفتح لأن السلة بقيت فارغة. السبب الحرفي من مصدر POS أن `selectedTab` يبدأ `mobiles`، بينما harness أنشأ المنتج بـ`source=computer`؛ البحث عبر Enter يعتمد `filteredProducts` للتبويب الحالي، لذلك لم يضف المنتج. diagnostics artifact ID `16034154920`، حجمه `2298` bytes، وZIP سليم؛ archive digest المحلي `sha256:02cd7bd6f10f133a3de5171048e893caa60afb196d63d8e02bb35e7ca1eed9b6`. لا installer SHA لأن قياس المثبت بعد critical تخطى.
+
+الإصلاح الجاري يختار تبويب `كمبيوترات` عبر role `tab` داخل POS قبل البحث والإضافة، مع regression ساكن **4/4** وESLint أخضر. لا يُحسب هذا قبولًا لـF-19 بعد؛ يلزم CI وmain CI وWindows rerun جديد يثبت رفض tender ثم البيع الصحيح والإلغاء والمرتجع. الحكم **لا يُباع**.

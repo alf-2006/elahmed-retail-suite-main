@@ -391,3 +391,10 @@ Windows QA #26 / run `47756210728` على `main@e7d5475e65b4bbed87a26168fcab936f
 Windows QA run `47759154529` على `main@74ac9634deab0b64275d1705d2cc477767885c66`: smoke نجح، ثم فشل critical عند `windows-critical.cjs:161:16` بمهلة selector PaymentStep. raw trace أثبت page-close وElectron exit `code=0`، مع startup/IPC traces سليمة؛ لا native crash ولا tender assertion. Diagnostics artifact `16034485322` بحجم `2227` bytes، ولا installer SHA لأن hash steps skipped بعد فشل critical.
 
 السبب المؤكد: التطبيق المعبأ بدأ على owner setup/login، فلا يوجد رابط POS قبل المصادقة. الإصلاح `fix/qa-critical-f19-auth-pos` يستخدم owner setup/login production UI ثم رابط POS؛ regression **4/4** وESLint أخضران. لا قبول packaged لـF-19 بعد؛ F-19 مفتوحة والحكم **لا يُباع**.
+
+
+## Finding F-19-QA28-2026-12-07 — product source خارج تبويب POS الافتراضي
+
+QA run `47761982299` على `main@7b8f1482`: smoke والمصادقة والوصول إلى POS نجحت. فشل critical عند click زر `إتمام البيع` لأنه كان disabled وaria-label `إتمام البيع — ٠ جنيه`، بالنص `locator.click: Timeout 30000ms exceeded` عند `windows-critical.cjs:178:24`. لا crash ولا tender rejection؛ السلة بقيت فارغة لأن POS يبدأ تبويب `mobiles` والمنتج seeded بـ`source=computer`.
+
+Diagnostics artifact `16034154920`، `2298` bytes، ZIP سليم، archive digest `sha256:02cd7bd6f10f133a3de5171048e893caa60afb196d63d8e02bb35e7ca1eed9b6`. لا installer SHA بسبب تخطي القياس بعد critical. الإصلاح يختار tab `كمبيوترات` عبر UI قبل البحث، regression **4/4** وESLint أخضران؛ F-19 ما تزال مفتوحة والحكم **لا يُباع**.
