@@ -352,3 +352,12 @@ at f19TenderVoidReturn (scripts/qa/windows-critical.cjs:196:10)
 الاستنتاج المسموح: هذه **مشكلة boundedness/diagnostics في harness F-30**؛ لا يثبت السجل أن التطبيق أو SQLite رفضا البيع، ولا يثبت F-30 packaged acceptance. لم يصل المسار إلى F-24 أو F-19 أو F-17 أو F-07 في هذا التشغيل.
 
 الإصلاح التالي يضيف `withTimeout` صريحًا لمسار فتح `separate-store` بحد `120000ms`، breadcrumb `F30-separate-store-open:timeout` و`F30-separate-store-open-complete`، و`finally` لإغلاق الجلسات الجزئية. regression المحلي بعد التعديل: ESLint، `git diff --check`، و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. يلزم PR/CI/main وWindows QA جديد؛ الحكم التجاري ثابت: **لا يُباع**.
+
+
+## 26. Windows QA run 47776456586 — F-30 bounded جزئيًا، والتعليق انتقل إلى critical phase غير محددة — 2026-12-07
+
+أُعيد التشغيل على `main@6699dca8e6be2d8a7c9aad761f0c65b26e74beb3` بعد PR #391 وCI الرئيسي `47775847593`. نجحت build/native rebuild/NSIS وSmoke. ظهر في raw trace `F30-separate-store-open-complete`، كما أُغلقت جلستا F-30 وسجلتا `process-exit code=0`؛ هذا يثبت أن حد فتح `separate-store` منع التعليق السابق في تلك النقطة.
+
+مع ذلك بقي critical harness عالقًا حتى حد GitHub **45m0s** من `08:06:18Z` إلى `08:45:27Z`، وانتهى **cancelled**. لم يصل الأثر إلى `windows-critical.json` أو provenance؛ لا installer SHA. diagnostics artifact: الاسم `windows-qa-startup-diagnostics-6699dca8e6be2d8a7c9aad761f0c65b26e74beb3`، وحجمه سجله GitHub ضمن artifact diagnostics (يُحفظ مع run `47776456586`). الـraw trace لم يسجل أي F24/F19/F17/F07 phase؛ آخر lifecycle عند الإلغاء `critical-business:page-close` ثم `process-exit code=0`، بلا native crash أو Fatal startup error.
+
+الاستنتاج الدقيق: إصلاح PR #391 عالج boundedness الخاص بفتح `separate-store` فقط؛ موضع التعليق التالي غير مثبت بعد، ولا يجوز نسبته إلى F-24 أو F-19 أو SQLite. أضيف الآن `runPhase` مع breadcrumb begin/complete/error وحد 120 ثانية مستقل لكل من F30، فتح critical-business، F24، F19، F17، وF07، لكي يحدد التشغيل التالي المرحلة الحرفية دون انتظار 45 دقيقة. regression المحلي بعد الإضافة: ESLint، diff check، وcritical tests = **5/5**. F-30 ما تزال جزئية، F-24/F-17/F-19/F-07 مفتوحة، والحكم التجاري: **لا يُباع**.

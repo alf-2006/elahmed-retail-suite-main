@@ -29,6 +29,18 @@ async function withTimeout(label, operation, timeoutMs, logFile) {
   }
 }
 
+async function runPhase(label, operation, logFile) {
+  append(logFile, `${label}:begin`);
+  try {
+    const result = await withTimeout(label, operation, 120_000, logFile);
+    append(logFile, `${label}:complete`);
+    return result;
+  } catch (error) {
+    append(logFile, `${label}:error`, { error: error?.stack ?? String(error) });
+    throw error;
+  }
+}
+
 function installedExecutable(installDir) {
   const executable = path.join(installDir, 'ElAhmedRetailQA.exe');
   assert.ok(fs.existsSync(executable), `Missing packaged executable: ${executable}`);
@@ -330,12 +342,12 @@ async function main() {
   const evidence = { status: 'passed', scope: 'hosted Windows packaged critical harness; NOT FOR SALE' };
   try {
     const executable = installPackaged(OUTPUT, root);
-    await f30MultiSession(executable, root, logFile, evidence);
-    session = await openSession(executable, root, 'critical-business', logFile);
-    await f24Ledger(session, evidence);
-    await f19TenderVoidReturn(session, evidence);
-    await f17License(session, evidence);
-    await f07RawTrace(session, evidence, logFile);
+    await runPhase('F30-phase', () => f30MultiSession(executable, root, logFile, evidence), logFile);
+    session = await runPhase('critical-business-open', () => openSession(executable, root, 'critical-business', logFile), logFile);
+    await runPhase('F24-phase', () => f24Ledger(session, evidence), logFile);
+    await runPhase('F19-phase', () => f19TenderVoidReturn(session, evidence), logFile);
+    await runPhase('F17-phase', () => f17License(session, evidence), logFile);
+    await runPhase('F07-phase', () => f07RawTrace(session, evidence, logFile), logFile);
     await closeSession(session);
     fs.writeFileSync(path.join(OUTPUT, 'windows-critical.json'), JSON.stringify(evidence, null, 2) + '\n');
     console.log('Critical packaged harness passed; evidence written to release-qa/windows-critical.json. NOT FOR SALE.');
