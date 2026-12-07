@@ -323,3 +323,13 @@ PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d
 - **QA #29 — run `47719668541`:** تكرر نفس failure عند line 309 قبل handler. artifact `16016952652`، 1,208 bytes؛ startup `488ab96d9e13977dde5fec6db09dc2aea0f7514c94f12e1319a2938d45e87d4a`، retry `211cc0cce8b1d6f4c5549c5b2098fa7df10c47b795322d162038d631aa9c3f65`. لا installer SHA.
 
 كل hashes أعلاه hashes لملفات diagnostics، وليست hashes للمثبت. النتيجة الحاكمة: بوابة packaged smoke **مفتوحة**؛ #27 كشف فشل أعمال مستقلًا في خصم التلف، و#28/#29 يثبتان إغلاقًا متقلبًا غير قابل حتى الآن للإسناد إلى source أو تسميته native crash. لا تُغلق F-17/F-19/F-24/F-30، ولا F-07 التاريخية، ولا يُعلن installer acceptance. الحكم: **لا يُباع**.
+
+
+## Finding F-PACKAGED-IPC-2026-12-07 — harness Promise غير منتظر ثم إصلاحه
+
+- **الدليل الفاشل:** Windows QA run `47731274624` على `main@71662b6b7c5ccc62cb2e2949160e938e4e242482`؛ smoke فشل، و`windows-read-retry.log` سجل `batch-handler-complete` و`handler-complete` كـ`responseType:"object"`, `responseKeys:[]`, `response:{}`، مع قراءة مستقلة تصل إلى الصف في المحاولة الثانية. لم يوجد installer SHA لأن manifest تخطى.
+- **root cause المثبت:** `scripts/qa/windows-smoke.cjs` كان يعرف `sendSync` كإرجاع مباشر لـ`window.evaluate(...)`. Playwright `window.evaluate` يعيد Promise؛ الاستدعاءات لم تكن await، فتم تسجيل Promise ككائن فارغ وحدث سباق مع commit. هذا عيب harness، وليس دليلًا على فشل IPC أو SQLite أو native crash.
+- **الإصلاح:** PR #380، commit `b235630`، جعل `sendSync` async وانتظر `window.evaluate`، وانتظر كل الاستدعاءات السبعة، وأضاف regression يثبت الرد المحلول. دُمج إلى `main@f951fc3efea20808a10f91778568ac4e4cbe22f6` بعد CI main `47733573080` الأخضر.
+- **إعادة التنفيذ الحرفية:** Windows QA run `47733936932` نجح بالكامل. كل readonly reads في `windows-read-retry.log` نجحت attempt 1؛ batch response حمل المفاتيح الكاملة، damage response حمل `ok,item`، وElectron خرج `code=0`.
+- **installer provenance:** `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`, `112891948` bytes، installer SHA256 `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`. artifact installer ID `16022928446`, archive size `112904095` bytes، archive digest `9c6962a068a3eed1535d6569852d8322ffc0a8e5fe0009d024f51e9220d59102` (ليس installer SHA). تنزيل zip محليًا تعثر بـ`unexpected EOF`، لذلك لم تُدّعَ إعادة hash محلية.
+- **الحالة:** بوابة smoke/business hosted/unsigned مثبتة لهذا السيناريو فقط. الحكم التجاري العام **لا يُباع**؛ F-07 التاريخية، F-17/F-19/F-24/F-30 ضمن حدودها الخارجية/التجارية، التوقيع، Windows متجر حقيقي، الطابعة، multi-device، وVITE_LICENSE_SECRET خارج Git تبقى مفتوحة حسب السجل.
