@@ -502,3 +502,14 @@ at windows-critical.cjs:263:63
 Artifact diagnostics: `windows-qa-startup-diagnostics-ee8dcec8e7423c37b19a9af125d82fcd4b013832`؛ critical trace `7425` bytes، read-retry `2330` bytes، startup `3743` bytes. SHA256 المحلي: `a155657efb3c668aa271c5600f77a2c0b807304d4361b1c70402f8a75edceb18`، `89b8934062887ac7795066d0c608226e910ca39f612319484d3afcf8c94cfca4`، `b7e63f7eeee4f54f184d33451faf00ead6d4dd8966dea2b9e46dd14446c3e9d1`. hashes diagnostics وليست installer SHA.
 
 الإصلاح التالي المميز يلغي اعتماد Playwright على navigation event تمامًا: يستدعي `window.location.reload()` داخل `page.evaluate` ويعود فورًا، ثم ينتظر `readyState` و`#root` بحدود صريحة قبل void. assertions التجارية وقناة IPC لا تتغير. regression `6/6`، typecheck وdiff check أخضرا. F-19 مفتوحة حتى void/return handler evidence، والحكم **لا يُباع**.
+
+
+## ملحق تدقيق الاستمرارية — 2026-12-08 — إصلاح إعداد Vitest وإعادة الاختبارات
+
+الواقعة: التشغيل الأول لـ`npm test -- --maxWorkers=2` على worktree `/home/ubuntu/retail-dec/repo/f247-storage-rollback-current` فشل قبل تنفيذ أي assertion في 256/256 suite بسبب حل `setupFiles: ["./src/test/setup.ts"]` إلى المسار الخارجي غير الموجود `/home/ubuntu/retail-dec/repo/src/test/setup.ts`. لا يُصنّف ذلك كفشل منطق أعمال.
+
+إصلاح المصدر: `vitest.config.ts` يستخدم الآن `path.resolve(__dirname, "./src/test/setup.ts")`، فيُربط setup بالـworktree الذي يحتوي config نفسه. لم تُخفّف assertions ولم تُغيّر fixtures أو production logic. Regression ممثل لثلاثة ملفات = 25/25، و`node --test scripts/qa/windows-critical.test.cjs` = 7/7، و`git diff --check` ناجح. إعادة كاملة بعد الإصلاح: `npm test -- --maxWorkers=2` = 256/256 ملفات و1,554/1,554 اختبارًا ناجحًا.
+
+بوابات الكود: `npm run typecheck` و`npm run lint` و`npm run check:architecture` و`npm run check:contract` ناجحة. `npm run perf:volume` أعاد fixture صحيحة: 5,000 products، 30,000 invoices، 75,000 line items، `report_date_range` median `43.03ms` وp95 `45.2217ms`؛ التفسير SQLite/SQL فقط. backup Electron لم يُعد تشغيله في هذه اللقطة بسبب خطأ بيئي مستقل `Cannot find module 'better-sqlite3'` رغم وجود الحزمة في package manifest؛ لا يُسجل كفشل backup ولا كقبول جديد.
+
+الحد: هذا الإصلاح يغلق عيب إعداد الاختبار محليًا فقط ولا يغيّر الحكم التجاري أو أدلة Windows. QA #69 (`47930227912`) لا يُعاد تشغيله بلا تغيير مصدر مميز؛ لا توجد هنا installer SHA جديدة. الحكم يبقى **لا يُباع**.
