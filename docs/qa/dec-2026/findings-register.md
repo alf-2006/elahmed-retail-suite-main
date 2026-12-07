@@ -398,3 +398,12 @@ Windows QA run `47759154529` على `main@74ac9634deab0b64275d1705d2cc477767885c
 QA run `47761982299` على `main@7b8f1482`: smoke والمصادقة والوصول إلى POS نجحت. فشل critical عند click زر `إتمام البيع` لأنه كان disabled وaria-label `إتمام البيع — ٠ جنيه`، بالنص `locator.click: Timeout 30000ms exceeded` عند `windows-critical.cjs:178:24`. لا crash ولا tender rejection؛ السلة بقيت فارغة لأن POS يبدأ تبويب `mobiles` والمنتج seeded بـ`source=computer`.
 
 Diagnostics artifact `16034154920`، `2298` bytes، ZIP سليم، archive digest `sha256:02cd7bd6f10f133a3de5171048e893caa60afb196d63d8e02bb35e7ca1eed9b6`. لا installer SHA بسبب تخطي القياس بعد critical. الإصلاح يختار tab `كمبيوترات` عبر UI قبل البحث، regression **4/4** وESLint أخضران؛ F-19 ما تزال مفتوحة والحكم **لا يُباع**.
+
+
+## Finding F-19-QA39-2026-12-07 — packaged UI sale نجح لكن harness توقع cashAmount خاطئًا
+
+Windows QA run `47766172434` على `main@9a7913dd3fde20d9148e863945447e7a9c7b563c` بعد CI الرئيسي `47765700134`: build/native rebuild/NSIS وSmoke نجحت، ثم فشل `Run literal packaged critical harnesses` عند `scripts/qa/windows-critical.cjs:196:10` بعد `10m30s`.
+
+النص الحرفي: `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal` مع `actual cashAmount: null` و`expected cashAmount: 100`، والبيع `ACC-000001`، `paymentMethod: cash`, `total: 100`. التصنيف: **harness assertion defect**؛ لا native crash ولا عيب source. عقد التطبيق يحفظ `cashAmount=NULL` للبيع النقدي، بينما `saleCheckout` ينشئ حركة `safe_transactions` بمبلغ `sale.total`; قيمة `cashAmount` مخصصة لتقسيم split.
+
+تم تعديل harness ليقبل `cashAmount: null` ويثبت بدلًا منه صف الصندوق الوحيد `{ relatedId: sale.id, amount: 100 }`. أضيف regression ساكن؛ النتيجة المحلية ESLint و`git diff --check` و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. diagnostics artifact ID `16036268364`، الاسم `windows-qa-startup-diagnostics-9a7913dd3fde20d9148e863945447e7a9c7b563c`، الحجم `2224` bytes. لا installer SHA لأن خطوات القياس/الرفع تخطت بعد فشل critical. F-19 تبقى مفتوحة حتى PR/CI/main وWindows rerun يثبت إكمال tender/valid sale/void/return؛ الحكم **لا يُباع**.

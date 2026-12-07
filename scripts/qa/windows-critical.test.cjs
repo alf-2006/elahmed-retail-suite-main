@@ -52,6 +52,12 @@ test('critical harness covers the five requested evidence waves and emits raw tr
   assert.match(source, /historical-ACC-000001/);
 });
 
+test('F-19 asserts the production cash contract and one cash ledger row', () => {
+  assert.match(source, /total: 100, paymentMethod: 'cash', cashAmount: null/);
+  assert.match(source, /SELECT relatedId, amount FROM safe_transactions WHERE relatedId = \\?/);
+  assert.match(source, /assert\.deepEqual\(rows\.tender, \[\{ relatedId: sale\.id, amount: 100 \}\]\)/);
+});
+
 test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {
   assert.match(workflow, /node scripts\/qa\/windows-critical\.cjs/);
   assert.match(workflow, /release-qa\/windows-critical\.json/);
