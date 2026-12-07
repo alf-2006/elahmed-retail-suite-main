@@ -377,3 +377,21 @@ at scripts/qa/windows-critical.cjs:22:14
 الـraw phase trace حسم الطبقات السابقة: `F30-phase:complete`، `critical-business-open:complete`، `F24-phase:complete`، ثم `F19-phase:begin` عند `09:06:01.118Z`، وبعد دقيقتين `F19-phase:timeout` و`F19-phase:error`. لم يظهر assertion أو native crash. diagnostics artifact ID `16045415722`، الاسم `windows-qa-startup-diagnostics-b49c42066dc2ddf48b2256353d86a8391031c48d`، الحجم `2488` bytes؛ الملفات الثلاثة: startup `3743` bytes، read-retry `2330` bytes، critical trace `1629` bytes. `windows-critical.json` غير موجود لأن critical لم يكتمل، وخطوات installer provenance تخطت؛ **لا يوجد installer SHA**.
 
 القرار الدقيق: F-30 bounded وF-24 packaged current ledger وصلا إلى `complete` في هذا التشغيل، لكن لا يغلقان الحرجية التجارية ضمن حدودهما المعلنة؛ F-19 لم يصل بعد إلى tender assertion. أضيف الآن `runStep` bounded بحد `30s` مع breadcrumbs لخطوات seed product، seed batch، renderer reload، DOM loaded، وroot rendered، لتحديد أول استدعاء معلق حرفيًا في التشغيل التالي. regression المحلي ESLint/diff check وcritical tests = **5/5**. الحكم التجاري: **لا يُباع**.
+
+
+## ملحق QA #51 — 2026-12-07 — F-30/F-24 وصلتا إلى phase complete وF-19 توقف عند void IPC
+
+التشغيل Windows QA #51 هو `47812889451` على `main@5307424568dd10c578a8d967370fdc524d7fec3b`. نجح `Smoke test actual installed executable`، ثم فشلت خطوة `Run literal packaged critical harnesses` فقط. حد `readyState` الجديد 60 ثانية لم يكن سبب الفشل: raw trace سجل `F30-separate-store-open-complete` و`F30-phase:complete`، ثم `critical-business-open:complete` و`F24-phase:complete`. بعد ذلك نجح owner setup/login، الوصول إلى POS، اختيار `كمبيوترات`، رفض المبلغ الخيالي، والبيع الصحيح عبر PaymentStep.
+
+النص الحرفي للفشل:
+
+```text
+Error: F19-void-ipc timed out after 30000ms
+at scripts/qa/windows-critical.cjs:22:14
+```
+
+بدأ `F19-void-ipc` عند `11:48:52.762Z` وانتهى timeout عند `11:49:22.763Z`. لم يظهر أي `db-sync:sales:upsert begin` أو `before-read` أو `after-read` أو `complete` في startup/read-retry، ولم يظهر `logIpcError`. انتهى التنظيف بـ`page-close` وElectron `process-exit code=0`. هذا يثبت توقفًا عند dispatch/lifecycle للـrenderer قبل وصول handler، لكنه لا يثبت عيبًا في منطق void ولا نجاح void/return، ولا يصنف كـnative crash.
+
+Artifact diagnostics الوحيد هو `windows-qa-startup-diagnostics-5307424568dd10c578a8d967370fdc524d7fec3b`. أحجام الملفات: critical trace `6106` bytes، read retry `2329` bytes، startup `3743` bytes؛ hashes الملفات المحلية موثقة في findings register. تخطيت خطوات قياس/hash المثبت ورفع installer لأن critical فشل؛ لذلك **لا يوجد installer SHA256 لهذا التشغيل**، ولا يجوز خلط hashes ملفات diagnostics مع installer hash.
+
+الإصلاح التالي المميز على `fix/qa-critical-f19-renderer-reset` يعيد تحميل renderer المعبأ بعد البيع الصحيح، ينتظر `readyState` و`#root`، ويثبت ping preflight قبل طلب void، دون تغيير قناة `db-sync:sales:upsert` أو تخفيف assertions. regression المحلي الصحيح `node --test scripts/qa/windows-critical.test.cjs` = **6/6**، و`npm run typecheck` أخضر. يلزم PR/head CI أخضر، merge، main CI أخضر، ثم Windows QA جديد. الحكم التجاري يبقى **لا يُباع**؛ F-19 مفتوحة، F-30/F-24 جزئيتان، F-17/F-07 مفتوحتان، والبوابات الخارجية قائمة.
