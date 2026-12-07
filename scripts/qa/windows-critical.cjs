@@ -331,6 +331,21 @@ async function f17License(session, evidence) {
     await runStep('F17-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F17-Owner-2026!'), session.logFile);
     await runStep('F17-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), session.logFile);
   }
+  const postLoginState = await runStep('F17-auth-post-submit-state', () => session.page.waitForFunction(() => {
+    const loginPage = document.querySelector('[data-testid="login-page"]');
+    const posLink = [...document.querySelectorAll('a')].find((node) => node.textContent?.includes('نقطة البيع'));
+    const alert = document.querySelector('[role="alert"]');
+    return !loginPage || Boolean(posLink) || Boolean(alert);
+  }, null, { timeout: 30_000 }), session.logFile);
+  const postLoginDetails = await runStep('F17-auth-post-submit-read', () => session.page.evaluate(() => ({
+    path: window.location.pathname,
+    loginVisible: Boolean(document.querySelector('[data-testid="login-page"]')),
+    posVisible: [...document.querySelectorAll('a')].some((node) => node.textContent?.includes('نقطة البيع')),
+    alertText: document.querySelector('[role="alert"]')?.textContent?.trim() ?? null,
+  })), session.logFile);
+  append(session.logFile, 'F17-auth-post-submit', { waitResult: postLoginState, ...postLoginDetails });
+  assert.equal(postLoginDetails.loginVisible, false,
+    `F17 login remained visible after submit: ${postLoginDetails.alertText ?? 'no alert'}`);
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
   await runStep('F17-pos-link-visible', () => posLink.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
   const posState = await runStep('F17-pos-link-interactable-state', async () => ({

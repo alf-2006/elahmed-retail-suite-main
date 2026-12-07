@@ -108,6 +108,10 @@ test('F-17 probes the license gate with a valid packaged sale payload', () => {
   assert.match(source, /F17-auth-login-interactable/);
   assert.match(source, /F17-pos-link-interactable-state/);
   assert.match(source, /F17-pos-link-visible/);
+  assert.match(source, /F17-auth-post-submit-state/);
+  assert.match(source, /F17-auth-post-submit-read/);
+  assert.match(source, /F17-auth-post-submit/);
+  assert.match(source, /login remained visible after submit/);
 });
 
 test('workflow runs the critical harness before manifest/upload and uploads evidence', () => {
