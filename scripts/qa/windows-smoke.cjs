@@ -309,11 +309,22 @@ async function runPackagedBusinessAcceptance(window, electronApp, userData, retr
   });
   assert.deepEqual(await readOne('damage-product-after-ipc-insert', 'SELECT id, quantity FROM products WHERE id = ?', damageProductId),
     { id: damageProductId, quantity: 2 });
-  sendSync('db-sync:product_batches:add', {
-    id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',
-    inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
-    remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
-  });
+  const damageBatchRequestId = `qa-damage-batch-${Date.now()}-${process.pid}`;
+  fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'batch-handler-begin', requestId: damageBatchRequestId, channel: 'db-sync:product_batches:add' })}\n`);
+  let damageBatch;
+  try {
+    damageBatch = sendSync('db-sync:product_batches:add', {
+      id: 'qa-damage-batch', productId: damageProductId, productName: 'QA damaged product',
+      inventoryType: 'computer', costPrice: 100, salePrice: 200, quantity: 2,
+      remainingQty: 2, purchaseDate: now, createdAt: now, updatedAt: now,
+    });
+    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'batch-handler-complete', requestId: damageBatchRequestId, responseType: typeof damageBatch, responseKeys: damageBatch && typeof damageBatch === 'object' ? Object.keys(damageBatch) : [], response: damageBatch })}\n`);
+  } catch (error) {
+    fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'batch-handler-error', requestId: damageBatchRequestId, error: error?.stack ?? String(error) })}\n`);
+    throw error;
+  }
+  const damageBatchRow = await readOne('damage-batch-after-ipc-insert', 'SELECT id, remainingQty FROM product_batches WHERE id = ?', 'qa-damage-batch');
+  assert.deepEqual(damageBatchRow, { id: 'qa-damage-batch', remainingQty: 2 });
   const damageRequestId = `qa-damage-${Date.now()}-${process.pid}`;
   fs.appendFileSync(retryLog, `${JSON.stringify({ scope: 'damaged-stock-ipc', event: 'handler-begin', requestId: damageRequestId, channel: 'db-sync:damaged_items:commitStockChange' })}\n`);
   let damaged;
