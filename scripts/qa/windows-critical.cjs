@@ -155,7 +155,10 @@ async function f19TenderVoidReturn(session, evidence) {
   await session.page.reload();
   await session.page.waitForLoadState('domcontentloaded');
   await session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+  const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
+  if (await posLink.count()) await posLink.click();
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
+  await search.waitFor({ state: 'visible', timeout: 30_000 });
   await search.fill(`QA critical ${productId}`);
   await search.press('Enter');
   const checkoutButton = session.page.getByRole('button', { name: /^إتمام البيع/ });

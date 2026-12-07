@@ -269,3 +269,22 @@ F-30 تبقى **جزئية packaged**: smoke يثبت بيعين داخل عمل
 diagnostics artifact ID `16030948914`، وZIP صالح بحجم `2218` bytes. التصنيف: خطأ في assertion harness وحدود العقد، لا native crash ولا إثبات عيب source؛ `db-sync:checkout:commit` لا ينفذ `tenderedAmountError` الخاصة بمسار renderer/service في `saleService.ts` و`PaymentStep.tsx`.
 
 الإصلاح الجاري على `fix/qa-critical-f19-ui` يقود POS المعبأ الحقيقي: search، فتح PaymentStep، إدخال `999999999`، إثبات alert وتعطيل زر التأكيد وعدم إنشاء sale، ثم البيع الصحيح من UI وربط الإلغاء والمرتجع بالسجل الناتج. regression الساكن **4/4** وESLint أخضران محليًا. لم يُدمج الإصلاح ولم تُعد Windows QA بعد؛ لذلك F-19 مفتوحة. F-07/F-17/F-24 مفتوحة، وF-30 جزئية، والحكم التجاري **لا يُباع**.
+
+
+## 21. Windows QA #26 — smoke ناجح، critical F-19 تعذر الوصول إلى POS — 2026-12-07
+
+بعد دمج PR #386 عند `main@e7d5475e65b4bbed87a26168fcab936fba4804ef` ونجاح CI الرئيسي `47755682863`، أُطلق Windows QA #26 في run `47756210728`. نجحت كل خطوات البناء وإعادة بناء native وNSIS و**Smoke test actual installed executable**. فشل التشغيل فقط في `Run literal packaged critical harnesses` بخروج 1، ولذلك تخطيت خطوات قياس/hash المثبت ورفعه؛ لا يوجد installer SHA لهذا التشغيل.
+
+النص الحرفي للفشل:
+
+```text
+locator.fill: Timeout 30000ms exceeded.
+waiting for getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة')
+at f19TenderVoidReturn (.../scripts/qa/windows-critical.cjs:159:16)
+```
+
+التصنيف: **فشل harness في افتراض route البداية، لا عيب UI tender ولا native crash**. `windows-critical-trace.log` سجل `critical-business:page-close` ثم `process-exit` بـ`code=0`، و`windows-startup.log` سجل `did-finish-load` وIPC handlers دون `Fatal startup error` أو `Uncaught exception`. وفي `windows-read-retry.log` نجحت القراءات الثلاث الأولى attempt 1، واكتمل handler batch بمفاتيح الصف، وhandler التلف بـ`{"ok":true,"item"}`. إذن لا يوجد دليل أن F-19 وصل إلى PaymentStep في هذا التشغيل.
+
+Diagnostics artifact ID `16033255956`، archive size `2223` bytes، وZIP صالح بعد `unzip -t`. digest الأرشيف المحلي `sha256:26f4b845b187267de83bdb4d06de01279230d55fb6695008981b53a65a9bbaa0`. الملفات: `windows-startup.log` 3743 bytes، `windows-read-retry.log` 2330 bytes، `windows-critical-trace.log` 662 bytes. لا يُخلط digest الأرشيف مع installer SHA.
+
+الإصلاح التالي على فرع `fix/qa-critical-f19-pos-navigation` ينقر رابط `نقطة البيع` داخل renderer المعبأ إن كانت الصفحة على dashboard، ثم ينتظر selector PaymentStep صراحة؛ وأضاف regression ساكنًا لذلك. محليًا ESLint وregression **4/4** أخضران. لا يُعاد تشغيل Windows QA قبل head CI وmain CI لهذا الإصلاح. الحكم التجاري: **لا يُباع**.
