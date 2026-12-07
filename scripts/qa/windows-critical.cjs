@@ -204,7 +204,7 @@ async function f24Ledger(session, evidence) {
   evidence.F24 = { status: 'passed', sale, rows, boundary: 'This is a current packaged FIFO/damage ledger; it does not reconstruct the historical 50,000 incident.' };
 }
 
-async function f19TenderVoidReturn(session, evidence, logFile) {
+async function f19TenderVoidReturn(session, executable, evidence, logFile) {
   const productId = 'qa-critical-f19-product';
   const now = await runStep('F19-seed-product', () => createProduct(session, productId, 2, 50), logFile);
   await runStep('F19-seed-batch', () => createBatch(session, 'qa-critical-f19-batch', productId, 2, 50, now), logFile);
@@ -260,7 +260,13 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   // PaymentStep can leave the renderer at a synchronous IPC boundary after the
   // UI commit. Reset the same packaged renderer before the independent void
   // contract, and prove the lifecycle is responsive before issuing sendSync.
-  await runStep('F19-void-renderer-reset', () => session.page.keyboard.press('Control+R'), logFile);
+  await runStep('F19-void-renderer-reset', async () => {
+    const userDataArg = session.userDataArg;
+    const root = path.dirname(path.dirname(userDataArg));
+    await closeSession(session);
+    session = await openSession(executable, root, 'critical-business', logFile);
+    return session.userData;
+  }, logFile);
   await runStep('F19-void-ready-state', () => session.page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 60_000 }), logFile);
   await runStep('F19-void-root-rendered', () => session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 }), logFile);
   await runStep('F19-void-ipc-preflight', async () => {
@@ -293,6 +299,7 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   assert.deepEqual(rows.tender, [{ relatedId: sale.id, amount: 100 }]);
   evidence.F19 = { status: 'passed', rejectedImaginaryTender: rejected, sale, voided, returned, rows,
     boundary: 'The imaginary-tender rejection is proven through the packaged PaymentStep UI; IPC commit is an internal persistence contract and was not treated as the UI validation gate. This is not proof of the historical incident without its raw records.' };
+  return session;
 }
 
 async function f17License(session, evidence) {
@@ -390,7 +397,7 @@ async function main() {
     await runPhase('F30-phase', () => f30MultiSession(executable, root, logFile, evidence), logFile);
     session = await runPhase('critical-business-open', () => openSession(executable, root, 'critical-business', logFile), logFile);
     await runPhase('F24-phase', () => f24Ledger(session, evidence), logFile);
-    await runPhase('F19-phase', () => f19TenderVoidReturn(session, evidence, logFile), logFile);
+    session = await runPhase('F19-phase', () => f19TenderVoidReturn(session, executable, evidence, logFile), logFile);
     await runPhase('F17-phase', () => f17License(session, evidence), logFile);
     await runPhase('F07-phase', () => f07RawTrace(session, evidence, logFile), logFile);
     await closeSession(session);
