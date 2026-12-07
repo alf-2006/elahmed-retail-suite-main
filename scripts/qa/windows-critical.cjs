@@ -260,7 +260,7 @@ async function f19TenderVoidReturn(session, evidence, logFile) {
   // PaymentStep can leave the renderer at a synchronous IPC boundary after the
   // UI commit. Reset the same packaged renderer before the independent void
   // contract, and prove the lifecycle is responsive before issuing sendSync.
-  await runStep('F19-void-renderer-reset', () => session.page.reload(), logFile);
+  await runStep('F19-void-renderer-reset', () => session.page.reload({ waitUntil: 'commit', timeout: 30_000 }), logFile);
   await runStep('F19-void-ready-state', () => session.page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 60_000 }), logFile);
   await runStep('F19-void-root-rendered', () => session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 }), logFile);
   await runStep('F19-void-ipc-preflight', async () => {

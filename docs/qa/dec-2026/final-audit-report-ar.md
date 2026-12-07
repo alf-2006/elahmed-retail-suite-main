@@ -412,3 +412,20 @@ at openSession (.../scripts/qa/windows-critical.cjs:106:58)
 التصنيف: **harness assumption failure** في إلزام وجود `#qa-build-warning` داخل كل جلسة، لا عيب SQLite أو business acceptance مثبت. تخطت provenance بعد فشل critical، لذلك لا يوجد installer SHA لهذا التشغيل. artifact diagnostics والـfile hashes موثقة في findings register، ولا تُخلط مع installer hash.
 
 الإصلاح التالي يميز بين الجلسة الأساسية والجلسة المنفصلة: banner إلزامي في الجلسة الأساسية، وفحصه إن ظهر في separate-store، مع breadcrumb `qa-build-warning-absent` إذا غاب دون تحويله إلى timeout. regression المحلي `6/6` وtypecheck أخضران. يلزم PR/head CI/main CI وWindows QA جديد؛ الحكم **لا يُباع**.
+
+
+## ملحق QA #53 — 2026-12-07 — F-30/F-24 وPaymentStep وصلوا، وreload سبق void
+
+بعد PR #400 وmain CI `47818414055` على `main@8d274c3e5f9fba4a7ecbccabcadd65b75b03541b`، أُطلق Windows QA run `47819170313`. نجح smoke المعبأ. raw trace أثبت `F30-separate-store-open-complete` و`F30-phase:complete`، ثم `critical-business-open:complete` و`F24-phase:complete`. نجحت المصادقة، الوصول إلى POS، اختيار `كمبيوترات`، رفض tender الخيالي، البيع الصحيح وقراءة البيع.
+
+توقف المسار عند `F19-void-renderer-reset` بالنص الحرفي:
+
+```text
+page.reload: Timeout 30000ms exceeded.
+Call log: waiting for navigation until "load"
+at windows-critical.cjs:263:63
+```
+
+لم يصل إلى `F19-void-ipc`، ولم يظهر `db-sync:sales:upsert begin`؛ لذلك لا يوجد دليل packaged على void أو return في هذا التشغيل. لا native crash مثبت؛ lifecycle انتهى page-close ثم process-exit code=0. تخطت provenance بعد critical failure، فلا يوجد installer SHA لهذا التشغيل.
+
+الإصلاح التالي المميز يستخدم `page.reload({ waitUntil: 'commit', timeout: 30_000 })` ثم ينتظر `readyState` و`#root` صراحة؛ assertions التجارية وقناة IPC باقية دون تخفيف. regression المحلي `6/6` وtypecheck أخضرا. الحكم **لا يُباع** حتى PR/CI/main وQA جديد يثبت void/return والـhandler breadcrumbs.
