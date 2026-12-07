@@ -320,12 +320,25 @@ async function f17License(session, evidence) {
   const loginUsername = session.page.locator('input[autocomplete="username"]');
   const loginVisible = await runStep('F17-auth-login-detect', () => loginUsername.count(), session.logFile);
   if (loginVisible) {
+    await runStep('F17-auth-login-visible', () => loginUsername.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
+    const loginState = await runStep('F17-auth-login-interactable-state', async () => ({
+      visible: await loginUsername.isVisible(),
+      enabled: await loginUsername.isEnabled(),
+    }), session.logFile);
+    append(session.logFile, 'F17-auth-login-interactable', loginState);
+    assert.deepEqual(loginState, { visible: true, enabled: true }, 'F17 login form was not interactable');
     await runStep('F17-auth-login-username-fill', () => loginUsername.fill('admin'), session.logFile);
     await runStep('F17-auth-login-password-fill', () => session.page.getByTestId('login-password').fill('QA-F17-Owner-2026!'), session.logFile);
     await runStep('F17-auth-login-submit', () => session.page.getByRole('button', { name: /دخول|تسجيل/ }).click(), session.logFile);
   }
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
   await runStep('F17-pos-link-visible', () => posLink.waitFor({ state: 'visible', timeout: 30_000 }), session.logFile);
+  const posState = await runStep('F17-pos-link-interactable-state', async () => ({
+    visible: await posLink.isVisible(),
+    enabled: await posLink.isEnabled(),
+  }), session.logFile);
+  append(session.logFile, 'F17-pos-link-interactable', posState);
+  assert.deepEqual(posState, { visible: true, enabled: true }, 'F17 POS link was not interactable');
   await posLink.click();
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
   await search.waitFor({ state: 'visible', timeout: 30_000 });
