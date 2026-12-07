@@ -155,7 +155,20 @@ async function f19TenderVoidReturn(session, evidence) {
   await session.page.reload();
   await session.page.waitForLoadState('domcontentloaded');
   await session.page.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
+  const setupPassword = session.page.getByTestId('setup-password');
+  if (await setupPassword.count()) {
+    await setupPassword.fill('QA-F19-Owner-2026!');
+    await session.page.getByTestId('setup-confirm').fill('QA-F19-Owner-2026!');
+    await session.page.getByTestId('setup-submit').click();
+  }
+  const loginUsername = session.page.locator('input[autocomplete="username"]');
+  if (await loginUsername.count()) {
+    await loginUsername.fill('admin');
+    await session.page.getByTestId('login-password').fill('QA-F19-Owner-2026!');
+    await session.page.getByRole('button', { name: /دخول|تسجيل/ }).click();
+  }
   const posLink = session.page.getByRole('link', { name: 'نقطة البيع' }).first();
+  await posLink.waitFor({ state: 'visible', timeout: 30_000 });
   if (await posLink.count()) await posLink.click();
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
   await search.waitFor({ state: 'visible', timeout: 30_000 });
