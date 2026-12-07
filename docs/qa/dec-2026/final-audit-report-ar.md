@@ -220,3 +220,26 @@ damage-product-after-ipc-insert: attempt 2, 4ms, row {id: qa-packaged-damage-pro
 أُعيدت محاولة تنزيل artifact installer لـQA #34 عبر `gh run download 47733936932` مرتين ضمن هذه الموجة، وفشلت حرفيًا بـ`error writing zip archive: unexpected EOF`. كما أن الملف المحلي السابق `/tmp/gh-artifact.1579398678.zip` لا يحتوي end-of-central-directory، لذلك لا يمكن إعادة حساب SHA محليًا من artifact كامل. تبقى installer SHA المعتمدة من manifest/سجل workflow هي `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`، بينما `9c6962...d59102` هو hash archive سابق مسجل للـartifact وليس installer hash؛ لا تُدّعى مطابقة محلية جديدة.
 
 الخلاصة الدقيقة: F-30 **جزئية packaged داخل عملية واحدة**، F-24 **جزئية packaged لمسار FIFO/تالف الاصطناعي**، F-17 وF-19 **غير مغلقتين packaged**، وF-07 **مفتوحة لغياب raw evidence التاريخي**. الحد يظل Windows GitHub-hosted unsigned smoke/installer، وليس Windows متجرًا حقيقيًا أو توقيعًا أو طابعة حرارية أو multi-device. الحكم التجاري ثابت: **لا يُباع**.
+
+
+## 16. تصحيح ترقيم Windows QA ونتيجة #36 — 2026-12-07
+
+**تصحيح append-only مهم:** في الملحقات السابقة استُخدمت تسمية QA #34 خطأً للتشغيل الناجح. المرجع الرسمي من GitHub هو: Windows QA **#34 = run `47731274624`، FAILURE** على `main@71662b6`؛ Windows QA **#35 = run `47733936932`، SUCCESS** على `main@f951fc3`. لا يغيّر هذا التصحيح الأدلة أو الحكم، لكنه يمنع خلط الفشل بالنجاح.
+
+بعد `main@9dc428ed84d3c4e67e04311fa7727d6b5d29b8b2` أُطلق Windows QA **#36، run `47741121451`**. انتهت كل خطوات workflow بنجاح: typecheck، Node/SQLite tests، Electron build، native rebuild، NSIS، تشغيل المثبت المعبأ، smoke، manifest، ورفع artifacts. يظل هذا smoke نفس harness الحالي، ولم يضف قبولًا حرفيًا لـF-30 متعدد الأجهزة، أو F-24 دفترًا تاريخيًا، أو F-17 تغيير ساعة النظام/ترخيص، أو F-19 مرتجع/تدفق tender كامل، أو F-07 raw trace تاريخي.
+
+بيانات #36 القابلة للمراجعة: installer artifact ID `16026341620`، archive size `112,905,777` bytes، وGitHub artifact digest `sha256:c8f07a43339e956a3c34d397f4279aa336207d62edc90fff25e70fc4b50a0eda`. داخل manifest سجل workflow: `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe`، size **112,893,763 bytes**، installer SHA256 **`e1870caa47a19d9e2d0764bd8088c3ec44f93f268599075f81045f022c60ee20`**. diagnostics artifact ID `16025708226`، archive size `1,847` bytes، وdigest `sha256:bd8923631dea7a3c60e8fe555a4f83cbec4933bad69d0be63a5adbff0d153716`.
+
+الـraw trace لـ#36 سجل attempt 1 للمنتج والدفعة ومنتج التلف، و`batch-handler-complete` بمفاتيح الصف الكاملة، و`handler-complete` للتالف بـ`ok,item`، ثم `page-close` وElectron exit `code=0`. ويثبت `windows-smoke.cjs` نفس حالتي البيع `QA-WIN-0001/0002` وخصم كمية smoke إلى صفر، لكنه لا يغيّر الحدود: عملية Electron واحدة، synthetic IDs، لا أجهزة/عمليات مستقلة، ولا دفتر تاريخي أو ساعة/ترخيص ميداني.
+
+## 17. إعادة hash artifact #35 عبر مسار بديل
+
+حاولت تنزيل artifact installer لـWindows QA **#35 / run `47733936932` / artifact ID `16022928446`** عبر `gh run download` ثم عبر GitHub REST API المباشر. فشل المساران حرفيًا بـ`unexpected EOF`؛ تنزيل REST المباشر ترك ملفًا جزئيًا حجمه `46,514,176` bytes، و`unzip -t` أثبت غياب `End-of-central-directory signature`. لذلك لم يتم اعتبار الملف ZIP سليمًا ولم يُحسب منه hash للـEXE.
+
+الـinstaller SHA المقبولة لـ#35 تبقى فقط القيمة التي ظهرت في manifest/سجل workflow: `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`. أما `9c6962...d59102` فهو archive hash مسجل سابقًا وليس installer hash. وبالمقابل، #36 يملك provenance أحدثًا مستقلًا كما في القسم السابق؛ لا تخلط hash archive بـhash المثبت.
+
+## 18. حالة موجة الإغلاق بعد QA #36
+
+F-30 تبقى **جزئية packaged**: smoke يثبت بيعين داخل عملية واحدة وidempotent retry، لا concurrency/store عبر جهازين أو عمليتي OS. F-24 تبقى **جزئية packaged**: smoke يثبت FIFO allocation لمسار تلف اصطناعي، لا دفتر التاريخ أو تفسير تكلفة الصفر وخسارة `50,000`. F-17 تبقى **مفتوحة** لعدم وجود تغيير ساعة النظام داخل packaged مع license gate. F-19 تبقى **مفتوحة** لعدم وجود packaged tender/cancel/return acceptance يطابق السيناريو الأصلي. F-07 تبقى **مفتوحة** لعدم وجود raw trace تاريخي يفسر فقد `15,700` أو تكرار الرقم.
+
+حدود التشغيل: Windows GitHub-hosted VM، installer unsigned، QA-only، وليس Windows متجرًا حقيقيًا أو توقيعًا أو طابعة حرارية أو تعدد أجهزة حقيقي. كما أن CI main بعد دمج PR #382 `47740248768` ناجح في وظائف الكود، لكن Vercel فشل بـ`Deployment rate limited — retry in 24 hours`؛ هذا قيد نشر خارجي ولا يُسجل كفشل source ولا يُعاد تشغيله قبل انتهاء الحد. الحكم التجاري ثابت: **لا يُباع**.

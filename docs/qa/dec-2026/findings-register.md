@@ -346,3 +346,16 @@ PR #346 التوثيقي دُمج، ورأس `main` هو `09c1cd51e779d0df13424d
 F-17: pass محلي لفشل الترخيص الآمن وفحص expiry، بلا إعادة تنفيذ Windows packaged لتلاعب الساعة مع ترخيص إنتاجي. F-19: pass محلي لرفض tender الخيالي بلا آثار، بلا قبول packaged للواقعة التاريخية. F-07: لا raw trace تاريخي يربط sale ID/رقم الفاتورة/حركة الدرج/حالة الدفتر قبل وبعد؛ الاختبارات الاصطناعية لا تثبت سبب فقد `15,700` أو التكرار.
 
 إعادة تنزيل artifact installer #34 فشلت مرتين بـ`unexpected EOF`، والملف المحلي السابق غير صالح ZIP. لذلك لا يوجد re-hash محلي جديد للinstaller. SHA المثبتة المعتمدة من manifest/workflow تبقى `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d`، وhash `9c6962...d59102` يخص archive artifact وليس installer. الحالة: F-07/F-17 مفتوحتان، F-19 مفتوحة، F-24/F-30 جزئيتان فقط؛ الحكم **لا يُباع**.
+
+
+## Finding F-QA-NUMBERING-2026-12-07 — تصحيح #34/#35 ونتيجة #36
+
+التسمية السابقة في بعض الملحقات كانت غير دقيقة. السجل الرسمي هو: Windows QA **#34 / run `47731274624` = FAILURE** على `main@71662b6`؛ Windows QA **#35 / run `47733936932` = SUCCESS** على `main@f951fc3`. التشغيل الجديد Windows QA **#36 / run `47741121451` = SUCCESS** على `main@9dc428e` بعد دمج PR #382 التوثيقي.
+
+QA #36 أثبت نجاح build/native rebuild/NSIS/packaged smoke/manifest/upload. installer artifact ID `16026341620`، archive size `112905777` bytes، archive digest `sha256:c8f07a43339e956a3c34d397f4279aa336207d62edc90fff25e70fc4b50a0eda`. Manifest سجل installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.2-rc.1-x64-Setup.exe` بحجم `112893763` bytes وinstaller SHA256 `e1870caa47a19d9e2d0764bd8088c3ec44f93f268599075f81045f022c60ee20`. diagnostics artifact ID `16025708226`، حجمه `1847` bytes، digest `sha256:bd8923631dea7a3c60e8fe555a4f83cbec4933bad69d0be63a5adbff0d153716`.
+
+Raw trace #36: product/batch/damage reads attempt 1، batch response full keys، damage response `ok,item`، وElectron `code=0`. لكن harness ما زال يثبت عملية Electron واحدة ومسار synthetic فقط: لا F-30 multi-device/OS concurrency، لا F-24 historical ledger، لا F-17 clock mutation داخل packaged license gate، لا F-19 packaged tender/cancel/return scenario كامل، ولا F-07 historical raw trace. لذلك F-30/F-24 جزئيتان فقط وF-17/F-19/F-07 مفتوحة.
+
+إعادة تنزيل artifact #35 (`16022928446`) عبر `gh run download` وREST API فشلت بـ`unexpected EOF`. الملف REST الجزئي `46514176` bytes وفشل `unzip -t` بغياب central directory. لا يوجد re-hash محلي صالح لـ#35؛ تبقى SHA `54a770f6acf07991d1845bd734381b5122cb78689e5f72bcef382461c059025d` قيمة manifest/workflow فقط. `9c6962...d59102` archive hash وليس installer hash.
+
+CI main بعد PR #382 run `47740248768` ناجح في وظائف الكود، مع Vercel failure خارجي `Deployment rate limited — retry in 24 hours`؛ لا يُعامل كفشل source. الحكم **لا يُباع**.
