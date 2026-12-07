@@ -306,14 +306,19 @@ async function f17License(session, evidence) {
   const now = new Date();
   const future = new Date(now.getTime() + 365 * 86400000).toISOString();
   const expired = new Date(now.getTime() - 30 * 86400000).toISOString();
+  const productId = 'qa-critical-f17-product';
+  const seedAt = await createProduct(session, productId, 2, 25);
+  await createBatch(session, 'qa-critical-f17-batch', productId, 2, 25, seedAt);
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: expired } }), true);
-  const deniedExpired = await session.sendSync('db-sync:checkout:commit', { sale: { id: 'qa-f17-expired', invoiceNumber: 'QA-F17-EXPIRED' } });
+  const deniedExpired = await checkout(session, 'qa-f17-expired', 'QA-F17-EXPIRED', productId, 1, 25,
+    [{ batchId: 'qa-critical-f17-batch', qtyFromBatch: 1, costPrice: 25 }]);
   assert.equal(deniedExpired?.ok, false, `Expired license did not fail closed: ${JSON.stringify(deniedExpired)}`);
   assert.match(String(deniedExpired?.error ?? ''), /ترخيص|الترخيص|license/i);
   assert.equal(await session.page.evaluate(({ licenseKey, value }) => window.electron.ipcRenderer.sendSync('store-set', licenseKey, value),
     { licenseKey: LICENSE_KEY, value: { trialStartedAt: expired, lastSeenAt: future } }), true);
-  const deniedRollback = await session.sendSync('db-sync:checkout:commit', { sale: { id: 'qa-f17-rollback', invoiceNumber: 'QA-F17-ROLLBACK' } });
+  const deniedRollback = await checkout(session, 'qa-f17-rollback', 'QA-F17-ROLLBACK', productId, 1, 25,
+    [{ batchId: 'qa-critical-f17-batch', qtyFromBatch: 1, costPrice: 25 }]);
   assert.equal(deniedRollback?.ok, false, `Clock rollback did not fail closed: ${JSON.stringify(deniedRollback)}`);
   assert.match(String(deniedRollback?.error ?? ''), /ترخيص|الترخيص|license/i);
   const persisted = await query(session.app, session.userData, 'SELECT key, value FROM settings WHERE key = ?', [LICENSE_KEY]);
