@@ -341,3 +341,14 @@ at f19TenderVoidReturn (scripts/qa/windows-critical.cjs:196:10)
 الـdiagnostics artifact هو `windows-qa-startup-diagnostics-9a7913dd3fde20d9148e863945447e7a9c7b563c`، GitHub artifact ID `16036268364`، وحجم archive `2224` bytes. لا أخلط هذا بأرشيف installer، ولا توجد قيمة installer SHA لأن خطوات provenance تخطت بعد فشل critical. لا يُحسب هذا التشغيل قبولًا لـF-19 لأن assertion أوقف المسار قبل void/return، ولا يغلق F-30/F-24/F-17/F-07.
 
 أُصلح harness في `scripts/qa/windows-critical.cjs` ليطابق عقد الإنتاج (`cashAmount: null`) مع إبقاء assertion الصف النقدي الوحيد، وأضيف regression ساكن في `scripts/qa/windows-critical.test.cjs`. النتيجة المحلية: ESLint و`git diff --check` و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. يلزم الآن PR مستقل، CI رأس أخضر، merge وCI main أخضر، ثم Windows QA جديد؛ الحكم التجاري ثابت: **لا يُباع**.
+
+
+## 25. Windows QA run 47768860977 — إلغاء بسبب تعليق harness في F-30 — 2026-12-07
+
+أُعيد تشغيل Windows QA على `main@d994a771fcc7efa3c5d1c066d8d95d13aaad692e` بعد PR #390 وCI الرئيسي `47768371013`. نجحت خطوات البناء، native rebuild، NSIS، و**Smoke test actual installed executable**. بقي `Run literal packaged critical harnesses on hosted Windows VM` قيد التنفيذ من `07:10:16Z` حتى ألغاه GitHub عند بلوغ الحد الأقصى **45m0s**؛ النتيجة النهائية **cancelled**، لا failure أعمال ولا قبول packaged. لذلك تخطيت provenance، ولا يوجد installer SHA لهذا التشغيل.
+
+الـdiagnostics artifact: ID `16040600316`، الاسم `windows-qa-startup-diagnostics-d994a771fcc7efa3c5d1c066d8d95d13aaad692e`، الحجم `2193` bytes، وdigest ZIP الذي سجله workflow هو `c4d38643f5826dd186f9ec3de5576818a9e79dfbdc27ecdb558d301837884e15`. يحتوي ثلاثة ملفات. الـraw trace سجل فقط `F30-same-userData-second-launch` بنتيجة `status:0, signal:null, error:null` عند `07:10:24.446Z`، ثم لم يسجل فتح `separate-store` أو أي `F30-separate-store-open-complete` قبل إلغاء التشغيل. سجل lifecycle عند الإلغاء `page-close` ثم `electron-process-exit code=0`; لا `Fatal startup error` ولا `Uncaught exception` ولا native crash.
+
+الاستنتاج المسموح: هذه **مشكلة boundedness/diagnostics في harness F-30**؛ لا يثبت السجل أن التطبيق أو SQLite رفضا البيع، ولا يثبت F-30 packaged acceptance. لم يصل المسار إلى F-24 أو F-19 أو F-17 أو F-07 في هذا التشغيل.
+
+الإصلاح التالي يضيف `withTimeout` صريحًا لمسار فتح `separate-store` بحد `120000ms`، breadcrumb `F30-separate-store-open:timeout` و`F30-separate-store-open-complete`، و`finally` لإغلاق الجلسات الجزئية. regression المحلي بعد التعديل: ESLint، `git diff --check`، و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. يلزم PR/CI/main وWindows QA جديد؛ الحكم التجاري ثابت: **لا يُباع**.
