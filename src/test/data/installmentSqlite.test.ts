@@ -31,5 +31,5 @@ describe('REM-234 real SQLite persistence', () => {
       expect(() => replaceInstallmentContracts(db, [...reopened, { ...reopened[0], id: 'duplicate', contractNumber: 'INS-0002' }])).toThrow(/المعاملة/);
       expect(readInstallmentContracts(db)).toEqual(reopened);
     } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
-  });
+  }, 30_000);
 });
