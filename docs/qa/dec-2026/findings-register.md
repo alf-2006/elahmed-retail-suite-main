@@ -407,3 +407,12 @@ Windows QA run `47766172434` على `main@9a7913dd3fde20d9148e863945447e7a9c7b56
 النص الحرفي: `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal` مع `actual cashAmount: null` و`expected cashAmount: 100`، والبيع `ACC-000001`، `paymentMethod: cash`, `total: 100`. التصنيف: **harness assertion defect**؛ لا native crash ولا عيب source. عقد التطبيق يحفظ `cashAmount=NULL` للبيع النقدي، بينما `saleCheckout` ينشئ حركة `safe_transactions` بمبلغ `sale.total`; قيمة `cashAmount` مخصصة لتقسيم split.
 
 تم تعديل harness ليقبل `cashAmount: null` ويثبت بدلًا منه صف الصندوق الوحيد `{ relatedId: sale.id, amount: 100 }`. أضيف regression ساكن؛ النتيجة المحلية ESLint و`git diff --check` و`node --test scripts/qa/windows-critical.test.cjs` = **5/5**. diagnostics artifact ID `16036268364`، الاسم `windows-qa-startup-diagnostics-9a7913dd3fde20d9148e863945447e7a9c7b563c`، الحجم `2224` bytes. لا installer SHA لأن خطوات القياس/الرفع تخطت بعد فشل critical. F-19 تبقى مفتوحة حتى PR/CI/main وWindows rerun يثبت إكمال tender/valid sale/void/return؛ الحكم **لا يُباع**.
+
+
+## Finding F-30-QA40-2026-12-07 — harness علق في فتح separate-store حتى حد 45 دقيقة
+
+Windows QA run `47768860977` على `main@d994a771fcc7efa3c5d1c066d8d95d13aaad692e` بعد CI الرئيسي `47768371013`: البناء وNSIS وSmoke نجحت، ثم بقي critical harness قيد التنفيذ 45 دقيقة وألغاه GitHub بالرسالة الحرفية `The job has exceeded the maximum execution time of 45m0s` و`The operation was canceled`.
+
+Diagnostics artifact ID `16040600316`، الاسم `windows-qa-startup-diagnostics-d994a771fcc7efa3c5d1c066d8d95d13aaad692e`، الحجم `2193` bytes، archive digest `c4d38643f5826dd186f9ec3de5576818a9e79dfbdc27ecdb558d301837884e15`. الـraw trace سجل `F30-same-userData-second-launch` بنتيجة status 0 بلا error، ثم لم يسجل فتح `separate-store` أو إكماله. lifecycle عند الإلغاء: page-close ثم process-exit code 0؛ لا native crash أو startup fatal.
+
+التصنيف: **harness timeout/diagnostic gap**، وليس فشل أعمال مثبتًا. لا installer SHA لأن خطوات provenance تخطت. أضيف إصلاح bounded: `withTimeout('F30-separate-store-open', ..., 120000, ...)`، breadcrumbs، وfinally لإغلاق الجلسات. regression المحلي ESLint/diff check وcritical tests = **5/5**. لا يُغلق F-30 ولا F-24/F-19/F-17/F-07؛ يلزم merge وCI/main وQA جديد. الحكم **لا يُباع**.

@@ -25,6 +25,10 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /--user-data-dir=\$\{userData\}/);
   assert.match(source, /spawnSync\(executable/);
   assert.match(source, /timeout: 60_000/);
+  assert.match(source, /withTimeout\('F30-separate-store-open'/);
+  assert.match(source, /120_000/);
+  assert.match(source, /F30-separate-store-open-complete/);
+  assert.match(source, /finally \{\n    await closeSession\(sessionB\);/);
   assert.match(source, /QA-F30-A/);
   assert.match(source, /QA-F30-B/);
   assert.match(mainSource, /requestSingleInstanceLock/);
