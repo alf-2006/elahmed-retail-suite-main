@@ -375,3 +375,12 @@ Windows QA #25 (`run 47753587198`) على `main@4b7157484ce6dd619cbbb465cc760c11
 التصنيف: خطأ في طبقة الاختبار/حدود العقد، وليس native crash ولا إثبات عيب source. `db-sync:checkout:commit` persistence contract ولا ينفذ `tenderedAmountError` في `src/services/saleService.ts` و`src/components/pos/PaymentStep.tsx`. لا تُفسر نتيجة IPC المباشر كقبول UI ولا تُضعف assertion.
 
 التصحيح الجاري على `fix/qa-critical-f19-ui` يستخدم Electron packaged renderer الحقيقي: POS search، `المبلغ المدفوع من العميل`، إثبات alert وتعطيل `تأكيد الدفع وإتمام البيع` عند `999999999`، عدم وجود sale، ثم البيع الصحيح من UI وربط الإلغاء والمرتجع بالسجل الفعلي. regression الساكن **4/4** وESLint أخضران محليًا. لا يوجد merge أو Windows rerun بعد؛ F-19 مفتوحة، F-07/F-17/F-24 مفتوحة وF-30 جزئية، والحكم **لا يُباع**.
+
+
+## Finding F-19-QA26-2026-12-07 — route البداية منع الوصول إلى PaymentStep
+
+Windows QA #26 / run `47756210728` على `main@e7d5475e65b4bbed87a26168fcab936fba4804ef`: smoke المعبأ نجح، ثم فشل critical harness عند `f19TenderVoidReturn` لأن `getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة')` انتهى بمهلة 30 ثانية. النص الحرفي: `locator.fill: Timeout 30000ms exceeded.` لا installer SHA لأن قياس المثبت بعد critical تخطى.
+
+التصنيف: harness route assumption، لا native crash ولا عيب tender. diagnostics artifact ID `16033255956`، حجمه `2223` bytes، ZIP صالح، archive digest `sha256:26f4b845b187267de83bdb4d06de01279230d55fb6695008981b53a65a9bbaa0`. raw trace: `critical-business:page-close` ثم process exit `code=0`؛ startup lifecycle كامل بلا Fatal/Uncaught؛ read-retry قرأ product/batch/damage attempt 1، وأثبت batch response كاملًا وdamage `{ok,item}`.
+
+إصلاح `fix/qa-critical-f19-pos-navigation` ينقر رابط `نقطة البيع` داخل renderer قبل PaymentStep وينتظر selector؛ regression المحلي **4/4** وESLint أخضران. لا يُعد هذا قبولًا packaged لـF-19؛ F-19 مفتوحة حتى CI وWindows rerun يثبت tender/valid sale/void/return. الحكم **لا يُباع**.

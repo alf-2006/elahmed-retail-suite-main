@@ -36,6 +36,8 @@ test('critical harness covers the five requested evidence waves and emits raw tr
   assert.match(source, /QA-F24-0001/);
   assert.match(source, /qa-critical-f24-damage/);
   assert.match(source, /بحث عن منتج — F1 للتركيز — Enter للإضافة/);
+  assert.match(source, /getByRole\('link', \{ name: 'نقطة البيع' \}\)/);
+  assert.match(source, /await search\.waitFor\(\{ state: 'visible'/);
   assert.match(source, /المبلغ المدفوع من العميل/);
   assert.match(source, /تأكيد الدفع وإتمام البيع/);
   assert.match(source, /Imaginary tender created a sale through the packaged UI/);
