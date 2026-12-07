@@ -172,6 +172,7 @@ async function f19TenderVoidReturn(session, evidence) {
   if (await posLink.count()) await posLink.click();
   const search = session.page.getByLabel('بحث عن منتج — F1 للتركيز — Enter للإضافة');
   await search.waitFor({ state: 'visible', timeout: 30_000 });
+  await session.page.getByRole('tab', { name: /كمبيوترات/ }).click();
   await search.fill(`QA critical ${productId}`);
   await search.press('Enter');
   const checkoutButton = session.page.getByRole('button', { name: /^إتمام البيع/ });
