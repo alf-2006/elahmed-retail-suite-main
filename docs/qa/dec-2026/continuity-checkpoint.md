@@ -43,3 +43,13 @@
 - backup الجولة الثالثة: لا يُسجل تشغيل Node الفاشل كنجاح/فشل backup. الدليل السابق الصحيح: `final-audit-report-ar.md` عند السطر 127 و`findings-register.md` عند السطر 292؛ Electron 33.4.11 بعد ABI rebuild، `scripts/qa-backup-electron.cjs` عبر Electron، 6/6 حالات على 51 جدولًا، healthy SHA `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02` وrollback SHA `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. الحد: local Electron/SQLite، لا Windows متجر.
 - تغيير مصدر مميز جديد: تم رفع `package.json` و`package-lock.json` إلى الإصدار `3.1.3`. الخطوة التالية الدقيقة: commit/push/PR، خضرة checks، merge إلى main، main CI، ثم تشغيل Windows QA workflow مرة واحدة فقط لإنتاج installer `3.1.3` unsigned/NOT FOR SALE وتسجيل manifest/installer SHA/archive digest.
 - الحكم التجاري: **لا يُباع**. F-07 وF-17 وF-24 مفتوحة حرجة؛ F-19 وF-30 جزئية؛ البوابات الخارجية والتوقيع والطابعة والمزامنة والـsecret rotation والتدريب الميداني مفتوحة.
+
+
+## checkpoint — 2026-12-09 01:33 EET
+
+- PR #421 (`b1671e3`) دُمج عند `main@ce380a1`؛ Main CI `48175757336` Success.
+- QA `48176527648` على `ce380a1`: smoke نجح، critical علق عند `F30-separate-store-open` وانتهى cancelled بحد 45 دقيقة؛ لا provenance/SHA.
+- PR #422 (`21acb68`) أضاف bounded F30 probe وتسجيل blocked/partial؛ regression 7/7، typecheck/lint خضراء. دُمج عند `main@5b488d0`؛ Main CI `48185352523` Success.
+- QA `48186057535` على `5b488d0`: Success كامل خلال 5m45s؛ smoke وcritical وprovenance/upload نجحت. F30/F24/F19/F17 وصلت إلى evidence packaged، وF07 attempted بلا raw historical proof.
+- diagnostics artifact ID `16228593984`، digest `sha256:5177345d70c1a9c649bf14cfda3e60d39f8fa5ba100ad1c4837135bfcaede426`. installer artifact ID `16228479106`، digest `sha256:726e8647a57d0939ca4ebbe2e35e2d9990fdca025b82301c5e6381573e6e4978`؛ تنزيل ZIP فشل مرتين بـ`unexpected EOF`، لذلك لا installer SHA قابلة لإعادة الحساب.
+- الحكم التجاري: **لا يُباع**. الخطوة التالية الدقيقة: توثيق هذه النتائج في PR توثيقي مستقل، ثم تقرير حالة الحرجيات والبوابات الخارجية؛ لا إعادة QA دون سبب مصدر مميز.
