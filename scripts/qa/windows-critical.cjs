@@ -252,6 +252,13 @@ async function f19TenderVoidReturn(session, executable, evidence, logFile) {
   await runStep('F19-valid-tender-fill', () => tenderInput.fill('100'), logFile);
   await runStep('F19-valid-tender-confirm-click', () => confirm.click(), logFile);
   await runStep('F19-valid-tender-settle', () => session.page.waitForTimeout(500), logFile);
+  await runStep('F19-valid-sale-renderer-reset', async () => {
+    const userDataArg = session.userDataArg;
+    const root = path.dirname(path.dirname(userDataArg));
+    await closeSession(session);
+    session = await openSession(executable, root, 'critical-business', logFile);
+    return session.userData;
+  }, logFile);
   const saleRows = await runStep('F19-valid-sale-read', () => query(session.app, session.userData,
     'SELECT id, invoiceNumber, total, paymentMethod, cashAmount FROM sales ORDER BY rowid DESC LIMIT 1', []), logFile);
   assert.equal(saleRows.length, 1, 'F-19 valid packaged UI sale was not persisted');
