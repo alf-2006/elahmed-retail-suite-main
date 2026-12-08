@@ -520,3 +520,16 @@ Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0`
 دليل backup Electron السابق الصحيح موثق في النسخة التاريخية من هذا التقرير عند السطر 127: Electron `33.4.11` بعد ABI rebuild، `scripts/qa-backup-electron.cjs` عبر Electron الحقيقي، **6/6** على 51 جدولًا، healthy SHA `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02` وrollback SHA `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. محاولة Node الحالية ليست تشغيلًا صحيحًا للـharness ولا تُحسب قبولًا.
 
 تم رفع رقم الإصدار المصدري إلى **3.1.3** في `package.json` و`package-lock.json` كسبب مميز لحزمة Windows التالية. لم يُنتج installer 3.1.3 بعد؛ لذلك لا توجد SHA أو digest جديدة يجوز نسبتها إليه. بعد PR/CI/main CI فقط يُشغّل Windows QA مرة واحدة، مع إبقاء اسم الحزمة `unsigned/NOT FOR SALE` والحكم **لا يُباع**.
+
+
+## 28. PR #421/#422 وWindows QA 3.1.3 — 2026-12-09
+
+أصلح PR #421 (`b1671e3`) تعليق قراءة البيع بعد PaymentStep بإعادة فتح renderer المعبأ على نفس `userData`. دُمج عند `main@ce380a1958bc30546b07e3f8e2b7b555341d08c9`، وانتهى Main CI `48175757336` بنجاح. QA `48176527648` على هذا الرأس نجح smoke ثم أُلغي عند حد 45 دقيقة أثناء `F30-separate-store-open`; لم تُحسب provenance أو SHA.
+
+أضاف PR #422 (`21acb68`) bounded probe لـF30 بمهلة 30 ثانية وتسجيل الحظر جزئيًا. regression المحلي 7/7، وtypecheck/lint خضراء. دُمج عند `main@5b488d058a36b87a59a9117b2e360ef732c9f638`، وMain CI `48185352523` انتهى Success.
+
+Windows QA `48186057535` على `5b488d0` انتهى Success خلال 5m45s. نجحت كل خطوات build وnative rebuild وNSIS وsmoke وcritical وmanifest ورفع artifacts. F30 نفذت جلستين packaged منفصلتين ببيعين مستقلين ودرج `20` لكل متجر. F24 أثبتت FIFO synthetic إلى quantity صفر مع damage quantity `2` وloss `240`. F19 أثبتت رفض tender الخيالي من PaymentStep، ثم البيع النقدي وvoid وreturn. F17 أثبتت رفض expiry وclock rollback داخل مسار الترخيص المعبأ. F07 عثرت على `ACC-000001` الحالي فقط، ولم تجد أثر `ACC-000005` أو حركات الدرج التاريخية.
+
+diagnostics artifact هو ID `16228593984` بحجم `5500` bytes وdigest `sha256:5177345d70c1a9c649bf14cfda3e60d39f8fa5ba100ad1c4837135bfcaede426`. artifact المثبت ID `16228479106` وحجمه `112908113` bytes وdigest `sha256:726e8647a57d0939ca4ebbe2e35e2d9990fdca025b82301c5e6381573e6e4978`. تنزيل ZIP عبر GitHub CLI وREST فشل حرفيًا بـ`unexpected EOF`، لذلك لا توجد installer SHA قابلة لإعادة الحساب محليًا من ZIP كامل. لا يُخلط archive digest مع installer SHA.
+
+تظل F-07 مفتوحة، وF-17/F-19/F-24/F-30 مثبتة فقط ضمن حدود السيناريو hosted/unsigned الموثق. البوابات الخارجية هي Windows متجر حقيقي، التوقيع، الطابعة، تعدد الأجهزة، raw trace التاريخي، وتدوير `VITE_LICENSE_SECRET`. الحكم التجاري **لا يُباع**.
