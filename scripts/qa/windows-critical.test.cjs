@@ -27,9 +27,11 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /spawnSync\(executable/);
   assert.match(source, /timeout: 60_000/);
   assert.match(source, /withTimeout\('F30-separate-store-open'/);
-  assert.match(source, /120_000/);
+  assert.match(source, /launchTimeout: 20_000, firstWindowTimeout: 20_000/);
+  assert.match(source, /F30-separate-store-open-blocked/);
+  assert.match(source, /evidence\.status = 'partial'/);
   assert.match(source, /F30-separate-store-open-complete/);
-  assert.match(source, /openSession\(executable, root, 'separate-store', logFile, false\)/);
+  assert.match(source, /openSession\(\n      executable, root, 'separate-store', logFile, false/);
   assert.match(source, /requireBuildWarning = true/);
   assert.match(source, /qa-build-warning-absent/);
   assert.match(source, /finally \{\n    await closeSession\(sessionB\);/);

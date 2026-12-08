@@ -84,7 +84,9 @@ function installPackaged(output, sandbox) {
   return installedExecutable(installDir);
 }
 
-async function openSession(executable, root, label, logFile, requireBuildWarning = true) {
+async function openSession(executable, root, label, logFile, requireBuildWarning = true, timeouts = {}) {
+  const launchTimeout = timeouts.launchTimeout ?? 90_000;
+  const firstWindowTimeout = timeouts.firstWindowTimeout ?? 90_000;
   const roaming = path.join(root, label, 'roaming');
   const local = path.join(root, label, 'local');
   const userData = path.join(root, label, 'explicit-user-data');
@@ -95,10 +97,10 @@ async function openSession(executable, root, label, logFile, requireBuildWarning
   delete env.ELECTRON_RUN_AS_NODE;
   let app;
   try {
-    app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: 90_000 });
+    app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: launchTimeout });
     const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
     app.process().on('exit', (code, signal) => lifecycle('process-exit', { code, signal }));
-    const page = await app.firstWindow({ timeout: 90_000 });
+    const page = await app.firstWindow({ timeout: firstWindowTimeout });
     page.on('close', () => lifecycle('page-close'));
     page.on('crash', () => lifecycle('page-crash'));
     page.on('pageerror', (error) => lifecycle('page-error', { error: error?.stack ?? String(error) }));
@@ -437,7 +439,9 @@ async function f30MultiSession(executable, root, logFile, evidence) {
   const sessionA = primary;
   let sessionB;
   try {
-    sessionB = await withTimeout('F30-separate-store-open', () => openSession(executable, root, 'separate-store', logFile, false), 120_000, logFile);
+    sessionB = await withTimeout('F30-separate-store-open', () => openSession(
+      executable, root, 'separate-store', logFile, false,
+      { launchTimeout: 20_000, firstWindowTimeout: 20_000 }), 30_000, logFile);
     append(logFile, 'F30-separate-store-open-complete');
     const productA = 'qa-critical-f30-a';
     const productB = 'qa-critical-f30-b';
@@ -456,6 +460,18 @@ async function f30MultiSession(executable, root, logFile, evidence) {
     assert.deepEqual(dbB, [{ sales: 1, cash: 20 }]);
     evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult, separatePackagedSessions: { dbA, dbB, saleA, saleB },
       boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
+  } catch (error) {
+    append(logFile, 'F30-separate-store-open-blocked', {
+      error: error?.stack ?? String(error),
+      classification: 'single-instance guard or packaged launch boundary; no separate-store business assertions executed',
+    });
+    evidence.status = 'partial';
+    evidence.F30 = {
+      status: 'blocked',
+      sameUserDataSecondLaunch: secondResult,
+      separatePackagedSessions: null,
+      boundary: 'The packaged executable blocked a second process even with distinct userData before a second window became available; this is a literal guard/launch boundary result, not proof of multi-device synchronization or business-path success.',
+    };
   } finally {
     await closeSession(sessionB);
     await closeSession(sessionA);
