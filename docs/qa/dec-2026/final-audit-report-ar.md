@@ -510,3 +510,13 @@ QA #69 (`47930227912`) على `main@a0d9073a5f36b6aa7c3e5220d37c7dee7404e8e0` ك
 8. إكمال F-02/F-04/F-08/F-18/F-25/F-29 وبقية حدود Web/local على بيئاتها الخارجية، ثم إعادة إصدار installer تجاري جديد برقم إصدار جديد بعد اجتياز كل البوابات.
 
 حتى إغلاق هذه الحدود بدليل قابل للمراجعة، لا يوجد أساس مسؤول لعبارة «جاهز للبيع».
+
+## ملحق الحالة بعد PR #419 — 2026-12-08 02:07 EET
+
+Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0` انتهى **Success**؛ فحوص Frontend/Backend/Security وUnit tests وBuild ورفع artifact ناجحة، وDeploy Production نجح كفحص مع تخطي النشر لغياب أسرار `PROD_HOST/PROD_USER/PROD_SSH_KEY`، وDeploy Staging متخطٍ. لا يغيّر ذلك أي بوابة packaged أو خارجية.
+
+توثيق المستخدم العربي الموسع موجود في `docs/guide/README.md` و`docs/guide/first-day-checklist.md` و`docs/guide/faq-troubleshooting.md` و`docs/guide/shopkeeper-handbook.md` و`docs/guide/operations-backup-license-ar.md`. مسار الواجهة هو `src/components/pos/CashierOnboarding.tsx`، واختبارات الدليل والكاشير هي `src/test/components/CashierOnboarding.test.tsx` و`src/test/pages/HelpPage.test.tsx`. هذه ملفات تشغيل/تعليم للمستخدم وليست بديلًا عن تقرير التدقيق أو التدريب الميداني.
+
+دليل backup Electron السابق الصحيح موثق في النسخة التاريخية من هذا التقرير عند السطر 127: Electron `33.4.11` بعد ABI rebuild، `scripts/qa-backup-electron.cjs` عبر Electron الحقيقي، **6/6** على 51 جدولًا، healthy SHA `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02` وrollback SHA `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. محاولة Node الحالية ليست تشغيلًا صحيحًا للـharness ولا تُحسب قبولًا.
+
+تم رفع رقم الإصدار المصدري إلى **3.1.3** في `package.json` و`package-lock.json` كسبب مميز لحزمة Windows التالية. لم يُنتج installer 3.1.3 بعد؛ لذلك لا توجد SHA أو digest جديدة يجوز نسبتها إليه. بعد PR/CI/main CI فقط يُشغّل Windows QA مرة واحدة، مع إبقاء اسم الحزمة `unsigned/NOT FOR SALE` والحكم **لا يُباع**.

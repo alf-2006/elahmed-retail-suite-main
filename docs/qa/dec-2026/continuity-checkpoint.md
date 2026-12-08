@@ -32,3 +32,14 @@
 - PR #417 التوثيقي دُمج عند `main@4f7c5e6adad17f2f80fd3f2aa39b5f849bbb46ab` بعد خضرة الفحوص.
 - CI الرئيسي الناتج `47934171388` أخضر: Frontend وBackend وSecurity وDeploy Production check ناجحة، وDeploy Staging متخطٍ. لا يغيّر ذلك حدود QA المعبأ أو البوابات الخارجية.
 - آخر نقطة توقف الدقيقة: QA packaged الأخضر الكامل هو run `47930227912` على `a0d9073a`; لا تعاد إعادته بلا تغيير مصدر مميز. الخطوة التالية هي حسم الأدلة الخارجية وF07 الخام أو إبقاؤها مفتوحة، ثم التقرير النهائي فقط بعد استيفاء حدود البيع.
+
+
+## ملحق استمرارية — 2026-12-08 02:07 EET
+
+- PR #419 دُمج عند `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0`، وPRs المفتوحة = صفر.
+- Main CI run `47949941063` على ذلك الرأس = **Success**. Frontend/Backend/Security/Unit/Build/Artifact upload نجحت؛ Deploy Production نجح كفحص مع تخطي النشر لغياب `PROD_HOST/PROD_USER/PROD_SSH_KEY`، وDeploy Staging متخطٍ. تحذير Node 20 deprecation annotation لا يفشل التشغيل.
+- إصلاح إعداد Vitest موثق في PR #419: `path.resolve(__dirname, "./src/test/setup.ts")`. النتيجة المحلية النهائية 256/256 suite و1,554/1,554 test، critical regression 7/7، typecheck/lint/architecture/contract ناجحة.
+- الكاشير: مسارات المستخدم العربي الموجودة والقابلة للمراجعة هي `docs/guide/README.md` و`docs/guide/first-day-checklist.md` و`docs/guide/faq-troubleshooting.md` و`docs/guide/shopkeeper-handbook.md` و`docs/guide/operations-backup-license-ar.md`، مع `src/components/pos/CashierOnboarding.tsx` واختبارات `CashierOnboarding.test.tsx` و`HelpPage.test.tsx`. هذا يثبت UX/doc Web/local فقط؛ التدريب الميداني وهوية الكاشير على طابعة فعلية ما زالا مفتوحين.
+- backup الجولة الثالثة: لا يُسجل تشغيل Node الفاشل كنجاح/فشل backup. الدليل السابق الصحيح: `final-audit-report-ar.md` عند السطر 127 و`findings-register.md` عند السطر 292؛ Electron 33.4.11 بعد ABI rebuild، `scripts/qa-backup-electron.cjs` عبر Electron، 6/6 حالات على 51 جدولًا، healthy SHA `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02` وrollback SHA `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. الحد: local Electron/SQLite، لا Windows متجر.
+- تغيير مصدر مميز جديد: تم رفع `package.json` و`package-lock.json` إلى الإصدار `3.1.3`. الخطوة التالية الدقيقة: commit/push/PR، خضرة checks، merge إلى main، main CI، ثم تشغيل Windows QA workflow مرة واحدة فقط لإنتاج installer `3.1.3` unsigned/NOT FOR SALE وتسجيل manifest/installer SHA/archive digest.
+- الحكم التجاري: **لا يُباع**. F-07 وF-17 وF-24 مفتوحة حرجة؛ F-19 وF-30 جزئية؛ البوابات الخارجية والتوقيع والطابعة والمزامنة والـsecret rotation والتدريب الميداني مفتوحة.

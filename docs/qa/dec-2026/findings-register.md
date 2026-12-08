@@ -513,3 +513,14 @@ Artifact diagnostics: `windows-qa-startup-diagnostics-ee8dcec8e7423c37b19a9af125
 بوابات الكود: `npm run typecheck` و`npm run lint` و`npm run check:architecture` و`npm run check:contract` ناجحة. `npm run perf:volume` أعاد fixture صحيحة: 5,000 products، 30,000 invoices، 75,000 line items، `report_date_range` median `43.03ms` وp95 `45.2217ms`؛ التفسير SQLite/SQL فقط. backup Electron لم يُعد تشغيله في هذه اللقطة بسبب خطأ بيئي مستقل `Cannot find module 'better-sqlite3'` رغم وجود الحزمة في package manifest؛ لا يُسجل كفشل backup ولا كقبول جديد.
 
 الحد: هذا الإصلاح يغلق عيب إعداد الاختبار محليًا فقط ولا يغيّر الحكم التجاري أو أدلة Windows. QA #69 (`47930227912`) لا يُعاد تشغيله بلا تغيير مصدر مميز؛ لا توجد هنا installer SHA جديدة. الحكم يبقى **لا يُباع**.
+
+
+## ملحق استمرارية — 2026-12-08 02:07 EET — CI/backup/version
+
+Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0` انتهى **Success**؛ وظائف Frontend وBackend وSecurity وUnit وBuild ورفع artifact ناجحة، وDeploy Production نجح كفحص مع تخطي النشر لغياب أسرار `PROD_*`، وDeploy Staging متخطٍ. تحذير Node 20 deprecation annotation غير حاجب.
+
+دليل backup Electron السابق القابل للمراجعة هو ما ورد في هذا السجل عند السطر 292: بعد `@electron/rebuild` لـElectron `33.4.11` شُغّل `scripts/qa-backup-electron.cjs` عبر Electron الحقيقي، ونجحت 6/6 حالات على 51 جدولًا؛ healthy SHA هو `dce370fecd9f4d85f2ff33329cb52a788583ab46f8acdf6c7e3541d8893b2b02` وrollback SHA هو `a66265591d0261fa6dfd6d3e13f01cf5548b0ed41870ccdd9e22890b5c08b5a0`. تشغيل `node scripts/qa-backup-electron.cjs` الحالي فشل حرفيًا لأن harness يتطلب Electron/compiled module وليس Node؛ لا يُسجل نجاحًا أو فشلًا جديدًا.
+
+مسارات المستخدم العربي المؤكدة: `docs/guide/README.md`، `docs/guide/first-day-checklist.md`، `docs/guide/faq-troubleshooting.md`، `docs/guide/shopkeeper-handbook.md`، `docs/guide/operations-backup-license-ar.md`، وواجهة `src/components/pos/CashierOnboarding.tsx` مع `src/test/components/CashierOnboarding.test.tsx` و`src/test/pages/HelpPage.test.tsx`. هذه وثائق استخدام/UX منفصلة عن تقرير التدقيق، وتبقى بوابة التدريب الميداني مفتوحة.
+
+تم رفع `package.json` و`package-lock.json` من `3.1.2` إلى `3.1.3` كسبب source مميز مطلوب قبل Windows QA جديد. الخطوة التالية: PR، CI، merge، main CI، ثم Windows QA واحد على الإصدار الجديد وتسجيل installer SHA وarchive digest مع وصف unsigned/NOT FOR SALE. الحكم يبقى **لا يُباع**.
