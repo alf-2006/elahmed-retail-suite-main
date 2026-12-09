@@ -15,12 +15,26 @@ function append(file, event, fields = {}) {
   fs.appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), event, ...fields })}\n`);
 }
 
-async function withTimeout(label, operation, timeoutMs, logFile) {
+async function forceCloseApp(app) {
+  if (!app) return;
+  try {
+    await Promise.race([
+      app.close(),
+      new Promise((resolve) => setTimeout(resolve, 5_000)),
+    ]);
+  } catch { /* preserve the original timeout/error */ }
+  try {
+    const child = app.process();
+    if (child && !child.killed) child.kill();
+  } catch { /* preserve the original timeout/error */ }
+}
+
+async function withTimeout(label, operation, timeoutMs, logFile, onTimeout) {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
       append(logFile, `${label}:timeout`, { timeoutMs });
-      reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+      Promise.resolve(onTimeout?.()).finally(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)));
     }, timeoutMs);
   });
   try {
@@ -98,6 +112,7 @@ async function openSession(executable, root, label, logFile, requireBuildWarning
   let app;
   try {
     app = await _electron.launch({ executablePath: executable, args: [`--user-data-dir=${userData}`], env, timeout: launchTimeout });
+    timeouts.onApp?.(app);
     const lifecycle = (event, details = {}) => append(logFile, `${label}:${event}`, details);
     app.process().on('exit', (code, signal) => lifecycle('process-exit', { code, signal }));
     const page = await app.firstWindow({ timeout: firstWindowTimeout });
@@ -122,16 +137,7 @@ async function openSession(executable, root, label, logFile, requireBuildWarning
     return { app, page, userData: resolvedUserData, sendSync: createRendererSendSync(page), logFile, userDataArg: userData };
   } catch (error) {
     if (app) {
-      try {
-        await Promise.race([
-          app.close(),
-          new Promise((resolve) => setTimeout(resolve, 5_000)),
-        ]);
-      } catch { /* preserve original lifecycle error */ }
-      try {
-        const child = app.process();
-        if (child && !child.killed) child.kill();
-      } catch { /* preserve original lifecycle error */ }
+      await forceCloseApp(app);
     }
     throw error;
   }
@@ -448,9 +454,11 @@ async function f30MultiSession(executable, root, logFile, evidence) {
   const sessionA = primary;
   let sessionB;
   try {
+    let separateApp;
     sessionB = await withTimeout('F30-separate-store-open', () => openSession(
       executable, root, 'separate-store', logFile, false,
-      { launchTimeout: 20_000, firstWindowTimeout: 20_000 }), 30_000, logFile);
+      { launchTimeout: 20_000, firstWindowTimeout: 20_000, onApp: (app) => { separateApp = app; } }),
+    30_000, logFile, () => forceCloseApp(separateApp));
     append(logFile, 'F30-separate-store-open-complete');
     const productA = 'qa-critical-f30-a';
     const productB = 'qa-critical-f30-b';
