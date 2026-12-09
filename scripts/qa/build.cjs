@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../..');
 assert.equal(process.cwd(), root, 'Run from repository root');
 const pkg = require(path.join(root, 'package.json'));
-assert.equal(pkg.version, '3.1.2-rc.1', 'Job-local prerelease version required');
+assert.equal(pkg.version, '3.1.3-rc.1', 'Job-local prerelease version required');
 assert.equal(pkg.private, true);
 const licensingPath = path.join(root, 'src/domain/licensing.ts');
 const htmlPath = path.join(root, 'index.html');
@@ -49,5 +49,5 @@ for (const file of walk(dist)) {
   qaValuePresent ||= content.includes(Buffer.from(qaValue));
 }
 assert.ok(qaValuePresent, 'Build did not embed the ephemeral QA licensing value');
-assert.ok(fs.readFileSync(path.join(dist, 'index.html'), 'utf8').includes('QA TESTING 3.1.2-rc.1'));
+assert.ok(fs.readFileSync(path.join(dist, 'index.html'), 'utf8').includes(`QA TESTING ${pkg.version}`));
 console.log('QA build verified: prerelease, visible NOT FOR SALE label, ephemeral QA value, no fixed development fallback.');

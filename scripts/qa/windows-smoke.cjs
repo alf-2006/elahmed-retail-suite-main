@@ -68,7 +68,7 @@ async function main() {
     electronProcess.on('exit', (code, signal) => recordLifecycle('electron-process-exit', { code, signal }));
     await window.waitForLoadState('domcontentloaded');
     await window.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 60_000 });
-    assert.match(await window.locator('#qa-build-warning').innerText(), /QA TESTING 3\.1\.2-rc\.1.*NOT FOR SALE/);
+    assert.match(await window.locator('#qa-build-warning').innerText(), /QA TESTING 3\.1\.3-rc\.1.*NOT FOR SALE/);
     assert.equal(await window.evaluate(() => window.electron.ipcRenderer.invoke('ping')), 'pong');
     const userData = await window.evaluate(() => window.electron.ipcRenderer.invoke('db:getUserDataPath'));
     userDataForDiagnostics = userData;
@@ -94,7 +94,7 @@ async function main() {
       const path = nodeRequire('node:path');
       const assert = nodeRequire('node:assert/strict');
       assert.ok(app.isPackaged);
-      assert.equal(app.getVersion(), '3.1.2-rc.1');
+      assert.equal(app.getVersion(), '3.1.3-rc.1');
       const Database = nodeRequire(packagedDatabaseModule);
       const nativePath = packagedNativeBinary;
       assert.ok(fs.existsSync(nativePath), 'Native binary must be unpacked');
