@@ -48,3 +48,15 @@ test('damage smoke has correlated handler completion and renderer lifecycle evid
   assert.match(source, /damageBatch = await sendSync/);
   assert.match(source, /damaged = await sendSync/);
 });
+
+test('packaged QA version is consistently stamped as 3.1.3-rc.1', () => {
+  const fs = require('node:fs');
+  const root = path.resolve(__dirname, '../..');
+  const build = fs.readFileSync(path.join(root, 'scripts/qa/build.cjs'), 'utf8');
+  const manifest = fs.readFileSync(path.join(root, 'scripts/qa/manifest.cjs'), 'utf8');
+  const smoke = fs.readFileSync(require.resolve('./windows-smoke.cjs'), 'utf8');
+  for (const source of [build, manifest, smoke]) {
+    assert.match(source, /3\.1\.3-rc\.1/);
+    assert.doesNotMatch(source, /3\.1\.2-rc\.1/);
+  }
+});

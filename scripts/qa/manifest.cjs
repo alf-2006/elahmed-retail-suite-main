@@ -7,7 +7,8 @@ const { execFileSync } = require('node:child_process');
 const output = path.resolve('release-qa');
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 assert.equal(sha, process.env.GITHUB_SHA);
-assert.equal(require('../../package.json').version, '3.1.2-rc.1');
+const pkg = require('../../package.json');
+assert.equal(pkg.version, '3.1.3-rc.1');
 const smoke = JSON.parse(fs.readFileSync(path.join(output, 'windows-smoke.json'), 'utf8'));
 assert.equal(smoke.sourceSHA, sha);
 assert.equal(smoke.silentNSISInstall, 'passed');
@@ -27,7 +28,7 @@ assert.ok(artifacts.reduce((size, file) => size + file.sizeBytes, 0) < 400 * 102
 const lock = require('../../package-lock.json');
 fs.writeFileSync(path.join(output, 'qa-manifest.json'), JSON.stringify({
   classification: 'QA TESTING ONLY - NOT FOR SALE - UNSIGNED',
-  version: '3.1.2-rc.1', sourceSHA: sha, dispatchRef: process.env.GITHUB_REF,
+  version: pkg.version, sourceSHA: sha, dispatchRef: process.env.GITHUB_REF,
   runId: process.env.GITHUB_RUN_ID, runAttempt: process.env.GITHUB_RUN_ATTEMPT,
   runnerOS: process.env.RUNNER_OS, imageOS: process.env.ImageOS, imageVersion: process.env.ImageVersion,
   buildNode: process.versions.node,
@@ -39,7 +40,7 @@ fs.writeFileSync(path.join(output, 'qa-manifest.json'), JSON.stringify({
 }, null, 2) + '\n');
 fs.writeFileSync(path.join(output, 'SHA256SUMS.txt'), artifacts.map((file) => `${file.sha256}  ${file.name}`).join('\n') + '\n');
 fs.writeFileSync(path.join(output, 'QA-NOT-FOR-SALE.txt'),
-  `QA TESTING ONLY - NOT FOR SALE - UNSIGNED\nVersion: 3.1.2-rc.1\nSource SHA: ${sha}\n` +
+  `QA TESTING ONLY - NOT FOR SALE - UNSIGNED\nVersion: ${pkg.version}\nSource SHA: ${sha}\n` +
   `Installer: ${artifacts[0].sizeBytes} bytes (${artifacts[0].sizeMiB} MiB)\n` +
   'GitHub-hosted Windows VM smoke test only. NOT customer field acceptance.\n' +
   'No release, tag, update feed, production secrets or license keys are published.\n' +
