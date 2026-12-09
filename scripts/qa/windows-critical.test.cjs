@@ -40,7 +40,9 @@ test('F-30 attempts both same-store guard and distinct packaged userData session
   assert.match(source, /runPhase\('critical-business-open'/);
   assert.match(source, /runPhase\('F24-phase'/);
   assert.match(source, /page\.waitForFunction\(\(\) => document\.readyState !== 'loading', null, \{ timeout: 60_000 \}\)/);
-  assert.match(source, /catch \(error\) \{\n    if \(app\) \{\n      try \{ await app\.close\(\)/);
+  assert.match(source, /catch \(error\) \{\n    if \(app\) \{\n      try \{\n        await Promise\.race\(\[\n          app\.close\(\),/);
+  assert.match(source, /const child = app\.process\(\);/);
+  assert.match(source, /if \(child && !child\.killed\) child\.kill\(\);/);
   assert.match(source, /runStep\('F19-seed-product'/);
   assert.match(source, /runStep\('F19-seed-batch'/);
   assert.match(source, /runStep\('F19-valid-sale-renderer-reset'/);

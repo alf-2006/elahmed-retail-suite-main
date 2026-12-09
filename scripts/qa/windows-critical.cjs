@@ -122,7 +122,16 @@ async function openSession(executable, root, label, logFile, requireBuildWarning
     return { app, page, userData: resolvedUserData, sendSync: createRendererSendSync(page), logFile, userDataArg: userData };
   } catch (error) {
     if (app) {
-      try { await app.close(); } catch { /* preserve original lifecycle error */ }
+      try {
+        await Promise.race([
+          app.close(),
+          new Promise((resolve) => setTimeout(resolve, 5_000)),
+        ]);
+      } catch { /* preserve original lifecycle error */ }
+      try {
+        const child = app.process();
+        if (child && !child.killed) child.kill();
+      } catch { /* preserve original lifecycle error */ }
     }
     throw error;
   }
