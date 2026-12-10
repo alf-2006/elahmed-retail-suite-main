@@ -557,3 +557,29 @@ F30 لم يُغلق. same-userData second launch انتهى طبيعيًا، ل�
 الخطوة التالية ليست قبولًا تجاريًا. يلزم بحث تاريخي مستقل لـF-07 بأثر خام يثبت فقد 15,700 أو duplicate invoices، أو سجل عدم قابلية إثبات موثق بالأوامر والنطاق والنتائج. يلزم أيضًا مسار مستقل لـF-30 ينفذ separate-store business assertions فعلية أو يثبت قيد boundary بدليل trace يحدد ما يمنع assertions وما يتطلبه تغيير المنتج. لا تُعاد Windows QA قبل source/harness change مميز.
 
 البوابات الخارجية الباقية هي Windows متجر حقيقي، توقيع المثبت، طابعة حرارية 58/80 وA4، مزامنة أجهزة ومتاجر حقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، والأثر الخام التاريخي لـF-07 إن لم يظهر.
+
+## 31. Windows QA `48669399160` بعد PR #434 — 2026-12-11
+
+دُمج PR #434 عند `main@5cfc286d068a81d4701e80902a32b9b9ade6ae33`، وانتهى Main CI `48668887345` بنجاح. Windows QA `48669399160` على `main` نجح في smoke وcritical وprovenance ورفع المثبت خلال 9m38s.
+
+### حزمة 3.1.3-rc.1 وprovenance
+
+diagnostics artifact هو `16467790634`، حجمه `9832` bytes، وarchive digest هو `sha256:32ee16f541eb6befc4c00d79dbd4837a074c1f5cba05af9039bfbe300fcce8ee`. installer artifact هو `16467835512`، حجمه `112913407` bytes، وarchive digest هو `sha256:f1f6825d737e8702bd19be47de177867c8f73574bb1f260d8e244444a429ce94`. نجح `unzip -t` وفحص central directory.
+
+المثبت المستخرج هو `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.3-rc.1-x64-Setup.exe` بحجم `112893330` bytes. installer SHA256 المعاد حسابها محليًا هي `360316fa66542a3dda58ad8ec73564f445453d9e6245af8fe0376500c56e7e96`، وطابقت `qa-manifest.json` و`SHA256SUMS.txt`. الحزمة unsigned وNOT FOR SALE، وarchive digest منفصل عن installer SHA.
+
+### الحكم على الحرجيات
+
+| الحرجة | نتيجة QA 48669399160 | الحكم الحالي |
+|---|---|---|
+| F-07 | `attempted`؛ وجد `ACC-000001` الحالي ولم يجد `ACC-000005` أو حركات الدرج التاريخية، ولا raw evidence لفقد `15700` أو duplicate invoices | مفتوحة حرجة |
+| F-17 | expiry وclock rollback رُفضا داخل PaymentStep المعبأ، مع بقاء المسودة دون تغيير | مثبتة ضمن hosted/unsigned scope؛ بوابة OS wall-clock وproduction secret مفتوحة |
+| F-19 | imaginary tender مرفوض، ثم sale وvoid وreturn مكتملة، مع `F19-void-ipc:complete` و`F19-return-ipc:complete` | مثبتة ضمن hosted/unsigned scope؛ لا يثبت الواقعة التاريخية |
+| F-24 | FIFO current ledger إلى quantity صفر، دفعتان `remainingQty=0`، damage `2` وestimatedLoss `240` | مثبتة ضمن hosted/unsigned scope؛ لا تعيد بناء حادثة `50000` |
+| F-30 | full-kill sequential: store A وB نفذا business assertions فعلية، وكل منهما `sales=1,cash=20` | دليل packaged sequential ناجح بحدوده؛ لا مزامنة أجهزة/متاجر حقيقية |
+
+سجل trace F-30 إغلاق primary ثم `F30-sequential-store-a-business-complete` و`F30-sequential-store-b-business-complete` وprocess exit code `0` لكل جلسة. هذا يثبت local stores منفصلة بعد full-kill. لا يثبت shared-store synchronization.
+
+snapshot F-07 الخام صدر من SQLite read-only، وسجل schema وrow counts. counts ذات الصلة هي `sales=2` و`sale_items=2` و`safe_transactions=2` و`stock_movements=3` و`audit_logs=2` و`products=3` و`product_batches=5` و`damaged_items=1` و`return_records=1` و`shift_closings=0`. النتيجة تبقى حالة QA الحالية، لا raw historical trace للحادثة.
+
+الحكم التجاري **لا يُباع**. F-07 ما زالت حرجة ومفتوحة، والبوابات الخارجية ما زالت تشمل Windows متجرًا حقيقيًا، توقيع المثبت، طباعة 58/80 وA4، مزامنة الأجهزة والمتاجر، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، والأثر التاريخي الخام لـF-07.

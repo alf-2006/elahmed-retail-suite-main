@@ -561,3 +561,15 @@ Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0`
 يحافظ هذا الدمج على الحكم السابق: F-07 مفتوحة حرجة لغياب الأثر الخام التاريخي، وF-30 جزئية/محظورة لأن separate-store business assertions لم تُنفذ. F-24 وF-19 وF-17 مثبتة فقط ضمن hosted/unsigned scope. الحكم التجاري **لا يُباع**.
 
 الخطوة التالية المحددة هي بحث تاريخي مستقل لـF-07 بأوامر ونطاقات ونتائج قابلة للمراجعة، ثم مقاربة F-30 مستقلة تنفذ business assertions أو توثق boundary وقيد المنتج بدليل trace. لا تُعاد Windows QA بلا source/harness change مميز. تبقى بوابات Windows متجر حقيقي، توقيع المثبت، الطابعة الحرارية 58/80 وA4، مزامنة الأجهزة والمتاجر، تدوير `VITE_LICENSE_SECRET` خارج Git، التدريب الميداني، والأثر التاريخي لـF-07 مفتوحة.
+
+## ملحق findings بعد PR #434 وQA `48669399160` — 2026-12-11
+
+- PR #434 دُمج عند `main@5cfc286d068a81d4701e80902a32b9b9ade6ae33`، وMain CI `48668887345` انتهى Success.
+- Windows QA `48669399160` انتهى Success خلال 9m38s، وشمل smoke وcritical وprovenance ورفع installer.
+- F-30: `sequential-full-kill` نفذ business assertions فعلية على store A وstore B. كل store سجل sale مستقلًا، `sales=1` و`cash=20`، مع `saleA.ok=true` و`saleB.ok=true` وprocess exit code `0`. التصنيف هو packaged sequential evidence ناجحة، لا مزامنة أجهزة/متاجر أو قاعدة مشتركة.
+- F-24: current packaged FIFO/damage evidence نجحت: quantity `0`، batch remaining `0`، damage `2`، estimatedLoss `240`. لا تعيد بناء حادثة `50000`.
+- F-19: packaged PaymentStep رفض imaginary tender ثم أكمل sale/void/return؛ trace يثبت `F19-void-ipc:complete` و`F19-return-ipc:complete`. النطاق hosted/unsigned ولا يثبت الواقعة التاريخية.
+- F-17: packaged expiry وclock rollback rejection نجحا مع بقاء draft دون تغيير. OS wall-clock mutation وproduction secret خارج الدليل.
+- F-07: `attempted` فقط. raw snapshot read-only للحالة الحالية وجد `ACC-000001` ولم يجد `ACC-000005` أو drawer movements تاريخية. لا raw evidence لفقد `15700` أو duplicate invoices، فتظل مفتوحة حرجة.
+- provenance: diagnostics artifact `16467790634`، archive digest `sha256:32ee16f541eb6befc4c00d79dbd4837a074c1f5cba05af9039bfbe300fcce8ee`; installer artifact `16467835512`، archive digest `sha256:f1f6825d737e8702bd19be47de177867c8f73574bb1f260d8e244444a429ce94`; installer size `112893330` bytes؛ installer SHA `360316fa66542a3dda58ad8ec73564f445453d9e6245af8fe0376500c56e7e96` مطابق manifest وSHA256SUMS. `unzip -t` سليم. لا يُخلط archive digest مع installer SHA.
+- الحكم التجاري: **لا يُباع**. F-07 مفتوحة، والبوابات الخارجية والتوقيع والطباعة والمزامنة والsecret rotation والتدريب الميداني ما زالت مفتوحة.
