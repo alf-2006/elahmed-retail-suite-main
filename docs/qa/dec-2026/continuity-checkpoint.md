@@ -64,3 +64,12 @@
 - مسار `gh run download` فشل بـ`unexpected EOF`. مسار GitHub artifact API البديل نجح، و`unzip -t` سليم. المثبت `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.3-rc.1-x64-Setup.exe`، الحجم `112893575` bytes، installer SHA256 `f4a36a74f1033813ef95d21668b9741c7a80abbb5f76586b50602e85b4c81f0a`، وطابق `qa-manifest.json` و`SHA256SUMS.txt`. لا تُخلط هذه SHA مع archive digest.
 - الحكم التجاري: **لا يُباع**. F-07 مفتوحة حرجة. F-17/F-19/F-24/F-30 مثبتة فقط داخل hosted/unsigned scope وحدودها. البوابات المفتوحة: Windows متجر حقيقي، توقيع، طابعة حرارية/A4، مزامنة أجهزة حقيقية، تدوير `VITE_LICENSE_SECRET`، تدريب ميداني، وraw trace التاريخي لـF-07.
 - الخطوة التالية الدقيقة: لا تعاد QA بلا source/harness change مميز. يلزم مسار مستقل لـF30 أو توثيق حظر boundary كقيد، وإثبات تاريخي مستقل لـF07، مع إبقاء الحكم وعدم إعلان قبول تجاري.
+
+
+## ملحق استمرارية — ما بعد PR #428 — 2026-12-10
+
+- الحالة المؤكدة: لا PRs مفتوحة، و`main@3d5106fb30fdfa7195f626af7277fe79a6985c0d` هو الرأس الحالي. PR #428 مدمج، وMain CI `48442271444` Success.
+- وظائف Main CI الناجحة: Backend Tests، Frontend typecheck/lint/unit/build وartifact upload، Security Audit، وDeploy Production كفحص. Deploy Staging متخطٍ. تحذير Node 20 annotation غير حاجب.
+- الحكم: **لا يُباع**. F-07 مفتوحة حرجة. F-30 جزئية/محظورة. F-17/F-19/F-24 مثبتة فقط ضمن hosted/unsigned scope.
+- الخطوة التالية بعد حفظ هذا checkpoint: بحث تاريخي مستقل لـF-07 بأوامر ونطاقات ونتائج محفوظة، ثم مقاربة F-30 مستقلة لتنفيذ separate-store business assertions أو توثيق boundary وقيد المنتج بدليل trace. لا إعادة Windows QA بلا source/harness change مميز.
+- البوابات المفتوحة: Windows متجر حقيقي، توقيع المثبت، طابعة حرارية 58/80 وA4، مزامنة أجهزة/متاجر حقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، والأثر الخام التاريخي لـF-07.
