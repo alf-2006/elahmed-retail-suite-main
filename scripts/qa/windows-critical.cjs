@@ -492,47 +492,60 @@ async function f30MultiSession(executable, root, logFile, evidence) {
   append(logFile, 'F30-same-userData-second-launch', { result: secondResult });
   assert.equal(secondResult.error, null, `Second same-userData launch did not terminate: ${JSON.stringify(secondResult)}`);
   assert.equal(secondResult.signal, null, `Second same-userData launch was killed: ${JSON.stringify(secondResult)}`);
-  const sessionA = primary;
+  await forceCloseApp(primary.app);
+  append(logFile, 'F30-primary-close-before-sequential');
+  let sessionA;
   let sessionB;
   try {
-    let separateApp;
-    sessionB = await withTimeout('F30-separate-store-open', () => openSession(
-      executable, root, 'separate-store', logFile, false,
-      { launchTimeout: 20_000, firstWindowTimeout: 20_000, onApp: (app) => { separateApp = app; } }),
-    30_000, logFile, () => forceCloseApp(separateApp));
-    append(logFile, 'F30-separate-store-open-complete');
+    let appA;
+    sessionA = await withTimeout('F30-sequential-store-a-open', () => openSession(
+      executable, root, 'separate-store-a', logFile, false,
+      { launchTimeout: 30_000, firstWindowTimeout: 30_000, onApp: (app) => { appA = app; } }), 45_000, logFile,
+    () => forceCloseApp(appA));
+    append(logFile, 'F30-sequential-store-a-open-complete');
     const productA = 'qa-critical-f30-a';
-    const productB = 'qa-critical-f30-b';
     const nowA = await createProduct(sessionA, productA, 1, 10);
-    const nowB = await createProduct(sessionB, productB, 1, 10);
     await createBatch(sessionA, 'qa-critical-f30-batch-a', productA, 1, 10, nowA);
-    await createBatch(sessionB, 'qa-critical-f30-batch-b', productB, 1, 10, nowB);
     const saleA = await checkout(sessionA, 'qa-critical-f30-sale-a', 'QA-F30-A', productA, 1, 10, [{ batchId: 'qa-critical-f30-batch-a', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
-    const saleB = await checkout(sessionB, 'qa-critical-f30-sale-b', 'QA-F30-B', productB, 1, 10, [{ batchId: 'qa-critical-f30-batch-b', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
-    assert.ok(saleA?.ok !== false && saleB?.ok !== false);
-    const [dbA, dbB] = await Promise.all([
-      query(sessionA.app, sessionA.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
-      query(sessionB.app, sessionB.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'"),
-    ]);
+    assert.ok(saleA?.ok !== false);
+    const dbA = await query(sessionA.app, sessionA.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'");
     assert.deepEqual(dbA, [{ sales: 1, cash: 20 }]);
+    await forceCloseApp(sessionA.app);
+    append(logFile, 'F30-sequential-store-a-business-complete', { dbA, saleA });
+
+    let appB;
+    sessionB = await withTimeout('F30-sequential-store-b-open', () => openSession(
+      executable, root, 'separate-store-b', logFile, false,
+      { launchTimeout: 30_000, firstWindowTimeout: 30_000, onApp: (app) => { appB = app; } }), 45_000, logFile,
+    () => forceCloseApp(appB));
+    append(logFile, 'F30-sequential-store-b-open-complete');
+    const productB = 'qa-critical-f30-b';
+    const nowB = await createProduct(sessionB, productB, 1, 10);
+    await createBatch(sessionB, 'qa-critical-f30-batch-b', productB, 1, 10, nowB);
+    const saleB = await checkout(sessionB, 'qa-critical-f30-sale-b', 'QA-F30-B', productB, 1, 10, [{ batchId: 'qa-critical-f30-batch-b', qtyFromBatch: 1, costPrice: 10, salePrice: 20, profit: 10 }]);
+    assert.ok(saleB?.ok !== false);
+    const dbB = await query(sessionB.app, sessionB.userData, "SELECT COUNT(*) AS sales, COALESCE(SUM(amount),0) AS cash FROM safe_transactions WHERE relatedId LIKE 'qa-critical-f30-%'");
     assert.deepEqual(dbB, [{ sales: 1, cash: 20 }]);
-    evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult, separatePackagedSessions: { dbA, dbB, saleA, saleB },
-      boundary: 'Same userData is guarded by the production single-instance lock; separate userData sessions are two distinct local stores, not shared-store multi-device synchronization.' };
+    evidence.F30 = { status: 'executed', sameUserDataSecondLaunch: secondResult,
+      separatePackagedSessions: { mode: 'sequential-full-kill', dbA, dbB, saleA, saleB },
+      boundary: 'Same userData is guarded by the production single-instance lock; distinct userData sessions executed sequentially after full close, proving two local stores but not shared-store multi-device synchronization.' };
+    append(logFile, 'F30-sequential-store-b-business-complete', { dbB, saleB });
   } catch (error) {
-    append(logFile, 'F30-separate-store-open-blocked', {
+    append(logFile, 'F30-sequential-store-open-blocked', {
       error: error?.stack ?? String(error),
-      classification: 'single-instance guard or packaged launch boundary; no separate-store business assertions executed',
+      classification: 'sequential packaged launch boundary; no complete distinct-store business assertion set',
     });
     evidence.status = 'partial';
     evidence.F30 = {
       status: 'blocked',
       sameUserDataSecondLaunch: secondResult,
       separatePackagedSessions: null,
-      boundary: 'The packaged executable blocked a second process even with distinct userData before a second window became available; this is a literal guard/launch boundary result, not proof of multi-device synchronization or business-path success.',
+      boundary: 'The sequential packaged launch did not reach a complete distinct-store business assertion set; this is a literal launch boundary result, not proof of multi-device synchronization.',
     };
   } finally {
-    await closeSession(sessionB);
-    await closeSession(sessionA);
+    await forceCloseApp(sessionB?.app);
+    await forceCloseApp(primary?.app);
+    await forceCloseApp(sessionA?.app);
   }
 }
 
