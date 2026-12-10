@@ -546,3 +546,14 @@ Windows QA `48436958751` على `871e67e` انتهى Success خلال 10m42s. ن
 F30 لم يُغلق. same-userData second launch انتهى طبيعيًا، لكن separate-store وصل إلى حد الحظر ولم ينفذ business assertions. F24 نجح على دفتر packaged synthetic حالي: product quantity صفر، الدفعات إلى صفر، وdamage quantity اثنان وestimatedLoss يساوي 240. هذا لا يعيد بناء حادثة الخسارة التاريخية البالغة 50,000. F19 اكتمل عبر PaymentStep المعبأ: رُفض imaginary tender، ثم اكتمل valid sale وvoid وreturn، وظهر `F19-void-ipc:complete` و`F19-return-ipc:complete`. F17 اكتمل ضمن hosted packaged scope لرفض expiry وclock rollback مع بقاء المسودة دون تغيير؛ تغيير ساعة نظام Windows وترخيص production secret ما زالا خارج البوابة. F07 بقيت محاولة فقط، ووجدت السجلات الحالية `ACC-000001` دون raw evidence يثبت فقد 15,700 أو duplicate invoices.
 
 يبقى الحكم التجاري **لا يُباع**. F-07 مفتوحة حرجة. F-17 وF-19 وF-24 وF-30 مثبتة فقط داخل حدود hosted/unsigned المعلنة، ولا تتحول هذه النتائج إلى قبول متجر. البوابات المفتوحة هي Windows متجر حقيقي، توقيع المثبت، الطابعة الحرارية 58/80 وA4، مزامنة الأجهزة والمتاجر الحقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، واسترجاع raw trace التاريخي لـF-07. قسم «إيه اللي ناقص عشان 10/10» وجدول F-01..F-33 السابقان يظلان ساريين دون تخفيف.
+
+
+## 30. ما بعد PR #428 — حالة التوثيق الحالية
+
+دُمج PR #428 التوثيقي عند `main@3d5106fb30fdfa7195f626af7277fe79a6985c0d`. Main CI `48442271444` انتهى Success. نجحت وظائف Backend Tests وFrontend typecheck/lint/unit/build وSecurity Audit وDeploy Production كفحص، بينما Deploy Staging متخطٍ. تحذير Node 20 ظهر كـannotation غير حاجب.
+
+هذا الدمج يحفظ أدلة Windows QA `48436958751` ونسخة 3.1.3 وinstaller SHA وإثباتات F24/F19/F17، مع بقاء F-07 مفتوحة حرجة وF-30 جزئية/محظورة. لا يغيّر الدمج الحكم التجاري. الحكم يظل **لا يُباع**.
+
+الخطوة التالية ليست قبولًا تجاريًا. يلزم بحث تاريخي مستقل لـF-07 بأثر خام يثبت فقد 15,700 أو duplicate invoices، أو سجل عدم قابلية إثبات موثق بالأوامر والنطاق والنتائج. يلزم أيضًا مسار مستقل لـF-30 ينفذ separate-store business assertions فعلية أو يثبت قيد boundary بدليل trace يحدد ما يمنع assertions وما يتطلبه تغيير المنتج. لا تُعاد Windows QA قبل source/harness change مميز.
+
+البوابات الخارجية الباقية هي Windows متجر حقيقي، توقيع المثبت، طابعة حرارية 58/80 وA4، مزامنة أجهزة ومتاجر حقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، والأثر الخام التاريخي لـF-07 إن لم يظهر.
