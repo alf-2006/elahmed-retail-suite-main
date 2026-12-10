@@ -86,6 +86,36 @@ async function query(app, userData, sql, params = []) {
   }, { userData, sql, params });
 }
 
+async function rawDatabaseSnapshot(app, userData) {
+  return app.evaluate((_electron, payload) => {
+    const req = process.mainModule?.require?.bind(process.mainModule) || globalThis.require;
+    const path = req('node:path');
+    const Database = req(path.join(process.resourcesPath, 'app.asar', 'node_modules', 'better-sqlite3'));
+    const dbPath = path.join(payload.userData, 'retail_prod.sqlite');
+    const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+    const tableNames = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    ).all().map((row) => row.name);
+    const requestedTables = [
+      'sales', 'sale_items', 'safe_transactions', 'stock_movements', 'audit_logs',
+      'products', 'product_batches', 'damaged_items', 'return_records', 'shift_closings',
+    ];
+    const tables = {};
+    for (const tableName of requestedTables) {
+      if (!tableNames.includes(tableName)) continue;
+      const quoted = `"${tableName.replaceAll('"', '""')}"`;
+      const schema = db.prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+      ).get(tableName)?.sql ?? null;
+      const rowCount = db.prepare(`SELECT COUNT(*) AS count FROM ${quoted}`).get().count;
+      const rows = db.prepare(`SELECT * FROM ${quoted} LIMIT 500`).all();
+      tables[tableName] = { schema, rowCount, rows };
+    }
+    db.close();
+    return { dbPath, tableNames, tables, rowLimit: 500 };
+  }, { userData });
+}
+
 function installPackaged(output, sandbox) {
   const installers = fs.readdirSync(output).filter((name) => name.endsWith('-Setup.exe'));
   assert.equal(installers.length, 1, 'Exactly one QA installer is required');
@@ -427,9 +457,20 @@ async function f07RawTrace(session, evidence, retryLog) {
       label === 'historical-drawer-movements' ? [] : [label.replace('historical-', '')]);
     append(retryLog, 'F07-raw-trace-read', { label, rows, result: rows.length ? 'found' : 'not-found' });
   }
+  const snapshot = await rawDatabaseSnapshot(session.app, session.userData);
+  const snapshotPath = path.join(OUTPUT, 'f07-raw-snapshot.json');
+  fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2) + '\n');
+  append(retryLog, 'F07-raw-database-snapshot', {
+    file: path.basename(snapshotPath),
+    tableNames: snapshot.tableNames,
+    tableCounts: Object.fromEntries(Object.entries(snapshot.tables).map(([name, table]) => [name, table.rowCount])),
+    rowLimit: snapshot.rowLimit,
+  });
   const trace = fs.readFileSync(retryLog, 'utf8');
   assert.match(trace, /F07-raw-trace-read/);
   evidence.F07 = { status: 'attempted', traceFile: path.basename(retryLog), traceLines: trace.split('\n').filter(Boolean).length,
+    rawSnapshotFile: path.basename(snapshotPath),
+    rawSnapshotTables: Object.fromEntries(Object.entries(snapshot.tables).map(([name, table]) => [name, table.rowCount])),
     boundary: 'The packaged read found only the current QA database state; no historical raw trace for loss 15,700 or duplicate invoices was present.' };
 }
 

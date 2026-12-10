@@ -88,6 +88,19 @@ test('critical harness covers the five requested evidence waves and emits raw tr
   assert.match(source, /historical-ACC-000001/);
 });
 
+test('F-07 emits an independent packaged SQLite raw snapshot and uploads it', () => {
+  assert.match(source, /async function rawDatabaseSnapshot\(app, userData\)/);
+  assert.match(source, /sqlite_master/);
+  assert.match(source, /f07-raw-snapshot\.json/);
+  assert.match(source, /F07-raw-database-snapshot/);
+  for (const table of ['sales', 'sale_items', 'safe_transactions', 'stock_movements', 'audit_logs', 'product_batches']) {
+    assert.match(source, new RegExp(`'${table}'`));
+  }
+  assert.match(workflow, /release-qa\/f07-raw-snapshot\.json/);
+  assert.match(source, /readonly: true/);
+  assert.match(source, /rowLimit: 500/);
+});
+
 test('F-19 asserts the production cash contract and one cash ledger row', () => {
   assert.match(source, /total: 100, paymentMethod: 'cash', cashAmount: null/);
   assert.match(source, /SELECT relatedId, amount FROM safe_transactions WHERE relatedId = \\?/);
