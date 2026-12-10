@@ -103,6 +103,7 @@ jobs:
             release-qa/windows-read-retry.log
             release-qa/windows-critical-trace.log
             release-qa/windows-critical.json
+            release-qa/f07-raw-snapshot.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -129,6 +130,7 @@ jobs:
             release-qa/windows-business.json
             release-qa/windows-critical.json
             release-qa/windows-critical-trace.log
+            release-qa/f07-raw-snapshot.json
             release-qa/QA-NOT-FOR-SALE.txt
           if-no-files-found: error
           retention-days: 7
