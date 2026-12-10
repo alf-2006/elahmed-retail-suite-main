@@ -53,3 +53,14 @@
 - QA `48186057535` على `5b488d0`: Success كامل خلال 5m45s؛ smoke وcritical وprovenance/upload نجحت. F30/F24/F19/F17 وصلت إلى evidence packaged، وF07 attempted بلا raw historical proof.
 - diagnostics artifact ID `16228593984`، digest `sha256:5177345d70c1a9c649bf14cfda3e60d39f8fa5ba100ad1c4837135bfcaede426`. installer artifact ID `16228479106`، digest `sha256:726e8647a57d0939ca4ebbe2e35e2d9990fdca025b82301c5e6381573e6e4978`؛ تنزيل ZIP فشل مرتين بـ`unexpected EOF`، لذلك لا installer SHA قابلة لإعادة الحساب.
 - الحكم التجاري: **لا يُباع**. الخطوة التالية الدقيقة: توثيق هذه النتائج في PR توثيقي مستقل، ثم تقرير حالة الحرجيات والبوابات الخارجية؛ لا إعادة QA دون سبب مصدر مميز.
+
+
+## ملحق استمرارية — 2026-12-10 02:31 EET
+
+- PR #426 (`f72a45a`) دُمج عند `main@57dfc4e`؛ Main CI `48426161190` Success. QA `48426928539` فشل زمنيًا: F30 separate-store بقي حيًا حتى حد 45 دقيقة، ثم ظهر F19 click timeout؛ diagnostics محفوظ، ولا provenance/SHA.
+- PR #427 (`a9b6991`) أصلح السبب الجذري في harness: cancellation حقيقي لـ`withTimeout`، bounded close، وkill للـElectron child. regression `windows-critical.test.cjs` = 7/7. دُمج عند `main@871e67e834697c1545f77b4b546345b15e650f0d`؛ Main CI `48436262454` Success.
+- QA packaged النهائي `48436958751` على `871e67e` = **Success** خلال 10m42s. Smoke وcritical وprovenance ورفع artifacts كلها Success. F30 = blocked/partial مع separate-store business assertions غير منفذة. F24 = passed synthetic FIFO/damage. F19 = passed PaymentStep tender ثم sale/void/return مع handler complete traces. F17 = passed expiry وclock rollback ضمن hosted packaged scope. F07 = attempted فقط، بلا raw historical proof لفقد 15,700 أو duplicate invoices.
+- installer artifact ID `16348954566`، archive size `112909448` bytes، archive digest `sha256:b6fb74fc91e8f23b136a92563c532994049ffc18d532a9e8eea7ffb2da034b34`. diagnostics artifact ID `16348384806`، الحجم `5693` bytes، digest `sha256:5d21d695abf3d924b28ba8ecbc77ec9ce462a9179351cb2403f71c6f05f66e6c`.
+- مسار `gh run download` فشل بـ`unexpected EOF`. مسار GitHub artifact API البديل نجح، و`unzip -t` سليم. المثبت `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.3-rc.1-x64-Setup.exe`، الحجم `112893575` bytes، installer SHA256 `f4a36a74f1033813ef95d21668b9741c7a80abbb5f76586b50602e85b4c81f0a`، وطابق `qa-manifest.json` و`SHA256SUMS.txt`. لا تُخلط هذه SHA مع archive digest.
+- الحكم التجاري: **لا يُباع**. F-07 مفتوحة حرجة. F-17/F-19/F-24/F-30 مثبتة فقط داخل hosted/unsigned scope وحدودها. البوابات المفتوحة: Windows متجر حقيقي، توقيع، طابعة حرارية/A4، مزامنة أجهزة حقيقية، تدوير `VITE_LICENSE_SECRET`، تدريب ميداني، وraw trace التاريخي لـF-07.
+- الخطوة التالية الدقيقة: لا تعاد QA بلا source/harness change مميز. يلزم مسار مستقل لـF30 أو توثيق حظر boundary كقيد، وإثبات تاريخي مستقل لـF07، مع إبقاء الحكم وعدم إعلان قبول تجاري.
