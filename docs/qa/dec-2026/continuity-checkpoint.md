@@ -91,3 +91,17 @@
 - سجل بحث F-07 أصبح tracked في `docs/qa/dec-2026/f07-historical-search-20261210.md`. النتيجة ثابتة: raw synthetic mechanism evidence موجود، ولا يوجد raw customer/store trace تاريخي مستقل يثبت حادثة `15,700` أو duplicate invoice.
 - الحكم التجاري: **لا يُباع**. لا تُغلق F-07، ولا يبدأ تشغيل packaged جديد قبل تغيير harness/source مميز وخطوة checkpoint محفوظة.
 - الخطوة التالية الدقيقة: مراجعة وتوسيع harness المعبأ لتسجيل raw DB trace قابل للمراجعة في F-07، مع regression، ثم PR/CI وWindows QA واحد؛ بعدها يُقيّم مسار F-30 المستقل.
+
+## ملحق استمرارية — QA raw F-07 بعد PR #432 — 2026-12-11 00:51 EET
+
+- PR #432 دُمج عند `main@2b8af07c3678db9e165d40ea1e6f175bbe3e43db` بعد regression `windows-critical.test.cjs` = 8/8 وفحوص الرأس الخضراء. Main CI `48663307136` انتهى **Success**.
+- Windows QA `48664053394` على هذا الرأس انتهى **Success** خلال 9m24s. Smoke وcritical وprovenance ورفع installer كلها نجحت. هذا hosted Windows unsigned QA فقط، وليس قبول متجر أو بيعًا.
+- artifacts: installer `windows-qa-installer-2b8af07c3678db9e165d40ea1e6f175bbe3e43db`، ID `16463003768`، archive size `112913102` bytes، archive digest `sha256:2e9fa328394a1844e00354cdeba9e217adb6aca953250f625105001a59594c06`. diagnostics `windows-qa-startup-diagnostics-2b8af07c3678db9e165d40ea1e6f175bbe3e43db`، ID `16462699418`، archive digest `sha256:99d30fa3ad2f8f99bade9a5c75f3b40c33eb06692c9c115c908314d961e3e965`. فحص `unzip -t` وcentral directory نجحا لكلا الأرشيفين.
+- installer `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.3-rc.1-x64-Setup.exe` حجمه `112893031` bytes. installer SHA256 المعاد حسابها محليًا هي `1d643db7899eab05a2fd304869335075cae851a6d850d440eb6ee34dbcfb53d6`، وطابقت `qa-manifest.json` و`SHA256SUMS.txt`. هذه SHA للمثبت وليست digest للأرشيف.
+- F-30: **blocked**. `F30-same-userData-second-launch` انتهى `status:0`، لكن `F30-separate-store-open` انتهى timeout بعد `30000ms` ثم `F30-separate-store-open-blocked`. لم تُنفذ business assertions للجلستين المنفصلتين.
+- F-24: **passed** ضمن current packaged FIFO/damage evidence: quantity `0`، remainingQty للدفعتين `0`، damage quantity `2` وestimatedLoss `240`. لا يعيد هذا بناء حادثة `50,000` التاريخية.
+- F-19: **passed** ضمن packaged PaymentStep: tender الخيالي رُفض برسالة `الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع`، `confirmationDisabled=true`، ثم sale `ACC-000001` وvoid وreturn و`tender` rows مكتملة. الحدود التاريخية ما زالت قائمة.
+- F-17: **passed** ضمن packaged scope: expired وclock rollback رُفضا مع بقاء draft/sales count دون تغيير. OS wall-clock mutation وproduction license secret خارج الدليل.
+- F-07: **attempted** فقط. `ACC-000001` الحالي وُجد بقيمة `100`، ولم يوجد `ACC-000005` أو drawer movement matching. raw snapshot `f07-raw-snapshot.json` قرأ SQLite read-only، وسجل الجداول والـschema والصفوف المحدودة. هذا يثبت حالة QA الحالية ولا يثبت raw customer/store trace للحادثة التاريخية أو فقد `15,700` أو duplicate invoice.
+- الحكم التجاري: **لا يُباع**. F-07 مفتوحة حرجة. F-30 محظورة قبل assertions المنفصلة. F-17/F-19/F-24 مثبتة فقط ضمن hosted/unsigned packaged scope. البوابات الخارجية باقية: Windows متجر حقيقي، التوقيع، الطابعات، مزامنة أجهزة/متاجر حقيقية، تدوير `VITE_LICENSE_SECRET`، التدريب الميداني، وraw historical trace لـF-07.
+- الخطوة التالية الدقيقة: حفظ هذا checkpoint عبر PR ثم تصميم مقاربة F-30 مستقلة ومميزة لا تتجاوز production single-instance guard؛ لا إعادة QA بلا harness/source change مميز.
