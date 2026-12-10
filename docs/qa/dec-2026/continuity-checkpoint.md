@@ -83,3 +83,11 @@
 - الحكم: **F-07 لا تُغلق**. الأثر الموجود يثبت mechanism في synthetic baseline/candidate فقط، ولا يجوز عرضه كإثبات للحادثة الأصلية.
 - الخطوة التالية الدقيقة: commit/push/PR توثيقي صغير لهذا الملف وcheckpoint، انتظار Head CI الأخضر، الدمج، ثم تسجيل Main CI على merge SHA قبل أي إعادة تنفيذ أو QA.
 - الحكم التجاري العام: **لا يُباع**؛ لا تبدأ QA ثقيلة قبل حفظ هذا checkpoint واعتماد PR التوثيقي.
+
+## ملحق استمرارية — بعد PR #430 — 2026-12-11 00:18 EET
+
+- PR #430 التوثيقي دُمج عند `main@86fa3f5c7ad07f73ad8afcd78dd59b54ccdb35f1` بعد خضرة فحوص الرأس: Frontend وBackend وSecurity وVercel ناجحة، وDeploy Production/Staging متخطّيان.
+- Main CI بعد الدمج هو run `48660182588` وانتهى **Success**. Frontend وBackend وSecurity وDeploy Production check نجحت، وDeploy Staging متخطٍ. تحذير Node.js 20 annotation غير حاجب.
+- سجل بحث F-07 أصبح tracked في `docs/qa/dec-2026/f07-historical-search-20261210.md`. النتيجة ثابتة: raw synthetic mechanism evidence موجود، ولا يوجد raw customer/store trace تاريخي مستقل يثبت حادثة `15,700` أو duplicate invoice.
+- الحكم التجاري: **لا يُباع**. لا تُغلق F-07، ولا يبدأ تشغيل packaged جديد قبل تغيير harness/source مميز وخطوة checkpoint محفوظة.
+- الخطوة التالية الدقيقة: مراجعة وتوسيع harness المعبأ لتسجيل raw DB trace قابل للمراجعة في F-07، مع regression، ثم PR/CI وWindows QA واحد؛ بعدها يُقيّم مسار F-30 المستقل.
