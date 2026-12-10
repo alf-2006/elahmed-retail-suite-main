@@ -552,3 +552,12 @@ Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0`
 - F17: `status=passed` داخل hosted packaged scope؛ `F17-expired-license-message-visible` و`F17-rollback-payment-step-reopen` و`F17-rollback-license-message-visible` اكتملت، وبقيت المسودة دون تغيير. OS wall-clock mutation وترخيص production secret بوابتان خارجيتان.
 - F07: `status=attempted` فقط. القراءة وجدت `ACC-000001` الحالي، ولم تجد `ACC-000005` أو حركات الدرج التاريخية. لا raw evidence يثبت فقد `15,700` أو duplicate invoices.
 - الحكم التجاري: **لا يُباع**. F-07 مفتوحة حرجة، وF-17/F-19/F-24/F-30 مثبتة فقط ضمن hosted/unsigned evidence وحدودها المعلنة. البوابات الخارجية المفتوحة: Windows متجر حقيقي، توقيع المثبت، طابعة حرارية 58/80 وA4، مزامنة أجهزة/متاجر حقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، وإثبات raw trace التاريخي لـF-07.
+
+
+## ملحق ما بعد PR #428 — 2026-12-10
+
+دُمج PR #428 عند `main@3d5106fb30fdfa7195f626af7277fe79a6985c0d`. Main CI `48442271444` انتهى Success. نجحت Backend Tests وFrontend typecheck/lint/unit/build وSecurity Audit وDeploy Production كفحص، وDeploy Staging متخطٍ. تحذير Node 20 annotation غير حاجب.
+
+يحافظ هذا الدمج على الحكم السابق: F-07 مفتوحة حرجة لغياب الأثر الخام التاريخي، وF-30 جزئية/محظورة لأن separate-store business assertions لم تُنفذ. F-24 وF-19 وF-17 مثبتة فقط ضمن hosted/unsigned scope. الحكم التجاري **لا يُباع**.
+
+الخطوة التالية المحددة هي بحث تاريخي مستقل لـF-07 بأوامر ونطاقات ونتائج قابلة للمراجعة، ثم مقاربة F-30 مستقلة تنفذ business assertions أو توثق boundary وقيد المنتج بدليل trace. لا تُعاد Windows QA بلا source/harness change مميز. تبقى بوابات Windows متجر حقيقي، توقيع المثبت، الطابعة الحرارية 58/80 وA4، مزامنة الأجهزة والمتاجر، تدوير `VITE_LICENSE_SECRET` خارج Git، التدريب الميداني، والأثر التاريخي لـF-07 مفتوحة.
