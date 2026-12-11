@@ -573,3 +573,14 @@ Main CI run `47949941063` على `main@b1e2781aefb7713d28e0800992d2e4e0c8cd81b0`
 - F-07: `attempted` فقط. raw snapshot read-only للحالة الحالية وجد `ACC-000001` ولم يجد `ACC-000005` أو drawer movements تاريخية. لا raw evidence لفقد `15700` أو duplicate invoices، فتظل مفتوحة حرجة.
 - provenance: diagnostics artifact `16467790634`، archive digest `sha256:32ee16f541eb6befc4c00d79dbd4837a074c1f5cba05af9039bfbe300fcce8ee`; installer artifact `16467835512`، archive digest `sha256:f1f6825d737e8702bd19be47de177867c8f73574bb1f260d8e244444a429ce94`; installer size `112893330` bytes؛ installer SHA `360316fa66542a3dda58ad8ec73564f445453d9e6245af8fe0376500c56e7e96` مطابق manifest وSHA256SUMS. `unzip -t` سليم. لا يُخلط archive digest مع installer SHA.
 - الحكم التجاري: **لا يُباع**. F-07 مفتوحة، والبوابات الخارجية والتوقيع والطباعة والمزامنة والsecret rotation والتدريب الميداني ما زالت مفتوحة.
+
+
+## تحديث F-07: تقييم الإغلاق — 2026-12-11
+
+التقييم الكامل في `docs/qa/dec-2026/f07-closure-assessment-2026-12-11.md`، وخلاصته في §32 من التقرير الختامي.
+
+- الآلية أُعيد إنتاجها قبل/بعد في PR #269: baseline `132cacaf` أنتج إقرارًا كاذبًا بعد استعادة غاب فيها العداد (`ACC-000001`/15,700 معروضًا، والملتزم 200، والدرج 15,900، و15,700 بلا صف بيع)؛ candidate `c633427a` التزم `ACC-000003`/15,700 وسوّى الدفترين عند 15,900 ثم 16,000 بعد إعادة الفتح، مع قبول 13 بيعًا فريدًا بإجمالي 16,900.
+- إصلاحات المصدر: ترقيم من أعلى رقم ملتزم في SQLite ورفض الرقم غير المؤكد (`src/services/saleService.ts` و`src/lib/invoiceNumbering.ts`)، إقرار حفظ موثق بمقارنة الإيصال كاملًا (`src/lib/saleIntegrity.ts` و`src/repositories/saleRepository.ts`)، دفتر كتابة ذرّي وقفل تبويبات (`src/lib/saleWriteJournal.ts`)، ورفض رقم المرتجع المكرر بدل اختيار أول إيصال.
+- regression في CI: `salePersistenceF07.test.ts` (4)، `f07InvoiceIntegrityAcceptance.test.ts` (1)، `invoiceNumberCounter.test.ts`، قبول رفض الرقم المكرر، وE2E الهوية والحفظ؛ وأضيف `f07HistoricalSequenceAcceptance.test.ts` للتسلسل التاريخي نفسه (11 بيعًا، حذف العداد، 15,700 عند `ACC-000012`، ثالث عشر عند `ACC-000013`، `ACC-000005` مرة واحدة، إجمالي 16,900).
+- البحث عن الأثر الخام: PR #430 على كل Git refs وبحث مستقل عبر GitHub API في 2026-12-11، وكلاهما صفر أثر متجر تاريخي بالأوامر والنطاق والنتائج الموثقة في التقييم. نسبة الواقعة الأصلية إلى الآلية غير مثبتة ولا تُدّعى.
+- **الحالة المحدثة: F-07 مغلقة بحدود** (آلية مصلحة مثبتة + تاريخية غير قابلة للإثبات موثقة). تنفيذ سيناريو الاستعادة داخل مثبت Windows المعبأ يبقى ضمن بوابة Windows المتجر الحقيقي، وأي تكرار جديد يعيد فتحها. **الحكم التجاري يبقى لا يُباع** للبوابات الخارجية القائمة.
