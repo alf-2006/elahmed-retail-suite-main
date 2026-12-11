@@ -105,3 +105,22 @@
 - F-07: **attempted** فقط. `ACC-000001` الحالي وُجد بقيمة `100`، ولم يوجد `ACC-000005` أو drawer movement matching. raw snapshot `f07-raw-snapshot.json` قرأ SQLite read-only، وسجل الجداول والـschema والصفوف المحدودة. هذا يثبت حالة QA الحالية ولا يثبت raw customer/store trace للحادثة التاريخية أو فقد `15,700` أو duplicate invoice.
 - الحكم التجاري: **لا يُباع**. F-07 مفتوحة حرجة. F-30 محظورة قبل assertions المنفصلة. F-17/F-19/F-24 مثبتة فقط ضمن hosted/unsigned packaged scope. البوابات الخارجية باقية: Windows متجر حقيقي، التوقيع، الطابعات، مزامنة أجهزة/متاجر حقيقية، تدوير `VITE_LICENSE_SECRET`، التدريب الميداني، وraw historical trace لـF-07.
 - الخطوة التالية الدقيقة: حفظ هذا checkpoint عبر PR ثم تصميم مقاربة F-30 مستقلة ومميزة لا تتجاوز production single-instance guard؛ لا إعادة QA بلا harness/source change مميز.
+
+## ملحق QA `48669399160` بعد PR #434 — 2026-12-11
+
+دُمج PR #434 عند `main@5cfc286d068a81d4701e80902a32b9b9ade6ae33`. انتهى Main CI `48668887345` على رأس الدمج بنجاح. شُغّل Windows QA `48669399160` على `refs/heads/main` ونجحت خطوات smoke وcritical وprovenance ورفع المثبت خلال 9m38s.
+
+- diagnostics artifact: ID `16467790634`، الحجم `9832` bytes، archive digest `sha256:32ee16f541eb6befc4c00d79dbd4837a074c1f5cba05af9039bfbe300fcce8ee`.
+- installer artifact: ID `16467835512`، الحجم `112913407` bytes، archive digest `sha256:f1f6825d737e8702bd19be47de177867c8f73574bb1f260d8e244444a429ce94`.
+- `unzip -t` والـcentral directory سليمَان. المثبت المستخرج `ElAhmedRetail-QA-NOT-FOR-SALE-3.1.3-rc.1-x64-Setup.exe` حجمه `112893330` bytes.
+- installer SHA256 المعاد حسابها محليًا `360316fa66542a3dda58ad8ec73564f445453d9e6245af8fe0376500c56e7e96` وطابقت `qa-manifest.json` و`SHA256SUMS.txt`. هذه حزمة `UNSIGNED` و`NOT FOR SALE`؛ archive digest ليس installer SHA.
+
+`windows-critical.json` يسجل F-30 بحالة `executed` وبنمط `sequential-full-kill`. بعد إغلاق primary بالكامل اكتملت جلسة store A مع `saleA.ok=true` و`saleId=qa-critical-f30-sale-a` و`dbA=[{sales:1,cash:20}]`. أُغلقت A، ثم اكتملت جلسة store B مع `saleB.ok=true` و`saleId=qa-critical-f30-sale-b` و`dbB=[{sales:1,cash:20}]`. يسجل trace `F30-sequential-store-a-business-complete` و`F30-sequential-store-b-business-complete` ثم `F30-phase:complete`، مع `process-exit.code=0` لكل جلسة.
+
+تصنيف F-30: **دليل packaged sequential ناجح ضمن حدوده**. يثبت متجرين محليين منفصلين بعد full-kill، ولا يثبت مزامنة قاعدة مشتركة أو مزامنة أجهزة/متاجر حقيقية. ظل same-userData second launch محميًا بقفل single-instance الإنتاجي. لا يُستخدم هذا الدليل لإعلان قبول تجاري.
+
+F-24 نجحت داخل الدفتر المعبأ الحالي: product quantity `0`، و`remainingQty=0` للدفعتين، وحركة البيع `-3` وحركة التلف `-2`، وdamage quantity `2` و`estimatedLoss=240`. هذه synthetic/current ledger ولا تعيد بناء حادثة `50000` التاريخية. F-19 نجحت مراحل PaymentStep المعبأة: imaginary tender رُفض برسالة `الفكة أكبر من 100,000 ج.م — راجع المبلغ المدفوع` مع `confirmationDisabled=true` وبدون sale persisted، ثم اكتمل البيع النقدي وvoid وreturn، وسجل trace `F19-void-ipc:complete` و`F19-return-ipc:complete`. F-17 نجحت ضمن hosted packaged scope في رفض expiry وclock rollback مع بقاء المسودة دون تغيير؛ تغيير ساعة Windows فعليًا وترخيص production secret خارج Git ما زالا بوابتين خارجيتين.
+
+بقيت F-07 بحالة `attempted`. قرأ المسار المعبأ قاعدة SQLite read-only وسجل schema وأسماء الجداول وrow counts؛ snapshot الحالي يحتوي `sales=2` و`sale_items=2` و`safe_transactions=2` و`stock_movements=3` و`audit_logs=2` و`products=3` و`product_batches=5` و`damaged_items=1` و`return_records=1` و`shift_closings=0`. وجد trace `ACC-000001` الحالي، ولم يجد `ACC-000005` أو drawer movements تاريخية. لا يظهر raw evidence يثبت فقد `15700` أو duplicate invoices، لذلك F-07 مفتوحة حرجة.
+
+الحكم التجاري **لا يُباع**. F-30 لديها packaged sequential evidence ناجحة بحدودها المعلنة، وF-17/F-19/F-24 مثبتة ضمن hosted/unsigned scope، بينما F-07 مفتوحة. البوابات الخارجية المفتوحة: Windows متجر حقيقي، توقيع المثبت، طابعة حرارية 58/80 وA4، مزامنة أجهزة/متاجر حقيقية، تدوير `VITE_LICENSE_SECRET` خارج Git، تدريب الكاشير الميداني، والأثر الخام التاريخي لـF-07. الخطوة التالية هي دفع هذا الملحق عبر PR توثيقي صغير ثم تسجيل Main CI على SHA الدمج. لا تُعاد Windows QA بلا source/harness change مميز.
