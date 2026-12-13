@@ -1,0 +1,298 @@
+{
+  "status": "passed",
+  "identifier": "com.elahmed.m1.sandbox",
+  "profile_root": "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox",
+  "production_root": "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox/production",
+  "binary": "/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/elahmed-desktop",
+  "startup_args": [
+    "--db-mode=production",
+    "--initialize-store"
+  ],
+  "binary_sha256": "5084070b4c0e2b9fbb36b330b36bc48122ef14462c506fa998f0a91b96400878",
+  "process_integrity": "unprivileged user",
+  "steps": [
+    {
+      "step": "missing store rejected",
+      "status": {
+        "code": "store_missing",
+        "mode": "production",
+        "busy": false,
+        "ready": false,
+        "initialized": false,
+        "message": "store_missing"
+      }
+    },
+    {
+      "step": "production store initialized",
+      "status": {
+        "mode": "production",
+        "initialized": true,
+        "ready": true,
+        "busy": false
+      },
+      "active": "g-33acc4748a5450ef95d86f2d02fcaafc.sqlite"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 0,
+      "sales": 0,
+      "available": 2
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "baseline purchase and cash sale",
+      "sale_id": "sale-0428d6f9-747d-44dc-9096-bacfe685d930",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-33acc4748a5450ef95d86f2d02fcaafc.sqlite",
+      "rows_digest": "5d81f0e00dbe2b43a2846caf41c00f577142eb51ed2b3b4ee1e12b9cea0503ab"
+    },
+    {
+      "step": "manual backup created",
+      "id": "000000000000000018f0e74d69e642aa",
+      "method": "ui",
+      "path": "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox/production/backups/000000000000000018f0e74d69e642aa.sqlite",
+      "sha256": "c15e5850ac4f4f2e0980d9e6fecc58cf4149f10ccf5228ebcc9b1dfe8d1aaabe"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "rows survived restart before restore",
+      "status": {
+        "mode": "production",
+        "initialized": true,
+        "ready": true,
+        "busy": false
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-33acc4748a5450ef95d86f2d02fcaafc.sqlite"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 2,
+      "available": 0
+    },
+    {
+      "step": "post-backup sale mutation",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 900000,
+        "payable": 1200000,
+        "available": 0,
+        "sold": 2,
+        "purchases": 1,
+        "sales": 2,
+        "payments": 1,
+        "cogs": 1200000
+      },
+      "rows_digest": "d153dfd76730890317870f96458db98ddd4a7097ab258ca2be28cee545f18741"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "backup restored",
+      "id": "000000000000000018f0e74d69e642aa",
+      "method": "ui",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-3f7010f6889378ca34d0b7040975b1af.sqlite"
+    },
+    {
+      "step": "create existing store rejected",
+      "status": {
+        "code": "store_exists",
+        "mode": "production",
+        "busy": false,
+        "ready": false,
+        "initialized": false,
+        "message": "store_exists"
+      }
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "explicit active-unavailable recovery",
+      "blocked": {
+        "code": "active_unavailable",
+        "mode": "production",
+        "busy": false,
+        "ready": false,
+        "initialized": false,
+        "message": "active_unavailable"
+      },
+      "ready": {
+        "mode": "production",
+        "initialized": true,
+        "ready": true,
+        "busy": false
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-bb8d3601f8269eaacaa4bfda39859881.sqlite",
+      "renamed_fault_files": [
+        "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox/production/generations/g-3f7010f6889378ca34d0b7040975b1af.sqlite.m2-damaged-wal",
+        "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox/production/generations/g-3f7010f6889378ca34d0b7040975b1af.sqlite.m2-damaged-shm",
+        "/home/ubuntu/m2-qa-profiles/test03/com.elahmed.m1.sandbox/production/generations/g-3f7010f6889378ca34d0b7040975b1af.sqlite.m2-damaged"
+      ]
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "existing store reopened",
+      "status": {
+        "mode": "production",
+        "initialized": true,
+        "ready": true,
+        "busy": false
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-bb8d3601f8269eaacaa4bfda39859881.sqlite"
+    },
+    {
+      "step": "second app blocked by instance lock",
+      "status": {
+        "code": "store_busy",
+        "mode": "production",
+        "busy": false,
+        "ready": false,
+        "initialized": false,
+        "message": "store_busy"
+      },
+      "share_probe": null
+    },
+    {
+      "step": "test isolated from production",
+      "snapshot": {
+        "cash": 0,
+        "receivable": 0,
+        "payable": 0,
+        "available": 0,
+        "sold": 0,
+        "purchases": 0,
+        "sales": 0,
+        "payments": 0,
+        "cogs": 0
+      }
+    },
+    {
+      "step": "development isolated from production",
+      "snapshot": {
+        "cash": 0,
+        "receivable": 0,
+        "payable": 0,
+        "available": 0,
+        "sold": 0,
+        "purchases": 0,
+        "sales": 0,
+        "payments": 0,
+        "cogs": 0
+      }
+    }
+  ],
+  "baseline_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "restored_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "restart_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "final_active": "g-bb8d3601f8269eaacaa4bfda39859881.sqlite",
+  "baseline_generation_digest": "ef71d973025253c90b8612bf5187c93d6a4ea88da5d6a2338da2286af4997dfc",
+  "final_generation_digest": "ef71d973025253c90b8612bf5187c93d6a4ea88da5d6a2338da2286af4997dfc",
+  "backup_id": "000000000000000018f0e74d69e642aa"
+}

@@ -1,0 +1,98 @@
+    Finished `test` profile [unoptimized] target(s) in 6.72s
+     Running unittests src/lib.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/elahmed_desktop_lib-c99e167f5a81e3ac)
+
+running 1 test
+test window_policy_tests::permits_only_the_local_app_origins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/elahmed_desktop-b50f0612c633b101)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/elahmed_engine-c26b9dff7c8d0840)
+
+running 16 tests
+test backup::tests::actual_interruption_before_publish_leaves_only_unlisted_partials ... ok
+test backup::tests::interrupted_partial_is_never_listed_and_corruption_is_rejected ... ok
+test backup::tests::foreign_owner_and_existing_or_symlink_destinations_are_rejected ... ok
+test backup::tests::create_list_and_restore_round_trip_through_online_backup ... ok
+test tests::conflicts_and_zero_paid_now_are_safe ... ok
+test backup::tests::identifiers_and_reasons_are_strict ... ok
+test tests::failed_purchase_rolls_back_every_unit_and_duplicate_is_domain_fault ... ok
+test tests::purchase_sale_collection_and_snapshot_are_balanced ... ok
+test tests::unknown_nonempty_files_are_refused_without_mutation ... ok
+test lifecycle::durability_tests::interrupted_first_initialization_never_publishes_half_a_store ... ok
+test tests::wire_commands_reject_unknown_fields_and_noninteger_money ... ok
+test tests::validation_enforces_luhn_positive_money_and_customer ... ok
+test tests::reopening_preserves_identity_and_snapshot ... ok
+test lifecycle::durability_tests::managed_v1_migrates_only_after_verified_backup_and_preserves_original ... ok
+test lifecycle::durability_tests::killed_backup_between_payload_and_manifest_keeps_ledger_and_prior_backup ... ok
+test lifecycle::durability_tests::abrupt_exit_on_both_sides_of_restore_commit ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/engine_acceptance.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/engine_acceptance-31a65f3c9d485314)
+
+running 12 tests
+test genuine_sqlite_legacy_style_database_is_rejected_byte_and_row_identical ... ok
+test duplicate_imei_in_second_purchase_slot_rolls_back_the_entire_write ... ok
+test malformed_amounts_imeis_and_unknown_references_do_not_mutate_state ... ok
+test customer_debts_are_isolated_and_cannot_cross ... ok
+test unknown_preexisting_database_is_rejected_without_mutation ... ok
+test full_cash_credit_downpayment_collections_and_cogs_oracle ... ok
+test competing_connections_can_sell_the_last_unit_only_once ... ok
+test competing_connections_can_collect_the_last_debt_only_once ... ok
+test operation_key_reuse_with_different_payload_is_rejected_without_mutation ... ok
+test unpaid_credit_requires_a_nonblank_customer ... ok
+test zero_collection_is_rejected_without_reserving_the_operation_key ... ok
+test replay_is_immutable_after_intervening_transactions_and_restart ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/late_rollback.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/late_rollback-f3d68d68596a457c)
+
+running 1 test
+test receipt_write_failure_on_each_workflow_rolls_back_documents_cash_and_units ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/persistence_lifecycle.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/persistence_lifecycle-96c8cdd5b2265369)
+
+running 7 tests
+test missing_active_generation_is_not_silently_recreated ... ok
+test interrupted_artifacts_are_not_silently_discarded ... ok
+test backup_id_is_scoped_to_its_store_and_unknown_recovery_is_rejected ... ok
+test create_and_existing_modes_enforce_root_lifecycle_and_ownership_lock ... ok
+test failed_startup_exposes_recovery_but_only_explicit_recover_reopens_store ... ok
+test valid_foreign_generation_is_rejected_by_store_ownership ... ok
+test financial_inventory_and_receipt_rows_survive_backup_restore_and_restart ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/schema_guard.rs (/home/ubuntu/elahmed-rust-m1/elahmed2/target/debug/deps/schema_guard-2dc4ec45d2b66c58)
+
+running 7 tests
+test preexisting_empty_file_is_not_adopted_or_mutated ... ok
+test unmarked_nonempty_sqlite_with_no_tables_is_left_byte_identical ... ok
+test create_new_is_exclusive_and_open_existing_accepts_only_current_v2 ... ok
+test logical_status_corruption_is_rejected_even_when_foreign_keys_hold ... ok
+test canonical_schema_comparison_preserves_check_literals ... ok
+test lost_financial_table_is_not_recreated_on_reopen ... ok
+test open_existing_rejects_canonical_v1_until_explicit_upgrade ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests elahmed_desktop_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests elahmed_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
