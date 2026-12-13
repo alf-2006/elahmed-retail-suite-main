@@ -401,6 +401,10 @@ def main() -> None:
     # WebView2 may legitimately create files under the identifier directory;
     # only the production store itself must be fresh for this hosted-user run.
     require(not production_root.exists(), f"pre-existing production store refused: {production_root}")
+    require(not (profile_root / "development").exists(), "pre-existing development store refused")
+    if os.name == "nt":
+        groups = subprocess.check_output(["whoami", "/groups"], encoding="utf-8", errors="replace")
+        require("S-1-16-8192" in groups and "S-1-16-12288" not in groups, "actual native test host is not Medium integrity")
 
     executable = os.environ.get("TAURI_DRIVER") or shutil.which("tauri-driver")
     require(executable is not None, "Install tauri-driver (and the platform WebDriver) first")
@@ -809,10 +813,24 @@ def main() -> None:
         http("DELETE", active_session)
         active_session = None
         time.sleep(1.0)
+        # Neither the no-flag launch nor the separate development profile may see production.
+        zero = {key: 0 for key in baseline}
+        for args, mode in [([], "test"), (["--db-mode=development", "--initialize-store"], "development")]:
+            active_session = new_session(args)
+            wait_until(lambda: element_exists("nav-purchase"), f"{mode} native UI startup")
+            status = invoke("storage_status")
+            require(status.get("ready") and status.get("mode") == mode, f"wrong native {mode} state: {status}")
+            require(extract_snapshot(invoke("snapshot")) == zero, f"{mode} leaked production transactions")
+            http("DELETE", active_session); active_session = None
+            trail.append({"step": f"{mode} isolated from production", "snapshot": zero})
+        dev = catalog_and_generation(profile_root / "development")
+        require(dev["owner"] != baseline_state["owner"], "development owner must differ from production")
         final_state = catalog_and_generation(production_root)
         require(final_state["generation_rows"] == baseline_state["generation_rows"], "final generation rows changed after close")
         proof.update({
             "status": "passed",
+            "binary_sha256": sha256_file(binary),
+            "process_integrity": "Medium (S-1-16-8192)" if os.name == "nt" else "unprivileged user",
             "steps": trail,
             "baseline_snapshot": baseline,
             "restored_snapshot": restored,

@@ -1,9 +1,10 @@
-mod database;
 pub(crate) mod backup;
-pub mod lifecycle;
+mod database;
 mod domain;
 mod finance;
+mod fs_publish;
 mod inventory;
+pub mod lifecycle;
 
 pub use domain::{Command, Fault, Receipt, Snapshot};
 

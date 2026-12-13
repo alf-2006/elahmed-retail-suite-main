@@ -171,11 +171,8 @@ pub(crate) fn restore_into(root: &Path, owner: &str, id: &str, dest: &Path) -> R
     drop(source);
 
     prepare_new_destination(dest)?;
-    let restore_result = restore_verified_copy(&sqlite_path, dest, &info);
-    if restore_result.is_err() {
-        remove_new_destination(dest);
-    }
-    restore_result
+    // Never delete even a failed generation: it is unpublished and cannot become active.
+    restore_verified_copy(&sqlite_path, dest, &info)
 }
 
 fn create_staged(
@@ -225,6 +222,8 @@ fn create_staged(
     let sqlite_published = backups.join(format!("{id}{SQLITE_SUFFIX}"));
     let json_published = backups.join(format!("{id}{JSON_SUFFIX}"));
     publish_noclobber(sqlite_partial, &sqlite_published)?;
+    #[cfg(test)]
+    crate::lifecycle::interrupt_test("backup-payload-only");
     publish_noclobber(json_partial, &json_published)?;
     sync_directory(backups)?;
     sidecars_absent(&sqlite_published)?;
@@ -468,11 +467,8 @@ fn reserve_paths(backups: &Path) -> Result<(String, PathBuf, PathBuf), Fault> {
 }
 
 fn publish_noclobber(source: &Path, destination: &Path) -> Result<(), Fault> {
-    match fs::hard_link(source, destination) {
-        Ok(()) => {
-            fs::remove_file(source).map_err(io_fault)?;
-            Ok(())
-        }
+    match crate::fs_publish::publish_noreplace(source, destination) {
+        Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Err(Fault::new(
             "backup_conflict",
             "published backup name already exists",
@@ -502,6 +498,7 @@ fn open_backups_dir(root: &Path) -> Result<PathBuf, Fault> {
         }
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             fs::create_dir(&backups).map_err(io_fault)?;
+            sync_directory(root)?;
         }
         Err(error) => return Err(io_fault(error)),
     }
@@ -690,13 +687,6 @@ fn remove_unpublished(sqlite: &Path, json: &Path) {
     let _ = fs::remove_file(json);
 }
 
-fn remove_new_destination(path: &Path) {
-    let _ = fs::remove_file(path);
-    let _ = fs::remove_file(PathBuf::from(format!("{}-wal", path.display())));
-    let _ = fs::remove_file(PathBuf::from(format!("{}-shm", path.display())));
-    let _ = fs::remove_file(PathBuf::from(format!("{}-journal", path.display())));
-}
-
 fn validate_owner(owner: &str) -> Result<(), Fault> {
     validate_id(owner, "owner")
 }
@@ -763,9 +753,12 @@ mod tests {
     use std::env;
 
     fn temp_root(label: &str) -> PathBuf {
-        let nonce = ID_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let root = env::temp_dir().join(format!("elahmed-backup-{label}-{nonce}"));
-        fs::create_dir_all(&root).unwrap();
+        let root = env::temp_dir().join(format!(
+            "elahmed-backup-{label}-{}-{}",
+            std::process::id(),
+            next_id()
+        ));
+        fs::create_dir(&root).unwrap();
         root
     }
 

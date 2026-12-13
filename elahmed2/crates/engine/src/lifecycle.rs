@@ -80,58 +80,6 @@ fn sync_dir(path: &Path) -> Result<(), Fault> {
     let _ = path;
     Ok(())
 }
-// Neither std::fs::rename (replacement semantics) nor a prior exists() test is a
-// no-clobber publication primitive. Use the OS primitive without a replace flag.
-#[cfg(target_os = "linux")]
-fn publish_profile(from: &Path, to: &Path) -> std::io::Result<()> {
-    use std::ffi::{c_char, c_int, CString};
-    use std::os::unix::ffi::OsStrExt;
-    unsafe extern "C" {
-        fn renameat2(
-            old_dir: c_int,
-            old: *const c_char,
-            new_dir: c_int,
-            new: *const c_char,
-            flags: u32,
-        ) -> c_int;
-    }
-    let from = CString::new(from.as_os_str().as_bytes())?;
-    let to = CString::new(to.as_os_str().as_bytes())?;
-    // AT_FDCWD=-100; RENAME_NOREPLACE=1. Both C strings live through this syscall.
-    if unsafe { renameat2(-100, from.as_ptr(), -100, to.as_ptr(), 1) } == 0 {
-        Ok(())
-    } else {
-        Err(std::io::Error::last_os_error())
-    }
-}
-#[cfg(windows)]
-fn publish_profile(from: &Path, to: &Path) -> std::io::Result<()> {
-    use std::os::windows::ffi::OsStrExt;
-    #[link(name = "kernel32")]
-    unsafe extern "system" {
-        fn MoveFileExW(from: *const u16, to: *const u16, flags: u32) -> i32;
-    }
-    fn wide(p: &Path) -> std::io::Result<Vec<u16>> {
-        let mut v: Vec<u16> = p.as_os_str().encode_wide().collect();
-        if v.contains(&0) {
-            return Err(std::io::ErrorKind::InvalidInput.into());
-        }
-        v.push(0);
-        Ok(v)
-    }
-    let from = wide(from)?;
-    let to = wide(to)?;
-    // MOVEFILE_WRITE_THROUGH only, never MOVEFILE_REPLACE_EXISTING or COPY_ALLOWED.
-    if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), 8) } != 0 {
-        Ok(())
-    } else {
-        Err(std::io::Error::last_os_error())
-    }
-}
-#[cfg(not(any(windows, target_os = "linux")))]
-fn publish_profile(_: &Path, _: &Path) -> std::io::Result<()> {
-    Err(std::io::ErrorKind::Unsupported.into())
-}
 fn check_sidecars(p: &Path) -> Result<(), Fault> {
     for suffix in ["-shm", "-wal", "-journal"] {
         let mut name = p.as_os_str().to_os_string();
@@ -237,7 +185,7 @@ impl Profile {
         sync_dir(&staging)?;
         #[cfg(test)]
         interrupt_test("before-initialize-publish");
-        publish_profile(&staging, root).map_err(|e| {
+        crate::fs_publish::publish_noreplace(&staging, root).map_err(|e| {
             if fs::symlink_metadata(root).is_ok() {
                 err("store_exists")
             } else {
@@ -264,6 +212,7 @@ impl Profile {
             other => io(other)?,
         }
         let lock = Self::lock(root, true)?;
+        io(dir_new(&root.join("backups")))?;
         let gens = root.join("generations");
         io(dir_new(&gens))?;
         let owner = random_id()?;
@@ -512,7 +461,7 @@ impl Store {
 
 // The production library contains no environment-controlled interruption points.
 #[cfg(test)]
-fn interrupt_test(point: &str) {
+pub(crate) fn interrupt_test(point: &str) {
     if std::env::var("ELAHMED_UNIT_CHILD_BOUNDARY").as_deref() == Ok(point) {
         std::process::exit(73); // no Rust destructors: OS closes the handles
     }
@@ -607,6 +556,51 @@ mod durability_tests {
             drop(s);
             fs::remove_dir_all(parent).unwrap();
         }
+    }
+    #[test]
+    fn killed_backup_between_payload_and_manifest_keeps_ledger_and_prior_backup() {
+        const NAME:&str="lifecycle::durability_tests::killed_backup_between_payload_and_manifest_keeps_ledger_and_prior_backup";
+        if let Some(root) = std::env::var_os("ELAHMED_UNIT_BACKUP_ROOT") {
+            let mut store = Store::open(Path::new(&root), OpenMode::Existing).unwrap();
+            store.backup().unwrap();
+            panic!("interruption point missed");
+        }
+        let root =
+            std::env::temp_dir().join(format!("elahmed-m2-midbackup-{}", random_id().unwrap()));
+        let mut store = Store::open(&root, OpenMode::Create).unwrap();
+        store.engine().unwrap().execute(purchase()).unwrap();
+        let previous = store.backup().unwrap();
+        let expected = store.engine().unwrap().snapshot().unwrap();
+        let active = store.profile.active.clone();
+        drop(store);
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", NAME, "--nocapture"])
+            .env("ELAHMED_UNIT_BACKUP_ROOT", &root)
+            .env("ELAHMED_UNIT_CHILD_BOUNDARY", "backup-payload-only")
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(73),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let mut store = Store::open(&root, OpenMode::Existing).unwrap();
+        assert_eq!(store.profile.active, active);
+        assert_eq!(store.engine().unwrap().snapshot().unwrap(), expected);
+        assert_eq!(store.list().unwrap(), vec![previous.clone()]);
+        let db_count = fs::read_dir(root.join("backups"))
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|e| e.path().extension().is_some_and(|x| x == "sqlite"))
+            .count();
+        assert_eq!(db_count, 2);
+        let retry = store.backup().unwrap();
+        assert_ne!(retry.id, previous.id);
+        store.restore(&previous.id).unwrap();
+        assert_eq!(store.engine().unwrap().snapshot().unwrap(), expected);
+        drop(store);
+        fs::remove_dir_all(root).unwrap();
     }
     fn purchase() -> Command {
         Command::Purchase {

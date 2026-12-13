@@ -31,6 +31,8 @@ function errorText(error: unknown): string {
       database: 'تعذّر إتمام الكتابة في قاعدة بيانات الجلسة. أعد المحاولة بنفس معرّف العملية.',
       store_busy: 'هذا المخزن مستخدم حالياً من مثيل آخر للتطبيق. أغلقه ثم أعد المحاولة.',
       store_missing: 'ملف الجلسة غير موجود. أنشئه صراحةً باستخدام --initialize-store ثم أعد التشغيل.',
+      restart_required: 'تعذّر تأكيد آخر تغيير. اقفل البرنامج وافتحه من غير --initialize-store ثم راجع الرصيد قبل أي عملية جديدة.',
+      packaged_only: 'مخزن الإنتاج متاح في النسخة المجمّعة فقط، وليس من خادم التطوير.',
       store_exists: 'ملف الجلسة موجود بالفعل، لذلك رُفض الإنشاء الصامت.',
       active_unavailable: 'تعذّر فتح الجيل النشط، ويمكن الاستعادة فقط من نسخة احتياطية تختارها صراحةً.',
       storage_not_ready: 'التخزين غير جاهز؛ لا يمكن تنفيذ عمليات مالية الآن.',
@@ -118,7 +120,10 @@ function StoragePanel({ status, onStatus, onFinancialRefresh }: { status: Storag
       const refreshed = await onFinancialRefresh()
       setConfirming(false)
       setMessage(refreshed ? { type: 'success', text: `تمت الاستعادة من النسخة ${selectedId} وتحديث الملخص المالي.` } : { type: 'error', text: 'تمت الاستعادة، لكن تعذّر تحديث الملخص المالي.' })
-    } catch (error) { setMessage({ type: 'error', text: errorText(error) }) }
+    } catch (error) {
+      setMessage({ type: 'error', text: errorText(error) });
+      try { onStatus(await loadStorageStatus()) } catch { /* Keep the original verified failure visible. */ }
+    }
     finally { setBusy(false) }
   }
 
@@ -134,7 +139,7 @@ function StoragePanel({ status, onStatus, onFinancialRefresh }: { status: Storag
 }
 
 function BlockedStorage({ status, onStatus, onRetry, onFinancialRefresh }: { status: StorageStatus; onStatus: (status: StorageStatus) => void; onRetry: () => Promise<void>; onFinancialRefresh: () => Promise<boolean> }) {
-  return <main className="blocked-shell" data-testid="storage-blocked"><section className="panel blocked-panel" data-testid="storage-status"><p className="eyebrow">التطبيق متوقف للحماية · {modeLabel(status.mode)}</p><h1>تعذّر فتح مخزن الجلسة</h1><p className="topbar-subtitle">لن تظهر أي عمليات مالية حتى يصبح مخزن البيانات جاهزاً. لا يتم قبول مسار قاعدة بيانات من الواجهة.</p><div className="blocked-code"><span>رمز الحالة</span><code data-testid="storage-code">{status.code ?? 'storage_not_ready'}</code></div><p role="alert">{status.message ? errorText({ code: status.code, message: status.message }) : 'التخزين غير جاهز.'}</p><div className="storage-actions"><button type="button" className="primary-button" data-testid="storage-retry" onClick={() => { void onRetry() }}>إعادة المحاولة</button></div></section>{status.code === 'active_unavailable' && <StoragePanel status={status} onStatus={onStatus} onFinancialRefresh={onFinancialRefresh} />}</main>
+  return <main className="blocked-shell" data-testid="storage-blocked"><section className="panel blocked-panel" data-testid="storage-status"><p className="eyebrow">التطبيق متوقف للحماية · {modeLabel(status.mode)}</p><h1>تعذّر فتح مخزن الجلسة</h1><p className="topbar-subtitle">لن تظهر أي عمليات مالية حتى يصبح مخزن البيانات جاهزاً. لا يتم قبول مسار قاعدة بيانات من الواجهة.</p><div className="blocked-code"><span>رمز الحالة</span><code data-testid="storage-code">{status.code ?? 'storage_not_ready'}</code></div><p role="alert">{status.message ? errorText({ code: status.code, message: status.message }) : 'التخزين غير جاهز.'}</p><div className="storage-actions"><button type="button" className="primary-button" data-testid="storage-retry" disabled={status.code === 'restart_required'} onClick={() => { void onRetry() }}>إعادة المحاولة</button></div></section>{status.code === 'active_unavailable' && <StoragePanel status={status} onStatus={onStatus} onFinancialRefresh={onFinancialRefresh} />}</main>
 }
 
 function OperationFooter({ opId, onNew, testId }: { opId: string; onNew: () => void; testId: string }) {

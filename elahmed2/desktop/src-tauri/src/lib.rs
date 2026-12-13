@@ -532,7 +532,17 @@ fn restore_backup(
         .lock()
         .map_err(|_| ApiFault::new("state", "native storage state is unavailable"))?;
     let store = guard.as_mut().ok_or_else(|| blocked_fault(&state))?;
-    store.restore(&id).map_err(ApiFault::from)?;
+    if let Err(fault) = store.restore(&id) {
+        let error = ApiFault::from(fault);
+        if error.code == "restart_required" {
+            *state
+                .status
+                .lock()
+                .map_err(|_| ApiFault::new("state", "storage unavailable"))? =
+                StorageStatus::blocked(&state.config.mode, &error);
+        }
+        return Err(error);
+    }
     drop(guard);
     drop(_busy);
     storage_status(window, state)

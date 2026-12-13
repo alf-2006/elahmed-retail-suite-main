@@ -638,8 +638,17 @@ jobs:
           "installer=$($installer.FullName)`nsha256=$hash`nbytes=$($installer.Length)" | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installer.txt') -Encoding utf8
           if (Test-Path -LiteralPath $env:ELAHMED2_INSTALL_DIR) { Remove-Item -LiteralPath $env:ELAHMED2_INSTALL_DIR -Recurse -Force }
           New-Item -ItemType Directory -Path $env:ELAHMED2_INSTALL_DIR -Force | Out-Null
-          $install = Start-Process -FilePath $installer.FullName -ArgumentList @('/S', "/D=$env:ELAHMED2_INSTALL_DIR") -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "NSIS install failed with exit code $($install.ExitCode)." }
+          # Both installation and the native acceptance use the same non-elevated user.
+          $installScript = Join-Path $env:RUNNER_TEMP 'elahmed2-install-standard-user.ps1'
+          @'
+          param([string]$Exe, [string]$Destination)
+          $groups = whoami /groups | Out-String
+          if ($groups -notmatch 'S-1-16-8192' -or $groups -match 'S-1-16-12288') { throw 'NSIS must run at Medium integrity.' }
+          $p = Start-Process -FilePath $Exe -ArgumentList @('/S', "/D=$Destination") -Wait -PassThru
+          exit $p.ExitCode
+          '@ | Set-Content -Path $installScript -Encoding utf8
+          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command pwsh).Source -NoProfile -File $installScript $installer.FullName $env:ELAHMED2_INSTALL_DIR
+          if ($LASTEXITCODE -ne 0) { throw "Standard-user NSIS installation failed: $LASTEXITCODE" }
           $app = Get-Item -LiteralPath (Join-Path $env:ELAHMED2_INSTALL_DIR 'elahmed-desktop.exe')
           $compiled = Join-Path $targetRoot 'debug/elahmed-desktop.exe'
           python -X utf8 elahmed2/tools/verify_nsis_payload.py $compiled $app.FullName
