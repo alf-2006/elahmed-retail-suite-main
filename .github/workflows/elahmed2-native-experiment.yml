@@ -639,15 +639,24 @@ jobs:
           if (Test-Path -LiteralPath $env:ELAHMED2_INSTALL_DIR) { Remove-Item -LiteralPath $env:ELAHMED2_INSTALL_DIR -Recurse -Force }
           New-Item -ItemType Directory -Path $env:ELAHMED2_INSTALL_DIR -Force | Out-Null
           # Both installation and the native acceptance use the same non-elevated user.
-          $installScript = Join-Path $env:RUNNER_TEMP 'elahmed2-install-standard-user.ps1'
+          # Pass no Program Files / installer filenames through the gsudo command parser.
+          # The Medium Python child loads exact UTF-8 paths from its sibling manifest.
+          $installScript = Join-Path $env:RUNNER_TEMP 'elahmed2-install-standard-user.py'
+          $manifest = [IO.Path]::ChangeExtension($installScript, '.json')
+          @{ installer=$installer.FullName; destination=$env:ELAHMED2_INSTALL_DIR; sha256=$hash } | ConvertTo-Json | Set-Content $manifest -Encoding utf8
           @'
-          param([string]$Exe, [string]$Destination)
-          $groups = whoami /groups | Out-String
-          if ($groups -notmatch 'S-1-16-8192' -or $groups -match 'S-1-16-12288') { throw 'NSIS must run at Medium integrity.' }
-          $p = Start-Process -FilePath $Exe -ArgumentList @('/S', "/D=$Destination") -Wait -PassThru
-          exit $p.ExitCode
+          import hashlib, json, pathlib, subprocess
+          cfg = json.loads(pathlib.Path(__file__).with_suffix('.json').read_text(encoding='utf-8-sig'))
+          groups = subprocess.check_output(['whoami', '/groups'])
+          if b'S-1-16-8192' not in groups or b'S-1-16-12288' in groups:
+              raise SystemExit('NSIS must run at Medium integrity')
+          with open(cfg['installer'], 'rb') as f:
+              if hashlib.file_digest(f, 'sha256').hexdigest().lower() != cfg['sha256'].lower():
+                  raise SystemExit('NSIS hash mismatch before standard-user installation')
+          print('Confirmed Medium integrity; launching verified current-user NSIS.', flush=True)
+          subprocess.run([cfg['installer'], '/S', '/D=' + cfg['destination']], check=True, timeout=240)
           '@ | Set-Content -Path $installScript -Encoding utf8
-          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command pwsh).Source -NoProfile -File $installScript $installer.FullName $env:ELAHMED2_INSTALL_DIR
+          & $env:STANDARD_USER_TOOL --integrity Medium python.exe -X utf8 $installScript
           if ($LASTEXITCODE -ne 0) { throw "Standard-user NSIS installation failed: $LASTEXITCODE" }
           $app = Get-Item -LiteralPath (Join-Path $env:ELAHMED2_INSTALL_DIR 'elahmed-desktop.exe')
           $compiled = Join-Path $targetRoot 'debug/elahmed-desktop.exe'
