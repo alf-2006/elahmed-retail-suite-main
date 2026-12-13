@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/engine", "desktop/src-tauri"]
+default-members = ["crates/engine"]
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
