@@ -257,16 +257,23 @@ jobs:
           $lines | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'versions.txt') -Encoding utf8
           $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY
 
-      - name: Build debug NSIS installer with locked Cargo dependencies
+      - name: Build native binary with locked Cargo dependencies
+        id: native_build
+        working-directory: elahmed2
+        run: |
+          cargo build --locked -p elahmed-desktop --features custom-protocol
+          if ($LASTEXITCODE -ne 0) { throw 'Locked native build failed' }
+
+      - name: Package the built binary as debug NSIS
         working-directory: elahmed2/desktop
         run: |
-          # Official references: https://v2.tauri.app/start/prerequisites/
-          # https://v2.tauri.app/distribute/windows-installer/
-          # https://v2.tauri.app/reference/cli/tauri-build/
-          pnpm exec tauri build --debug --bundles nsis -- --locked
-          if ($LASTEXITCODE -ne 0) { throw 'Debug NSIS build failed' }
+          pnpm exec tauri bundle --debug --bundles nsis
+          if ($LASTEXITCODE -ne 0) { throw 'Debug NSIS bundling failed' }
+          git diff --exit-code HEAD -- ../Cargo.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Lockfile unexpectedly changed during bundling' }
 
       - name: Install debug NSIS into an ephemeral test profile
+        id: nsis_install
         run: |
           $targetRoot = Join-Path $env:GITHUB_WORKSPACE 'elahmed2\target'
           $installer = Get-ChildItem -Path $targetRoot -Recurse -File -Filter '*-setup.exe' |
@@ -304,6 +311,14 @@ jobs:
           if ($env:Path -notlike "*$driverDir*") { $env:Path = "$driverDir;$env:Path" }
           python -X utf8 elahmed2/tools/native_acceptance.py $appPath $env:ELAHMED2_PROOF_DIR
           if ($LASTEXITCODE -ne 0) { throw 'Windows native acceptance failed' }
+
+      - name: Diagnose the unpacked native binary if installer tooling failed
+        if: ${{ failure() && steps.native_build.outcome == 'success' && steps.nsis_install.outcome != 'success' }}
+        run: |
+          # This does not override the failed installer check. Logs clearly distinguish the fallback.
+          Write-Output 'Fallback: unpacked Windows binary, not the installed app.'
+          python -X utf8 elahmed2/tools/native_acceptance.py elahmed2/target/debug/elahmed-desktop.exe $env:ELAHMED2_PROOF_DIR
+          if ($LASTEXITCODE -ne 0) { throw 'Unpacked native diagnostic failed' }
 
       - name: Print native JSON result and installer provenance to logs
         if: always()
