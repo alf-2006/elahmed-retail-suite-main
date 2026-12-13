@@ -1,0 +1,192 @@
+{
+  "status": "passed",
+  "currency": "EGP minor units",
+  "steps": [
+    {
+      "step": "packaged native launch",
+      "url": "http://tauri.localhost/",
+      "driver": {
+        "acceptInsecureCerts": false,
+        "browserName": "webview2",
+        "browserVersion": "158.0.4370.61",
+        "fedcm:accounts": true,
+        "goog:processID": 5884,
+        "ms:edgeOptions": {
+          "debuggerAddress": "localhost:62335"
+        },
+        "msedge": {
+          "msedgedriverVersion": "158.0.4370.61 (933a6f1fcbadb6aa7d2048f66b7228145e38e68d)",
+          "userDataDir": ""
+        },
+        "networkConnectionEnabled": false,
+        "pageLoadStrategy": "normal",
+        "platformName": "windows",
+        "proxy": {},
+        "setWindowRect": true,
+        "strictFileInteractability": false,
+        "timeouts": {
+          "implicit": 0,
+          "pageLoad": 300000,
+          "script": 30000
+        },
+        "unhandledPromptBehavior": "dismiss and notify",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "webauthn:extension:cmtgKey": true,
+        "webauthn:extension:credBlob": true,
+        "webauthn:extension:largeBlob": true,
+        "webauthn:extension:minPinLength": true,
+        "webauthn:extension:prf": true,
+        "webauthn:virtualAuthenticators": true
+      }
+    },
+    {
+      "step": "empty",
+      "actual": {
+        "available": 0,
+        "cash": 0,
+        "cogs": 0,
+        "payable": 0,
+        "payments": 0,
+        "purchases": 0,
+        "receivable": 0,
+        "sales": 0,
+        "sold": 0
+      }
+    },
+    {
+      "step": "received 2 serialized units on account",
+      "actual": {
+        "available": 2,
+        "cash": 0,
+        "cogs": 0,
+        "payable": 1200000,
+        "payments": 0,
+        "purchases": 1,
+        "receivable": 0,
+        "sales": 0,
+        "sold": 0
+      }
+    },
+    {
+      "step": "cash sale",
+      "actual": {
+        "available": 1,
+        "cash": 850025,
+        "cogs": 600000,
+        "payable": 1200000,
+        "payments": 1,
+        "purchases": 1,
+        "receivable": 0,
+        "sales": 1,
+        "sold": 1
+      }
+    },
+    {
+      "step": "retry same sale id",
+      "actual": {
+        "available": 1,
+        "cash": 850025,
+        "cogs": 600000,
+        "payable": 1200000,
+        "payments": 1,
+        "purchases": 1,
+        "receivable": 0,
+        "sales": 1,
+        "sold": 1
+      }
+    },
+    {
+      "step": "reject second sale of same IMEI",
+      "visible_error": "!فشل حفظ العملية ولم يتم تأكيدها: الجهاز غير موجود في المخزون المتاح أو تم بيعه بالفعل."
+    },
+    {
+      "step": "after rejected duplicate IMEI",
+      "actual": {
+        "available": 1,
+        "cash": 850025,
+        "cogs": 600000,
+        "payable": 1200000,
+        "payments": 1,
+        "purchases": 1,
+        "receivable": 0,
+        "sales": 1,
+        "sold": 1
+      }
+    },
+    {
+      "step": "pure credit sale",
+      "actual": {
+        "available": 0,
+        "cash": 850025,
+        "cogs": 1200000,
+        "payable": 1200000,
+        "payments": 1,
+        "purchases": 1,
+        "receivable": 900000,
+        "sales": 2,
+        "sold": 2
+      }
+    },
+    {
+      "step": "partial collection",
+      "actual": {
+        "available": 0,
+        "cash": 1100025,
+        "cogs": 1200000,
+        "payable": 1200000,
+        "payments": 2,
+        "purchases": 1,
+        "receivable": 650000,
+        "sales": 2,
+        "sold": 2
+      }
+    },
+    {
+      "step": "overcollection refused",
+      "visible_error": "!فشل حفظ العملية ولم يتم تأكيدها: المبلغ أكبر من المتبقي على الفاتورة."
+    },
+    {
+      "step": "after rejected overcollection",
+      "actual": {
+        "available": 0,
+        "cash": 1100025,
+        "cogs": 1200000,
+        "payable": 1200000,
+        "payments": 2,
+        "purchases": 1,
+        "receivable": 650000,
+        "sales": 2,
+        "sold": 2
+      }
+    },
+    {
+      "step": "settled",
+      "actual": {
+        "available": 0,
+        "cash": 1750025,
+        "cogs": 1200000,
+        "payable": 1200000,
+        "payments": 3,
+        "purchases": 1,
+        "receivable": 0,
+        "sales": 2,
+        "sold": 2
+      }
+    }
+  ],
+  "launch_target": "Verified executable installed by the NSIS sandbox installer on the public Windows Server 2025 runner, standard-user GUI.",
+  "run_url": "https://github.com/alf-2006/elahmed-retail-suite-main/actions/runs/49151504801",
+  "provenance": {
+    "sha256": "7ECDFE5CC6A7E2AF61880AD31D4E2878B23F89A7D5D058CABDC020BFCECEB5D6",
+    "bytes": "302175592",
+    "sha": "e580222005b4d3f8d05c44bcda22675b659fe3e7",
+    "image_os": "win25-vs2026",
+    "image_version": "20261207.335.1",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "edge": "158.0.4370.61",
+    "webview2": "158.0.4370.61",
+    "edge_driver": "Microsoft Edge WebDriver 158.0.4370.61 (933a6f1fcbadb6aa7d2048f66b7228145e38e68d)",
+    "exe_hashes": "Cargo SHA256: d630b28eb91408e01748bb5116d514e5450d9994999d474f4863fec0a4240faf installed SHA256: e2bb9e66d50d0d377229cd0ea0f9fc7e534c2c2f84f65889995de6eb66c4df9a",
+    "byte_verification": "only difference: UNK -> NSS marker at byte 10454088"
+  }
+}

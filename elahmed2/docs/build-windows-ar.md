@@ -25,6 +25,23 @@ pnpm exec tauri build --target x86_64-pc-windows-msvc --bundles nsis
 Get-ChildItem ..\target\x86_64-pc-windows-msvc\release\bundle\nsis\*-setup.exe | Get-FileHash -Algorithm SHA256
 ```
 
+لبناء **نفس نمط الاختبار `debug`** المستخدم في CI على Windows x64، يُبنى الملف التنفيذي أولًا ثم يُغلّف. لا تمرّر `--locked` عبر `pnpm` إلى Tauri؛ مرره مباشرة إلى Cargo:
+
+```powershell
+# المجلد الحالي: elahmed2
+cd desktop
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+cargo test --locked --workspace --features custom-protocol
+cargo build --locked -p elahmed-desktop --features custom-protocol
+cd desktop
+pnpm exec tauri bundle --debug --bundles nsis
+Get-ChildItem ..\target\debug\bundle\nsis\*-setup.exe | Get-FileHash -Algorithm SHA256
+```
+
+لإعادة اختبار النافذة آليًا، ثبّت `tauri-driver` بالإصدار 2.2.0 وضع `msedgedriver.exe` المطابق لبناء WebView2 على `PATH`. من حساب Windows **غير مرتفع الصلاحية** شغّل `python -X utf8 tools/native_acceptance.py <المسار-الكامل-للبرنامج-المثبت> <مجلد-أدلة-جديد>` من `elahmed2`. لا تغيّر سياسة الجهاز لتشغيل الاختبار. التحقق من إصدار Windows ومكان المثبت مستقل عن اختبار جهاز المحل بلا شبكة.
+
 التهيئة في `desktop/src-tauri/tauri.conf.json`: مثبت NSIS للمستخدم الحالي، ومعرف تطبيق منفصل، و`webviewInstallMode.type = offlineInstaller`. الهدف من تضمين WebView2 هو تثبيت النسخة على جهاز منفصل عن الإنترنت؛ لا تخلط ذلك بتوافر أدوات إنشاء المثبت offline. راجع [مرجع Tauri لمثبت Windows](https://v2.tauri.app/distribute/windows-installer/). لا مفاتيح توقيع ولا إصدار تجاري في هذا الفرع.
 
 **اختبار Windows المطلوب فعليًا:** احفظ SHA-256 للمثبت، ثبته على Windows 10/11 نظيف، افصل الشبكة ثم افتح التطبيق، واستلم جهازين، وبع أحدهما كاش والآخر آجلًا، وحصّل على مرتين. طابق الدرج وذمة العميل مع جدول تقرير القبول، وارفض تكرار IMEI/المبلغ الزائد. أغلق التطبيق وأعد تشغيله: في **هذه النسخة الاختبارية فقط** يجب أن يظهر رصيد جديد فارغ. لا يُجعل هذا سلوك الإنتاج. سجّل النسخة وWebView2 وWindows واللقطات، ثم اختبر إزالة نسخة المعمل دون المساس بالأحمد القديم. الطباعة والنسخ والاسترداد والتوقيع ليست نتائج تلقائية لهذه البروفة.
