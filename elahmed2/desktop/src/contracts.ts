@@ -47,3 +47,17 @@ export type Snapshot = {
 export type CustomerBalance = Piasters
 
 export type View = 'overview' | 'purchase' | 'sale' | 'collect' | 'customers'
+
+export type StorageStatus = {
+  mode: 'test' | 'development' | 'production' | string
+  ready: boolean
+  code?: string
+  message?: string
+  initialized?: boolean
+  busy?: boolean
+}
+
+export type BackupInfo = {
+  id: string
+  [key: string]: unknown
+}

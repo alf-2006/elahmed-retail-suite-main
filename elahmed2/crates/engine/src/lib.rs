@@ -1,11 +1,13 @@
 mod database;
+pub(crate) mod backup;
+pub mod lifecycle;
 mod domain;
 mod finance;
 mod inventory;
 
 pub use domain::{Command, Fault, Receipt, Snapshot};
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use std::path::Path;
 
 pub struct Engine {
@@ -15,13 +17,75 @@ pub struct Engine {
 impl Engine {
     pub fn open(path: &Path) -> Result<Self, Fault> {
         let filesystem_fresh = database::refuse_unknown_file(path)?;
-        let mut connection = Connection::open(path).map_err(Fault::database)?;
-        let fresh = database::validate_identity_before_pragmas(&connection, filesystem_fresh)?;
-        connection
-            .execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")
-            .map_err(Fault::database)?;
-        database::migrate(&mut connection, fresh)?;
+        if filesystem_fresh {
+            Self::create_new(path)
+        } else {
+            Self::open_existing(path)
+        }
+    }
+
+    pub fn create_new(path: &Path) -> Result<Self, Fault> {
+        database::reserve_new_path(path)?;
+        let mut connection = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        )
+        .map_err(Fault::database)?;
+        database::configure(&connection)?;
+        database::migrate(&mut connection, true)?;
+        database::inspect(&connection)?;
+        database::check_integrity(&connection)?;
         Ok(Self { connection })
+    }
+
+    pub fn open_existing(path: &Path) -> Result<Self, Fault> {
+        if database::refuse_unknown_file(path)? {
+            return Err(Fault::new(
+                "invalid_database",
+                "existing database path does not exist",
+            ));
+        }
+        let connection = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        )
+        .map_err(Fault::database)?;
+        let version = database::inspect(&connection)?;
+        if version == 1 {
+            return Err(Fault::new(
+                "migration_required",
+                "database schema v1 requires an explicit upgrade",
+            ));
+        }
+        database::configure(&connection)?;
+        database::check_integrity(&connection)?;
+        Ok(Self { connection })
+    }
+
+    pub(crate) fn upgrade_v1(path: &Path) -> Result<(), Fault> {
+        if database::refuse_unknown_file(path)? {
+            return Err(Fault::new(
+                "invalid_database",
+                "database path does not exist",
+            ));
+        }
+        let mut connection = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        )
+        .map_err(Fault::database)?;
+        if database::inspect(&connection)? != 1 {
+            return Err(Fault::new(
+                "invalid_database",
+                "database schema v1 is required for upgrade",
+            ));
+        }
+        database::check_integrity(&connection)?;
+        database::configure(&connection)?;
+        database::upgrade_v1(&mut connection)?;
+        database::inspect(&connection)?;
+        database::check_integrity(&connection)?;
+        Ok(())
     }
 
     pub fn execute(&mut self, request: Command) -> Result<Receipt, Fault> {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { execute, loadCustomerBalance, loadSnapshot } from './api'
-import type { Receipt, Request, Snapshot, View } from './contracts'
+import { createBackup, execute, listBackups, loadCustomerBalance, loadSnapshot, loadStorageStatus, restoreBackup, retryStorage } from './api'
+import type { BackupInfo, Receipt, Request, Snapshot, StorageStatus, View } from './contracts'
 import { formatCount, formatPiasters, makeOpId, parsePiasters } from './money'
 
 type Notice = { type: 'error' | 'success' | 'info'; text: string } | null
@@ -29,6 +29,13 @@ function errorText(error: unknown): string {
       unsafe_integer: 'المبلغ خارج النطاق المسموح.', overflow: 'العملية تتجاوز الحد الآمن لإجمالي الحساب.',
       invalid_request: 'راجع بيانات العملية. البيع الآجل يحتاج اسم عميل.',
       database: 'تعذّر إتمام الكتابة في قاعدة بيانات الجلسة. أعد المحاولة بنفس معرّف العملية.',
+      store_busy: 'هذا المخزن مستخدم حالياً من مثيل آخر للتطبيق. أغلقه ثم أعد المحاولة.',
+      store_missing: 'ملف الجلسة غير موجود. أنشئه صراحةً باستخدام --initialize-store ثم أعد التشغيل.',
+      store_exists: 'ملف الجلسة موجود بالفعل، لذلك رُفض الإنشاء الصامت.',
+      active_unavailable: 'تعذّر فتح الجيل النشط، ويمكن الاستعادة فقط من نسخة احتياطية تختارها صراحةً.',
+      storage_not_ready: 'التخزين غير جاهز؛ لا يمكن تنفيذ عمليات مالية الآن.',
+      storage_path_unsafe: 'مسار التخزين غير آمن للاستخدام الدائم.',
+      invalid_db_mode: 'وضع قاعدة البيانات غير صحيح. استخدم test أو development أو production.',
     }
     if (typeof record.code === 'string' && Object.hasOwn(errors, record.code)) return errors[record.code]
     for (const key of ['message', 'error', 'reason', 'kind']) {
@@ -59,6 +66,77 @@ function NoticeBanner({ notice }: { notice: Notice }) {
   </div>
 }
 
+function modeLabel(mode: string): string {
+  return ({ test: 'اختبار مؤقت', development: 'تطوير', production: 'إنتاج' } as Record<string, string>)[mode] ?? mode
+}
+
+function backupReason(reason: unknown): string {
+  return ({ manual: 'يدوية', 'pre-migration': 'قبل ترقية المخطط', 'pre-restore': 'قبل الاستعادة' } as Record<string, string>)[String(reason)] ?? String(reason || 'غير محدد')
+}
+
+function backupDate(value: unknown): string {
+  const date = new Date(Number(value))
+  return Number.isNaN(date.getTime()) ? 'وقت غير معروف' : date.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+function backupSize(value: unknown): string {
+  const bytes = Number(value)
+  return Number.isFinite(bytes) ? `${new Intl.NumberFormat('ar-EG').format(bytes)} بايت` : 'حجم غير معروف'
+}
+
+function StoragePanel({ status, onStatus, onFinancialRefresh }: { status: StorageStatus; onStatus: (status: StorageStatus) => void; onFinancialRefresh: () => Promise<boolean> }) {
+  const [backups, setBackups] = useState<BackupInfo[]>([])
+  const [selectedId, setSelectedId] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<Notice>(null)
+  const recoveryOnly = !status.ready && status.code === 'active_unavailable'
+
+  const refreshBackups = async () => {
+    setBusy(true); setMessage(null)
+    try { setBackups(await listBackups()) }
+    catch (error) { setMessage({ type: 'error', text: errorText(error) }) }
+    finally { setBusy(false) }
+  }
+
+  const backup = async () => {
+    setBusy(true); setMessage(null)
+    try {
+      const created = await createBackup()
+      setBackups((current) => [created, ...current.filter((item) => item.id !== created.id)])
+      setMessage({ type: 'success', text: `تم إنشاء النسخة الاحتياطية ${created.id}.` })
+    } catch (error) { setMessage({ type: 'error', text: errorText(error) }) }
+    finally { setBusy(false) }
+  }
+
+  const restore = async () => {
+    if (!selectedId) return setMessage({ type: 'error', text: 'اختر نسخة احتياطية قبل الاستعادة.' })
+    setBusy(true); setMessage(null)
+    try {
+      const next = await restoreBackup(selectedId)
+      onStatus(next)
+      const refreshed = await onFinancialRefresh()
+      setConfirming(false)
+      setMessage(refreshed ? { type: 'success', text: `تمت الاستعادة من النسخة ${selectedId} وتحديث الملخص المالي.` } : { type: 'error', text: 'تمت الاستعادة، لكن تعذّر تحديث الملخص المالي.' })
+    } catch (error) { setMessage({ type: 'error', text: errorText(error) }) }
+    finally { setBusy(false) }
+  }
+
+  return <section className="panel storage-panel" data-testid="storage-status" aria-labelledby="storage-title">
+    <div className="panel-header"><div><p className="section-kicker">دورة حياة التخزين</p><h2 id="storage-title" className="panel-title">نسخ الجلسة واستعادتها</h2><p className="panel-caption">الوضع: {modeLabel(status.mode)} · الحالة: {status.ready ? 'جاهز' : 'محجوب'}</p></div><span className={`storage-badge${status.ready ? ' ready' : ' blocked'}`}>{status.ready ? 'جاهز' : 'محجوب'}</span></div>
+    <div className="storage-status-copy" aria-live="polite">{status.code && <code data-testid="storage-code">{status.code}</code>}{status.message && <span>{errorText({ code: status.code, message: status.message })}</span>}{status.ready && <span data-testid="storage-mode">{modeLabel(status.mode)}</span>}</div>
+    {message && <NoticeBanner notice={message} />}
+    {status.ready && <div className="storage-actions"><button type="button" className="primary-button" data-testid="backup-create" onClick={backup} disabled={busy || status.busy}>إنشاء نسخة احتياطية</button><button type="button" className="ghost-button" data-testid="backup-refresh" onClick={refreshBackups} disabled={busy || status.busy}>عرض النسخ</button></div>}
+    {recoveryOnly && <div className="storage-actions"><button type="button" className="ghost-button" data-testid="backup-refresh" onClick={refreshBackups} disabled={busy}>عرض نسخ الاستعادة</button></div>}
+    {backups.length > 0 && <div className="backup-list" data-testid="backup-list" role="radiogroup" aria-label="النسخ الاحتياطية">{backups.map((backupInfo) => <label key={backupInfo.id} className="backup-option" data-testid={`backup-id-${backupInfo.id}`}><input type="radio" name="backup" value={backupInfo.id} checked={selectedId === backupInfo.id} onChange={() => { setSelectedId(backupInfo.id); setConfirming(false) }} /><span><strong>{backupInfo.id}</strong><small>{backupReason(backupInfo.reason)} · {backupDate(backupInfo.created_at)} · {backupSize(backupInfo.length)}</small></span></label>)}<div className="storage-actions"><button type="button" className="primary-button" data-testid="backup-restore" onClick={() => setConfirming(true)} disabled={!selectedId || busy}>استعادة النسخة المحددة</button></div></div>}
+    {confirming && <div className="confirm-box" role="alertdialog" aria-labelledby="restore-confirm-title" aria-describedby="restore-confirm-copy"><strong id="restore-confirm-title">تأكيد الاستعادة</strong><p id="restore-confirm-copy">سيتم استبدال حالة الجلسة الحالية بالنسخة {selectedId}. لا يتم اختيار نسخة تلقائياً.</p><div className="storage-actions"><button type="button" className="primary-button" data-testid="backup-restore-confirm" onClick={restore} disabled={busy}>تأكيد الاستعادة</button><button type="button" className="ghost-button" data-testid="backup-restore-cancel" onClick={() => setConfirming(false)} disabled={busy}>إلغاء</button></div></div>}
+  </section>
+}
+
+function BlockedStorage({ status, onStatus, onRetry, onFinancialRefresh }: { status: StorageStatus; onStatus: (status: StorageStatus) => void; onRetry: () => Promise<void>; onFinancialRefresh: () => Promise<boolean> }) {
+  return <main className="blocked-shell" data-testid="storage-blocked"><section className="panel blocked-panel" data-testid="storage-status"><p className="eyebrow">التطبيق متوقف للحماية · {modeLabel(status.mode)}</p><h1>تعذّر فتح مخزن الجلسة</h1><p className="topbar-subtitle">لن تظهر أي عمليات مالية حتى يصبح مخزن البيانات جاهزاً. لا يتم قبول مسار قاعدة بيانات من الواجهة.</p><div className="blocked-code"><span>رمز الحالة</span><code data-testid="storage-code">{status.code ?? 'storage_not_ready'}</code></div><p role="alert">{status.message ? errorText({ code: status.code, message: status.message }) : 'التخزين غير جاهز.'}</p><div className="storage-actions"><button type="button" className="primary-button" data-testid="storage-retry" onClick={() => { void onRetry() }}>إعادة المحاولة</button></div></section>{status.code === 'active_unavailable' && <StoragePanel status={status} onStatus={onStatus} onFinancialRefresh={onFinancialRefresh} />}</main>
+}
+
 function OperationFooter({ opId, onNew, testId }: { opId: string; onNew: () => void; testId: string }) {
   return <div className="form-footer">
     <div className="op-id"><strong>معرّف العملية الثابت</strong><br />{opId}</div>
@@ -80,7 +158,7 @@ function Dashboard({ snapshot, onNavigate, refresh, loading }: { snapshot: Snaps
   const value = snapshot ? formatPiasters(snapshot.cash) : '—'
   return <>
     <PageHeader eyebrow="لوحة المتجر" title="حركة جلسة التجربة" subtitle="تتبّع النقد، المخزون، والذمم من مكان واحد." />
-    <div className="metric-grid" aria-label="ملخص الحسابات">
+    <div className="metric-grid" data-testid="financial-snapshot" aria-label="ملخص الحسابات">
       <MetricCard label="النقدية" value={value} detail="بالجنيه المصري" primary />
       <MetricCard label="الذمم المدينة" value={snapshot ? formatPiasters(snapshot.receivable) : '—'} detail="مبالغ مستحقة من العملاء" />
       <MetricCard label="المتاح للبيع" value={snapshot ? formatCount(snapshot.available) : '—'} detail="أجهزة تحمل IMEI" count />
@@ -89,7 +167,7 @@ function Dashboard({ snapshot, onNavigate, refresh, loading }: { snapshot: Snaps
     <div className="page-grid">
       <section className="panel">
         <div className="panel-header">
-          <div><h2 className="panel-title">ابدأ من هنا</h2><p className="panel-caption">تعمل هذه الجلسة على قاعدة بيانات جديدة ومؤقتة مع كل تشغيل للتطبيق.</p></div>
+          <div><h2 className="panel-title">ابدأ من هنا</h2><p className="panel-caption">تعمل هذه الجلسة وفق وضع التخزين الظاهر في حالة المخزن، من دون قبول مسارات خارجية.</p></div>
           <button type="button" className="ghost-button" data-testid="refresh-button" onClick={refresh} disabled={loading}>تحديث</button>
         </div>
         <div className="quick-actions">
@@ -251,6 +329,7 @@ function ReceiptCard({ receipt, saleId = false }: { receipt: Receipt; saleId?: b
 export default function App() {
   const [view, setView] = useState<View>('overview')
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  const [storageStatus, setStorageStatus] = useState<StorageStatus | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [busy, setBusy] = useState(false)
@@ -270,7 +349,30 @@ export default function App() {
     }
   }, [])
 
-  useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    let active = true
+    void loadStorageStatus().then((status) => {
+      if (!active) return
+      setStorageStatus(status)
+      if (status.ready) void refresh()
+    }).catch((error: unknown) => {
+      if (!active) return
+      const record = error && typeof error === 'object' ? error as Record<string, unknown> : {}
+      setStorageStatus({ mode: 'unknown', ready: false, code: typeof record.code === 'string' ? record.code : 'bridge_unavailable', message: errorText(error) })
+    })
+    return () => { active = false }
+  }, [refresh])
+
+  const retryStorageConnection = useCallback(async () => {
+    try {
+      const next = await retryStorage()
+      setStorageStatus(next)
+      if (next.ready) await refresh()
+    } catch (error: unknown) {
+      const record = error && typeof error === 'object' ? error as Record<string, unknown> : {}
+      setStorageStatus((current) => ({ mode: current?.mode ?? 'unknown', ready: false, code: typeof record.code === 'string' ? record.code : current?.code ?? 'storage_not_ready', message: errorText(error) }))
+    }
+  }, [refresh])
 
   const run = useCallback(async (request: Request) => {
     setBusy(true); setNotice(null); setReceipt(null)
@@ -305,8 +407,14 @@ export default function App() {
     setNotice(message ? { type: 'error', text: message } : null)
   }
   const showError = (message: string) => { setReceipt(null); setNotice({ type: 'error', text: message }) }
+  const refreshAfterRestore = useCallback(async () => {
+    setReceipt(null)
+    setCustomerBalance(null)
+    setNotice(null)
+    return refresh(false)
+  }, [refresh])
   const page = view === 'overview'
-    ? <Dashboard snapshot={snapshot} onNavigate={setView} refresh={refresh} loading={busy} />
+    ? <><Dashboard snapshot={snapshot} onNavigate={setView} refresh={refresh} loading={busy} /><StoragePanel status={storageStatus!} onStatus={setStorageStatus} onFinancialRefresh={refreshAfterRestore} /></>
     : view === 'purchase'
       ? <PurchasePage run={run} busy={busy} notice={notice} receipt={receipt} clearNotice={clearNotice} />
       : view === 'sale'
@@ -315,6 +423,9 @@ export default function App() {
           ? <CollectionPage run={run} busy={busy} notice={notice} receipt={receipt} clearNotice={clearNotice} />
           : <CustomersPage notice={notice} balance={customerBalance} search={searchCustomer} busy={busy} showError={showError} />
 
+  if (!storageStatus) return <main className="blocked-shell" data-testid="storage-status"><section className="panel blocked-panel"><p className="eyebrow">الأحمد 2.0</p><h1>جارٍ فتح مخزن الجلسة</h1><p className="topbar-subtitle">يتم التحقق من دورة حياة التخزين قبل إتاحة العمليات المالية.</p></section></main>
+  if (!storageStatus.ready) return <BlockedStorage status={storageStatus} onStatus={setStorageStatus} onRetry={retryStorageConnection} onFinancialRefresh={refreshAfterRestore} />
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark" aria-hidden="true">أ</div><div className="brand-copy"><strong>الأحمد 2.0</strong><span>إدارة الأجهزة بسهولة</span></div></div>
@@ -322,7 +433,7 @@ export default function App() {
       <nav className="nav-list" aria-label="التنقل الرئيسي">
         {NAV_ITEMS.map((item) => <button key={item.id} type="button" className={`nav-item${view === item.id ? ' active' : ''}`} data-testid={`nav-${item.id}`} aria-current={view === item.id ? 'page' : undefined} onClick={() => { setView(item.id); setNotice(null); setReceipt(null) }}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
       </nav>
-      <div className="sidebar-note">تبدأ قاعدة بيانات جديدة ومؤقتة مع كل تشغيل.<br />كل عملية تحمل معرّفاً ثابتاً لمنع التكرار.</div>
+      <div className="sidebar-note">يُدار التخزين حسب الوضع المحدد عند التشغيل.<br />كل عملية تحمل معرّفاً ثابتاً لمنع التكرار.</div>
     </aside>
     <main className="main" id="main-content">
       <div className="content">

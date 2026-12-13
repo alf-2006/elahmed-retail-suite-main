@@ -6,8 +6,13 @@
     "main"
   ],
   "permissions": [
+    "allow-storage-status",
+    "allow-storage-retry",
     "allow-execute",
     "allow-snapshot",
-    "allow-customer-balance"
+    "allow-customer-balance",
+    "allow-create-backup",
+    "allow-list-backups",
+    "allow-restore-backup"
   ]
 }

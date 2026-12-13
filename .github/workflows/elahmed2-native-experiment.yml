@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - "experiment/rust-first-m1"
+      - "experiment/rust-persistence-m2"
     paths:
       - "elahmed2/Cargo.toml"
       - "elahmed2/Cargo.lock"
@@ -372,3 +373,319 @@ jobs:
             Remove-Item -LiteralPath $installerZip -Force -ErrorAction SilentlyContinue
           }
           # The NSIS installer is intentionally not uploaded or retained as a CI artifact.
+
+
+  windows-persistence-m2:
+    name: Windows persistence M2 (${{ matrix.os }})
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'alf-2006/elahmed-retail-suite-main' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/experiment/rust-persistence-m2' &&
+      github.ref_type == 'branch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CI: "true"
+      NODE_VERSION: "22.23.4"
+      PNPM_VERSION: "11.25.0"
+      TAURI_DRIVER_VERSION: "2.2.0"
+      RUST_BACKTRACE: "1"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Checkout exact M2 push SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Initialize M2 per-job temporary paths
+        run: |
+          "ELAHMED2_PROOF_DIR=$(Join-Path $env:RUNNER_TEMP ('elahmed2-native-persistence-proof-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))" | Add-Content -Path $env:GITHUB_ENV
+          "ELAHMED2_DIAGNOSTICS_DIR=$(Join-Path $env:RUNNER_TEMP ('elahmed2-native-persistence-diagnostics-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))" | Add-Content -Path $env:GITHUB_ENV
+          "ELAHMED2_INSTALL_DIR=$(Join-Path $env:RUNNER_TEMP ('elahmed2-native-persistence-install-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))" | Add-Content -Path $env:GITHUB_ENV
+
+      - name: Verify public M2 repository, ref, and checkout provenance
+        run: |
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -ne $env:GITHUB_SHA) {
+            throw "Checkout SHA mismatch: got '$sha', expected '$env:GITHUB_SHA'"
+          }
+          if ($env:GITHUB_REPOSITORY -ne 'alf-2006/elahmed-retail-suite-main') {
+            throw 'This experiment is restricted to the public alf-2006/elahmed-retail-suite-main repository.'
+          }
+          if ($env:GITHUB_REF -ne 'refs/heads/experiment/rust-persistence-m2' -or $env:GITHUB_REF_TYPE -ne 'branch') {
+            throw 'This experiment is restricted to the exact experiment/rust-persistence-m2 branch.'
+          }
+          if ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -match 'refs/tags/') {
+            throw 'The M2 persistence experiment accepts only a branch push, never a tag, release, deployment, or pull request.'
+          }
+          @(
+            '## ElAhmed2 Windows persistence M2 experiment',
+            "- UTC: $([DateTime]::UtcNow.ToString('o'))",
+            "- repository: $env:GITHUB_REPOSITORY (public-only guard passed)",
+            "- ref: $env:GITHUB_REF",
+            "- SHA: $sha",
+            "- runner: $env:RUNNER_OS / $env:ImageOS / $env:ImageVersion",
+            '- scope: installed NSIS only; no release, upload, cache, deploy, signing, or customer data'
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Install Node.js 22.23.4
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          check-latest: false
+
+      - name: Install pnpm 11.25.0
+        run: |
+          npm install --global "pnpm@$env:PNPM_VERSION" --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'pnpm installation failed' }
+          node --version
+          pnpm --version
+
+      - name: Install Rust stable MSVC toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          if ($LASTEXITCODE -ne 0) { throw 'Rust stable installation failed' }
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Rust MSVC target installation failed' }
+          rustc --version --verbose
+          cargo --version --verbose
+
+      - name: Verify Microsoft Edge and matching EdgeDriver for M2
+        run: |
+          $edgeCandidates = @(
+            @(
+              "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+              "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+              "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe"
+            ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+          )
+          if (-not $edgeCandidates) { throw 'Microsoft Edge was not found on the hosted runner.' }
+          $edgeExe = $edgeCandidates[0]
+          $edgeVersion = (Get-Item -LiteralPath $edgeExe).VersionInfo.ProductVersion
+          $edgeMajor = ($edgeVersion -split '\.')[0]
+          $webViewCandidates = @(
+            @(
+              "$env:ProgramFiles\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+              "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+              "$env:LOCALAPPDATA\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe"
+            ) | ForEach-Object { Get-ChildItem -Path $_ -File -ErrorAction SilentlyContinue }
+          ) | Sort-Object { $_.VersionInfo.ProductVersion } -Descending
+          $webViewExe = $webViewCandidates | Select-Object -First 1
+          $webViewVersion = if ($webViewExe) { $webViewExe.VersionInfo.ProductVersion } else { '' }
+          $desiredVersion = if ($webViewVersion) { $webViewVersion } else { $edgeVersion }
+          $desiredBuild = (($desiredVersion -split '\.')[0..2] -join '.')
+          $driverCommand = Get-Command msedgedriver -ErrorAction SilentlyContinue
+          $driverPath = if ($driverCommand) { $driverCommand.Source } else { $null }
+          $driverVersion = if ($driverPath) { ((& $driverPath --version 2>&1 | Out-String).Trim()) } else { '' }
+          $driverBuild = [regex]::Match($driverVersion, '(\d+\.\d+\.\d+)').Groups[1].Value
+          if (-not $driverPath -or $driverBuild -ne $desiredBuild) {
+            $driverRelease = ''
+            if ($webViewVersion) {
+              try {
+                $driverRelease = $webViewVersion
+                $driverZip = Join-Path $env:RUNNER_TEMP 'msedgedriver-win64-m2.zip'
+                Invoke-WebRequest -UseBasicParsing -Uri "https://msedgedriver.microsoft.com/$driverRelease/edgedriver_win64.zip" -OutFile $driverZip
+              } catch { $driverRelease = '' }
+            }
+            try {
+              if (-not $driverRelease) {
+                $releaseUrl = "https://msedgedriver.microsoft.com/LATEST_RELEASE_$desiredBuild"
+                $driverRelease = (Invoke-WebRequest -UseBasicParsing -Uri $releaseUrl).Content.Trim()
+                $driverZip = Join-Path $env:RUNNER_TEMP 'msedgedriver-win64-m2.zip'
+                Invoke-WebRequest -UseBasicParsing -Uri "https://msedgedriver.microsoft.com/$driverRelease/edgedriver_win64.zip" -OutFile $driverZip
+              }
+            } catch {
+              $releaseUrl = "https://msedgedriver.microsoft.com/LATEST_RELEASE_$edgeMajor"
+              $driverRelease = (Invoke-WebRequest -UseBasicParsing -Uri $releaseUrl).Content.Trim()
+              $driverZip = Join-Path $env:RUNNER_TEMP 'msedgedriver-win64-m2.zip'
+              Invoke-WebRequest -UseBasicParsing -Uri "https://msedgedriver.microsoft.com/$driverRelease/edgedriver_win64.zip" -OutFile $driverZip
+            }
+            if (-not $driverRelease) { throw 'Microsoft EdgeDriver release lookup returned no version.' }
+            $driverDir = Join-Path $env:RUNNER_TEMP 'msedgedriver-win64-m2'
+            if (Test-Path -LiteralPath $driverDir) { Remove-Item -LiteralPath $driverDir -Recurse -Force }
+            Expand-Archive -LiteralPath $driverZip -DestinationPath $driverDir -Force
+            $driverPath = Join-Path $driverDir 'msedgedriver.exe'
+            if (-not (Test-Path -LiteralPath $driverPath)) { throw 'Downloaded EdgeDriver executable was not found.' }
+            $driverVersion = ((& $driverPath --version 2>&1 | Out-String).Trim())
+            "$(Split-Path -Parent $driverPath)" | Add-Content -Path $env:GITHUB_PATH
+          }
+          $driverMajor = [regex]::Match($driverVersion, '(\d+)\.').Groups[1].Value
+          $driverBuild = [regex]::Match($driverVersion, '(\d+\.\d+\.\d+)').Groups[1].Value
+          if (-not $driverMajor -or $driverMajor -ne $edgeMajor -or $driverBuild -ne $desiredBuild) {
+            throw "EdgeDriver build '$driverBuild' does not match desired WebView2/Edge build '$desiredBuild'."
+          }
+          "EDGE_EXE=$edgeExe" | Add-Content -Path $env:GITHUB_ENV
+          "EDGE_VERSION=$edgeVersion" | Add-Content -Path $env:GITHUB_ENV
+          "WEBVIEW2_VERSION=$webViewVersion" | Add-Content -Path $env:GITHUB_ENV
+          "EDGE_DRIVER_PATH=$driverPath" | Add-Content -Path $env:GITHUB_ENV
+          "EDGE_DRIVER_VERSION=$driverVersion" | Add-Content -Path $env:GITHUB_ENV
+
+      - name: Install locked frontend dependencies
+        working-directory: elahmed2/desktop
+        run: |
+          pnpm install --frozen-lockfile --reporter=append-only
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed' }
+
+      - name: Build frontend before M2 Rust tests
+        working-directory: elahmed2/desktop
+        run: |
+          pnpm build
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
+
+      - name: Run frontend tests
+        working-directory: elahmed2/desktop
+        run: |
+          pnpm test
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed' }
+
+      - name: Run locked Rust workspace tests with custom protocol
+        working-directory: elahmed2
+        run: |
+          cargo test --locked --workspace --features custom-protocol
+          if ($LASTEXITCODE -ne 0) { throw 'Locked Rust workspace tests failed' }
+
+      - name: Install tauri-driver 2.2.0
+        run: |
+          $cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+          $env:Path = "$cargoBin;$env:Path"
+          "$cargoBin" | Add-Content -Path $env:GITHUB_PATH
+          cargo install tauri-driver --locked --version $env:TAURI_DRIVER_VERSION --force
+          if ($LASTEXITCODE -ne 0) { throw 'tauri-driver installation failed' }
+          $driverVersion = (cargo install --list | Select-String '^tauri-driver v2[.]2[.]0:' | Select-Object -First 1).ToString().Trim()
+          if (-not $driverVersion) { throw 'Pinned tauri-driver install could not be verified.' }
+          "TAURI_DRIVER_ACTUAL=$driverVersion" | Add-Content -Path $env:GITHUB_ENV
+          tauri-driver --help
+
+      - name: Record M2 toolchain and runner diagnostics
+        working-directory: elahmed2/desktop
+        run: |
+          New-Item -ItemType Directory -Path $env:ELAHMED2_DIAGNOSTICS_DIR -Force | Out-Null
+          @(
+            "timestamp_utc=$([DateTime]::UtcNow.ToString('o'))",
+            "repository=$env:GITHUB_REPOSITORY",
+            "sha=$env:GITHUB_SHA",
+            "ref=$env:GITHUB_REF",
+            "runner_os=$env:RUNNER_OS",
+            "image_os=$env:ImageOS",
+            "image_version=$env:ImageVersion",
+            "node=$((node --version 2>&1 | Out-String).Trim())",
+            "pnpm=$((pnpm --version 2>&1 | Out-String).Trim())",
+            "rustc=$((rustc --version 2>&1 | Out-String).Trim())",
+            "cargo=$((cargo --version 2>&1 | Out-String).Trim())",
+            "tauri=$((pnpm exec tauri --version 2>&1 | Out-String).Trim())",
+            "tauri_driver=$((cargo install --list 2>&1 | Select-String '^tauri-driver ' | Out-String).Trim())",
+            "python=$((python --version 2>&1 | Out-String).Trim())",
+            "edge=$env:EDGE_VERSION",
+            "webview2=$env:WEBVIEW2_VERSION",
+            "edge_driver=$env:EDGE_DRIVER_VERSION",
+            "edge_driver_path=$env:EDGE_DRIVER_PATH"
+          ) | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'versions.txt') -Encoding utf8
+
+      - name: Prepare Medium-integrity standard-user execution for M2
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'gsudo-2.6.1-m2.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'gsudo-2.6.1-m2'
+          Invoke-WebRequest -Uri 'https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip' -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44') { throw 'CI utility hash mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          $utility = Join-Path $dir 'x64/gsudo.exe'
+          "STANDARD_USER_TOOL=$utility" | Add-Content -Path $env:GITHUB_ENV
+          $groups = (& $utility --integrity Medium whoami /groups | Out-String)
+          if ($LASTEXITCODE -ne 0 -or $groups -notmatch 'S-1-16-8192') { throw 'Expected Medium-integrity test process' }
+          'Confirmed Medium-integrity standard-user process for installed NSIS acceptance.'
+
+      - name: Build native M2 binary with locked Cargo dependencies
+        id: native_m2_build
+        working-directory: elahmed2
+        run: |
+          cargo build --locked -p elahmed-desktop --features custom-protocol
+          if ($LASTEXITCODE -ne 0) { throw 'Locked native M2 build failed' }
+
+      - name: Package the M2 binary as debug NSIS
+        working-directory: elahmed2/desktop
+        run: |
+          pnpm exec tauri bundle --debug --bundles nsis
+          if ($LASTEXITCODE -ne 0) { throw 'Debug NSIS bundling failed' }
+          git diff --exit-code HEAD -- ../Cargo.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Lockfile unexpectedly changed during bundling' }
+
+      - name: Install debug NSIS for the M2 acceptance
+        id: nsis_m2_install
+        run: |
+          $targetRoot = Join-Path $env:GITHUB_WORKSPACE 'elahmed2\target'
+          $installer = Get-ChildItem -Path $targetRoot -Recurse -File -Filter '*-setup.exe' |
+            Where-Object { $_.FullName -match '\\bundle\\nsis\\' } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $installer) { throw 'Debug NSIS installer was not found.' }
+          $hash = (Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256).Hash
+          "$hash  $($installer.Name)" | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installer.sha256') -Encoding ascii
+          "installer=$($installer.FullName)`nsha256=$hash`nbytes=$($installer.Length)" | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installer.txt') -Encoding utf8
+          if (Test-Path -LiteralPath $env:ELAHMED2_INSTALL_DIR) { Remove-Item -LiteralPath $env:ELAHMED2_INSTALL_DIR -Recurse -Force }
+          New-Item -ItemType Directory -Path $env:ELAHMED2_INSTALL_DIR -Force | Out-Null
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList @('/S', "/D=$env:ELAHMED2_INSTALL_DIR") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "NSIS install failed with exit code $($install.ExitCode)." }
+          $app = Get-Item -LiteralPath (Join-Path $env:ELAHMED2_INSTALL_DIR 'elahmed-desktop.exe')
+          $compiled = Join-Path $targetRoot 'debug/elahmed-desktop.exe'
+          python -X utf8 elahmed2/tools/verify_nsis_payload.py $compiled $app.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Installed executable failed byte-level provenance check' }
+          $app.FullName | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installed-executable.txt') -Encoding utf8
+          "M2 NSIS installed into $env:ELAHMED2_INSTALL_DIR; persistent profile remains in the hosted user's real LocalAppData." | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          "Installer SHA-256: $hash" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Run installed Windows M2 persistence acceptance at Medium integrity
+        run: |
+          $appPath = (Get-Content -Raw (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installed-executable.txt')).Trim()
+          if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) { throw "Installed executable missing: $appPath" }
+          $driverDir = Split-Path -Parent $env:EDGE_DRIVER_PATH
+          if ($env:Path -notlike "*$driverDir*") { $env:Path = "$driverDir;$env:Path" }
+          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command python).Source -X utf8 elahmed2/tools/native_acceptance.py $appPath ($env:ELAHMED2_PROOF_DIR + "-disposable")
+          if ($LASTEXITCODE -ne 0) { throw 'Default disposable M1 financial regression failed on the M2 installer' }
+          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command python).Source -X utf8 elahmed2/tools/native_persistence.py $appPath $env:ELAHMED2_PROOF_DIR
+          if ($LASTEXITCODE -ne 0) { throw 'Windows M2 persistence acceptance failed; no skip/fallback is permitted.' }
+
+      - name: Print M2 JSON evidence and installer provenance
+        if: always()
+        run: |
+          Write-Output '--- native persistence result.json (UTF-8) ---'
+          $result = Join-Path $env:ELAHMED2_PROOF_DIR 'result.json'
+          if (Test-Path -LiteralPath $result) { Get-Content -Raw -Encoding utf8 $result | Write-Output } else { Write-Output 'result.json not present.' }
+          Write-Output '--- native persistence failure.json (UTF-8, if present) ---'
+          $failure = Join-Path $env:ELAHMED2_PROOF_DIR 'failure.json'
+          if (Test-Path -LiteralPath $failure) { Get-Content -Raw -Encoding utf8 $failure | Write-Output }
+          foreach ($name in @('missing-store-status.json', 'create-existing-status.json', 'active-unavailable-status.json', 'second-process-lock.json', 'second-process-driver.log', 'filesystem.json', 'filesystem-failure.json')) {
+            $path = Join-Path $env:ELAHMED2_PROOF_DIR $name
+            if (Test-Path -LiteralPath $path) { Write-Output "--- $name ---"; Get-Content -Raw -Encoding utf8 $path | Write-Output }
+          }
+          $driverLog = Join-Path $env:ELAHMED2_PROOF_DIR 'driver.log'
+          if (Test-Path -LiteralPath $driverLog) { Write-Output '--- tauri-driver log tail ---'; Get-Content -Tail 160 -Encoding utf8 $driverLog | Write-Output }
+          foreach ($name in @('installer.txt', 'installer.sha256', 'versions.txt')) {
+            $path = Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR $name
+            if (Test-Path -LiteralPath $path) { Write-Output "--- $name ---"; Get-Content -Raw -Encoding utf8 $path | Write-Output }
+          }
+
+      - name: Remove only temporary M2 installer tooling
+        if: always()
+        run: |
+          if (Test-Path -LiteralPath $env:ELAHMED2_INSTALL_DIR) { Remove-Item -LiteralPath $env:ELAHMED2_INSTALL_DIR -Recurse -Force -ErrorAction SilentlyContinue }
+          $installerZip = Join-Path $env:RUNNER_TEMP 'msedgedriver-win64-m2.zip'
+          if (Test-Path -LiteralPath $installerZip) { Remove-Item -LiteralPath $installerZip -Force -ErrorAction SilentlyContinue }
+          $gsudoZip = Join-Path $env:RUNNER_TEMP 'gsudo-2.6.1-m2.zip'
+          if (Test-Path -LiteralPath $gsudoZip) { Remove-Item -LiteralPath $gsudoZip -Force -ErrorAction SilentlyContinue }
+          # Do not delete the profile: the runner VM is disposable and the
+          # acceptance must prove persistence across close/restart first.

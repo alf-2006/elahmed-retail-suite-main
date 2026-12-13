@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { CustomerBalance, Receipt, Request, Snapshot } from './contracts'
+import type { BackupInfo, CustomerBalance, Receipt, Request, Snapshot, StorageStatus } from './contracts'
 
 const BRIDGE_UNAVAILABLE = 'تعذّر الاتصال بتطبيق الأحمد 2.0. افتح التطبيق من سطح المكتب ثم أعد المحاولة.'
 
@@ -35,4 +35,24 @@ export function loadSnapshot(): Promise<Snapshot> {
 
 export function loadCustomerBalance(customer: string): Promise<CustomerBalance> {
   return invokeBridge<CustomerBalance>('customer_balance', { customer })
+}
+
+export function loadStorageStatus(): Promise<StorageStatus> {
+  return invokeBridge<StorageStatus>('storage_status')
+}
+
+export function retryStorage(): Promise<StorageStatus> {
+  return invokeBridge<StorageStatus>('storage_retry')
+}
+
+export function createBackup(): Promise<BackupInfo> {
+  return invokeBridge<BackupInfo>('create_backup')
+}
+
+export function listBackups(): Promise<BackupInfo[]> {
+  return invokeBridge<BackupInfo[]>('list_backups')
+}
+
+export function restoreBackup(id: string): Promise<StorageStatus> {
+  return invokeBridge<StorageStatus>('restore_backup', { id })
 }
