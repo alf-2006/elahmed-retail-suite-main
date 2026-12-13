@@ -15,7 +15,7 @@ pnpm test
 pnpm exec tauri dev
 ```
 
-`pnpm dev` وحده يعرض React من دون المحرك المالي. لا يوجد بديل وهمي في المتصفح. لبناء نسخة مدمجة واختبار الملف التنفيذي، استخدم [تعليمات Windows وLinux](docs/build-windows-ar.md). وثّقنا التصميم في [المعمارية](docs/architecture-ar.md) وخطوات النقل المستقبلية في [خطة الترحيل](docs/migration-ar.md).
+`pnpm dev` وحده يعرض React من دون المحرك المالي. لا يوجد بديل وهمي في المتصفح. لبناء نسخة مدمجة واختبار الملف التنفيذي، استخدم [تعليمات Windows وLinux](docs/build-windows-ar.md). نتيجة التجربة وموانع البيع في [تقرير القرار](docs/decision-ar.md). وثّقنا التصميم في [المعمارية](docs/architecture-ar.md) وخطوات النقل المستقبلية في [خطة الترحيل](docs/migration-ar.md).
 
 | المسار | وظيفته |
 |---|---|
