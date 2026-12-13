@@ -80,6 +80,10 @@ def main():
             def error():
                 return until(lambda:visible_text('[role="alert"]'), 'Expected user-visible failure')
             def screenshot(filename):
+                # DOM/IPC may already be ahead of the composited GTK surface. Wait
+                # for actual frames before taking visual (not accounting) evidence.
+                post('/execute/async', {'script': 'const done=arguments[arguments.length-1]; requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))', 'args': []})
+                time.sleep(0.8)
                 (out/filename).write_bytes(base64.b64decode(http('GET',session+'/screenshot')))
             def check(step,cash,debt,free,sold,buys,sales,payments,cogs,payable):
                 snap=invoke('snapshot',{})
