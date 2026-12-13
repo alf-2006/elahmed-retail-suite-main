@@ -257,6 +257,21 @@ jobs:
           $lines | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'versions.txt') -Encoding utf8
           $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY
 
+      - name: Prepare standard-user execution for the Windows GUI test
+        run: |
+          # WebView2 150+ does not accept automation switches from elevated hosts.
+          # Drop privileges for our test process. Do not change machine policies or the application.
+          $zip = Join-Path $env:RUNNER_TEMP 'gsudo-2.6.1.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'gsudo-2.6.1'
+          Invoke-WebRequest -Uri 'https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip' -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44') { throw 'CI utility hash mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          $utility = Join-Path $dir 'x64/gsudo.exe'
+          "STANDARD_USER_TOOL=$utility" | Add-Content -Path $env:GITHUB_ENV
+          $groups = (& $utility --integrity Medium whoami /groups | Out-String)
+          if ($LASTEXITCODE -ne 0 -or $groups -notmatch 'S-1-16-8192') { throw 'Expected Medium-integrity test process' }
+          'Confirmed standard-user integrity level (Medium).'
+
       - name: Build native binary with locked Cargo dependencies
         id: native_build
         working-directory: elahmed2
@@ -297,6 +312,10 @@ jobs:
             Sort-Object Length -Descending |
             Select-Object -First 1
           if (-not $app) { throw 'Installed application executable was not found in the test profile.' }
+          $compiled = Join-Path $targetRoot 'debug/elahmed-desktop.exe'
+          $installedHash = (Get-FileHash -LiteralPath $app.FullName -Algorithm SHA256).Hash
+          if ($installedHash -ne (Get-FileHash -LiteralPath $compiled -Algorithm SHA256).Hash) { throw 'Installed file differs from the tested workspace binary' }
+          "Installed executable: $($app.Name); SHA-256=$installedHash"
           $app.FullName | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installed-executable.txt') -Encoding utf8
           "NSIS installed into ephemeral RUNNER_TEMP profile: $env:ELAHMED2_INSTALL_DIR" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
           "Installer SHA-256: $hash" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
@@ -309,7 +328,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) { throw "Installed executable missing: $appPath" }
           $driverDir = Split-Path -Parent $env:EDGE_DRIVER_PATH
           if ($env:Path -notlike "*$driverDir*") { $env:Path = "$driverDir;$env:Path" }
-          python -X utf8 elahmed2/tools/native_acceptance.py $appPath $env:ELAHMED2_PROOF_DIR
+          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command python).Source -X utf8 elahmed2/tools/native_acceptance.py $appPath $env:ELAHMED2_PROOF_DIR
           if ($LASTEXITCODE -ne 0) { throw 'Windows native acceptance failed' }
 
       - name: Diagnose the unpacked native binary if installer tooling failed
@@ -317,7 +336,7 @@ jobs:
         run: |
           # This does not override the failed installer check. Logs clearly distinguish the fallback.
           Write-Output 'Fallback: unpacked Windows binary, not the installed app.'
-          python -X utf8 elahmed2/tools/native_acceptance.py elahmed2/target/debug/elahmed-desktop.exe $env:ELAHMED2_PROOF_DIR
+          & $env:STANDARD_USER_TOOL --integrity Medium (Get-Command python).Source -X utf8 elahmed2/tools/native_acceptance.py elahmed2/target/debug/elahmed-desktop.exe $env:ELAHMED2_PROOF_DIR
           if ($LASTEXITCODE -ne 0) { throw 'Unpacked native diagnostic failed' }
 
       - name: Print native JSON result and installer provenance to logs
