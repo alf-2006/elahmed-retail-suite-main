@@ -1,0 +1,52 @@
+$ node --experimental-strip-types --test tests/*.test.ts
+TAP version 13
+# Subtest: accepts Egyptian currency decimals and thousands groups
+ok 1 - accepts Egyptian currency decimals and thousands groups
+  ---
+  duration_ms: 1.708076
+  type: 'test'
+  ...
+# Subtest: rejects ambiguous decimal and malformed thousands syntax
+ok 2 - rejects ambiguous decimal and malformed thousands syntax
+  ---
+  duration_ms: 0.292579
+  type: 'test'
+  ...
+# Subtest: uses BigInt internally and rejects values beyond the safe piaster boundary
+ok 3 - uses BigInt internally and rejects values beyond the safe piaster boundary
+  ---
+  duration_ms: 20.724271
+  type: 'test'
+  ...
+# Subtest: formats piasters without floating-point rounding
+ok 4 - formats piasters without floating-point rounding
+  ---
+  duration_ms: 0.365047
+  type: 'test'
+  ...
+# Subtest: keeps the full amount in one Arabic numeral run in RTL
+ok 5 - keeps the full amount in one Arabic numeral run in RTL
+  ---
+  duration_ms: 0.194841
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.273419
+$ tsc -b
+$ tsc -b && vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.49 kB │ gzip:  0.34 kB
+dist/assets/index-KfjzHbFx.css    8.96 kB │ gzip:  2.84 kB
+dist/assets/index-C4NUWeyF.js   244.69 kB │ gzip: 75.64 kB
+✓ built in 1.45s
