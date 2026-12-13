@@ -307,15 +307,10 @@ jobs:
           $install = Start-Process -FilePath $installer.FullName -ArgumentList @('/S', "/D=$env:ELAHMED2_INSTALL_DIR") -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "NSIS install failed with exit code $($install.ExitCode)." }
 
-          $app = Get-ChildItem -Path $env:ELAHMED2_INSTALL_DIR -Recurse -File -Filter '*.exe' |
-            Where-Object { $_.Name -notmatch '(?i)(unins|uninstall|webview)' } |
-            Sort-Object Length -Descending |
-            Select-Object -First 1
-          if (-not $app) { throw 'Installed application executable was not found in the test profile.' }
+          $app = Get-Item -LiteralPath (Join-Path $env:ELAHMED2_INSTALL_DIR 'elahmed-desktop.exe')
           $compiled = Join-Path $targetRoot 'debug/elahmed-desktop.exe'
-          $installedHash = (Get-FileHash -LiteralPath $app.FullName -Algorithm SHA256).Hash
-          if ($installedHash -ne (Get-FileHash -LiteralPath $compiled -Algorithm SHA256).Hash) { throw 'Installed file differs from the tested workspace binary' }
-          "Installed executable: $($app.Name); SHA-256=$installedHash"
+          python -X utf8 elahmed2/tools/verify_nsis_payload.py $compiled $app.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Installed executable failed byte-level provenance check' }
           $app.FullName | Set-Content -Path (Join-Path $env:ELAHMED2_DIAGNOSTICS_DIR 'installed-executable.txt') -Encoding utf8
           "NSIS installed into ephemeral RUNNER_TEMP profile: $env:ELAHMED2_INSTALL_DIR" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
           "Installer SHA-256: $hash" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
