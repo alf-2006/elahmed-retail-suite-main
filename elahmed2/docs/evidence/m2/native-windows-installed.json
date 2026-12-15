@@ -1,0 +1,303 @@
+{
+  "status": "passed",
+  "identifier": "com.elahmed.m1.sandbox",
+  "profile_root": "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox",
+  "production_root": "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production",
+  "binary": "D:\\a\\_temp\\elahmed2-native-persistence-install-49155716164-1\\elahmed-desktop.exe",
+  "startup_args": [
+    "--db-mode=production",
+    "--initialize-store"
+  ],
+  "binary_sha256": "ea41211f1957e509e69b7da221e3f10564bff183e8285c12c8a934569e28eb0d",
+  "process_integrity": "Medium (S-1-16-8192)",
+  "steps": [
+    {
+      "step": "missing store rejected",
+      "status": {
+        "busy": false,
+        "code": "store_missing",
+        "initialized": false,
+        "message": "store_missing",
+        "mode": "production",
+        "ready": false
+      }
+    },
+    {
+      "step": "production store initialized",
+      "status": {
+        "busy": false,
+        "initialized": true,
+        "mode": "production",
+        "ready": true
+      },
+      "active": "g-c8cb6b467d36d7e9f251324d83d6cd57.sqlite"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 0,
+      "sales": 0,
+      "available": 2
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "baseline purchase and cash sale",
+      "sale_id": "sale-4afeaa16-7038-45ec-854a-27863d3111f5",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-c8cb6b467d36d7e9f251324d83d6cd57.sqlite",
+      "rows_digest": "cfedf3cd97a0dcb6e6ad28e011595b3dbab3241e3bb3346e9fe62fffbd8dfd73"
+    },
+    {
+      "step": "manual backup created",
+      "id": "000000000000000018f0e878819d7290",
+      "method": "ui",
+      "path": "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production\\backups\\000000000000000018f0e878819d7290.sqlite",
+      "sha256": "53b659264d33e576348f2f7692c9ff6de2eea615972f33ab1f58fc754c973a4d"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "rows survived restart before restore",
+      "status": {
+        "busy": false,
+        "initialized": true,
+        "mode": "production",
+        "ready": true
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-c8cb6b467d36d7e9f251324d83d6cd57.sqlite"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 2,
+      "available": 0
+    },
+    {
+      "step": "post-backup sale mutation",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 900000,
+        "payable": 1200000,
+        "available": 0,
+        "sold": 2,
+        "purchases": 1,
+        "sales": 2,
+        "payments": 1,
+        "cogs": 1200000
+      },
+      "rows_digest": "accce5d36527005b972a889a3bdd75317f5cdb8832c840c468ae27c59b9fc575"
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "backup restored",
+      "id": "000000000000000018f0e878819d7290",
+      "method": "ui",
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-974d2c20d9f9c916a85bc6f70e14c8a8.sqlite"
+    },
+    {
+      "step": "create existing store rejected",
+      "status": {
+        "busy": false,
+        "code": "store_exists",
+        "initialized": false,
+        "message": "store_exists",
+        "mode": "production",
+        "ready": false
+      }
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "explicit active-unavailable recovery",
+      "blocked": {
+        "busy": false,
+        "code": "active_unavailable",
+        "initialized": false,
+        "message": "active_unavailable",
+        "mode": "production",
+        "ready": false
+      },
+      "ready": {
+        "busy": false,
+        "initialized": true,
+        "mode": "production",
+        "ready": true
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-6bacc6aecb6d65d9ec7dd3d674933b72.sqlite",
+      "renamed_fault_files": [
+        "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production\\generations\\g-974d2c20d9f9c916a85bc6f70e14c8a8.sqlite.m2-damaged-wal",
+        "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production\\generations\\g-974d2c20d9f9c916a85bc6f70e14c8a8.sqlite.m2-damaged-shm",
+        "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production\\generations\\g-974d2c20d9f9c916a85bc6f70e14c8a8.sqlite.m2-damaged"
+      ]
+    },
+    {
+      "step": "visible UI snapshot",
+      "cash": 850025,
+      "sales": 1,
+      "available": 1
+    },
+    {
+      "step": "existing store reopened",
+      "status": {
+        "busy": false,
+        "initialized": true,
+        "mode": "production",
+        "ready": true
+      },
+      "snapshot": {
+        "cash": 850025,
+        "receivable": 0,
+        "payable": 1200000,
+        "available": 1,
+        "sold": 1,
+        "purchases": 1,
+        "sales": 1,
+        "payments": 1,
+        "cogs": 600000
+      },
+      "active": "g-6bacc6aecb6d65d9ec7dd3d674933b72.sqlite"
+    },
+    {
+      "step": "second app blocked by instance lock",
+      "status": {
+        "busy": false,
+        "code": "store_busy",
+        "initialized": false,
+        "message": "store_busy",
+        "mode": "production",
+        "ready": false
+      },
+      "share_probe": {
+        "path": "C:\\Users\\runneradmin\\AppData\\Local\\com.elahmed.m1.sandbox\\production\\store.lock",
+        "blocked": true,
+        "method": "deny-share",
+        "win32_error": 32
+      }
+    },
+    {
+      "step": "test isolated from production",
+      "snapshot": {
+        "cash": 0,
+        "receivable": 0,
+        "payable": 0,
+        "available": 0,
+        "sold": 0,
+        "purchases": 0,
+        "sales": 0,
+        "payments": 0,
+        "cogs": 0
+      }
+    },
+    {
+      "step": "development isolated from production",
+      "snapshot": {
+        "cash": 0,
+        "receivable": 0,
+        "payable": 0,
+        "available": 0,
+        "sold": 0,
+        "purchases": 0,
+        "sales": 0,
+        "payments": 0,
+        "cogs": 0
+      }
+    }
+  ],
+  "baseline_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "restored_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "restart_snapshot": {
+    "cash": 850025,
+    "receivable": 0,
+    "payable": 1200000,
+    "available": 1,
+    "sold": 1,
+    "purchases": 1,
+    "sales": 1,
+    "payments": 1,
+    "cogs": 600000
+  },
+  "final_active": "g-6bacc6aecb6d65d9ec7dd3d674933b72.sqlite",
+  "baseline_generation_digest": "a1dad6c8b333c1abea04eefcbcd30fd2cd8466765795d0e8850def170173206a",
+  "final_generation_digest": "a1dad6c8b333c1abea04eefcbcd30fd2cd8466765795d0e8850def170173206a",
+  "backup_id": "000000000000000018f0e878819d7290"
+}

@@ -1,0 +1,160 @@
+{
+  "status": "passed",
+  "currency": "EGP minor units",
+  "steps": [
+    {
+      "step": "packaged native launch",
+      "url": "tauri://localhost/",
+      "driver": {
+        "browserName": "wry",
+        "browserVersion": "0.58.2",
+        "platformName": "linux",
+        "acceptInsecureCerts": false,
+        "strictFileInteractability": false,
+        "setWindowRect": true,
+        "unhandledPromptBehavior": "dismiss and notify",
+        "pageLoadStrategy": "normal",
+        "proxy": {},
+        "timeouts": {
+          "script": 30000,
+          "pageLoad": 300000,
+          "implicit": 0
+        }
+      }
+    },
+    {
+      "step": "empty",
+      "actual": {
+        "payments": 0,
+        "receivable": 0,
+        "cogs": 0,
+        "sales": 0,
+        "sold": 0,
+        "payable": 0,
+        "available": 0,
+        "cash": 0,
+        "purchases": 0
+      }
+    },
+    {
+      "step": "received 2 serialized units on account",
+      "actual": {
+        "payments": 0,
+        "receivable": 0,
+        "cogs": 0,
+        "sales": 0,
+        "sold": 0,
+        "payable": 1200000,
+        "available": 2,
+        "cash": 0,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "cash sale",
+      "actual": {
+        "payments": 1,
+        "receivable": 0,
+        "cogs": 600000,
+        "sales": 1,
+        "sold": 1,
+        "payable": 1200000,
+        "available": 1,
+        "cash": 850025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "retry same sale id",
+      "actual": {
+        "payments": 1,
+        "receivable": 0,
+        "cogs": 600000,
+        "sales": 1,
+        "sold": 1,
+        "payable": 1200000,
+        "available": 1,
+        "cash": 850025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "reject second sale of same IMEI",
+      "visible_error": "!فشل حفظ العملية ولم يتم تأكيدها: الجهاز غير موجود في المخزون المتاح أو تم بيعه بالفعل."
+    },
+    {
+      "step": "after rejected duplicate IMEI",
+      "actual": {
+        "payments": 1,
+        "receivable": 0,
+        "cogs": 600000,
+        "sales": 1,
+        "sold": 1,
+        "payable": 1200000,
+        "available": 1,
+        "cash": 850025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "pure credit sale",
+      "actual": {
+        "payments": 1,
+        "receivable": 900000,
+        "cogs": 1200000,
+        "sales": 2,
+        "sold": 2,
+        "payable": 1200000,
+        "available": 0,
+        "cash": 850025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "partial collection",
+      "actual": {
+        "payments": 2,
+        "receivable": 650000,
+        "cogs": 1200000,
+        "sales": 2,
+        "sold": 2,
+        "payable": 1200000,
+        "available": 0,
+        "cash": 1100025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "overcollection refused",
+      "visible_error": "!فشل حفظ العملية ولم يتم تأكيدها: المبلغ أكبر من المتبقي على الفاتورة."
+    },
+    {
+      "step": "after rejected overcollection",
+      "actual": {
+        "payments": 2,
+        "receivable": 650000,
+        "cogs": 1200000,
+        "sales": 2,
+        "sold": 2,
+        "payable": 1200000,
+        "available": 0,
+        "cash": 1100025,
+        "purchases": 1
+      }
+    },
+    {
+      "step": "settled",
+      "actual": {
+        "payments": 3,
+        "receivable": 0,
+        "cogs": 1200000,
+        "sales": 2,
+        "sold": 2,
+        "payable": 1200000,
+        "available": 0,
+        "cash": 1750025,
+        "purchases": 1
+      }
+    }
+  ]
+}
