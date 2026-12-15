@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "The only capability for the local main application window.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-execute",
+    "allow-snapshot",
+    "allow-customer-balance"
+  ]
+}
