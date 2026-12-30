@@ -1,156 +1,164 @@
-# ElAhmed Retail Suite — نظام إدارة متجر التجزئة
+# ElAhmed Retail Suite
 
-تطبيق عربي (RTL) لإدارة متجر تجزئة متكامل: بيع بنقاط البيع، مخزون بأصناف متعددة (موبايلات، أجهزة، كمبيوترات، سيارات وقطع غيار وزيوت)، صيانة وورشة، أقساط وعملاء وموردين، خزائن ومصروفات وإيرادات أخرى، تقارير ومراجعة، وطباعة فواتير وباركود. يعمل كتطبيق سطح مكتب عبر Electron مع قاعدة بيانات SQLite محلية، ويمكن تشغيله كواجهة ويب عبر Vite مع تخزين محلي، وهناك خادم Express/Prisma اختياري للعمل عبر الشبكة.
+A full retail management suite for an Arabic shop: point of sale, inventory across mobiles, computers, cars and their spare parts, a repair workshop, installments, wallets and shifts, and the reports that tie them together. It runs as a Windows desktop app on a local SQLite database, with a browser fallback and an optional network API.
 
-> **English summary** — A production-oriented Arabic POS/retail management suite built with React 18 + TypeScript + Vite + Tailwind (shadcn/ui), packaged as an Electron desktop app with better-sqlite3 storage, an offline-first data layer with a browser fallback, and an optional Express + Prisma/PostgreSQL API. Business rules and money math live in a framework-free `src/domain` layer; see [ARCHITECTURE.md](ARCHITECTURE.md).
+![Point of sale after a completed sale](assets/pos.png)
 
----
+## What this is
 
-## المحتويات
+A React 18 and TypeScript front end, packaged with Electron, built around a rule the rest of the code follows: money and business logic live in a framework-free domain layer, and nothing in that layer knows about React, SQLite, `localStorage` or HTTP.
 
-- [المزايا الرئيسية](#المزايا-الرئيسية)
-- [المعمارية](#المعمارية)
-- [التقنيات](#التقنيات)
-- [المتطلبات](#المتطلبات)
-- [التشغيل السريع](#التشغيل-السريع)
-- [السكربتات](#السكربتات)
-- [الاختبارات والبوابات الجودة](#الاختبارات-والبوابات-الجودة)
-- [بناء وتوزيع تطبيق سطح المكتب](#بناء-وتوزيع-تطبيق-سطح-المكتب)
-- [طبقة البيانات والتخزين](#طبقة-البيانات-والتخزين)
-- [خادم الـAPI الاختياري](#خادم-الـapi-الاختياري)
-- [الأسئلة الشائعة وحل المشكلات](#الأسئلة-الشائعة-وحل-المشكلات)
+That split is the reason this repository can be read. The shop's arithmetic is in `src/domain`: integer piasters instead of floats, FIFO batch allocation as pure functions, sales analytics that filter voided invoices and bucket by date, discount and return rules, installment schedules. Services in `src/services` turn those rules into use cases: complete a sale, print an invoice, back up the shop. The data layer behind them is interchangeable, which is why the same app runs on SQLite inside Electron, on `localStorage` in a browser, and against an Express and Prisma API on a network.
 
-## المزايا الرئيسية
+A script enforces the boundaries. `npm run check:architecture` fails a pull request that imports a forbidden layer, so the layering survives past the week it was introduced.
 
-| الوحدة | الوصف |
-|---|---|
-| نقطة البيع (POS) | بحث بالباركود، سلة، خصومات، طرق دفع متعددة، تعليق/استئناف، طباعة فاتورة حرارية |
-| المخزون | أصناف بأصناف فرعية (جديد/مستعمل/قطع غيار/إكسسوارات)، دفعات FIFO، جرد، تالف، تحويل بين المخازن |
-| المبيعات والمرتجعات | سجل مبيعات، إلغاء/مرتجع، أرقام فواتير متصاعدة ومستقرة، مراجعة فروق النقدية |
-| الصيانة | أوامر صيانة، قطع مستخدمة من المخزون، إيراد الصيانة، متابعة الحالة |
-| الأقساط | خطط تقسيط، جداول سداد، حالات (نشط/مكتمل/متأخر)، متابعة التحصيل |
-| الشركاء | عملاء وموردون، حسابات وأرصدة، سجل حركات |
-| المالية | خزائن وورديات، مصروفات، إيرادات أخرى، تقفيل وردية |
-| التقارير | مبيعات، أرباح، هامش، أداء أصناف، تقارير زمنية، تصدير |
-| النظام | مستخدمون وأدوار وصلاحيات، نسخ احتياطي واستعادة، تشخيص، سجل مراجعة، إعدادات، مساعدة |
+The interface is Arabic and right to left, and the shop's day is the unit everything is organised around: a shift opens, sales and expenses accumulate against it, and closing the shift produces a counted difference.
 
-## المعمارية
+## Screens
 
-المشروع مقسّم إلى طبقات بحدود واضحة يمكن التحقق منها آليًا:
+The point of sale, captured from the desktop build right after a completed sale: the receipt panel on the left with its invoice number, the total and the print action, the category rail above the grid, and the shop's navigation on the right because the whole layout is right to left.
 
+Behind it: a dashboard of the day's takings and low stock, the POS screen with barcode search and a suspended-sale tray, inventory per category with sub-categories for new, used, spare parts and accessories, purchase invoices, stocktake, damaged items and transfers, sales and returns with void reasons, maintenance tickets that draw parts from stock, installment plans with schedules and collection reminders, partners, wallets and shift closing, reports, and an admin area for users, roles, backup, diagnostics and the audit log.
+
+## What it includes
+
+**Point of sale.** Barcode or name search, a cart with line discounts and invoice discounts, several payment methods, held and resumed sales, a thermal receipt, and a change calculation that is a pure function rather than a subtraction buried in a component.
+
+**Inventory that fits a real shop.** The same suite carries mobiles, devices, computers, car spare parts and car oils, each with its own sub-inventory for new, used, spare parts and accessories. Batches are consumed FIFO, so the cost of a sold item is the cost of the batch it actually came from. Stocktake, damaged stock and warehouse transfers are separate flows, not edits to a quantity.
+
+**Sales, returns and invoices.** Invoice numbers are stable and sequential. A return references the original sale and snapshots what was sold, so a later price change cannot rewrite history. Voiding needs a reason, and the audit log records it.
+
+**Maintenance.** Repair tickets with a status, parts pulled from inventory at the moment they are used, labour, and a printed receipt for the customer.
+
+**Installments.** A plan per sale with a schedule of payments, a state of active, complete or overdue, and reminders for collection.
+
+**Money and shifts.** Wallets, shift opening and closing, expenses, other revenue, and a closing report that compares counted cash against expected cash.
+
+**Partners.** Customers and suppliers with balances and a movement history, plus supplier payment allocation.
+
+**Reports.** Sales, profit and margin, item performance, date ranges and exports.
+
+**System.** Users, roles and permissions, backup and restore, a diagnostics page, an audit log and settings.
+
+## Architecture
+
+![Architecture](assets/architecture.svg)
+
+The interactive version is [`assets/architecture.html`](assets/architecture.html): open it in a browser and click a box. GitHub renders the SVG above but will not run the script inside the HTML file, so there it downloads instead of running.
+
+```mermaid
+flowchart LR
+  subgraph UI["UI"]
+    Pages["Pages<br/>POS, inventory, maintenance,<br/>installments, reports, admin"]
+    Ctx["Contexts and hooks"]
+  end
+  subgraph UseCases["Use cases"]
+    Svc["services<br/>sale, invoice, printer, backup"]
+  end
+  subgraph Rules["Domain, no framework"]
+    Calc["calculations<br/>money, FIFO, analytics"]
+    Biz["sale, stock, discount,<br/>returns, installments"]
+  end
+  subgraph Adapters["Data ports"]
+    Repo["repositories and data<br/>localStorage, SQLite, HTTP"]
+  end
+  subgraph Backends["Backends"]
+    Sqlite[("SQLite<br/>in Electron")]
+    Ls[("localStorage<br/>in the browser")]
+    Api["Express and Prisma<br/>optional"]
+  end
+
+  Pages --> Ctx
+  Pages --> Svc
+  Svc --> Calc
+  Svc --> Biz
+  Svc --> Repo
+  Repo --> Sqlite
+  Repo --> Ls
+  Repo --> Api
 ```
-src/domain/          قواعد العمل والحسابات النقية (بدون React ولا تخزين)
-src/services/        تنسيق حالات الاستخدام (بيع، طباعة، نسخ احتياطي)
-src/data/            منافذ البيانات ومهيئاتها (localStorage / SQLite / HTTP)
-src/repositories/    واجهات مستودعات البيانات
-src/pages, components, contexts, hooks, layouts   واجهة المستخدم
-electron/            العملية الرئيسية، IPC، SQLite، الترحيلات
-server/              خادم Express + Prisma اختياري
-```
 
-التفاصيل الكاملة وخريطة التبعيات المسموحة في [ARCHITECTURE.md](ARCHITECTURE.md)، ويُفرض التحقق منها بالأمر `npm run check:architecture`.
+The Electron main process owns the window, IPC, the SQLite database and its migrations; `preload.ts` exposes the bridge; the renderer never touches SQL directly. The optional server is a second backend with the same port interfaces, so switching is a configuration decision rather than a rewrite.
 
-## التقنيات
+## Design map
 
-- **الواجهة:** React 18، TypeScript 5.8 (strict)، Vite 5، Tailwind CSS، shadcn/ui (Radix)، TanStack Query، React Router، Recharts.
-- **سطح المكتب:** Electron 33، better-sqlite3، electron-builder.
-- **الاختبارات:** Vitest 3 (اختبارات وحدة وثبات وفساد تخزين)، Playwright (E2E).
-- **الخادم الاختياري:** Express، Prisma، PostgreSQL، JWT.
+The palette is a set of HSL custom properties in `src/index.css`, mapped to Tailwind tokens. Two themes with different intentions: warm paper in light, a deep navy in dark, and a teal that is the single colour of action in both.
 
-## المتطلبات
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--background` | `30 25% 97%` | `215 33% 6%` | Page, warm paper against cool night |
+| `--foreground` | `25 30% 12%` | `214 32% 91%` | Body text |
+| `--card` | white | `216 22% 15%` | Panels, tables, forms |
+| `--primary` | `191 91% 36%` | `189 94% 43%` | Every primary action, focus ring |
+| `--secondary` | `30 15% 93%` | `220 23% 13%` | Quiet buttons, chips |
+| `--muted` | `30 15% 94%` | `217 22% 18%` | Table headers, disabled rows |
+| `--success` | `160 84% 39%` | `160 84% 44%` | Paid, in stock, confirmed |
+| `--warning` | `38 92% 50%` | `38 92% 50%` | Low stock, overdue installment |
+| `--destructive` | `0 72% 51%` | `0 84% 60%` | Void, delete, write off |
 
-- Node.js 20 أو أحدث وnpm 10.
-- نظام يدعم بناء وحدات أصلية لـbetter-sqlite3 (على Windows: أدوات البناء لـNode، أو استخدم النسخ المبنية مسبقًا).
-- للتوزيع: بيئة تبني حِزم Electron لكل نظام.
+Three decisions sit behind the table. Radius is a generous `1rem`, which is why the cards read as soft panels rather than tables. The dark theme is not the light theme dimmed: it has its own hex values, commented in the stylesheet against a design-token set, with `#0a0e14` for the page and `#1e2530` for a card. And the primary stays teal in both themes, shifted from `36%` to `43%` lightness so it holds contrast on the dark background instead of glowing.
 
-## التشغيل السريع
+Type is Cairo, weights 300 to 800 from Google Fonts, which carries Arabic and Latin in one family so numbers inside Arabic labels do not change shape. Motion is a small set of keyframes in the same stylesheet, fade, slide, scale, shimmer, float and pulse, used for panel entry and for the pulse on a live total rather than decoration.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| UI | React 18, TypeScript 5.8 in strict mode, Vite 5, Tailwind, shadcn/ui on Radix |
+| Data on the client | TanStack Query, React Router, Recharts, `xlsx`, `jspdf`, `jsbarcode`, `fuse.js` |
+| Desktop | Electron 33, `better-sqlite3`, `electron-builder` with NSIS and portable targets |
+| Tests | Vitest for units and storage persistence, Playwright for end to end |
+| Optional server | Express, Prisma, PostgreSQL, JWT |
+
+## Run it
 
 ```bash
-git clone https://github.com/alf-2006/elahmed-retail-suite-main.git
-cd elahmed-retail-suite-main
 npm install
-npm run dev        # تشغيل Vite + Electron مع إعادة التحميل
+npm run dev          # Vite plus Electron, with reload
+npm run build:web    # browser build into dist/, localStorage instead of SQLite
 ```
 
-لتشغيل الواجهة في المتصفح فقط (تخزين localStorage):
+The browser build is the quickest way to see the app: it needs no native module, and the data layer falls back to `localStorage` on its own.
 
-```bash
-npm run dev        # ثم افتح الرابط المعروض
-npm run build:web  # أو بناء نسخة الويب إلى dist/
-```
-
-## السكربتات
-
-| الأمر | الوظيفة |
-|---|---|
-| `npm run dev` | تشغيل بيئة التطوير (Vite + Electron) |
-| `npm run build` | بناء نسخة Electron (`vite build --mode electron`) |
-| `npm run build:web` | بناء نسخة الويب إلى `dist/` |
-| `npm run typecheck` | فحص أنواع الواجهة (`tsc -p tsconfig.app.json`) |
-| `npm run typecheck:server` | فحص أنواع الخادم |
-| `npm run lint` | ESLint على المشروع |
-| `npm test` | اختبارات Vitest |
-| `npm run test:e2e` | اختبارات Playwright |
-| `npm run check:architecture` | التحقق من حدود الطبقات |
-| `npm run dist:win` | بناء مثبّت Windows (NSIS + portable) |
-
-## الاختبارات والبوابات الجودة
-
-خط الأنابيب في `.github/workflows/ci-cd.yml` يشغّل على كل PR إلى `main`/`develop`:
-
-1. `npm run typecheck` — صفر أخطاء أنواع مطلوب.
-2. `npm run check:architecture` — منع استيراد الطبقات المحظورة.
-3. `npm run lint` — الأخطاء تُفشل البناء، والتحذيرات مسموحة مؤقتًا (دَين `any` القديم يُقلَّص تدريجيًا).
-4. `npm test` — اختبارات الوحدة والثبات.
-5. `npm run build:web` — التأكد من نجاح البناء.
-6. مهمة خادم منفصلة تشغّل Prisma والاختبارات على PostgreSQL.
-7. تدقيق أمني `npm audit --audit-level=high --omit=dev`.
-
-محليًا قبل أي دفع:
+Before pushing:
 
 ```bash
 npm run typecheck && npm run check:architecture && npm run lint && npm test
 ```
 
-## بناء وتوزيع تطبيق سطح المكتب
+For the Windows installer:
 
 ```bash
-npm run dist:win      # Windows: مثبّت NSIS + نسخة portable
-npm run build         # بناء فقط إلى dist/ وdist-electron/
+npm run dist:win     # NSIS installer and a portable build
 ```
 
-إعدادات التغليف في `electron-builder.yml`. تتضمن النسخة عملية Electron الرئيسية وpreload وقاعدة SQLite محلية تُنشأ تلقائيًا عند أول تشغيل، مع ترحيلات للبيانات القديمة.
+## Environment
 
-## طبقة البيانات والتخزين
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection for the optional server, assembled from the `DB_*` values |
+| `JWT_SECRET` | Token signing for the optional server |
+| `VITE_LICENSE_SECRET` | Signing secret for the licence check, injected at build time and never committed |
+| `SENTRY_DSN` | Error reporting, optional |
+| `GRAFANA_*`, `PROMETHEUS_PORT` | Monitoring stack from `docker-compose.yml`, optional |
 
-- في Electron: تُقرأ وتُكتب البيانات عبر IPC إلى SQLite (`electron/`)، مع نسخ احتياطي واستعادة وفحص سلامة.
-- في المتصفح: تعود الطبقة تلقائيًا إلى `localStorage` عبر `src/lib/repoAbstraction.ts` مع كاش وتزامن بين التبويبات.
-  النسخة المنشورة على Vercel تعمل بهذا الوضع فقط (لا يوجد backend مربوط): كل البيانات محفوظة في متصفح المستخدم، والنقل بين الأجهزة يتم بالتصدير/الاستيراد من الإعدادات ← النسخ الاحتياطي. التفاصيل في [docs/web-local-storage.md](docs/web-local-storage.md).
-- كل كتابة تمر عبر `src/data/*` و`src/repositories/*`، لا من داخل المكوّنات.
-- الدفعات وFIFO: الحساب النقي في `src/domain/calculations/fifo.ts`، والمحول في `src/services/batchService.ts`.
+Copy `.env.example` for the full list. The desktop app itself needs no environment file: SQLite is created on first launch.
 
-## خادم الـAPI الاختياري
+## Repository layout
 
-المجلد `server/` يحتوي خادم Express + Prisma اختياري للعمل عبر الشبكة أو عدة أجهزة:
-
-```bash
-cd server
-npm install
-npx prisma generate
-npx prisma db push
-npm run dev
+```
+src/domain/          money, FIFO, analytics, sale, stock, discount, returns
+src/services/        use cases: sale checkout, invoices, printing, backup
+src/data/            ports and adapters: localStorage, SQLite bridge, HTTP
+src/repositories/    repository interfaces
+src/pages/           POS, inventory per category, maintenance, installments,
+                     reports, admin, settings
+src/rbac/            roles and permissions
+electron/            main process, IPC, SQLite, migrations
+server/              optional Express and Prisma API with its own tests
+docs/                data contract, guides, QA checkpoints
 ```
 
-يحتاج `DATABASE_URL` و`JWT_SECRET` في البيئة. لا يؤثر غيابه على تشغيل تطبيق سطح المكتب.
+## Where it runs
 
-## الأسئلة الشائعة وحل المشكلات
-
-**البناء يتوقف عند خطوة Terser أو يظهر `xsel`:** بيئة بلا واجهة رسومية قد تفشل في بناء نسخة Electron؛ استخدم `npm run build:web` للتحقق السريع، أو نفّذ بناء Electron على جهاز بسطح مكتب.
-
-**فشل تثبيت better-sqlite3:** تأكد من توفر أدوات بناء Node المتوافقة مع إصدار Node، ثم `npm rebuild better-sqlite3`.
-
-**الاختبارات تفشل بسبب تخزين قديم:** امسح بيانات التطبيق المحلية أو استخدم أدوات التشخيص في صفحة `DiagnosticsPage`.
-
----
-
-المشروع خاص بـ`alf-2006`. راجع [ARCHITECTURE.md](ARCHITECTURE.md) للتفاصيل المعمارية و[CODE_REVIEW_REPORT.md](CODE_REVIEW_REPORT.md) لملاحظات المراجعة.
+There is no hosted demo: it is a desktop program for a shop counter, built with `npm run dist:win`. The web build exists for development and for shops that want to try it in a browser first, and the optional server exists for a shop that wants several counters against one database.
