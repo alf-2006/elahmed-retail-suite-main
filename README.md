@@ -4,6 +4,12 @@ A full retail management suite for an Arabic shop: point of sale, inventory acro
 
 ![Point of sale after a completed sale](assets/pos.png)
 
+![Mobile inventory, captured from the browser build](assets/inventory.png)
+
+![Dashboard, captured from the browser build](assets/dashboard.png)
+
+The point of sale is captured from the desktop build; the inventory and dashboard shots come from the same code built for the web and opened in a browser, with the repository's `sample_backup.json` loaded so the tables have stock in them.
+
 ## What this is
 
 A React 18 and TypeScript front end, packaged with Electron, built around a rule the rest of the code follows: money and business logic live in a framework-free domain layer, and nothing in that layer knows about React, SQLite, `localStorage` or HTTP.
